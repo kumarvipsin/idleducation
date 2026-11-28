@@ -1,151 +1,128 @@
 'use client';
 
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import Image from 'next/image';
-import Link from 'next/link';
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import {
   Play,
-  PlayCircle,
-  BookOpen,
   Search,
   X,
-  ExternalLink,
-  ChevronRight,
-  GraduationCap,
-  Sparkles,
-  ListVideo,
-  Video,
-  BookText,
-  Clock,
-  Layers,
-  CheckCircle2,
-  Youtube,
-  Eye,
-  ArrowRight,
+  ChevronDown,
+  BookOpen,
+  SlidersHorizontal,
+  Check,
 } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { parseYouTubeUrl } from '@/lib/youtube';
-import type { TFreeCourse } from '@/app/actions/types';
-import { CourseCardActionBar } from '@/components/course-card-action-bar';
-import { CourseCard } from '@/components/course-card';
+import type { TFreeLibraryClass } from '@/app/actions/types';
 
-// ── ILLUSTRATED COLORFUL SUBJECT ICONS (Matching School Page & Courses We Offer Style) ──
-function ScienceIllustIcon({ className }: { className?: string }) {
+function HeroIllustration() {
   return (
-    <svg viewBox="0 0 40 40" fill="none" className={cn("w-11 h-11 shrink-0", className)}>
-      <circle cx="20" cy="20" r="18" fill="#ECFDF5" />
-      <path d="M16 11V15.5L10.8 24.2C10.1 25.4 11 27 12.4 27H27.6C29 27 29.9 25.4 29.2 24.2L24 15.5V11" stroke="#059669" strokeWidth="2" strokeLinecap="round" />
-      <path d="M15 11H25" stroke="#047857" strokeWidth="2" strokeLinecap="round" />
-      <path d="M12.5 22H27.5L26.5 25H13.5L12.5 22Z" fill="#10B981" />
-      <circle cx="16" cy="24" r="1.5" fill="#34D399" />
-      <circle cx="21" cy="21" r="2" fill="#6EE7B7" />
-      <circle cx="23" cy="24" r="1" fill="#A7F3D0" />
-      <path d="M28 10L29 7L32 6L29 5L28 2L27 5L24 6L27 7L28 10Z" fill="#F59E0B" />
+    <svg
+      viewBox="0 0 320 165"
+      fill="none"
+      aria-hidden="true"
+      className="w-[132px] min-[400px]:w-[146px] sm:w-[196px] md:w-[225px] lg:w-[270px] h-auto shrink-0 select-none"
+    >
+      {/* Subtle light reflection shape */}
+      <ellipse cx="170" cy="146" rx="126" ry="10" fill="#C7DDF9" opacity="0.55" />
+
+      {/* Stack of Books on Left */}
+      <g>
+        {/* Bottom Blue Book */}
+        <rect x="18" y="122" width="74" height="16" rx="4" fill="#2563EB" />
+        <rect x="22" y="125" width="54" height="10" rx="2" fill="#DBEAFE" />
+        {/* Middle Yellow Book */}
+        <rect x="26" y="106" width="66" height="16" rx="4" fill="#F59E0B" />
+        <rect x="30" y="109" width="48" height="10" rx="2" fill="#FEF3C7" />
+        {/* Top Blue-Teal Book */}
+        <rect x="34" y="90" width="56" height="16" rx="4" fill="#38BDF8" />
+        <rect x="38" y="93" width="40" height="10" rx="2" fill="#E0F2FE" />
+      </g>
+
+      {/* Open Laptop in Center */}
+      <g>
+        {/* Screen Lid */}
+        <rect x="98" y="24" width="144" height="96" rx="10" fill="#1E293B" />
+        <rect x="104" y="30" width="132" height="84" rx="6" fill="url(#heroLaptopScreen)" />
+        {/* Center White Play Button inside Laptop */}
+        <circle cx="170" cy="72" r="20" fill="#FFFFFF" opacity="0.96" />
+        <polygon points="165,63 181,72 165,81" fill="#155EEF" />
+        {/* Laptop Base */}
+        <path d="M84 122H256L264 134C265 136 263.5 138 261 138H79C76.5 138 75 136 76 134L84 122Z" fill="#CBD5E1" />
+        <rect x="148" y="125" width="44" height="4" rx="2" fill="#94A3B8" />
+      </g>
+
+      {/* Pencil Cup on Right */}
+      <g>
+        {/* Ruler & Pencils sticking out */}
+        <rect x="268" y="68" width="9" height="40" rx="2" transform="rotate(-8 268 68)" fill="#FBBF24" />
+        <rect x="282" y="64" width="7" height="44" rx="2" transform="rotate(6 282 64)" fill="#F97316" />
+        <rect x="275" y="72" width="7" height="38" rx="2" fill="#38BDF8" />
+        {/* Blue Cup */}
+        <path d="M262 96H298L294 136C293.6 138.2 291.7 140 289.4 140H270.6C268.3 140 266.4 138.2 266 136L262 96Z" fill="#2563EB" />
+        <rect x="260" y="92" width="40" height="7" rx="3.5" fill="#1D4ED8" />
+      </g>
+
+      <defs>
+        <linearGradient id="heroLaptopScreen" x1="104" y1="30" x2="236" y2="114" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#2563EB" />
+          <stop offset="1" stopColor="#0EA5E9" />
+        </linearGradient>
+      </defs>
     </svg>
   );
 }
 
-function MathsIllustIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 40 40" fill="none" className={cn("w-11 h-11 shrink-0", className)}>
-      <circle cx="20" cy="20" r="18" fill="#EFF6FF" />
-      <rect x="10" y="10" width="20" height="20" rx="4" fill="#3B82F6" stroke="#1D4ED8" strokeWidth="1.5" />
-      <rect x="13" y="13" width="14" height="6" rx="2" fill="#DBEAFE" />
-      <path d="M15 22H17M23 22H25M15 26H17M23 26H25" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" />
-      <path d="M20 22V26" stroke="#F59E0B" strokeWidth="2" strokeLinecap="round" />
-      <circle cx="31" cy="11" r="2" fill="#F59E0B" />
-    </svg>
-  );
+// ── TYPES & HELPERS ──────────────────────────────────────────────────────────
+interface PlayableVideo {
+  id: string;
+  title: string;
+  description?: string;
+  youtubeUrl: string;
+  isPlaylist: boolean;
+  thumbnailUrl?: string;
+  medium?: string;
+  subject: string;
+  partName: string;
+  chapterName: string;
+  order: number;
 }
 
-function EnglishIllustIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 40 40" fill="none" className={cn("w-11 h-11 shrink-0", className)}>
-      <circle cx="20" cy="20" r="18" fill="#EEF2FF" />
-      <path d="M9 13C9 11.8954 9.89543 11 11 11H20V28H11C9.89543 28 9 27.1046 9 26V13Z" fill="#6366F1" />
-      <path d="M31 13C31 11.8954 30.1046 11 29 11H20V28H29C30.1046 28 31 27.1046 31 26V13Z" fill="#818CF8" />
-      <path d="M20 11V28" stroke="#4338CA" strokeWidth="1.5" />
-      <path d="M12 15H17M12 19H17M12 23H15" stroke="#E0E7FF" strokeWidth="1.5" strokeLinecap="round" />
-      <path d="M23 15H28M23 19H28M23 23H26" stroke="#EEF2FF" strokeWidth="1.5" strokeLinecap="round" />
-      <path d="M27 9L28.5 6L31.5 5L28.5 4L27 1L25.5 4L22.5 5L25.5 6L27 9Z" fill="#EC4899" />
-    </svg>
-  );
+interface ChapterGroup {
+  name: string;
+  videos: PlayableVideo[];
 }
 
-function SocialIllustIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 40 40" fill="none" className={cn("w-11 h-11 shrink-0", className)}>
-      <circle cx="20" cy="20" r="18" fill="#FFFBEB" />
-      <circle cx="20" cy="19" r="9.5" fill="#F59E0B" stroke="#D97706" strokeWidth="1.5" />
-      <path d="M11 19C11 19 14 16 18 18C22 20 25 17 28.5 18.5" stroke="#FDE68A" strokeWidth="1.5" strokeLinecap="round" />
-      <ellipse cx="20" cy="19" rx="9.5" ry="4" stroke="#D97706" strokeWidth="1.2" fill="none" opacity="0.6" />
-      <path d="M20 9.5V28.5" stroke="#D97706" strokeWidth="1.2" opacity="0.6" />
-      <path d="M14 29H26" stroke="#92400E" strokeWidth="2" strokeLinecap="round" />
-      <path d="M20 28.5V31" stroke="#92400E" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
+interface PartGroup {
+  name: string;
+  chapters: ChapterGroup[];
 }
 
-function PoliticalIllustIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 40 40" fill="none" className={cn("w-11 h-11 shrink-0", className)}>
-      <circle cx="20" cy="20" r="18" fill="#EEF2FF" />
-      <path d="M20 8V28" stroke="#4338CA" strokeWidth="2" strokeLinecap="round" />
-      <path d="M11 13H29" stroke="#4338CA" strokeWidth="2" strokeLinecap="round" />
-      <path d="M11 13L8 21H14L11 13Z" fill="#818CF8" />
-      <path d="M29 13L26 21H32L29 13Z" fill="#818CF8" />
-      <path d="M16 29H24" stroke="#312E81" strokeWidth="2" strokeLinecap="round" />
-      <circle cx="20" cy="8" r="2" fill="#F59E0B" />
-    </svg>
-  );
+interface SubjectGroup {
+  name: string;
+  hasParts: boolean;
+  parts: PartGroup[];
+  totalVideos: number;
 }
 
-function HistoryIllustIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 40 40" fill="none" className={cn("w-11 h-11 shrink-0", className)}>
-      <circle cx="20" cy="20" r="18" fill="#FFFBEB" />
-      <rect x="11" y="9" width="18" height="3" rx="1" fill="#D97706" />
-      <rect x="11" y="27" width="18" height="3" rx="1" fill="#D97706" />
-      <path d="M14 12V27M20 12V27M26 12V27" stroke="#F59E0B" strokeWidth="2.2" strokeLinecap="round" />
-      <path d="M9 31H31" stroke="#92400E" strokeWidth="2" strokeLinecap="round" />
-      <path d="M9 7H31" stroke="#92400E" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
+function getHeroHighlightLabel(classTabs: string[]): string {
+  if (classTabs.length === 0) return 'Video Library';
+  const nums = classTabs
+    .map((c) => {
+      const m = c.match(/^class\s*(\d+)$/i);
+      return m ? Number(m[1]) : null;
+    })
+    .filter((n): n is number => n !== null);
+  if (nums.length === classTabs.length) {
+    if (nums.length === 1) return `Class ${nums[0]}`;
+    const min = Math.min(...nums);
+    const max = Math.max(...nums);
+    if (max - min + 1 === nums.length) return `Classes ${min}–${max}`;
+  }
+  return classTabs.length === 1 ? classTabs[0] : 'All Classes';
 }
 
-function EconomicsIllustIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 40 40" fill="none" className={cn("w-11 h-11 shrink-0", className)}>
-      <circle cx="20" cy="20" r="18" fill="#ECFDF5" />
-      <rect x="10" y="22" width="4" height="7" rx="1" fill="#A7F3D0" stroke="#059669" strokeWidth="1" />
-      <rect x="16" y="17" width="4" height="12" rx="1" fill="#34D399" stroke="#059669" strokeWidth="1" />
-      <rect x="22" y="12" width="4" height="17" rx="1" fill="#10B981" stroke="#047857" strokeWidth="1" />
-      <rect x="28" y="8" width="4" height="21" rx="1" fill="#047857" stroke="#065F46" strokeWidth="1" />
-      <path d="M10 20L17 14L23 16L30 7" stroke="#F59E0B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M26 7H30V11" stroke="#F59E0B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function GeneralIllustIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 40 40" fill="none" className={cn("w-11 h-11 shrink-0", className)}>
-      <circle cx="20" cy="20" r="18" fill="#EFF6FF" />
-      <path d="M10 12C10 10.8954 10.8954 10 12 10H20V28H12C10.8954 28 10 27.1046 10 26V12Z" fill="#3B82F6" />
-      <path d="M30 12C30 10.8954 29.1046 10 28 10H20V28H28C29.1046 28 30 27.1046 30 26V12Z" fill="#60A5FA" />
-      <path d="M20 10V28" stroke="#1D4ED8" strokeWidth="1.5" />
-      <rect x="22" y="8" width="3" height="8" fill="#F59E0B" rx="1" />
-      <circle cx="30" cy="10" r="1.5" fill="#F59E0B" />
-    </svg>
-  );
-}
-
-// Helper to order subjects: Math -> Science -> English -> Social Studies
 function getSubjectSortWeight(subjectName: string = ''): number {
   const s = subjectName.toLowerCase().trim();
   if (s.includes('math')) return 1;
@@ -155,771 +132,996 @@ function getSubjectSortWeight(subjectName: string = ''): number {
   return 99;
 }
 
-function getSubjectDetails(subjectName: string = '') {
-  const lower = subjectName.toLowerCase();
-  if (lower.includes('math')) {
-    return {
-      icon: <MathsIllustIcon />,
-      badgeBg: 'bg-blue-50/90 text-blue-700 border border-blue-200/60 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800/40',
-    };
-  }
-  if (lower.includes('sci') || lower.includes('phy') || lower.includes('chem') || lower.includes('bio')) {
-    return {
-      icon: <ScienceIllustIcon />,
-      badgeBg: 'bg-emerald-50/90 text-emerald-700 border border-emerald-200/60 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/40',
-    };
-  }
-  if (lower.includes('eng')) {
-    return {
-      icon: <EnglishIllustIcon />,
-      badgeBg: 'bg-indigo-50/90 text-indigo-700 border border-indigo-200/60 dark:bg-indigo-950/40 dark:text-indigo-300 dark:border-indigo-800/40',
-    };
-  }
-  if (lower.includes('eco')) {
-    return {
-      icon: <EconomicsIllustIcon />,
-      badgeBg: 'bg-emerald-50/90 text-emerald-700 border border-emerald-200/60 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/40',
-    };
-  }
-  if (lower.includes('polit') || lower.includes('civic')) {
-    return {
-      icon: <PoliticalIllustIcon />,
-      badgeBg: 'bg-indigo-50/90 text-indigo-700 border border-indigo-200/60 dark:bg-indigo-950/40 dark:text-indigo-300 dark:border-indigo-800/40',
-    };
-  }
-  if (lower.includes('hist')) {
-    return {
-      icon: <HistoryIllustIcon />,
-      badgeBg: 'bg-amber-50/90 text-amber-800 border border-amber-200/60 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/40',
-    };
-  }
-  if (lower.includes('soc') || lower.includes('sst') || lower.includes('geo')) {
-    return {
-      icon: <SocialIllustIcon />,
-      badgeBg: 'bg-amber-50/90 text-amber-800 border border-amber-200/60 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/40',
-    };
-  }
-  return {
-    icon: <GeneralIllustIcon />,
-    badgeBg: 'bg-slate-100 text-slate-700 border border-slate-200/70 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700/60',
-  };
+function sanitizeThumbUrl(url?: string): string | undefined {
+  if (!url) return undefined;
+  const trimmed = url.trim();
+  if (!trimmed || trimmed.includes('dQw4w9WgXcQ')) return undefined;
+  return trimmed;
 }
 
-interface FreeCoursesClientProps {
-  courses: TFreeCourse[];
+function normalizeText(raw: string): string {
+  return raw.trim().replace(/\s+/g, ' ');
 }
 
-// Extract robust YouTube embed URL supporting mobile playsinline & clean playback
-function getYouTubeEmbedUrl(url: string): string {
+function parsePartAndChapter(
+  rawChapter: string,
+  courseMeta: { batchName?: string; category?: string }
+): { explicitPart: string | null; chapterName: string } {
+  const cleanChapter = normalizeText(rawChapter || 'General Lessons');
+  const partRe = new RegExp('^(Part\\s*\\d+)\\s*[\\x3a|/–—-]?\\s*(.+)$', 'i');
+  const partMatch = cleanChapter.match(partRe);
+  if (partMatch) {
+    const partNum = partMatch[1].replace(/\s+/g, ' ').replace(/^part/i, 'Part');
+    return {
+      explicitPart: partNum,
+      chapterName: normalizeText(partMatch[2]),
+    };
+  }
+  const metaText = `${courseMeta.batchName || ''} ${courseMeta.category || ''}`;
+  const metaPart = metaText.match(/\b(Part\s*\d+)\b/i);
+  if (metaPart) {
+    return {
+      explicitPart: metaPart[1].replace(/\s+/g, ' ').replace(/^part/i, 'Part'),
+      chapterName: cleanChapter,
+    };
+  }
+  return { explicitPart: null, chapterName: cleanChapter };
+}
+
+function extractLeadingNumber(name: string, pattern: RegExp): number | null {
+  const match = normalizeText(name).match(pattern);
+  return match ? Number(match[1]) : null;
+}
+
+function compareChapterNames(a: string, b: string): number {
+  const numA = extractLeadingNumber(a, /^(?:chapter|ch\.?|unit|lesson)?\s*(\d+)/i);
+  const numB = extractLeadingNumber(b, /^(?:chapter|ch\.?|unit|lesson)?\s*(\d+)/i);
+  if (numA !== null && numB !== null && numA !== numB) return numA - numB;
+  return a.localeCompare(b, 'en', { numeric: true, sensitivity: 'base' });
+}
+
+function comparePartNames(a: string, b: string): number {
+  const numA = extractLeadingNumber(a, /^part\s*(\d+)/i);
+  const numB = extractLeadingNumber(b, /^part\s*(\d+)/i);
+  if (numA !== null && numB !== null && numA !== numB) return numA - numB;
+  return a.localeCompare(b, 'en', { numeric: true, sensitivity: 'base' });
+}
+
+function splitChapterLabel(chapterName: string): { prefix: string | null; title: string } {
+  const clean = normalizeText(chapterName);
+  const chapRe = new RegExp('^(Chapter\\s*\\d+)\\s*[\\x3a|–—-]?\\s*(.+)$', 'i');
+  const match = clean.match(chapRe);
+  if (match) {
+    return {
+      prefix: match[1].replace(/^chapter/i, 'Chapter').replace(/\s+/g, ' '),
+      title: normalizeText(match[2]),
+    };
+  }
+  return { prefix: null, title: clean };
+}
+
+function getYouTubeEmbedUrl(url: string, autoplay: boolean): string {
   if (!url) return '';
   const parsed = parseYouTubeUrl(url);
+  const autoFlag = autoplay ? '1' : '0';
 
   if (parsed.playlistId && (!parsed.videoId || parsed.type === 'playlist')) {
-    return `https://www.youtube.com/embed/videoseries?list=${parsed.playlistId}&rel=0&playsinline=1`;
+    return `https://www.youtube.com/embed/videoseries?list=${parsed.playlistId}&autoplay=${autoFlag}&rel=0&playsinline=1&modestbranding=1`;
   }
-
   if (parsed.videoId) {
-    return `https://www.youtube.com/embed/${parsed.videoId}?rel=0&playsinline=1${parsed.playlistId ? `&list=${parsed.playlistId}` : ''}`;
+    return `https://www.youtube.com/embed/${parsed.videoId}?autoplay=${autoFlag}&rel=0&playsinline=1&modestbranding=1${parsed.playlistId ? `&list=${parsed.playlistId}` : ''}`;
   }
-
-  // Direct regex fallback for any 11-character video ID
   const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|shorts\/|watch\?v=|watch\?.+&v=))([\w-]{11})/);
   if (match && match[1]) {
-    return `https://www.youtube.com/embed/${match[1]}?rel=0&playsinline=1`;
+    return `https://www.youtube.com/embed/${match[1]}?autoplay=${autoFlag}&rel=0&playsinline=1&modestbranding=1`;
   }
-
   return url;
 }
 
-interface WatchingCourse {
-  title: string;
-  url: string;
-  isPlaylist: boolean;
-}
+// Maps backend Class Library -> clean searchable Subject -> optional Part -> Chapter -> Topic hierarchy
+function filterLibraryClassSubjects(classDoc: TFreeLibraryClass | null, query: string): SubjectGroup[] {
+  if (!classDoc) return [];
+  const q = query.toLowerCase().trim();
+  const groups: SubjectGroup[] = [];
 
-export function FreeCoursesClient({ courses }: FreeCoursesClientProps) {
-  const searchParams = useSearchParams();
-  const router = useRouter();
+  const mapChapters = (
+    rawChapters: TFreeLibraryClass['subjects'][number]['parts'][number]['chapters'],
+    subjName: string,
+    partLabel: string,
+    parentMatches: boolean
+  ): ChapterGroup[] => {
+    const chapters: ChapterGroup[] = [];
+    rawChapters.forEach((chap) => {
+      if (chap.status === 'hide') return;
+      const chapMatches = parentMatches || chap.name.toLowerCase().includes(q);
+      const videos: PlayableVideo[] = [];
 
-  // Navigation state: drill-down hierarchy with URL & sessionStorage persistence
-  const [selectedClass, setSelectedClass] = useState<string>(() => {
-    if (typeof window !== 'undefined') {
-      const urlClass = new URLSearchParams(window.location.search).get('class');
-      if (urlClass) return urlClass;
-      try {
-        const saved = sessionStorage.getItem('idl_free_courses_class');
-        if (saved) return saved;
-      } catch {}
-    }
-    return searchParams.get('class') || 'Class 9';
-  });
-  const [selectedSubject, setSelectedSubject] = useState<string | null>(() => {
-    if (typeof window !== 'undefined') {
-      const urlSubj = new URLSearchParams(window.location.search).get('subject');
-      if (urlSubj) return urlSubj;
-    }
-    return searchParams.get('subject') || null;
-  });
-  const [selectedChapter, setSelectedChapter] = useState<string | null>(() => {
-    if (typeof window !== 'undefined') {
-      const urlChap = new URLSearchParams(window.location.search).get('chapter');
-      if (urlChap) return urlChap;
-    }
-    return searchParams.get('chapter') || null;
-  });
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const searchInputRef = useRef<HTMLInputElement>(null);
-  const [watchingCourse, setWatchingCourse] = useState<WatchingCourse | null>(null);
+      chap.topics.forEach((tp) => {
+        if (tp.status === 'hide' || !tp.youtubeUrl) return;
+        const topicMatches =
+          chapMatches ||
+          tp.name.toLowerCase().includes(q) ||
+          Boolean(tp.description?.toLowerCase().includes(q));
+        if (!topicMatches) return;
 
-  // Close modal on Escape key
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setWatchingCourse(null); };
-    if (watchingCourse) window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [watchingCourse]);
+        const parsed = parseYouTubeUrl(tp.youtubeUrl);
+        videos.push({
+          id: tp.id,
+          title: tp.name,
+          description: tp.description,
+          youtubeUrl: tp.youtubeUrl,
+          isPlaylist: tp.youtubeType === 'playlist' || parsed.type === 'playlist',
+          thumbnailUrl: sanitizeThumbUrl(tp.thumbnailUrl || parsed.thumbnailUrl),
+          medium: tp.medium,
+          subject: subjName,
+          partName: partLabel,
+          chapterName: chap.name,
+          order: tp.order,
+        });
+      });
 
-  // Restore and sync URL & state on mount, reload and browser back/forward
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
+      if (videos.length > 0 || !q || chapMatches) {
+        chapters.push({ name: chap.name, videos });
+      }
+    });
+    return chapters;
+  };
 
-    const urlParams = new URLSearchParams(window.location.search);
-    const urlClass = urlParams.get('class');
-    const urlSubject = urlParams.get('subject');
-    const urlChapter = urlParams.get('chapter');
+  classDoc.subjects.forEach((subj) => {
+    const subjMatches = !q || subj.name.toLowerCase().includes(q);
+    const hasParts = subj.parts.length > 0;
+    const parts: PartGroup[] = [];
 
-    if (urlClass) {
-      setSelectedClass(urlClass);
-      try { sessionStorage.setItem('idl_free_courses_class', urlClass); } catch {}
-    } else {
-      try {
-        const saved = sessionStorage.getItem('idl_free_courses_class');
-        if (saved && saved !== 'all') {
-          setSelectedClass(saved);
-          urlParams.set('class', saved);
-          window.history.replaceState(null, '', `?${urlParams.toString()}`);
+    if (hasParts) {
+      const directChapters = mapChapters(subj.chapters || [], subj.name, 'General', subjMatches);
+      if (directChapters.length > 0) {
+        parts.push({ name: 'General', chapters: directChapters });
+      }
+
+      subj.parts.forEach((part) => {
+        const partMatches = subjMatches || part.name.toLowerCase().includes(q);
+        const chapters = mapChapters(part.chapters, subj.name, part.name, partMatches);
+        if (chapters.length > 0 || !q) {
+          parts.push({ name: part.name, chapters });
         }
-      } catch {}
+      });
+    } else {
+      const chapters = mapChapters(subj.chapters || [], subj.name, '', subjMatches);
+      if (chapters.length > 0 || !q) {
+        parts.push({ name: '__DIRECT__', chapters });
+      }
     }
 
-    if (urlSubject) setSelectedSubject(urlSubject);
-    if (urlChapter) setSelectedChapter(urlChapter);
+    const totalVideos = parts.reduce(
+      (acc, p) => acc + p.chapters.reduce((ca, ch) => ca + ch.videos.length, 0),
+      0
+    );
 
-    const onPopState = () => {
-      const params = new URLSearchParams(window.location.search);
-      setSelectedClass(params.get('class') || 'all');
-      setSelectedSubject(params.get('subject') || null);
-      setSelectedChapter(params.get('chapter') || null);
-    };
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
-  }, []);
-
-  // Sync with searchParams if updated from external router
-  useEffect(() => {
-    const cls = searchParams.get('class');
-    const subj = searchParams.get('subject') || null;
-    const chap = searchParams.get('chapter') || null;
-    if (cls && cls !== selectedClass) {
-      setSelectedClass(cls);
-      setSelectedSubject(subj);
-      setSelectedChapter(chap);
-      try {
-        sessionStorage.setItem('idl_free_courses_class', cls);
-      } catch {}
-    } else if (subj !== selectedSubject) {
-      setSelectedSubject(subj);
-      setSelectedChapter(chap);
-    }
-  }, [searchParams, selectedClass, selectedSubject]);
-
-  // Navigation handlers that keep the URL query string updated so page reload stays on the same class
-  const handleSelectClass = (cls: string) => {
-    setSelectedClass(cls);
-    setSelectedSubject(null);
-    setSelectedChapter(null);
-
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      if (cls === 'all') {
-        params.delete('class');
-        try { sessionStorage.removeItem('idl_free_courses_class'); } catch {}
-      } else {
-        params.set('class', cls);
-        try { sessionStorage.setItem('idl_free_courses_class', cls); } catch {}
-      }
-      params.delete('subject');
-      params.delete('chapter');
-
-      const newUrl = params.toString() ? `?${params.toString()}` : window.location.pathname;
-      window.history.replaceState(null, '', newUrl);
-    }
-  };
-
-  const handleSelectSubject = (subj: string | null) => {
-    setSelectedSubject(subj);
-    setSelectedChapter(null);
-
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      if (selectedClass && selectedClass !== 'all') {
-        params.set('class', selectedClass);
-      }
-      if (subj) {
-        params.set('subject', subj);
-      } else {
-        params.delete('subject');
-      }
-      params.delete('chapter');
-
-      const newUrl = params.toString() ? `?${params.toString()}` : window.location.pathname;
-      window.history.replaceState(null, '', newUrl);
-    }
-  };
-
-  const handleSelectChapter = (chap: string | null) => {
-    setSelectedChapter(chap);
-
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      if (selectedClass && selectedClass !== 'all') {
-        params.set('class', selectedClass);
-      }
-      if (selectedSubject) {
-        params.set('subject', selectedSubject);
-      }
-      if (chap) {
-        params.set('chapter', chap);
-      } else {
-        params.delete('chapter');
-      }
-
-      const newUrl = params.toString() ? `?${params.toString()}` : window.location.pathname;
-      window.history.replaceState(null, '', newUrl);
-    }
-  };
-
-  // Reset drill-down
-  const handleResetBreadcrumb = () => {
-    handleSelectSubject(null);
-  };
-
-  // Only Class 9, Class 10, Class 11, and Class 12
-  const classList = useMemo(() => {
-    return ['Class 9', 'Class 10', 'Class 11', 'Class 12'];
-  }, []);
-
-  // Filter courses by selected class (restrict to allowed classes)
-  const classFilteredCourses = useMemo(() => {
-    const allowed = ['class 9', 'class 10', 'class 11', 'class 12'];
-    if (selectedClass === 'all') {
-      // Show only courses that belong to allowed classes or have no class
-      return courses.filter((c) => {
-        if (!c.class) return true;
-        return allowed.includes(c.class.toLowerCase().trim());
+    if (
+      !q ||
+      subjMatches ||
+      parts.some((p) => p.chapters.length > 0)
+    ) {
+      groups.push({
+        name: subj.name,
+        hasParts,
+        parts,
+        totalVideos,
       });
     }
-    // Specific class selected
-    return courses.filter(
-      (c) => c.class?.toLowerCase().trim() === selectedClass.toLowerCase().trim()
+  });
+
+  return groups;
+}
+
+// Inline 16:9 Video Player Panel (renders active YouTube iframe without popup/modal)
+function InlineVideoPlayer({
+  video,
+  isMountedViewport,
+  shouldAutoplay,
+  onStartPlay,
+}: {
+  video: PlayableVideo;
+  isMountedViewport: boolean;
+  shouldAutoplay: boolean;
+  onStartPlay: () => void;
+}) {
+  const embedSrc = getYouTubeEmbedUrl(video.youtubeUrl, shouldAutoplay);
+
+  if (!isMountedViewport) {
+    return (
+      <button
+        type="button"
+        onClick={onStartPlay}
+        className="relative w-full aspect-video rounded-xl overflow-hidden bg-slate-900 border border-slate-200/70 dark:border-slate-800 block cursor-pointer group"
+        aria-label={`Play ${video.title}`}
+      >
+        {video.thumbnailUrl && (
+          <img
+            src={video.thumbnailUrl}
+            alt={video.title}
+            className="w-full h-full object-cover"
+          />
+        )}
+        <div className="absolute inset-0 bg-black/25 flex items-center justify-center">
+          <span className="w-12 h-12 rounded-full bg-white/95 flex items-center justify-center shadow-md">
+            <Play className="w-5 h-5 fill-[#0B1F4B] text-[#0B1F4B] ml-0.5" />
+          </span>
+        </div>
+      </button>
     );
-  }, [courses, selectedClass]);
-
-  // Filter courses by search query
-  const searchFilteredCourses = useMemo(() => {
-    if (!searchQuery.trim()) return classFilteredCourses;
-    const q = searchQuery.toLowerCase().trim();
-    return classFilteredCourses.filter(
-      (c) =>
-        c.title.toLowerCase().includes(q) ||
-        c.subject?.toLowerCase().includes(q) ||
-        c.chapter?.toLowerCase().includes(q) ||
-        c.shortDescription?.toLowerCase().includes(q)
-    );
-  }, [classFilteredCourses, searchQuery]);
-
-  // Group by Subjects for current class view
-  const subjectsMap = useMemo(() => {
-    const map = new Map<string, { courses: TFreeCourse[]; videoCount: number }>();
-    classFilteredCourses.forEach((c) => {
-      const subj = c.subject || 'General Studies';
-      if (!map.has(subj)) {
-        map.set(subj, { courses: [], videoCount: 0 });
-      }
-      const entry = map.get(subj)!;
-      entry.courses.push(c);
-      entry.videoCount += c.youtubeType === 'playlist' ? 5 : 1;
-    });
-    return map;
-  }, [classFilteredCourses]);
-
-  // Order subjects: 1. Mathematics, 2. Science, 3. English, 4. Social Studies
-  const sortedSubjectEntries = useMemo(() => {
-    return Array.from(subjectsMap.entries()).sort(([subjA], [subjB]) => {
-      const orderA = getSubjectSortWeight(subjA);
-      const orderB = getSubjectSortWeight(subjB);
-      if (orderA !== orderB) return orderA - orderB;
-      return subjA.localeCompare(subjB);
-    });
-  }, [subjectsMap]);
-
-  // Group by Chapters for current subject view
-  const chaptersMap = useMemo(() => {
-    if (!selectedSubject) return new Map();
-    const map = new Map<string, TFreeCourse[]>();
-    const subjCourses = classFilteredCourses.filter(
-      (c) => (c.subject || 'General Studies').toLowerCase() === selectedSubject.toLowerCase()
-    );
-    subjCourses.forEach((c) => {
-      const chap = c.chapter || c.title || 'General Lessons';
-      if (!map.has(chap)) {
-        map.set(chap, []);
-      }
-      map.get(chap)!.push(c);
-    });
-    return map;
-  }, [classFilteredCourses, selectedSubject]);
-
-  // Videos list for selected chapter view
-  const chapterVideos = useMemo(() => {
-    if (!selectedChapter || !selectedSubject) return [];
-    return classFilteredCourses.filter(
-      (c) =>
-        (c.subject || 'General Studies').toLowerCase() === selectedSubject.toLowerCase() &&
-        (c.chapter || c.title || 'General Lessons').toLowerCase() === selectedChapter.toLowerCase()
-    );
-  }, [classFilteredCourses, selectedSubject, selectedChapter]);
-
+  }
 
   return (
-    <div data-page="free-courses" className="min-h-screen bg-[#F5F7FA] dark:bg-background pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:pb-24">
+    <div
+      data-inline-player="true"
+      className="relative w-full aspect-video rounded-xl overflow-hidden bg-[#070B14] border border-slate-900/10 dark:border-slate-800 shadow-[0_6px_18px_-6px_rgba(11,31,75,0.18)]"
+    >
+      <iframe
+        key={`${video.id}-${shouldAutoplay ? 'play' : 'idle'}`}
+        className="w-full h-full border-0 block"
+        src={embedSrc}
+        title={video.title}
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allowFullScreen
+      />
+    </div>
+  );
+}
 
-      {/* ── YouTube Video Modal (Exact Sample Reference: White Top Bar, Left Close Button, Mobile & Desktop Responsive) ── */}
-      {watchingCourse && (
-        <>
-          {/* Backdrop Overlay — covers full screen, no click-to-close as per user requirement */}
+interface FreeCoursesClientProps {
+  library: TFreeLibraryClass[];
+}
+
+export function FreeCoursesClient({ library }: FreeCoursesClientProps) {
+  const searchParams = useSearchParams();
+
+  // Only show classes actually created by Admin
+  const classTabs = useMemo(
+    () => library.map((cls) => cls.name.trim()).filter(Boolean),
+    [library]
+  );
+
+  // Deterministic initial state matching SSR (zero hydration mismatch)
+  const initialClass = searchParams.get('class') || '';
+  const [selectedClass, setSelectedClass] = useState<string>(() => {
+    const matched = classTabs.find(
+      (c) => c.toLowerCase() === initialClass.toLowerCase().trim()
+    );
+    return matched || classTabs[0] || '';
+  });
+  const [selectedSubject, setSelectedSubject] = useState<string>(searchParams.get('subject') || '');
+  const [selectedPart, setSelectedPart] = useState<string>('');
+  const [selectedChapter, setSelectedChapter] = useState<string>('');
+  const [selectedVideoId, setSelectedVideoId] = useState<string>('');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [shouldAutoplay, setShouldAutoplay] = useState<boolean>(false);
+  const [openDropdown, setOpenDropdown] = useState<'subject' | 'part' | null>(null);
+  const [dropdownLeft, setDropdownLeft] = useState<number>(0);
+  const filterBarRef = useRef<HTMLDivElement>(null);
+  const closeDropdownTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const cancelCloseDropdown = () => {
+    if (closeDropdownTimerRef.current) {
+      clearTimeout(closeDropdownTimerRef.current);
+      closeDropdownTimerRef.current = null;
+    }
+  };
+
+  const closeDropdown = () => {
+    cancelCloseDropdown();
+    setOpenDropdown(null);
+  };
+
+  const scheduleCloseDropdown = () => {
+    cancelCloseDropdown();
+    closeDropdownTimerRef.current = setTimeout(() => {
+      closeDropdownTimerRef.current = null;
+      setOpenDropdown(null);
+    }, 120);
+  };
+
+  const toggleFilterDropdown = (type: 'subject' | 'part', triggerEl: HTMLButtonElement) => {
+    cancelCloseDropdown();
+    if (openDropdown === type) {
+      setOpenDropdown(null);
+      return;
+    }
+    if (filterBarRef.current) {
+      const containerRect = filterBarRef.current.getBoundingClientRect();
+      const triggerRect = triggerEl.getBoundingClientRect();
+      const menuMinWidth = type === 'subject' ? 190 : 210;
+      const rawLeft = triggerRect.left - containerRect.left;
+      const maxLeft = Math.max(0, containerRect.width - menuMinWidth);
+      setDropdownLeft(Math.max(0, Math.min(rawLeft, maxLeft)));
+    }
+    setOpenDropdown(type);
+  };
+
+  useEffect(() => {
+    if (!openDropdown) {
+      cancelCloseDropdown();
+      return;
+    }
+    const handlePointerDown = (e: MouseEvent) => {
+      if (filterBarRef.current && !filterBarRef.current.contains(e.target as Node)) {
+        closeDropdown();
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeDropdown();
+    };
+    const handleWindowBlur = () => closeDropdown();
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('blur', handleWindowBlur);
+    return () => {
+      cancelCloseDropdown();
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('blur', handleWindowBlur);
+    };
+  }, [openDropdown]);
+
+  const activeClassTab = useMemo(
+    () =>
+      classTabs.find((c) => c.toLowerCase() === selectedClass.toLowerCase().trim()) ||
+      classTabs[0] ||
+      '',
+    [classTabs, selectedClass]
+  );
+
+  // Sync external URL query param navigation (e.g., from Header dropdown)
+  useEffect(() => {
+    const cls = searchParams.get('class');
+    const subj = searchParams.get('subject') || '';
+    if (cls) {
+      const matched = classTabs.find((c) => c.toLowerCase() === cls.toLowerCase().trim());
+      if (matched && matched !== activeClassTab) {
+        setSelectedClass(matched);
+        setSelectedSubject(subj);
+        setSelectedPart('');
+        setSelectedChapter('');
+        setSelectedVideoId('');
+        setShouldAutoplay(false);
+        return;
+      }
+    }
+    if (subj && subj !== selectedSubject) {
+      setSelectedSubject(subj);
+    }
+  }, [searchParams, classTabs, activeClassTab, selectedSubject]);
+
+  // Active Class doc from Public library
+  const activeClassDoc = useMemo(
+    () =>
+      library.find(
+        (c) => c.name.toLowerCase().trim() === activeClassTab.toLowerCase().trim()
+      ) || null,
+    [library, activeClassTab]
+  );
+
+  // Hierarchy: Subject -> optional Part -> Chapter -> Video
+  const subjectGroups = useMemo(
+    () => filterLibraryClassSubjects(activeClassDoc, searchQuery),
+    [activeClassDoc, searchQuery]
+  );
+
+  // Resolve valid active selections automatically
+  const activeSubjectGroup = useMemo(() => {
+    if (subjectGroups.length === 0) return null;
+    return (
+      subjectGroups.find((s) => s.name.toLowerCase() === selectedSubject.toLowerCase()) ||
+      subjectGroups[0]
+    );
+  }, [subjectGroups, selectedSubject]);
+
+  const activePartGroup = useMemo(() => {
+    if (!activeSubjectGroup || activeSubjectGroup.parts.length === 0) return null;
+    return (
+      activeSubjectGroup.parts.find((p) => p.name === selectedPart) ||
+      activeSubjectGroup.parts[0]
+    );
+  }, [activeSubjectGroup, selectedPart]);
+
+  const activeChapterGroup = useMemo(() => {
+    if (!activePartGroup || activePartGroup.chapters.length === 0) return null;
+    return (
+      activePartGroup.chapters.find((ch) => ch.name === selectedChapter) ||
+      activePartGroup.chapters[0]
+    );
+  }, [activePartGroup, selectedChapter]);
+
+  const activeVideo = useMemo(() => {
+    if (!activeChapterGroup || activeChapterGroup.videos.length === 0) return null;
+    return (
+      activeChapterGroup.videos.find((v) => v.id === selectedVideoId) ||
+      activeChapterGroup.videos[0]
+    );
+  }, [activeChapterGroup, selectedVideoId]);
+
+  const syncUrl = (cls: string, subj?: string) => {
+    if (typeof window === 'undefined' || !cls) return;
+    const params = new URLSearchParams();
+    params.set('class', cls);
+    if (subj) params.set('subject', subj);
+    window.history.replaceState(null, '', `?${params.toString()}`);
+  };
+
+  const handleSelectClass = (cls: string) => {
+    setSelectedClass(cls);
+    setSelectedSubject('');
+    setSelectedPart('');
+    setSelectedChapter('');
+    setSelectedVideoId('');
+    setShouldAutoplay(false);
+    setOpenDropdown(null);
+    syncUrl(cls);
+  };
+
+  const handleSelectSubject = (subjName: string) => {
+    setSelectedSubject(subjName);
+    setSelectedPart('');
+    setSelectedChapter('');
+    setSelectedVideoId('');
+    setShouldAutoplay(false);
+    setOpenDropdown(null);
+    syncUrl(activeClassTab, subjName);
+  };
+
+  const handleSelectPart = (partName: string) => {
+    setSelectedPart(partName);
+    setSelectedChapter('');
+    setSelectedVideoId('');
+    setShouldAutoplay(false);
+    setOpenDropdown(null);
+  };
+
+  const handleSelectChapter = (chapterName: string) => {
+    setSelectedChapter(chapterName);
+    setSelectedVideoId('');
+    setShouldAutoplay(false);
+  };
+
+  const handleSelectVideo = (video: PlayableVideo) => {
+    setSelectedChapter(video.chapterName);
+    setSelectedVideoId(video.id);
+    setShouldAutoplay(true);
+  };
+
+  const heroHighlight = useMemo(() => getHeroHighlightLabel(classTabs), [classTabs]);
+
+  return (
+    <div
+      data-page="free-courses"
+      className="bg-[#F6F8FC] dark:bg-slate-950 text-[#0B1F4B] dark:text-slate-100 pb-8 sm:pb-10"
+    >
+      <div className="max-w-[1160px] mx-auto px-3 sm:px-6 pt-2.5 sm:pt-3.5 space-y-3 sm:space-y-3.5">
+        {/* ── 1. EXCLUSIVE STUDIO LIGHT-BLUE HERO BANNER ── */}
+        <section
+          data-hero-banner="true"
+          className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#F4F8FF] via-[#EDF4FF] to-[#DFECFF] dark:from-slate-900 dark:via-slate-900 dark:to-slate-800 border border-[#D4E4FA] dark:border-slate-800 shadow-[0_10px_28px_-14px_rgba(21,94,239,0.20),inset_0_1px_0_0_rgba(255,255,255,0.92)] px-3.5 py-3 sm:px-6 sm:py-4"
+        >
+          {/* Ambient radial glow & architectural dot pattern */}
           <div
-            className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-sm"
             aria-hidden="true"
+            className="absolute inset-0 bg-[radial-gradient(circle,_rgba(21,94,239,0.10)_1px,_transparent_1px)] [background-size:18px_18px] opacity-35 pointer-events-none"
+          />
+          <div
+            aria-hidden="true"
+            className="hidden sm:block absolute -right-10 -top-12 w-[380px] h-[230px] rounded-full bg-[radial-gradient(circle,_rgba(255,255,255,0.75)_0%,_rgba(255,255,255,0)_70%)] dark:bg-blue-500/5 pointer-events-none"
           />
 
-          {/* Centering Wrapper — pointer-events-none so touches/taps are not intercepted by the viewport flex layer */}
+          <div className="relative z-10 flex items-center justify-between gap-2.5 sm:gap-4">
+            <div data-hero-text="true" className="min-w-0 flex-1 max-w-xl">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full backdrop-blur-md bg-white/90 dark:bg-slate-800 border border-blue-200/80 dark:border-slate-700 shadow-[0_2px_8px_-2px_rgba(21,94,239,0.12)]">
+                <span className="w-4 h-4 rounded-full bg-gradient-to-br from-[#155EEF] to-[#3B82F6] flex items-center justify-center shrink-0 shadow-[0_1px_4px_rgba(21,94,239,0.4)]">
+                  <Play className="w-2.5 h-2.5 fill-white text-white ml-[1px]" />
+                </span>
+                <span className="text-[9.5px] sm:text-[10.5px] font-extrabold tracking-wider text-[#0B1F4B] dark:text-slate-100 uppercase">
+                  IDL FREE COURSES
+                </span>
+              </div>
+
+              <h1 className="text-[19px] sm:text-[28px] lg:text-[31px] font-extrabold tracking-[-0.02em] leading-[1.15] text-[#0B1F4B] dark:text-white mt-1.5 sm:mt-2">
+                Free Learning <span className="hidden sm:inline">{classTabs.length > 0 ? 'for ' : ''}</span>
+                <br className="sm:hidden" />
+                <span className="text-[#155EEF] dark:text-blue-400">{heroHighlight}</span>
+              </h1>
+
+              <p className="text-[11px] sm:text-[13px] text-slate-600 dark:text-slate-300 font-medium mt-1">
+                Chapter-wise video lessons · All Subjects
+                <span className="hidden sm:inline"> · Completely Free</span>
+              </p>
+            </div>
+
+            <div data-hero-illustration="true" className="flex items-center justify-end shrink-0">
+              <HeroIllustration />
+            </div>
+          </div>
+        </section>
+
+        {/* ── EMPTY LIBRARY (ZERO ADMIN CLASSES) ── */}
+        {classTabs.length === 0 ? (
           <div
-            className="fixed inset-0 z-[121] flex items-center justify-center p-3 sm:p-5 md:p-6 pointer-events-none overscroll-contain"
-            role="dialog"
-            aria-modal="true"
-            aria-label={watchingCourse.title}
+            data-empty-library="true"
+            className="bg-white dark:bg-slate-900 border border-[#E5EAF2] dark:border-slate-800 rounded-xl py-12 px-6 text-center max-w-md mx-auto"
           >
-            {/* Modal Card — pointer-events-auto enables all clicks/touches cleanly on the card & iframe */}
-            <div
-              className="pointer-events-auto relative w-[min(calc(100vw-1.5rem),calc((86dvh)*16/9),880px)] bg-white dark:bg-slate-900 rounded-lg sm:rounded-xl overflow-hidden shadow-2xl flex flex-col my-auto border-0"
-            >
-              {/* Top White Bar with Left Circular Close Button (X) matching sample */}
-              <div className="w-full bg-white dark:bg-slate-900 px-3 py-2 sm:py-2.5 flex items-center justify-start border-b border-slate-100 dark:border-slate-800 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setWatchingCourse(null)}
-                  className="w-6 h-6 sm:w-6.5 sm:h-6.5 rounded-full bg-slate-200/90 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-colors cursor-pointer shadow-xs active:scale-95"
-                  aria-label="Close video"
-                >
-                  <X className="w-3.5 h-3.5 stroke-[2.5]" />
-                </button>
-              </div>
-
-              {/* Video Player Container — 16:9, playsinline */}
-              <div className="relative aspect-video w-full bg-black overflow-hidden pointer-events-auto">
-                <iframe
-                  key={watchingCourse.url}
-                  className="w-full h-full border-0 block pointer-events-auto"
-                  src={getYouTubeEmbedUrl(watchingCourse.url)}
-                  title={watchingCourse.title}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen
-                />
-              </div>
+            <div className="w-10 h-10 rounded-lg bg-blue-50 text-[#155EEF] flex items-center justify-center mx-auto mb-3">
+              <BookOpen className="w-5 h-5" />
             </div>
+            <h2 className="text-[15px] font-bold text-[#0B1F4B] dark:text-white">
+              No free courses published yet
+            </h2>
+            <p className="text-[12px] text-slate-500 mt-1">
+              Classes, subjects, and video lessons added by Admin will appear here automatically.
+            </p>
           </div>
-        </>
-      )}
-
-
-      {/* ── HERO — Refined, Premium, Sophisticated Pitch-Black Aesthetic ── */}
-      <section className="relative overflow-hidden pt-8 pb-9 sm:py-12 lg:py-16 text-white bg-black select-none">
-        {/* 1. Subtle Dark Dot Grid Texture */}
-        <div 
-          aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(#ffffff0a_1px,transparent_1px)] [background-size:24px_24px] pointer-events-none" 
-        />
-
-        {/* 2. Top Edge Subtle Refined Micro-Rim Line */}
-        <div 
-          aria-hidden="true"
-          className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-amber-400/25 via-white/15 to-transparent pointer-events-none" 
-        />
-
-        {/* 3. Ultra-subtle Warm Amber Ambient Depth (No harsh yellow blob) */}
-        <div 
-          aria-hidden="true"
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] sm:w-[720px] h-[220px] sm:h-[280px] rounded-full blur-[100px] opacity-25 pointer-events-none"
-          style={{
-            background: 'radial-gradient(ellipse at center, rgba(245, 158, 11, 0.15) 0%, rgba(217, 119, 6, 0.04) 50%, transparent 75%)'
-          }}
-        />
-
-        {/* 4. Bottom Horizon Subtle Divider Line */}
-        <div 
-          aria-hidden="true"
-          className="absolute bottom-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent pointer-events-none" 
-        />
-
-        <div className="container mx-auto px-5 md:px-6 relative z-10 max-w-4xl text-center">
-
-          {/* Eyebrow — refined subtle gold badge */}
-          <div className="flex items-center justify-center mb-3 sm:mb-4">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/[0.04] border border-amber-400/20 cursor-default select-none">
-              <Sparkles className="w-3 h-3 text-amber-400/90" />
-              <span className="text-[10px] sm:text-[10.5px] font-semibold uppercase tracking-[0.22em] text-amber-200/90">
-                IDL Education
-              </span>
-            </div>
-          </div>
-
-          {/* Headline — Elegant, Balanced Typography without harsh glow */}
-          <h1 className="font-extrabold leading-[1.12] tracking-[-0.025em]
-            text-[28px] sm:text-[40px] md:text-[48px] lg:text-[54px]
-            max-w-[340px] sm:max-w-none mx-auto">
-            <span className="text-white">
-              Explore{" "}
-            </span>
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FDE68A] via-[#F59E0B] to-[#D97706]">
-              Free Learning
-            </span>
-          </h1>
-
-          {/* Description — Connected, naturally readable lines with harmonious weighting */}
-          <p className="mt-3 sm:mt-4
-            text-[13.5px] sm:text-[15px]
-            font-normal leading-[1.65] sm:leading-[1.7]
-            max-w-[340px] sm:max-w-[660px] mx-auto">
-            <span className="text-zinc-300/90 block">
-              Access free video lectures for Classes 9–12, organised subject-wise and chapter-wise.
-            </span>
-            <span className="text-[#E5B869] block mt-1 sm:mt-1.5">
-              Explore IDL Education&apos;s YouTube lessons in one place and learn at your own pace.
-            </span>
-          </p>
-
-          {/* Stats strip — Consistent, subtle dark information badges */}
-          <div className="mt-5 sm:mt-6 pt-4 border-t border-white/[0.08]
-            flex flex-wrap items-center justify-center
-            gap-x-2.5 gap-y-2 sm:gap-x-3.5
-            text-[11.5px] sm:text-[12.5px] font-medium text-zinc-300">
-            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.03] border border-white/[0.08]">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" />
-              <span>Free Forever</span>
-            </div>
-            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.03] border border-white/[0.08]">
-              <span className="w-1.5 h-1.5 rounded-full bg-zinc-300 shrink-0" />
-              <span>Class 9–12</span>
-            </div>
-            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.03] border border-white/[0.08]">
-              <span className="w-1.5 h-1.5 rounded-full bg-red-500/90 shrink-0" />
-              <span>Powered by YouTube</span>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      {/* ── Transition band + breathing space: pitch black → page background ── */}
-      <div className="h-1 bg-gradient-to-b from-black to-[#F5F7FA] dark:to-background" />
-
-      {/* ── Main Library Area ── */}
-      <div className="container mx-auto max-w-6xl px-4 sm:px-6 pb-20 sm:pb-24">
-
-        {/* Desktop Search + Filter bar */}
-        {!selectedSubject && (
-          <div className="py-3 sm:py-4 border-b border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-3 sm:gap-4">
-
-            {/* Filter tabs — refined navy-blue active indicator and balanced muted grey */}
-            <div className="overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden flex-1 min-w-0 -mx-4 sm:mx-0 px-4 sm:px-0">
-              <div className="flex items-center justify-start sm:justify-center gap-5 sm:gap-8 md:gap-10 whitespace-nowrap -mb-[1px]">
-                {(classList).map((cls) => {
-                  const isActive = selectedClass === cls;
-                  return (
-                    <button
-                      key={cls}
-                      onClick={() => handleSelectClass(cls)}
-                      className={cn(
-                        "text-[13.5px] sm:text-[14.5px] tracking-tight transition-all duration-200 pb-2.5 border-b-[2.5px] outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 focus:ring-0 cursor-pointer shrink-0",
-                        isActive
-                          ? "text-[#0B1F4B] dark:text-blue-400 font-bold border-[#0B1F4B] dark:border-blue-400"
-                          : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white font-medium border-transparent hover:border-slate-300/70"
-                      )}
-                    >
-                      {cls}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Blog-style expandable search — right side, mobile + desktop */}
-            <div className="relative flex items-center justify-end shrink-0 h-9">
-              <div
-                className={cn(
-                  "flex items-center h-9 transition-all duration-300 ease-in-out rounded-full overflow-hidden",
-                  isSearchOpen || searchQuery
-                    ? "w-52 sm:w-60 px-2.5 bg-slate-100 dark:bg-slate-800/80"
-                    : "w-9 justify-center hover:bg-slate-100 dark:hover:bg-slate-800"
-                )}
-              >
-                <button
-                  type="button"
-                  onClick={() => { setIsSearchOpen(true); setTimeout(() => searchInputRef.current?.focus(), 50); }}
-                  className="text-slate-600 dark:text-slate-300 hover:text-primary transition-colors shrink-0 p-1 cursor-pointer border-none outline-none shadow-none focus:outline-none focus:ring-0"
-                  aria-label="Search courses"
-                >
-                  <Search className="h-4 w-4" />
-                </button>
-                {(isSearchOpen || searchQuery) && (
-                  <input
-                    ref={searchInputRef}
-                    type="text"
-                    placeholder="Search lessons, subjects..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    onBlur={() => { if (!searchQuery) setIsSearchOpen(false); }}
-                    className="flex-1 border-0 shadow-none outline-none focus:outline-none text-xs text-slate-700 dark:text-slate-300 placeholder:text-muted-foreground/70 bg-transparent h-full px-2"
-                    aria-label="Search free courses"
-                  />
-                )}
-                {searchQuery && (
-                  <button
-                    onClick={() => { setSearchQuery(''); setIsSearchOpen(false); }}
-                    className="text-muted-foreground hover:text-foreground shrink-0 p-1 cursor-pointer border-none outline-none"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Breadcrumbs — refined typography & hierarchy */}
-        {(selectedClass !== 'all' || selectedSubject || selectedChapter) && (
-          <div className="flex items-center flex-wrap gap-1.5 py-3 sm:py-3.5 text-[12px] sm:text-[12.5px] font-medium text-slate-500 dark:text-slate-400">
-            <button onClick={() => handleSelectClass('all')} className="hover:text-[#0B1F4B] dark:hover:text-blue-400 transition-colors">
-              Free Courses
-            </button>
-            {selectedClass !== 'all' && (
-              <>
-                <ChevronRight className="w-3.5 h-3.5 text-slate-400/80 shrink-0" />
-                <button onClick={handleResetBreadcrumb} className={cn("hover:text-[#0B1F4B] dark:hover:text-blue-400 transition-colors", !selectedSubject && "text-[#0B1F4B] dark:text-slate-100 font-semibold")}>
-                  {selectedClass}
-                </button>
-              </>
-            )}
-            {selectedSubject && (
-              <>
-                <ChevronRight className="w-3.5 h-3.5 text-slate-400/80 shrink-0" />
-                <button onClick={() => handleSelectChapter(null)} className={cn("hover:text-[#0B1F4B] dark:hover:text-blue-400 transition-colors", !selectedChapter && "text-[#0B1F4B] dark:text-slate-100 font-semibold")}>
-                  {selectedSubject}
-                </button>
-              </>
-            )}
-            {selectedChapter && (
-              <>
-                <ChevronRight className="w-3.5 h-3.5 text-slate-400/80 shrink-0" />
-                <span className="text-[#0B1F4B] dark:text-blue-400 font-semibold">{selectedChapter}</span>
-              </>
-            )}
-          </div>
-        )}
-
-        {/* ── VIEW LEVEL 3: Videos inside a Chapter ── */}
-        {selectedChapter && selectedSubject ? (
-          <div className="py-4 sm:py-5">
-            <div className="grid grid-cols-1 gap-3">
-              {chapterVideos.map((video) => (
-                <div key={video.id} className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:shadow-sm transition-shadow group">
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 min-w-0">
-                    <button
-                      type="button"
-                      onClick={() => setWatchingCourse({ title: video.title, url: video.youtubeUrl || '', isPlaylist: false })}
-                      className="relative w-full sm:w-40 aspect-video rounded-lg overflow-hidden bg-slate-100 dark:bg-slate-800 shrink-0 block group/thumb cursor-pointer"
-                      aria-label={`Watch ${video.title}`}
-                    >
-                      {video.thumbnailUrl || video.coverImageUrl ? (
-                        <Image src={video.thumbnailUrl || video.coverImageUrl || ''} alt={video.title} fill unoptimized className="object-cover group-hover/thumb:scale-105 transition-transform duration-300" />
-                      ) : null}
-                      <div className="absolute inset-0 bg-black/20 group-hover/thumb:bg-black/10 transition-colors flex items-center justify-center">
-                        <div className="w-8 h-8 rounded-full bg-white/90 flex items-center justify-center shadow-sm">
-                          <Play className="w-3.5 h-3.5 fill-[#0B1F4B] text-[#0B1F4B]" />
-                        </div>
-                      </div>
-                    </button>
-                    <div className="space-y-1 min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[9px] font-medium leading-none"><CheckCircle2 className="w-2.5 h-2.5 text-emerald-600" />FREE</span>
-                        {video.category && <span className="text-[10px] font-medium text-primary">{video.category}</span>}
-                      </div>
-                      <h3 className="font-semibold text-sm text-slate-900 dark:text-white leading-snug line-clamp-2 group-hover:text-primary transition-colors">{video.title}</h3>
-                      <p className="text-[11px] text-muted-foreground line-clamp-1">{video.shortDescription || video.description || ''}</p>
-                    </div>
-                  </div>
-                  <div className="shrink-0 flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                    <span className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">
-                      Medium:
-                    </span>
-                    <span className="font-semibold text-slate-700 dark:text-slate-300">
-                      {video.medium || 'Hinglish'}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-        ) : selectedSubject ? (
-          /* ── VIEW LEVEL 2: Chapters inside a Subject ── */
-          <div className="py-4 sm:py-5">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {Array.from(chaptersMap.entries()).map(([chapterName, chapterItems]) => (
-                <div key={chapterName} onClick={() => handleSelectChapter(chapterName)}
-                  className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl p-4 flex items-center justify-between gap-3 cursor-pointer hover:border-primary/40 hover:shadow-sm transition-all group">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0 group-hover:bg-primary group-hover:text-white transition-colors text-slate-500">
-                      <BookText className="w-4 h-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <h3 className="font-semibold text-sm text-slate-900 dark:text-white truncate group-hover:text-primary transition-colors">{chapterName}</h3>
-                      <p className="text-[11px] text-muted-foreground">{chapterItems.length} Free Video{chapterItems.length > 1 ? 's' : ''}</p>
-                    </div>
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0" />
-                </div>
-              ))}
-            </div>
-          </div>
-
         ) : (
-          /* ── VIEW LEVEL 1: Primary Course Library ── */
-          <div className="pt-1 pb-5 sm:pb-6 space-y-6 sm:space-y-8">
-
-            {/* Subject-wise Video Courses — Styled identically to School CBSE Syllabus Section */}
-            {selectedClass !== 'all' && subjectsMap.size > 0 && (
-              <section className="mb-8 sm:mb-10">
-                {/* Header with refined typography and subtle accent pill */}
-                <div className="mb-4 sm:mb-5 flex items-center gap-2.5 text-left">
-                  <span className="w-1 h-4 sm:h-4.5 rounded-full bg-[#0B1F4B] dark:bg-blue-400 shrink-0" aria-hidden="true" />
-                  <h2 className="text-[15.5px] sm:text-[17px] font-bold text-[#0B1F4B] dark:text-slate-100 tracking-tight">
-                    {selectedClass} — Explore by Subject
-                  </h2>
-                </div>
-
-                {/* 2-Column Grid (Ordered: Mathematics -> Science -> English -> Social Studies) */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4.5">
-                  {sortedSubjectEntries.map(([subjName, data]) => {
-                    const details = getSubjectDetails(subjName);
-                    const chaptersCount = new Set(data.courses.map((c) => c.chapter || c.title || 'General Lessons')).size;
-                    return (
-                      <div
-                        key={subjName}
-                        onClick={() => handleSelectSubject(subjName)}
-                        className="group relative overflow-hidden bg-gradient-to-b from-white to-[#F9FAFC] dark:from-slate-900 dark:to-slate-900/90 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 md:p-4.5 hover:border-[#0B1F4B]/30 dark:hover:border-blue-400/30 shadow-[0_1px_3px_rgba(15,23,42,0.03),0_4px_12px_rgba(15,23,42,0.02)] hover:shadow-[0_6px_20px_-4px_rgba(11,31,75,0.08)] hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-between gap-3 sm:gap-4 cursor-pointer min-h-[82px] sm:min-h-[88px]"
-                      >
-                        {/* 1. Left: Icon Box */}
-                        <div className="shrink-0 w-11 h-11 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center transition-transform duration-200 group-hover:scale-105 relative z-10">
-                          {details.icon}
-                        </div>
-
-                        {/* 2. Center: Flexible Content Area */}
-                        <div className="min-w-0 flex-1 relative z-10">
-                          <div className="flex items-center gap-2 mb-1">
-                            <h3 className="text-[14.5px] sm:text-[16px] font-bold text-[#0B1F4B] dark:text-white tracking-tight leading-tight truncate group-hover:text-[#1D4ED8] transition-colors">
-                              {subjName}
-                            </h3>
-                            <span className={cn("text-[10px] sm:text-[10.5px] font-semibold px-2 py-0.5 rounded-full shrink-0 tracking-wide", details.badgeBg)}>
-                              {data.courses.length} Video{data.courses.length > 1 ? 's' : ''}
-                            </span>
-                          </div>
-                          <p className="text-[11px] sm:text-[12px] font-normal text-slate-500 dark:text-slate-400 truncate">
-                            Academic Session 2026–27 · {chaptersCount} Chapter{chaptersCount > 1 ? 's' : ''}
-                          </p>
-                        </div>
-
-                        {/* 3. Right: Fixed Action Area (Never Wraps) */}
-                        <div className="shrink-0 flex items-center justify-end relative z-10 pl-1">
-                          <span className="inline-flex items-center gap-1 sm:gap-1.5 text-[13px] sm:text-[13.5px] font-semibold text-[#1D4ED8] dark:text-blue-400 group-hover:text-[#0B1F4B] dark:group-hover:text-blue-300 transition-colors whitespace-nowrap">
-                            <span className="whitespace-nowrap">View Now</span>
-                            <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 transition-transform duration-200 group-hover:translate-x-1" />
-                          </span>
-                        </div>
-
-                      </div>
-                    );
-                  })}
-                </div>
-              </section>
-            )}
-
-            {/* Course grid section */}
-            <div className="space-y-3">
-              {/* Section header */}
-              <div>
-                <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
-                  {selectedClass === 'all' ? 'Free Courses' : `${selectedClass} — Free Courses`}
-                </h2>
-                <p className="text-[11px] text-muted-foreground mt-0.5">
-                  Showing {searchFilteredCourses.length} free learning resource{searchFilteredCourses.length !== 1 ? 's' : ''}
-                </p>
-              </div>
-
-              {searchFilteredCourses.length === 0 ? (
-                /* Empty state */
-                <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl py-12 px-6 text-center max-w-sm mx-auto">
-                  <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center mx-auto mb-3">
-                    <GraduationCap className="w-6 h-6" />
+          <>
+            {/* ── 2. RESPONSIVE CONTROLS (Desktop: Class+Search top, Filter below | Mobile: Class -> Filter -> Search) ── */}
+            <div
+              data-controls-wrapper="true"
+              className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_285px] lg:grid-cols-[minmax(0,1fr)_305px] gap-y-2 md:gap-y-2.5"
+            >
+                {/* Class Row & Pill Search Wrapper (Flex row on md+, Contents for mobile reorder on < md) */}
+                <div className="contents md:col-span-2 md:flex md:items-end md:justify-between md:gap-4 md:border-b md:border-[#E8EEF5] md:dark:border-slate-800 md:pt-0.5">
+                  <div
+                    role="tablist"
+                    aria-label="Select Class"
+                    data-class-tabs="true"
+                    className="order-1 min-w-0 w-full md:w-auto border-b border-[#E8EEF5] dark:border-slate-800 md:border-b-0 flex items-center flex-nowrap gap-2.5 overflow-x-auto no-scrollbar"
+                  >
+                    <span
+                      data-class-all-label="true"
+                      aria-hidden="true"
+                      className="pb-2 pt-1 text-[12.5px] sm:text-[13px] font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap shrink-0 select-none cursor-default w-[72px] text-center"
+                    >
+                      ALL
+                    </span>
+                    <span
+                      data-class-divider="true"
+                      aria-hidden="true"
+                      className="h-3.5 w-px bg-[#E2E8F0] dark:bg-slate-800 shrink-0 mb-1"
+                    />
+                    <div className="flex items-center flex-nowrap gap-4 sm:gap-6 shrink-0 pr-2">
+                      {classTabs.map((cls) => {
+                        const isActive = activeClassTab.toLowerCase() === cls.toLowerCase();
+                        return (
+                          <button
+                            key={cls}
+                            role="tab"
+                            aria-selected={isActive}
+                            type="button"
+                            onClick={() => handleSelectClass(cls)}
+                            className={cn(
+                              'relative pb-2 pt-1 text-[12.5px] sm:text-[13px] transition-colors cursor-pointer whitespace-nowrap shrink-0 bg-transparent',
+                              isActive
+                                ? 'text-[#155EEF] dark:text-blue-400 font-semibold'
+                                : 'text-slate-600 dark:text-slate-400 hover:text-[#0B1F4B] dark:hover:text-slate-200 font-medium'
+                            )}
+                          >
+                            {cls}
+                            {isActive && (
+                              <span
+                                aria-hidden="true"
+                                className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#155EEF] dark:bg-blue-400"
+                              />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">No free courses found</h3>
-                  <p className="text-[11px] text-muted-foreground mt-1.5">Try another class or search term.</p>
-                  <Button variant="outline" size="sm" onClick={() => { handleSelectClass('all'); setSearchQuery(''); }} className="mt-4 text-xs font-semibold rounded-lg">
-                    View All Classes
-                  </Button>
+
+                  {/* 100% Pill-Shaped Search Bar (Right of Class tabs on md+, Below Filter bar on Mobile) */}
+                  <div
+                    data-search-wrapper="true"
+                    className="order-3 md:order-2 md:pb-1.5 w-full md:w-[275px] lg:w-[295px] shrink-0"
+                  >
+                    <div
+                      data-search-box="true"
+                      className="relative flex items-center h-[34px] w-full rounded-full bg-white dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 hover:border-[#CBD5E1] px-3.5 focus-within:border-[#155EEF]/55 focus-within:ring-2 focus-within:ring-[#155EEF]/10 transition-colors"
+                    >
+                      <Search className="w-3.5 h-3.5 text-slate-400 shrink-0 mr-2" />
+                      <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="Search subject, chapter or video..."
+                        aria-label="Search free courses"
+                        className="flex-1 bg-transparent border-0 outline-none text-[12.5px] text-[#0B1F4B] dark:text-white placeholder:text-slate-400"
+                      />
+                      {searchQuery && (
+                        <button
+                          type="button"
+                          onClick={() => setSearchQuery('')}
+                          className="text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
+                          aria-label="Clear search"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
                 </div>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-                  {searchFilteredCourses.map((course) => {
-                    const isPlaylist = course.youtubeType === 'playlist';
-                    return (
-                      <CourseCard
-                        key={course.id}
-                        id={course.id}
-                        type="free"
-                        thumbnailUrl={course.thumbnailUrl || course.coverImageUrl}
-                        onThumbnailClick={() => setWatchingCourse({ title: course.title, url: course.youtubeUrl || '', isPlaylist })}
-                        courseClass={course.class}
-                        medium={course.medium}
-                        subject={course.subject}
-                        title={course.title}
-                        onTitleClick={() => setWatchingCourse({ title: course.title, url: course.youtubeUrl || '', isPlaylist })}
-                        audience={course.audience}
-                        startDate={course.startDate}
-                        endDate={course.endDate}
-                        description={course.shortDescription || course.description}
+
+                {/* Subject & Part Filter Bar (Single horizontally scrollable row on all viewports, subtle clean styling) */}
+                {subjectGroups.length > 0 && activeSubjectGroup && (
+                  <div
+                    ref={filterBarRef}
+                    data-filter-bar="true"
+                    className="order-2 md:order-3 md:col-span-2 relative z-20"
+                  >
+                    <div
+                      data-filter-scroll="true"
+                      className="flex items-center flex-nowrap gap-2.5 overflow-x-auto no-scrollbar pr-2"
+                    >
+                      {/* Clean Subtle Filter Indicator (Centered directly under ALL) */}
+                      <span
+                        data-filter-badge="true"
+                        className="inline-flex items-center justify-center gap-1.5 h-8 w-[72px] rounded-lg text-[12px] font-medium text-slate-500 dark:text-slate-400 select-none shrink-0"
+                      >
+                        <SlidersHorizontal className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
+                        <span>Filter</span>
+                      </span>
+                      <span
+                        data-filter-divider="true"
+                        aria-hidden="true"
+                        className="h-4 w-px bg-[#E2E8F0] dark:bg-slate-800 shrink-0"
                       />
 
-                    );
-                  })}
+                      {/* Subject Selector Button */}
+                      <button
+                        type="button"
+                        data-subject-trigger="true"
+                        aria-label="Select Subject"
+                        aria-haspopup="listbox"
+                        aria-expanded={openDropdown === 'subject'}
+                        onClick={(e) => toggleFilterDropdown('subject', e.currentTarget)}
+                        onMouseEnter={() => {
+                          if (openDropdown === 'subject') {
+                            cancelCloseDropdown();
+                          } else if (openDropdown) {
+                            closeDropdown();
+                          }
+                        }}
+                        onMouseLeave={() => {
+                          if (openDropdown === 'subject') scheduleCloseDropdown();
+                        }}
+                        className={cn(
+                          'h-8 px-3 rounded-lg border transition-colors duration-150 inline-flex items-center gap-1.5 text-[12px] sm:text-[12.5px] font-medium cursor-pointer shrink-0 whitespace-nowrap',
+                          openDropdown === 'subject'
+                            ? 'bg-[#F8FAFF] dark:bg-slate-900 border-[#155EEF]/55 text-[#155EEF]'
+                            : 'bg-white dark:bg-slate-900 border-[#E2E8F0] dark:border-slate-800 text-[#0B1F4B] dark:text-slate-100 hover:border-[#CBD5E1] hover:bg-slate-50/70'
+                        )}
+                      >
+                        <span
+                          data-subject-current="true"
+                          className="font-medium whitespace-nowrap"
+                        >
+                          {activeSubjectGroup.name}
+                        </span>
+                        <ChevronDown
+                          className={cn(
+                            'w-3.5 h-3.5 transition-transform duration-150 shrink-0',
+                            openDropdown === 'subject'
+                              ? 'rotate-180 text-[#155EEF]'
+                              : 'text-slate-400'
+                          )}
+                        />
+                      </button>
+
+                      {/* Part / Medium Selector Button — ONLY rendered when Admin created Parts */}
+                      {activeSubjectGroup.hasParts && activeSubjectGroup.parts.length > 0 && (
+                        <button
+                          type="button"
+                          data-part-trigger="true"
+                          aria-label="Select Part"
+                          aria-haspopup="listbox"
+                          aria-expanded={openDropdown === 'part'}
+                          onClick={(e) => toggleFilterDropdown('part', e.currentTarget)}
+                          onMouseEnter={() => {
+                            if (openDropdown === 'part') {
+                              cancelCloseDropdown();
+                            } else if (openDropdown) {
+                              closeDropdown();
+                            }
+                          }}
+                          onMouseLeave={() => {
+                            if (openDropdown === 'part') scheduleCloseDropdown();
+                          }}
+                          className={cn(
+                            'h-8 px-3 rounded-lg border transition-colors duration-150 inline-flex items-center gap-1.5 text-[12px] sm:text-[12.5px] font-medium cursor-pointer shrink-0 whitespace-nowrap',
+                            openDropdown === 'part'
+                              ? 'bg-[#F8FAFF] dark:bg-slate-900 border-[#155EEF]/55 text-[#155EEF]'
+                              : 'bg-white dark:bg-slate-900 border-[#E2E8F0] dark:border-slate-800 text-[#0B1F4B] dark:text-slate-100 hover:border-[#CBD5E1] hover:bg-slate-50/70'
+                          )}
+                        >
+                          <span
+                            data-part-current="true"
+                            className="font-medium whitespace-nowrap"
+                          >
+                            {activePartGroup?.name}
+                          </span>
+                          <ChevronDown
+                            className={cn(
+                              'w-3.5 h-3.5 transition-transform duration-150 shrink-0',
+                              openDropdown === 'part'
+                                ? 'rotate-180 text-[#155EEF]'
+                                : 'text-slate-400'
+                            )}
+                          />
+                        </button>
+                      )}
+                    </div>
+
+                    {/* Subject Options Menu (transparent pt-1.5 wrapper keeps hover continuous across trigger->menu gap) */}
+                    {openDropdown === 'subject' && (
+                      <div
+                        style={{ left: `${dropdownLeft}px` }}
+                        onMouseEnter={cancelCloseDropdown}
+                        onMouseLeave={scheduleCloseDropdown}
+                        className="absolute top-full pt-1.5 z-30"
+                      >
+                        <div
+                          role="listbox"
+                          aria-label="Subject options"
+                          data-subject-menu="true"
+                          className="min-w-[190px] max-w-[calc(100vw-24px)] rounded-xl bg-white dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 shadow-[0_8px_20px_-6px_rgba(11,31,75,0.12)] p-1"
+                        >
+                          {subjectGroups.map((subj) => {
+                            const isSelected = subj.name === activeSubjectGroup.name;
+                            return (
+                              <button
+                                key={subj.name}
+                                role="option"
+                                aria-selected={isSelected}
+                                type="button"
+                                data-subject-option="true"
+                                onClick={() => handleSelectSubject(subj.name)}
+                                className={cn(
+                                  'w-full px-3 py-2 rounded-lg flex items-center gap-2 text-left text-[12.5px] transition-colors cursor-pointer',
+                                  isSelected
+                                    ? 'bg-[#EFF6FF] dark:bg-blue-950/40 text-[#155EEF] dark:text-blue-400 font-semibold'
+                                    : 'text-[#0B1F4B] dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium'
+                                )}
+                              >
+                                <span className="flex-1 truncate">{subj.name}</span>
+                                {isSelected && <Check className="w-3.5 h-3.5 text-[#155EEF] shrink-0" />}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Part Options Menu (transparent pt-1.5 wrapper keeps hover continuous across trigger->menu gap) */}
+                    {openDropdown === 'part' && activeSubjectGroup.hasParts && activeSubjectGroup.parts.length > 0 && (
+                      <div
+                        style={{ left: `${dropdownLeft}px` }}
+                        onMouseEnter={cancelCloseDropdown}
+                        onMouseLeave={scheduleCloseDropdown}
+                        className="absolute top-full pt-1.5 z-30"
+                      >
+                        <div
+                          role="listbox"
+                          aria-label="Part options"
+                          data-part-menu="true"
+                          className="min-w-[210px] max-w-[calc(100vw-24px)] rounded-xl bg-white dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 shadow-[0_8px_20px_-6px_rgba(11,31,75,0.12)] p-1"
+                        >
+                          {activeSubjectGroup.parts.map((part) => {
+                            const isSelected = part.name === activePartGroup?.name;
+                            return (
+                              <button
+                                key={part.name}
+                                role="option"
+                                aria-selected={isSelected}
+                                type="button"
+                                data-part-option="true"
+                                onClick={() => handleSelectPart(part.name)}
+                                className={cn(
+                                  'w-full px-2.5 py-2 rounded-lg flex items-center gap-2 text-left text-[12.5px] transition-colors cursor-pointer',
+                                  isSelected
+                                    ? 'bg-[#EFF6FF] dark:bg-blue-950/40 text-[#155EEF] dark:text-blue-400 font-semibold'
+                                    : 'text-[#0B1F4B] dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium'
+                                )}
+                              >
+                                <span className="flex-1 truncate">{part.name}</span>
+                                {isSelected && <Check className="w-3.5 h-3.5 text-[#155EEF] shrink-0" />}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
+            {/* ── 3. FLAGSHIP LEARNING STUDIO WORKSPACE (Video Player + Sleek Chapters Sidebar) ── */}
+            {subjectGroups.length > 0 && activeSubjectGroup ? (
+              activePartGroup && activePartGroup.chapters.length > 0 && activeChapterGroup ? (
+                  <div
+                    data-workspace-card="true"
+                    className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_344px] gap-2.5 sm:gap-3.5 items-start lg:items-stretch bg-white dark:bg-slate-900 border border-[#DCE4F0] dark:border-slate-800 rounded-2xl p-2.5 sm:p-3.5 shadow-[0_14px_36px_-14px_rgba(11,31,75,0.10),0_2px_6px_-1px_rgba(11,31,75,0.04)]"
+                  >
+                    {/* Video Player Area (Top on Mobile, Left on Desktop with equal 4-side padding) */}
+                    <div data-video-column="true" className="w-full min-w-0">
+                      {activeVideo ? (
+                        <InlineVideoPlayer
+                          video={activeVideo}
+                          isMountedViewport={true}
+                          shouldAutoplay={shouldAutoplay}
+                          onStartPlay={() => setShouldAutoplay(true)}
+                        />
+                      ) : (
+                        <div className="py-8 lg:aspect-video lg:py-0 w-full rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-[#E8EDF4] dark:border-slate-800 flex flex-col items-center justify-center text-center px-4">
+                          <p className="text-sm font-semibold text-[#0B1F4B] dark:text-white">
+                            No topics added to {activeChapterGroup.name} yet
+                          </p>
+                          <p className="text-xs text-slate-500 mt-1">
+                            Topics with YouTube links added in Admin will appear here.
+                          </p>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Unified Chapters & Topics Container (Balanced navigation sidebar matching Video height on Desktop) */}
+                      <div className="w-full lg:relative lg:min-h-0">
+                        <div
+                          data-desktop-chapters="true"
+                          className="w-full border-t border-[#E8EEF5] dark:border-slate-800 lg:border-t-0 divide-y divide-[#E8EEF5] dark:divide-slate-800 lg:absolute lg:inset-x-0 lg:top-0 lg:max-h-full lg:overflow-x-hidden lg:overflow-y-auto no-scrollbar"
+                        >
+                        {activePartGroup.chapters.map((chapter, chapIdx) => {
+                          const isActiveChap = chapter.name === activeChapterGroup.name;
+                          const { prefix, title } = splitChapterLabel(chapter.name);
+                          const kicker = prefix || `Chapter ${chapIdx + 1}`;
+
+                          return (
+                            <div key={chapter.name}>
+                              <button
+                                type="button"
+                                data-chapter-btn="true"
+                                aria-expanded={isActiveChap}
+                                onClick={() => handleSelectChapter(chapter.name)}
+                                className={cn(
+                                  'w-full px-2 py-2.5 sm:px-2.5 sm:py-3 flex items-center justify-between gap-2.5 text-left transition-colors duration-150 cursor-pointer',
+                                  isActiveChap
+                                    ? 'bg-[#F8FAFD] dark:bg-slate-800/50'
+                                    : 'bg-transparent hover:bg-[#F8FAFC] dark:hover:bg-slate-800/35'
+                                )}
+                              >
+                                <div className="min-w-0 flex-1">
+                                  <span
+                                    data-chapter-kicker="true"
+                                    className="block text-[11px] font-medium tracking-wide leading-tight text-slate-500 dark:text-slate-400"
+                                  >
+                                    {kicker}
+                                  </span>
+                                  {title.toLowerCase() !== kicker.toLowerCase() && (
+                                    <span
+                                      data-chapter-title="true"
+                                      className="block text-[13.5px] sm:text-[14px] font-semibold text-[#0B1F4B] dark:text-slate-100 leading-[1.35] break-words mt-0.5"
+                                    >
+                                      {title}
+                                    </span>
+                                  )}
+                                </div>
+
+                                <div className="flex items-center shrink-0 ml-1">
+                                  <ChevronDown
+                                    className={cn(
+                                      'w-4 h-4 transition-transform duration-200',
+                                      isActiveChap
+                                        ? 'rotate-180 text-slate-500 dark:text-slate-400'
+                                        : 'text-slate-400 dark:text-slate-500'
+                                    )}
+                                  />
+                                </div>
+                              </button>
+
+                              {/* Clean Integrated Vertical Topic List */}
+                              {isActiveChap && chapter.videos.length > 0 && (
+                                <div
+                                  data-chapter-playlist="true"
+                                  className="border-t border-[#EEF2F7] dark:border-slate-800/80 divide-y divide-[#EEF2F7]/90 dark:divide-slate-800/80"
+                                >
+                                  {chapter.videos.map((video, idx) => {
+                                    const isActiveVid = video.id === activeVideo?.id;
+                                    return (
+                                      <button
+                                        key={video.id}
+                                        type="button"
+                                        onClick={() => handleSelectVideo(video)}
+                                        className={cn(
+                                          'w-full text-left flex items-center gap-2.5 px-2 pl-3 py-2 sm:px-2.5 sm:pl-3.5 sm:py-2 transition-all duration-150 cursor-pointer min-h-[38px] relative',
+                                          isActiveVid
+                                            ? 'bg-[#EFF6FF]/90 dark:bg-blue-950/35'
+                                            : 'bg-transparent hover:bg-slate-50/80 dark:hover:bg-slate-800/35'
+                                        )}
+                                      >
+                                        {isActiveVid && (
+                                          <span
+                                            aria-hidden="true"
+                                            className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-[#155EEF]"
+                                          />
+                                        )}
+                                        <span
+                                          data-topic-play-circle={isActiveVid ? 'active' : 'idle'}
+                                          className={cn(
+                                            'w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-all duration-150',
+                                            isActiveVid
+                                              ? 'bg-[#155EEF] text-white shadow-[0_2px_8px_-1px_rgba(21,94,239,0.45)] ring-2 ring-[#155EEF]/15'
+                                              : 'bg-[#EFF3F8] dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+                                          )}
+                                        >
+                                          <Play className="w-2.5 h-2.5 fill-current ml-[0.5px]" />
+                                        </span>
+
+                                        <div className="min-w-0 flex-1">
+                                          <span
+                                            className={cn(
+                                              'block text-[13px] leading-[1.38] break-words transition-colors',
+                                              isActiveVid
+                                                ? 'font-medium text-[#155EEF] dark:text-blue-400'
+                                                : 'font-normal text-slate-700 dark:text-slate-200'
+                                            )}
+                                          >
+                                            {idx + 1}. {video.title}
+                                          </span>
+                                        </div>
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                        </div>
+                      </div>
+                  </div>
+                ) : (
+                  <div className="bg-white dark:bg-slate-900 border border-[#E8EDF4] dark:border-slate-800 rounded-2xl py-10 px-6 text-center text-sm text-slate-500">
+                    {activeSubjectGroup.hasParts && activePartGroup
+                      ? `No chapters added to ${activePartGroup.name} yet.`
+                      : `No chapters added to ${activeSubjectGroup.name} yet.`}
+                  </div>
+                )
+              ) : (
+              /* Clean Compact Empty State when active Class has no matching subjects */
+              <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl py-10 px-6 text-center max-w-md mx-auto">
+                <div className="w-11 h-11 rounded-xl bg-blue-50 text-[#155EEF] flex items-center justify-center mx-auto mb-3">
+                  <BookOpen className="w-5 h-5" />
                 </div>
-              )}
-            </div>
-          </div>
+                <h2 className="text-[15px] font-bold text-[#0B1F4B] dark:text-white">
+                  {searchQuery
+                    ? `No matching videos in ${activeClassTab}`
+                    : `No subjects added to ${activeClassTab} yet`}
+                </h2>
+                <p className="text-[12px] text-slate-500 mt-1">
+                  {searchQuery
+                    ? 'Try clearing your search or checking another class.'
+                    : 'Subjects and chapters created in Admin will appear here.'}
+                </p>
+                {searchQuery && (
+                  <div className="mt-4 flex items-center justify-center">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setSearchQuery('')}
+                      className="text-xs font-bold rounded-lg"
+                    >
+                      Clear Search
+                    </Button>
+                  </div>
+                )}
+              </div>
+            )}
+          </>
         )}
       </div>
     </div>
   );
 }
-

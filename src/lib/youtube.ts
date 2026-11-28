@@ -71,7 +71,6 @@ export function parseYouTubeUrl(rawUrl: string): ParsedYouTubeResult {
         type: 'playlist',
         playlistId,
         normalizedUrl: `https://www.youtube.com/playlist?list=${playlistId}`,
-        thumbnailUrl: `https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg`,
         embedUrl: `https://www.youtube.com/embed/videoseries?list=${playlistId}`,
       };
     }
@@ -112,7 +111,6 @@ export function parseYouTubeUrl(rawUrl: string): ParsedYouTubeResult {
         type: 'playlist',
         playlistId: listParam,
         normalizedUrl: `https://www.youtube.com/playlist?list=${listParam}`,
-        thumbnailUrl: `https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg`,
         embedUrl: `https://www.youtube.com/embed/videoseries?list=${listParam}`,
       };
     }

@@ -6,6 +6,7 @@ import { db } from "@/lib/firebase";
 import {
   collection,
   addDoc,
+  setDoc,
   updateDoc,
   deleteDoc,
   doc,
@@ -14,12 +15,18 @@ import {
   query,
   orderBy,
   getDoc,
-  where,
 } from "firebase/firestore";
 import { uploadFileToGCS } from '@/lib/gcs';
 import { serializeFirestoreData } from './utils';
 import { parseYouTubeUrl } from '@/lib/youtube';
-import type { TFreeCourse } from './types';
+import type {
+  TFreeCourse,
+  TFreeLibraryClass,
+  TFreeLibrarySubject,
+  TFreeLibraryPart,
+  TFreeLibraryChapter,
+  TFreeLibraryTopic,
+} from './types';
 
 // Helper to generate URL-safe slugs
 function slugify(text: string): string {
@@ -411,4 +418,753 @@ export async function deleteFreeCourse(id: string) {
     console.error("Error deleting free course:", error);
     return { success: false, message: `Failed to delete free course: ${error.message}` };
   }
+}
+
+// ============================================================================
+// STRUCTURED FREE COURSE LIBRARY (Class -> Subject -> Part -> Chapter -> Topic)
+// ============================================================================
+
+const LIBRARY_COLLECTION = 'freeCourseLibrary';
+
+function makeNodeId(prefix: string): string {
+  return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+}
+
+function normalizeText(value: string = ''): string {
+  return value.trim().replace(/\s+/g, ' ');
+}
+
+function normalizeClassKey(name: string = ''): string {
+  return normalizeText(name).toLowerCase();
+}
+
+function extractOrderNumber(text: string, fallback = 99): number {
+  const m = normalizeText(text).match(/\d+/);
+  return m ? Number(m[0]) : fallback;
+}
+
+function compareNatural(a: string, b: string): number {
+  return normalizeText(a).localeCompare(normalizeText(b), 'en', {
+    numeric: true,
+    sensitivity: 'base',
+  });
+}
+
+function getSubjectPriority(subjectName: string = ''): number {
+  const s = subjectName.toLowerCase();
+  if (s.includes('math')) return 1;
+  if (s.includes('sci') || s.includes('phy') || s.includes('chem') || s.includes('bio')) return 2;
+  if (s.includes('eng')) return 3;
+  if (s.includes('soc') || s.includes('sst') || s.includes('hist') || s.includes('geo') || s.includes('civic') || s.includes('polit') || s.includes('eco')) return 4;
+  return 50;
+}
+
+function sortByOrder<T extends { order?: number; name?: string }>(items: T[]): T[] {
+  return [...items]
+    .sort((a, b) => {
+      const orderA = typeof a.order === 'number' ? a.order : Number.MAX_SAFE_INTEGER;
+      const orderB = typeof b.order === 'number' ? b.order : Number.MAX_SAFE_INTEGER;
+      const diff = orderA - orderB;
+      if (diff !== 0) return diff;
+      return compareNatural(a.name || '', b.name || '');
+    })
+    .map((item, idx) => ({
+      ...item,
+      order: typeof item.order === 'number' ? item.order : idx + 1,
+    }));
+}
+
+function cleanThumbnailUrl(url?: string): string | undefined {
+  if (!url) return undefined;
+  const trimmed = url.trim();
+  if (!trimmed || trimmed.includes('dQw4w9WgXcQ')) return undefined;
+  return trimmed;
+}
+
+function normalizeTopicNode(raw: any, fallbackIdx: number): TFreeLibraryTopic {
+  const parsed = raw?.youtubeUrl ? parseYouTubeUrl(String(raw.youtubeUrl)) : null;
+  return {
+    id: String(raw?.id || makeNodeId('tp')),
+    name: normalizeText(String(raw?.name || 'Untitled Topic')),
+    youtubeUrl: String(raw?.youtubeUrl || '').trim(),
+    youtubeType: raw?.youtubeType === 'playlist' || parsed?.type === 'playlist' ? 'playlist' : 'video',
+    youtubeVideoId: raw?.youtubeVideoId || parsed?.videoId || '',
+    youtubePlaylistId: raw?.youtubePlaylistId || parsed?.playlistId || '',
+    thumbnailUrl: cleanThumbnailUrl(raw?.thumbnailUrl || parsed?.thumbnailUrl) || '',
+    description: normalizeText(String(raw?.description || '')),
+    medium: normalizeText(String(raw?.medium || 'Hindi / English')),
+    order: typeof raw?.order === 'number' ? raw.order : fallbackIdx,
+    status: raw?.status === 'hide' ? 'hide' : 'show',
+  };
+}
+
+function normalizeChapterNode(ch: any, cIdx: number): TFreeLibraryChapter {
+  const rawTopics = Array.isArray(ch?.topics) ? ch.topics : [];
+  const mappedTopics: TFreeLibraryTopic[] = rawTopics.map((tp: any, tIdx: number) =>
+    normalizeTopicNode(tp, tIdx)
+  );
+  return {
+    id: String(ch?.id || makeNodeId('ch')),
+    name: normalizeText(String(ch?.name || `Chapter ${cIdx + 1}`)),
+    order: typeof ch?.order === 'number' ? ch.order : cIdx,
+    status: ch?.status === 'hide' ? 'hide' : 'show',
+    topics: sortByOrder(mappedTopics),
+  };
+}
+
+function normalizeLibraryClassDoc(id: string, data: any): TFreeLibraryClass {
+  const serialized = serializeFirestoreData(data);
+  const rawSubjects = Array.isArray(serialized.subjects) ? serialized.subjects : [];
+
+  const subjects: TFreeLibrarySubject[] = rawSubjects
+    .map((s: any, sIdx: number): TFreeLibrarySubject => {
+      const rawParts = Array.isArray(s?.parts) ? s.parts : [];
+      const parts: TFreeLibraryPart[] = rawParts.map((p: any, pIdx: number): TFreeLibraryPart => {
+        const rawChapters = Array.isArray(p?.chapters) ? p.chapters : [];
+        const chapters: TFreeLibraryChapter[] = rawChapters.map((ch: any, cIdx: number) =>
+          normalizeChapterNode(ch, cIdx)
+        );
+        return {
+          id: String(p?.id || makeNodeId('pt')),
+          name: normalizeText(String(p?.name || `Part ${pIdx + 1}`)),
+          order: typeof p?.order === 'number' ? p.order : pIdx,
+          chapters: sortByOrder(chapters),
+        };
+      });
+
+      const rawDirectChapters = Array.isArray(s?.chapters) ? s.chapters : [];
+      const directChapters: TFreeLibraryChapter[] = rawDirectChapters.map((ch: any, cIdx: number) =>
+        normalizeChapterNode(ch, cIdx)
+      );
+
+      return {
+        id: String(s?.id || makeNodeId('sub')),
+        name: normalizeText(String(s?.name || 'Subject')),
+        order: typeof s?.order === 'number' ? s.order : sIdx,
+        parts: sortByOrder(parts),
+        chapters: sortByOrder(directChapters),
+      };
+    });
+
+  return {
+    id,
+    name: normalizeText(String(serialized.name || id)),
+    order: typeof serialized.order === 'number' ? serialized.order : extractOrderNumber(String(serialized.name || id)),
+    subjects: sortByOrder(subjects),
+    createdAt: serialized.createdAt || '',
+    updatedAt: serialized.updatedAt || '',
+  };
+}
+
+async function revalidateFreeCourseRoutes() {
+  try {
+    const { revalidatePath } = await import('next/cache');
+    revalidatePath('/free-courses');
+    revalidatePath('/admin/free-courses');
+  } catch {
+    // Non-Next CLI scripts skip ISR cache revalidation
+  }
+}
+
+async function mutateLibraryClass(
+  classId: string,
+  mutator: (cls: TFreeLibraryClass) => string | null | void
+): Promise<{ success: boolean; message: string }> {
+  try {
+    const docRef = doc(db, LIBRARY_COLLECTION, classId);
+    const snap = await getDoc(docRef);
+    if (!snap.exists()) {
+      return { success: false, message: 'Class not found.' };
+    }
+    const cls = normalizeLibraryClassDoc(snap.id, snap.data());
+    const errorMsg = mutator(cls);
+    if (errorMsg) {
+      return { success: false, message: errorMsg };
+    }
+    await updateDoc(docRef, {
+      name: cls.name,
+      order: cls.order,
+      subjects: cls.subjects,
+      updatedAt: serverTimestamp(),
+    });
+    await revalidateFreeCourseRoutes();
+    return { success: true, message: 'Updated successfully.' };
+  } catch (error: any) {
+    console.error('Error updating free course library:', error);
+    return { success: false, message: error?.message || 'Failed to update free course library.' };
+  }
+}
+
+function buildLegacyClassGroups(
+  legacyCourses: TFreeCourse[],
+  skipClassKeys: Set<string>
+): TFreeLibraryClass[] {
+  const byClass = new Map<string, TFreeCourse[]>();
+
+  legacyCourses.forEach((c) => {
+    const className = normalizeText(c.class || 'Class 9');
+    if (skipClassKeys.has(normalizeClassKey(className))) return;
+    if (!byClass.has(className)) byClass.set(className, []);
+    byClass.get(className)!.push(c);
+  });
+
+  const result: TFreeLibraryClass[] = [];
+
+  Array.from(byClass.entries())
+    .sort(([a], [b]) => extractOrderNumber(a) - extractOrderNumber(b) || compareNatural(a, b))
+    .forEach(([className, items]) => {
+      const bySubject = new Map<string, TFreeCourse[]>();
+      items.forEach((c) => {
+        const subjName = normalizeText(c.subject || 'General Studies');
+        if (!bySubject.has(subjName)) bySubject.set(subjName, []);
+        bySubject.get(subjName)!.push(c);
+      });
+
+      const subjects: TFreeLibrarySubject[] = Array.from(bySubject.entries())
+        .sort(([a], [b]) => getSubjectPriority(a) - getSubjectPriority(b) || compareNatural(a, b))
+        .map(([subjName, subjItems], sIdx) => {
+          const byChapter = new Map<string, TFreeLibraryTopic[]>();
+          subjItems.forEach((c) => {
+            const visibleNested = (c.chapters || []).filter(
+              (ch) => ch.status !== 'hide' && Array.isArray(ch.videos) && ch.videos.length > 0
+            );
+            if (visibleNested.length > 0) {
+              visibleNested.forEach((ch) => {
+                const chapName = normalizeText(ch.name || c.chapter || c.title || 'Chapter 1');
+                if (!byChapter.has(chapName)) byChapter.set(chapName, []);
+                ch.videos.forEach((v, vIdx) => {
+                  const parsed = parseYouTubeUrl(v.youtubeLink || '');
+                  byChapter.get(chapName)!.push({
+                    id: `${c.id}__${vIdx}`,
+                    name: normalizeText(v.title || c.title),
+                    youtubeUrl: v.youtubeLink || c.youtubeUrl || '',
+                    youtubeType: parsed.type === 'playlist' ? 'playlist' : 'video',
+                    youtubeVideoId: parsed.videoId || '',
+                    youtubePlaylistId: parsed.playlistId || '',
+                    thumbnailUrl: cleanThumbnailUrl(parsed.thumbnailUrl || c.thumbnailUrl || c.coverImageUrl) || '',
+                    description: normalizeText(v.description || c.shortDescription || c.description || ''),
+                    medium: normalizeText(c.medium || 'Hindi / English'),
+                    order: v.order ?? vIdx,
+                    status: 'show',
+                  });
+                });
+              });
+            } else {
+              const chapName = normalizeText(c.chapter || c.title || 'Chapter 1');
+              if (!byChapter.has(chapName)) byChapter.set(chapName, []);
+              const parsed = parseYouTubeUrl(c.youtubeUrl || '');
+              byChapter.get(chapName)!.push({
+                id: c.id,
+                name: normalizeText(c.title),
+                youtubeUrl: c.youtubeUrl || '',
+                youtubeType: c.youtubeType === 'playlist' || parsed.type === 'playlist' ? 'playlist' : 'video',
+                youtubeVideoId: c.youtubeVideoId || parsed.videoId || '',
+                youtubePlaylistId: c.youtubePlaylistId || parsed.playlistId || '',
+                thumbnailUrl: cleanThumbnailUrl(c.thumbnailUrl || c.coverImageUrl || parsed.thumbnailUrl) || '',
+                description: normalizeText(c.shortDescription || c.description || ''),
+                medium: normalizeText(c.medium || 'Hindi / English'),
+                order: c.displayOrder ?? 0,
+                status: 'show',
+              });
+            }
+          });
+
+          const sortedChapters = Array.from(byChapter.entries()).sort(([a], [b]) => compareNatural(a, b));
+          const partMap = new Map<string, TFreeLibraryChapter[]>();
+          sortedChapters.forEach(([chapName, topics], cIdx) => {
+            const partLabel = `Part ${Math.floor(cIdx / 5) + 1}`;
+            if (!partMap.has(partLabel)) partMap.set(partLabel, []);
+            partMap.get(partLabel)!.push({
+              id: makeNodeId('ch'),
+              name: chapName,
+              order: cIdx % 5,
+              status: 'show',
+              topics: topics.map((t, tIdx) => ({ ...t, order: tIdx })),
+            });
+          });
+
+          const parts: TFreeLibraryPart[] = Array.from(partMap.entries()).map(([partName, chaps], pIdx) => ({
+            id: makeNodeId('pt'),
+            name: partName,
+            order: pIdx,
+            chapters: chaps,
+          }));
+
+          return {
+            id: makeNodeId('sub'),
+            name: subjName,
+            order: sIdx,
+            parts,
+          };
+        });
+
+      result.push({
+        id: slugify(className),
+        name: className,
+        order: extractOrderNumber(className),
+        subjects,
+      });
+    });
+
+  return result;
+}
+
+/**
+ * Fetches structured library classes for Admin UI.
+ */
+export async function getFreeCourseLibrary() {
+  try {
+    const snap = await getDocs(collection(db, LIBRARY_COLLECTION));
+    const classes = snap.docs
+      .map((d) => normalizeLibraryClassDoc(d.id, d.data()))
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || compareNatural(a.name, b.name));
+    return { success: true, data: classes };
+  } catch (error: any) {
+    console.error('Error fetching free course library:', error);
+    return { success: false, message: 'Failed to load structured course library.', data: [] as TFreeLibraryClass[] };
+  }
+}
+
+/**
+ * Fetches published structured library strictly from admin-created freeCourseLibrary.
+ */
+export async function getPublicFreeCourseLibrary(): Promise<{ success: boolean; data: TFreeLibraryClass[] }> {
+  try {
+    const libRes = await getFreeCourseLibrary();
+    const filterVisibleChapters = (chapters: TFreeLibraryChapter[] = []) =>
+      chapters
+        .filter((ch) => ch.status !== 'hide')
+        .map((ch) => ({
+          ...ch,
+          topics: ch.topics.filter((tp) => tp.status !== 'hide' && Boolean(tp.youtubeUrl)),
+        }));
+
+    const libClasses: TFreeLibraryClass[] = (libRes.success && libRes.data ? libRes.data : []).map((cls) => ({
+      ...cls,
+      subjects: cls.subjects.map((subj) => ({
+        ...subj,
+        parts: subj.parts.map((part) => ({
+          ...part,
+          chapters: filterVisibleChapters(part.chapters),
+        })),
+        chapters: filterVisibleChapters(subj.chapters || []),
+      })),
+    }));
+
+    return { success: true, data: libClasses };
+  } catch (error) {
+    console.error('Error building public free course library:', error);
+    return { success: false, data: [] };
+  }
+}
+
+/**
+ * Imports any legacy freeCourses classes not yet present in freeCourseLibrary.
+ */
+export async function importLegacyFreeCoursesToLibrary() {
+  try {
+    const [libRes, legacyRes] = await Promise.all([getFreeCourseLibrary(), getFreeCourses()]);
+    const existing = libRes.success && libRes.data ? libRes.data : [];
+    const managedKeys = new Set(existing.map((c) => normalizeClassKey(c.name)));
+    const legacyCourses = legacyRes.success && Array.isArray(legacyRes.data) ? (legacyRes.data as TFreeCourse[]) : [];
+    const toImport = buildLegacyClassGroups(legacyCourses, managedKeys);
+
+    if (toImport.length === 0) {
+      return { success: true, importedCount: 0, message: 'All existing classes are already in the Course Builder.' };
+    }
+
+    for (const cls of toImport) {
+      await setDoc(doc(db, LIBRARY_COLLECTION, cls.id), {
+        name: cls.name,
+        order: cls.order,
+        subjects: cls.subjects,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+    await revalidateFreeCourseRoutes();
+    return {
+      success: true,
+      importedCount: toImport.length,
+      message: `Imported ${toImport.length} class structure(s) into Course Builder.`,
+    };
+  } catch (error: any) {
+    console.error('Error importing legacy courses:', error);
+    return { success: false, importedCount: 0, message: error?.message || 'Import failed.' };
+  }
+}
+
+/**
+ * Server-side YouTube oEmbed lookup to auto-fill topic titles when pasting links.
+ */
+export async function lookupYouTubeTitle(rawUrl: string): Promise<{ success: boolean; title?: string }> {
+  try {
+    const parsed = parseYouTubeUrl(rawUrl);
+    if (!parsed.isValid || !parsed.normalizedUrl) return { success: false };
+    const endpoint = `https://www.youtube.com/oembed?url=${encodeURIComponent(parsed.normalizedUrl)}&format=json`;
+    const res = await fetch(endpoint, { next: { revalidate: 3600 } });
+    if (!res.ok) return { success: false };
+    const json = await res.json();
+    return json?.title ? { success: true, title: String(json.title).trim() } : { success: false };
+  } catch {
+    return { success: false };
+  }
+}
+
+export async function createLibraryClass(rawName: string) {
+  const name = normalizeText(rawName);
+  if (name.length < 2) return { success: false, message: 'Class name is required.' };
+  try {
+    const existing = await getDocs(collection(db, LIBRARY_COLLECTION));
+    const dup = existing.docs.find((d) => normalizeClassKey(d.data()?.name || d.id) === normalizeClassKey(name));
+    if (dup) return { success: false, message: `"${name}" already exists.` };
+
+    const id = slugify(name);
+    const targetRef = doc(db, LIBRARY_COLLECTION, id);
+    const snap = await getDoc(targetRef);
+    const finalId = snap.exists() ? makeNodeId('cls') : id;
+
+    await setDoc(doc(db, LIBRARY_COLLECTION, finalId), {
+      name,
+      order: extractOrderNumber(name, existing.docs.length + 1),
+      subjects: [],
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    await revalidateFreeCourseRoutes();
+    return { success: true, id: finalId, message: `Class "${name}" created.` };
+  } catch (error: any) {
+    return { success: false, message: error?.message || 'Failed to create class.' };
+  }
+}
+
+export async function renameLibraryClass(classId: string, rawName: string) {
+  const name = normalizeText(rawName);
+  if (name.length < 2) return { success: false, message: 'Class name is required.' };
+  return mutateLibraryClass(classId, (cls) => {
+    cls.name = name;
+  });
+}
+
+export async function deleteLibraryClass(classId: string) {
+  try {
+    await deleteDoc(doc(db, LIBRARY_COLLECTION, classId));
+    await revalidateFreeCourseRoutes();
+    return { success: true, message: 'Class deleted.' };
+  } catch (error: any) {
+    return { success: false, message: error?.message || 'Failed to delete class.' };
+  }
+}
+
+export async function createLibrarySubject(
+  classId: string,
+  rawName: string,
+  rawOrder?: number
+) {
+  const name = normalizeText(rawName);
+  if (!name) return { success: false, message: 'Subject name is required.' };
+  const newSubjectId = makeNodeId('sub');
+  const res = await mutateLibraryClass(classId, (cls) => {
+    if (cls.subjects.some((s) => s.name.toLowerCase() === name.toLowerCase())) {
+      return `Subject "${name}" already exists in ${cls.name}.`;
+    }
+    const maxOrder = cls.subjects.reduce((max, s) => Math.max(max, typeof s.order === 'number' ? s.order : 0), 0);
+    const nextOrder =
+      typeof rawOrder === 'number' && Number.isFinite(rawOrder) ? rawOrder : maxOrder + 1;
+    cls.subjects.push({
+      id: newSubjectId,
+      name,
+      order: nextOrder,
+      parts: [],
+      chapters: [],
+    });
+    cls.subjects = sortByOrder(cls.subjects);
+  });
+  return res.success ? { ...res, id: newSubjectId } : res;
+}
+
+export async function renameLibrarySubject(
+  classId: string,
+  subjectId: string,
+  rawName: string,
+  rawOrder?: number
+) {
+  const name = normalizeText(rawName);
+  if (!name) return { success: false, message: 'Subject name is required.' };
+  return mutateLibraryClass(classId, (cls) => {
+    const subj = cls.subjects.find((s) => s.id === subjectId);
+    if (!subj) return 'Subject not found.';
+    subj.name = name;
+    if (typeof rawOrder === 'number' && Number.isFinite(rawOrder)) {
+      subj.order = rawOrder;
+    }
+    cls.subjects = sortByOrder(cls.subjects);
+  });
+}
+
+export async function deleteLibrarySubject(classId: string, subjectId: string) {
+  return mutateLibraryClass(classId, (cls) => {
+    cls.subjects = cls.subjects.filter((s) => s.id !== subjectId);
+  });
+}
+
+export async function createLibraryPart(classId: string, subjectId: string, rawName: string) {
+  const name = normalizeText(rawName);
+  if (!name) return { success: false, message: 'Part name is required.' };
+  const newPartId = makeNodeId('pt');
+  const res = await mutateLibraryClass(classId, (cls) => {
+    const subj = cls.subjects.find((s) => s.id === subjectId);
+    if (!subj) return 'Subject not found.';
+    if (subj.parts.some((p) => p.name.toLowerCase() === name.toLowerCase())) {
+      return `Part "${name}" already exists.`;
+    }
+    subj.parts.push({
+      id: newPartId,
+      name,
+      order: subj.parts.length,
+      chapters: [],
+    });
+  });
+  return res.success ? { ...res, id: newPartId } : res;
+}
+
+export async function renameLibraryPart(classId: string, subjectId: string, partId: string, rawName: string) {
+  const name = normalizeText(rawName);
+  if (!name) return { success: false, message: 'Part name is required.' };
+  return mutateLibraryClass(classId, (cls) => {
+    const part = cls.subjects.find((s) => s.id === subjectId)?.parts.find((p) => p.id === partId);
+    if (!part) return 'Part not found.';
+    part.name = name;
+  });
+}
+
+export async function deleteLibraryPart(classId: string, subjectId: string, partId: string) {
+  return mutateLibraryClass(classId, (cls) => {
+    const subj = cls.subjects.find((s) => s.id === subjectId);
+    if (!subj) return 'Subject not found.';
+    subj.parts = subj.parts.filter((p) => p.id !== partId).map((p, i) => ({ ...p, order: i }));
+  });
+}
+
+function getSubjectChapterList(
+  cls: TFreeLibraryClass,
+  subjectId: string,
+  partId?: string | null
+): { container: { chapters: TFreeLibraryChapter[] } | null; label: string; error?: string } {
+  const subj = cls.subjects.find((s) => s.id === subjectId);
+  if (!subj) return { container: null, label: '', error: 'Subject not found.' };
+  if (partId) {
+    const part = subj.parts.find((p) => p.id === partId);
+    if (!part) return { container: null, label: '', error: 'Part not found.' };
+    return { container: part, label: part.name };
+  }
+  if (!subj.chapters) subj.chapters = [];
+  return { container: { chapters: subj.chapters }, label: subj.name };
+}
+
+function setSubjectChapterList(
+  cls: TFreeLibraryClass,
+  subjectId: string,
+  partId: string | null | undefined,
+  nextChapters: TFreeLibraryChapter[]
+): string | null {
+  const subj = cls.subjects.find((s) => s.id === subjectId);
+  if (!subj) return 'Subject not found.';
+  if (partId) {
+    const part = subj.parts.find((p) => p.id === partId);
+    if (!part) return 'Part not found.';
+    part.chapters = nextChapters;
+  } else {
+    subj.chapters = nextChapters;
+  }
+  return null;
+}
+
+export async function createLibraryChapter(
+  classId: string,
+  subjectId: string,
+  partId: string | null,
+  rawName: string
+) {
+  const name = normalizeText(rawName);
+  if (!name) return { success: false, message: 'Chapter name is required.' };
+  const newChapterId = makeNodeId('ch');
+  const res = await mutateLibraryClass(classId, (cls) => {
+    const { container, label, error } = getSubjectChapterList(cls, subjectId, partId);
+    if (error || !container) return error || 'Target container not found.';
+    if (container.chapters.some((ch) => ch.name.toLowerCase() === name.toLowerCase())) {
+      return `Chapter "${name}" already exists in ${label}.`;
+    }
+    container.chapters.push({
+      id: newChapterId,
+      name,
+      order: container.chapters.length,
+      status: 'show',
+      topics: [],
+    });
+  });
+  return res.success ? { ...res, id: newChapterId } : res;
+}
+
+export async function renameLibraryChapter(
+  classId: string,
+  subjectId: string,
+  partId: string | null,
+  chapterId: string,
+  rawName: string
+) {
+  const name = normalizeText(rawName);
+  if (!name) return { success: false, message: 'Chapter name is required.' };
+  return mutateLibraryClass(classId, (cls) => {
+    const { container, error } = getSubjectChapterList(cls, subjectId, partId);
+    if (error || !container) return error || 'Chapter not found.';
+    const ch = container.chapters.find((c) => c.id === chapterId);
+    if (!ch) return 'Chapter not found.';
+    ch.name = name;
+  });
+}
+
+export async function toggleLibraryChapterStatus(
+  classId: string,
+  subjectId: string,
+  partId: string | null,
+  chapterId: string
+) {
+  return mutateLibraryClass(classId, (cls) => {
+    const { container, error } = getSubjectChapterList(cls, subjectId, partId);
+    if (error || !container) return error || 'Chapter not found.';
+    const ch = container.chapters.find((c) => c.id === chapterId);
+    if (!ch) return 'Chapter not found.';
+    ch.status = ch.status === 'hide' ? 'show' : 'hide';
+  });
+}
+
+export async function deleteLibraryChapter(
+  classId: string,
+  subjectId: string,
+  partId: string | null,
+  chapterId: string
+) {
+  return mutateLibraryClass(classId, (cls) => {
+    const { container, error } = getSubjectChapterList(cls, subjectId, partId);
+    if (error || !container) return error || 'Chapter not found.';
+    const filtered = container.chapters
+      .filter((ch) => ch.id !== chapterId)
+      .map((ch, i) => ({ ...ch, order: i }));
+    return setSubjectChapterList(cls, subjectId, partId, filtered);
+  });
+}
+
+export async function upsertLibraryTopic(
+  path: { classId: string; subjectId: string; partId?: string | null; chapterId: string; topicId?: string },
+  payload: { name: string; youtubeUrl: string; medium?: string; description?: string; status?: 'show' | 'hide' }
+) {
+  const name = normalizeText(payload.name);
+  const rawUrl = (payload.youtubeUrl || '').trim();
+  const parsed = parseYouTubeUrl(rawUrl);
+
+  if (!name) return { success: false, message: 'Topic name is required.' };
+  if (!parsed.isValid) return { success: false, message: parsed.error || 'Please paste a valid YouTube link.' };
+
+  return mutateLibraryClass(path.classId, (cls) => {
+    const { container, error } = getSubjectChapterList(cls, path.subjectId, path.partId);
+    if (error || !container) return error || 'Chapter not found.';
+    const ch = container.chapters.find((c) => c.id === path.chapterId);
+    if (!ch) return 'Chapter not found.';
+
+    const nextTopicData = {
+      name,
+      youtubeUrl: parsed.normalizedUrl || rawUrl,
+      youtubeType: parsed.type === 'playlist' ? ('playlist' as const) : ('video' as const),
+      youtubeVideoId: parsed.videoId || '',
+      youtubePlaylistId: parsed.playlistId || '',
+      thumbnailUrl: cleanThumbnailUrl(parsed.thumbnailUrl) || '',
+      medium: normalizeText(payload.medium || 'Hindi / English'),
+      description: normalizeText(payload.description || ''),
+      status: payload.status || ('show' as const),
+    };
+
+    if (path.topicId) {
+      const idx = ch.topics.findIndex((t) => t.id === path.topicId);
+      if (idx === -1) return 'Topic not found.';
+      ch.topics[idx] = { ...ch.topics[idx], ...nextTopicData };
+    } else {
+      ch.topics.push({
+        id: makeNodeId('tp'),
+        order: ch.topics.length,
+        ...nextTopicData,
+      });
+    }
+  });
+}
+
+export async function deleteLibraryTopic(
+  classId: string,
+  subjectId: string,
+  partId: string | null,
+  chapterId: string,
+  topicId: string
+) {
+  return mutateLibraryClass(classId, (cls) => {
+    const { container, error } = getSubjectChapterList(cls, subjectId, partId);
+    if (error || !container) return error || 'Chapter not found.';
+    const ch = container.chapters.find((c) => c.id === chapterId);
+    if (!ch) return 'Chapter not found.';
+    ch.topics = ch.topics.filter((t) => t.id !== topicId).map((t, i) => ({ ...t, order: i }));
+  });
+}
+
+export async function reorderLibraryNode(
+  kind: 'class' | 'subject' | 'part' | 'chapter' | 'topic',
+  path: { classId: string; subjectId?: string; partId?: string | null; chapterId?: string },
+  itemId: string,
+  direction: 'up' | 'down'
+) {
+  if (kind === 'class') {
+    const res = await getFreeCourseLibrary();
+    if (!res.success || !res.data) return { success: false, message: 'Failed to reorder classes.' };
+    const list = res.data;
+    const idx = list.findIndex((c) => c.id === itemId);
+    const swapIdx = direction === 'up' ? idx - 1 : idx + 1;
+    if (idx < 0 || swapIdx < 0 || swapIdx >= list.length) {
+      return { success: false, message: 'Cannot move further.' };
+    }
+    const [moved] = list.splice(idx, 1);
+    list.splice(swapIdx, 0, moved);
+    await Promise.all(
+      list.map((c, order) => updateDoc(doc(db, LIBRARY_COLLECTION, c.id), { order, updatedAt: serverTimestamp() }))
+    );
+    await revalidateFreeCourseRoutes();
+    return { success: true, message: 'Reordered.' };
+  }
+
+  return mutateLibraryClass(path.classId, (cls) => {
+    let arr: { id: string; order: number }[] | undefined;
+    if (kind === 'subject') arr = cls.subjects;
+    else if (kind === 'part' && path.subjectId) arr = cls.subjects.find((s) => s.id === path.subjectId)?.parts;
+    else if (kind === 'chapter' && path.subjectId) {
+      arr = getSubjectChapterList(cls, path.subjectId, path.partId).container?.chapters;
+    } else if (kind === 'topic' && path.subjectId && path.chapterId) {
+      arr = getSubjectChapterList(cls, path.subjectId, path.partId).container?.chapters.find(
+        (c) => c.id === path.chapterId
+      )?.topics;
+    }
+    if (!arr) return 'Item list not found.';
+    const idx = arr.findIndex((x) => x.id === itemId);
+    const swapIdx = direction === 'up' ? idx - 1 : idx + 1;
+    if (idx < 0 || swapIdx < 0 || swapIdx >= arr.length) return 'Cannot move further.';
+    const tmp = arr[idx];
+    const tmpOrder = tmp.order;
+    const swapOrder = arr[swapIdx].order;
+    arr[idx] = arr[swapIdx];
+    arr[swapIdx] = tmp;
+    if (tmpOrder !== swapOrder) {
+      arr[idx].order = tmpOrder;
+      arr[swapIdx].order = swapOrder;
+    } else {
+      arr.forEach((x, i) => {
+        x.order = i + 1;
+      });
+    }
+  });
 }

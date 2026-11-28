@@ -401,3 +401,49 @@ export interface TAttendanceStudent {
   className?: string;
   batchName?: string;
 }
+
+export interface TFreeLibraryTopic {
+  id: string;
+  name: string;
+  youtubeUrl: string;
+  youtubeType: 'video' | 'playlist';
+  youtubeVideoId?: string;
+  youtubePlaylistId?: string;
+  thumbnailUrl?: string;
+  description?: string;
+  medium?: string;
+  order: number;
+  status: 'show' | 'hide';
+}
+
+export interface TFreeLibraryChapter {
+  id: string;
+  name: string;
+  order: number;
+  status: 'show' | 'hide';
+  topics: TFreeLibraryTopic[];
+}
+
+export interface TFreeLibraryPart {
+  id: string;
+  name: string;
+  order: number;
+  chapters: TFreeLibraryChapter[];
+}
+
+export interface TFreeLibrarySubject {
+  id: string;
+  name: string;
+  order: number;
+  parts: TFreeLibraryPart[];
+  chapters?: TFreeLibraryChapter[];
+}
+
+export interface TFreeLibraryClass {
+  id: string;
+  name: string;
+  order: number;
+  subjects: TFreeLibrarySubject[];
+  createdAt?: string;
+  updatedAt?: string;
+}

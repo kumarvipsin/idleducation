@@ -1,17 +1,15 @@
-
-'use server';
-
 import { Suspense } from 'react';
-import { getFreeCourses } from '@/app/actions';
+import { getPublicFreeCourseLibrary } from '@/app/actions/free-courses';
 import { FreeCoursesClient } from './free-courses-client';
 
+export const dynamic = 'force-dynamic';
+
 export default async function FreeCoursesPage() {
-  const { success, data } = await getFreeCourses();
-  const courses = success ? data : [];
+  const { data } = await getPublicFreeCourseLibrary();
 
   return (
     <Suspense fallback={<div className="container mx-auto py-10 px-4 text-center">Loading free courses...</div>}>
-      <FreeCoursesClient courses={courses as any[]} />
+      <FreeCoursesClient library={data || []} />
     </Suspense>
   );
 }

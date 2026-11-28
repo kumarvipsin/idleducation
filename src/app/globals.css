@@ -1037,3 +1037,13 @@ button[role="combobox"].border-b[data-state="open"],
     print-color-adjust: exact;
   }
 }
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
