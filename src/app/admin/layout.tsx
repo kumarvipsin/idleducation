@@ -18,7 +18,7 @@ import {
   SidebarTrigger,
   SidebarMenuBadge,
 } from '@/components/ui/sidebar';
-import { BookOpen, LayoutDashboard, User, LogOut, Users, Shield, Settings, Database, SlidersHorizontal, ShoppingCart, Settings2, File, CreditCard, GraduationCap, Briefcase, MessageSquare, Mail, Presentation, Bell, FileText, MessageCircle as FeedbackIcon, Award, LifeBuoy, Video, Star, Image as ImageIcon, Tags, ChevronDown, BookCheck, UserCircle, HandHeart, IndianRupee, Menu, Home, Layers, Heart, DollarSign, Activity, ClipboardList, CalendarDays, BookMarked, Clock, AlertTriangle, PhoneCall, Share2, Bot, Building2, Radio, CalendarCheck, BarChart3, History } from 'lucide-react';
+import { BookOpen, LayoutDashboard, User, LogOut, Users, Shield, Settings, Database, SlidersHorizontal, ShoppingCart, Settings2, File, CreditCard, GraduationCap, Briefcase, MessageSquare, Mail, Presentation, Bell, FileText, MessageCircle as FeedbackIcon, Award, LifeBuoy, Video, Star, Image as ImageIcon, Tags, ChevronDown, BookCheck, UserCircle, HandHeart, IndianRupee, Menu, Home, Layers, Heart, DollarSign, Activity, ClipboardList, CalendarDays, BookMarked, Clock, AlertTriangle, PhoneCall, Share2, Bot, Building2, Radio, CalendarCheck, BarChart3, History, Crown } from 'lucide-react';
 import { useAuth } from '@/context/auth-context';
 import withAuth from '@/components/with-auth';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -133,6 +133,7 @@ function AdminLayout({
   );
   const isSuperCourseContentActive = Boolean(
     pathname?.startsWith('/admin/free-courses') ||
+    pathname?.startsWith('/admin/premium-courses') ||
     pathname?.startsWith('/admin/paid-courses') ||
     pathname?.startsWith('/admin/study-resources') ||
     pathname?.startsWith('/admin/previous-year-questions') ||
@@ -768,6 +769,12 @@ function AdminLayout({
                         <Link href="/admin/free-courses">
                           <BookOpen />
                           <span>Free Courses</span>
+                        </Link>
+                      </SidebarMenuButton>
+                      <SidebarMenuButton asChild isActive={pathname.startsWith('/admin/premium-courses')} className={superSubNavLinkClass}>
+                        <Link href="/admin/premium-courses">
+                          <Crown />
+                          <span>Premium Courses</span>
                         </Link>
                       </SidebarMenuButton>
                       <SidebarMenuButton asChild isActive={pathname.startsWith('/admin/paid-courses')} className={superSubNavLinkClass}>

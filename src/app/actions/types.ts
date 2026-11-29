@@ -414,6 +414,8 @@ export interface TFreeLibraryTopic {
   medium?: string;
   order: number;
   status: 'show' | 'hide';
+  isFreePreview?: boolean;
+  isLocked?: boolean;
 }
 
 export interface TFreeLibraryChapter {
@@ -437,6 +439,13 @@ export interface TFreeLibrarySubject {
   order: number;
   parts: TFreeLibraryPart[];
   chapters?: TFreeLibraryChapter[];
+  price?: number;
+  originalPrice?: number;
+  validity?: string;
+  batchName?: string;
+  medium?: string;
+  description?: string;
+  isPurchased?: boolean;
 }
 
 export interface TFreeLibraryClass {
@@ -447,3 +456,9 @@ export interface TFreeLibraryClass {
   createdAt?: string;
   updatedAt?: string;
 }
+
+export type TPremiumLibraryTopic = TFreeLibraryTopic;
+export type TPremiumLibraryChapter = TFreeLibraryChapter;
+export type TPremiumLibraryPart = TFreeLibraryPart;
+export type TPremiumLibrarySubject = TFreeLibrarySubject;
+export type TPremiumLibraryClass = TFreeLibraryClass;

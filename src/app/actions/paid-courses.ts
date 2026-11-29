@@ -231,17 +231,35 @@ export async function getUserPurchasedCourses(userId: string) {
  */
 export async function getStudentEnrolledCourses(userId: string) {
     try {
-        const purchaseRes = await getUserPurchasedCourses(userId);
-        if (!purchaseRes.success || !purchaseRes.data) return { success: false, data: [] };
-        
-        const courseIds = purchaseRes.data as string[];
-        if (courseIds.length === 0) return { success: true, data: [] };
+        const q = query(collection(db, "coursePurchases"), where("userId", "==", userId));
+        const purchaseSnap = await getDocs(q);
+        const purchaseDocs = purchaseSnap.docs.map(d => serializeFirestoreData(d.data()));
+        if (purchaseDocs.length === 0) return { success: true, data: [] };
 
+        const courseIds = purchaseDocs.map(d => String(d.courseId || '')).filter(Boolean);
         const allCoursesRes = await getPaidCourses();
-        if (!allCoursesRes.success || !allCoursesRes.data) return { success: false, data: [] };
+        const legacyPaid = (allCoursesRes.success && allCoursesRes.data)
+            ? (allCoursesRes.data as TPaidCourse[])
+                .filter(c => courseIds.includes(c.id))
+                .map(c => ({ ...c, courseHref: '/paid-courses' }))
+            : [];
 
-        const enrolled = (allCoursesRes.data as TPaidCourse[]).filter(c => courseIds.includes(c.id));
-        return { success: true, data: enrolled };
+        const premiumSubjects = purchaseDocs
+            .filter(d => d.type === 'premium_subject' && d.className && d.subjectName)
+            .map((d, idx) => ({
+                id: String(d.courseId || `prem_${idx}`),
+                title: String(d.title || `${d.className} — ${d.subjectName}`),
+                class: String(d.className),
+                subject: String(d.subjectName),
+                medium: String(d.medium || 'Hindi / English'),
+                batchName: String(d.batchName || 'Premium Batch'),
+                validity: String(d.validity || '1 Year Full Access'),
+                price: Number(d.price || 0),
+                coverImageUrl: '',
+                courseHref: `/premium-courses?class=${encodeURIComponent(String(d.className))}&subject=${encodeURIComponent(String(d.subjectName))}`,
+            }));
+
+        return { success: true, data: [...premiumSubjects, ...legacyPaid] };
     } catch (error) {
         console.error("Error fetching student enrolled courses:", error);
         return { success: false, data: [] };

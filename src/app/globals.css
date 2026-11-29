@@ -1047,3 +1047,10 @@ button[role="combobox"].border-b[data-state="open"],
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+@media (max-width: 1023px) and (min-height: 540px) {
+  .free-courses-mobile-sticky {
+    position: sticky;
+    top: 74px;
+  }
+}

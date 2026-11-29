@@ -25,6 +25,9 @@ import {
   Sparkles,
   Loader2,
   ExternalLink,
+  Crown,
+  Lock,
+  Unlock,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -84,6 +87,25 @@ import {
   reorderLibraryNode,
   lookupYouTubeTitle,
 } from '@/app/actions/free-courses';
+import {
+  createPremiumLibraryClass,
+  renamePremiumLibraryClass,
+  deletePremiumLibraryClass,
+  createPremiumLibrarySubject,
+  updatePremiumLibrarySubject,
+  deletePremiumLibrarySubject,
+  createPremiumLibraryPart,
+  renamePremiumLibraryPart,
+  deletePremiumLibraryPart,
+  createPremiumLibraryChapter,
+  renamePremiumLibraryChapter,
+  togglePremiumLibraryChapterStatus,
+  deletePremiumLibraryChapter,
+  upsertPremiumLibraryTopic,
+  togglePremiumTopicFreePreview,
+  deletePremiumLibraryTopic,
+  reorderPremiumLibraryNode,
+} from '@/app/actions/premium-courses';
 
 const QUICK_SUGGESTIONS: Record<'class' | 'subject' | 'part' | 'chapter', string[]> = {
   class: ['Class 9', 'Class 10', 'Class 11', 'Class 12'],
@@ -101,6 +123,10 @@ type NameModalState = {
   placeholder: string;
   initialValue: string;
   initialOrder?: number;
+  initialPrice?: number;
+  initialOriginalPrice?: number;
+  initialValidity?: string;
+  initialBatchName?: string;
   classId?: string;
   subjectId?: string;
   partId?: string | null;
@@ -131,25 +157,76 @@ interface LibraryBuilderProps {
   library: TFreeLibraryClass[];
   loading: boolean;
   onRefresh: () => Promise<void>;
+  mode?: 'free' | 'premium';
 }
 
 function getSubjectStats(subj: TFreeLibrarySubject) {
   const directChapters = subj.chapters || [];
   const partChaptersCount = subj.parts.reduce((acc, p) => acc + p.chapters.length, 0);
-  const directTopicsCount = directChapters.reduce((acc, ch) => acc + ch.topics.length, 0);
-  const partTopicsCount = subj.parts.reduce(
-    (acc, p) => acc + p.chapters.reduce((ca, ch) => ca + ch.topics.length, 0),
-    0
-  );
+  const directTopics = directChapters.flatMap((ch) => ch.topics);
+  const partTopics = subj.parts.flatMap((p) => p.chapters.flatMap((ch) => ch.topics));
+  const allTopics = [...directTopics, ...partTopics];
+  const freePreviewCount = allTopics.filter((t) => Boolean(t.isFreePreview)).length;
   return {
     partsCount: subj.parts.length,
     chaptersCount: directChapters.length + partChaptersCount,
-    topicsCount: directTopicsCount + partTopicsCount,
+    topicsCount: allTopics.length,
+    freePreviewCount,
+    lockedCount: allTopics.length - freePreviewCount,
   };
 }
 
-export function LibraryBuilder({ library, loading, onRefresh }: LibraryBuilderProps) {
+export function LibraryBuilder({
+  library,
+  loading,
+  onRefresh,
+  mode = 'free',
+}: LibraryBuilderProps) {
   const { toast } = useToast();
+  const isPremiumMode = mode === 'premium';
+
+  const ops = useMemo(() => {
+    if (isPremiumMode) {
+      return {
+        createClass: createPremiumLibraryClass,
+        renameClass: renamePremiumLibraryClass,
+        deleteClass: deletePremiumLibraryClass,
+        createSubject: createPremiumLibrarySubject,
+        renameSubject: updatePremiumLibrarySubject,
+        deleteSubject: deletePremiumLibrarySubject,
+        createPart: createPremiumLibraryPart,
+        renamePart: renamePremiumLibraryPart,
+        deletePart: deletePremiumLibraryPart,
+        createChapter: createPremiumLibraryChapter,
+        renameChapter: renamePremiumLibraryChapter,
+        toggleChapterStatus: togglePremiumLibraryChapterStatus,
+        deleteChapter: deletePremiumLibraryChapter,
+        upsertTopic: upsertPremiumLibraryTopic,
+        toggleFreePreview: togglePremiumTopicFreePreview,
+        deleteTopic: deletePremiumLibraryTopic,
+        reorderNode: reorderPremiumLibraryNode,
+      };
+    }
+    return {
+      createClass: createLibraryClass,
+      renameClass: renameLibraryClass,
+      deleteClass: deleteLibraryClass,
+      createSubject: createLibrarySubject,
+      renameSubject: renameLibrarySubject,
+      deleteSubject: deleteLibrarySubject,
+      createPart: createLibraryPart,
+      renamePart: renameLibraryPart,
+      deletePart: deleteLibraryPart,
+      createChapter: createLibraryChapter,
+      renameChapter: renameLibraryChapter,
+      toggleChapterStatus: toggleLibraryChapterStatus,
+      deleteChapter: deleteLibraryChapter,
+      upsertTopic: upsertLibraryTopic,
+      toggleFreePreview: null,
+      deleteTopic: deleteLibraryTopic,
+      reorderNode: reorderLibraryNode,
+    };
+  }, [isPremiumMode]);
 
   const [selectedClassId, setSelectedClassId] = useState<string>('');
   const [expandedSubjectId, setExpandedSubjectId] = useState<string | null>(null);
@@ -159,6 +236,10 @@ export function LibraryBuilder({ library, loading, onRefresh }: LibraryBuilderPr
   const [nameModal, setNameModal] = useState<NameModalState>(null);
   const [nameInput, setNameInput] = useState('');
   const [orderInput, setOrderInput] = useState('1');
+  const [priceInput, setPriceInput] = useState('1999');
+  const [originalPriceInput, setOriginalPriceInput] = useState('3999');
+  const [validityInput, setValidityInput] = useState('1 Year Full Access');
+  const [batchNameInput, setBatchNameInput] = useState('Academic Session 2026–27');
   const [savingName, setSavingName] = useState(false);
 
   const [topicModal, setTopicModal] = useState<TopicModalState>(null);
@@ -166,6 +247,7 @@ export function LibraryBuilder({ library, loading, onRefresh }: LibraryBuilderPr
   const [topicUrl, setTopicUrl] = useState('');
   const [topicMedium, setTopicMedium] = useState('Hindi / English');
   const [topicDesc, setTopicDesc] = useState('');
+  const [topicIsFreePreview, setTopicIsFreePreview] = useState(false);
   const [fetchingYtTitle, setFetchingYtTitle] = useState(false);
   const [savingTopic, setSavingTopic] = useState(false);
 
@@ -221,6 +303,12 @@ export function LibraryBuilder({ library, loading, onRefresh }: LibraryBuilderPr
   const openNameModal = (cfg: NonNullable<NameModalState>) => {
     setNameInput(cfg.initialValue);
     setOrderInput(cfg.initialOrder !== undefined ? String(cfg.initialOrder) : '1');
+    setPriceInput(cfg.initialPrice !== undefined ? String(cfg.initialPrice) : '1999');
+    setOriginalPriceInput(
+      cfg.initialOriginalPrice !== undefined ? String(cfg.initialOriginalPrice) : '3999'
+    );
+    setValidityInput(cfg.initialValidity || '1 Year Full Access');
+    setBatchNameInput(cfg.initialBatchName || 'Academic Session 2026–27');
     setNameModal(cfg);
   };
 
@@ -230,6 +318,7 @@ export function LibraryBuilder({ library, loading, onRefresh }: LibraryBuilderPr
     setTopicUrl(cfg.topic?.youtubeUrl || '');
     setTopicMedium(cfg.topic?.medium || 'Hindi / English');
     setTopicDesc(cfg.topic?.description || '');
+    setTopicIsFreePreview(Boolean(cfg.topic?.isFreePreview));
   };
 
   const handleTopicUrlChange = async (val: string) => {
@@ -257,17 +346,31 @@ export function LibraryBuilder({ library, loading, onRefresh }: LibraryBuilderPr
     if (nameModal.kind === 'class') {
       res =
         nameModal.mode === 'add'
-          ? await createLibraryClass(nameInput)
-          : await renameLibraryClass(nameModal.classId!, nameInput);
+          ? await ops.createClass(nameInput)
+          : await ops.renameClass(nameModal.classId!, nameInput);
       if (res.success && res.id) handleSelectClass(res.id);
     } else if (nameModal.kind === 'subject' && nameModal.classId) {
       const parsedOrder = Number(orderInput);
       const validOrder =
         orderInput.trim() !== '' && Number.isFinite(parsedOrder) ? parsedOrder : undefined;
+      const premiumMeta = isPremiumMode
+        ? {
+            price: Math.max(0, Number(priceInput) || 0),
+            originalPrice: Math.max(0, Number(originalPriceInput) || 0),
+            validity: validityInput,
+            batchName: batchNameInput,
+          }
+        : undefined;
       res =
         nameModal.mode === 'add'
-          ? await createLibrarySubject(nameModal.classId, nameInput, validOrder)
-          : await renameLibrarySubject(nameModal.classId, nameModal.subjectId!, nameInput, validOrder);
+          ? await ops.createSubject(nameModal.classId, nameInput, validOrder, premiumMeta)
+          : await ops.renameSubject(
+              nameModal.classId,
+              nameModal.subjectId!,
+              nameInput,
+              validOrder,
+              premiumMeta
+            );
       if (res.success && res.id) {
         setExpandedSubjectId(res.id);
         setExpandedPartId(null);
@@ -276,8 +379,8 @@ export function LibraryBuilder({ library, loading, onRefresh }: LibraryBuilderPr
     } else if (nameModal.kind === 'part' && nameModal.classId && nameModal.subjectId) {
       res =
         nameModal.mode === 'add'
-          ? await createLibraryPart(nameModal.classId, nameModal.subjectId, nameInput)
-          : await renameLibraryPart(nameModal.classId, nameModal.subjectId, nameModal.partId!, nameInput);
+          ? await ops.createPart(nameModal.classId, nameModal.subjectId, nameInput)
+          : await ops.renamePart(nameModal.classId, nameModal.subjectId, nameModal.partId!, nameInput);
       if (res.success) {
         setExpandedSubjectId(nameModal.subjectId);
         if (res.id) setExpandedPartId(res.id);
@@ -287,8 +390,8 @@ export function LibraryBuilder({ library, loading, onRefresh }: LibraryBuilderPr
       const targetPartId = nameModal.partId ?? null;
       res =
         nameModal.mode === 'add'
-          ? await createLibraryChapter(nameModal.classId, nameModal.subjectId, targetPartId, nameInput)
-          : await renameLibraryChapter(
+          ? await ops.createChapter(nameModal.classId, nameModal.subjectId, targetPartId, nameInput)
+          : await ops.renameChapter(
               nameModal.classId,
               nameModal.subjectId,
               targetPartId,
@@ -315,7 +418,7 @@ export function LibraryBuilder({ library, loading, onRefresh }: LibraryBuilderPr
   const handleSaveTopic = async (addAnother = false) => {
     if (!topicModal) return;
     setSavingTopic(true);
-    const res = await upsertLibraryTopic(
+    const res = await ops.upsertTopic(
       {
         classId: topicModal.classId,
         subjectId: topicModal.subjectId,
@@ -328,6 +431,7 @@ export function LibraryBuilder({ library, loading, onRefresh }: LibraryBuilderPr
         youtubeUrl: topicUrl,
         medium: topicMedium,
         description: topicDesc,
+        ...(isPremiumMode ? { isFreePreview: topicIsFreePreview } : {}),
       }
     );
     setSavingTopic(false);
@@ -342,6 +446,7 @@ export function LibraryBuilder({ library, loading, onRefresh }: LibraryBuilderPr
         setTopicName('');
         setTopicUrl('');
         setTopicDesc('');
+        setTopicIsFreePreview(false);
       } else {
         setTopicModal(null);
       }
@@ -354,13 +459,13 @@ export function LibraryBuilder({ library, loading, onRefresh }: LibraryBuilderPr
     if (!confirmDelete) return;
     let res = { success: false, message: 'Failed' };
     if (confirmDelete.kind === 'class') {
-      res = await deleteLibraryClass(confirmDelete.classId);
+      res = await ops.deleteClass(confirmDelete.classId);
     } else if (confirmDelete.kind === 'subject' && confirmDelete.subjectId) {
-      res = await deleteLibrarySubject(confirmDelete.classId, confirmDelete.subjectId);
+      res = await ops.deleteSubject(confirmDelete.classId, confirmDelete.subjectId);
     } else if (confirmDelete.kind === 'part' && confirmDelete.subjectId && confirmDelete.partId) {
-      res = await deleteLibraryPart(confirmDelete.classId, confirmDelete.subjectId, confirmDelete.partId);
+      res = await ops.deletePart(confirmDelete.classId, confirmDelete.subjectId, confirmDelete.partId);
     } else if (confirmDelete.kind === 'chapter' && confirmDelete.subjectId && confirmDelete.chapterId) {
-      res = await deleteLibraryChapter(
+      res = await ops.deleteChapter(
         confirmDelete.classId,
         confirmDelete.subjectId,
         confirmDelete.partId ?? null,
@@ -372,7 +477,7 @@ export function LibraryBuilder({ library, loading, onRefresh }: LibraryBuilderPr
       confirmDelete.chapterId &&
       confirmDelete.topicId
     ) {
-      res = await deleteLibraryTopic(
+      res = await ops.deleteTopic(
         confirmDelete.classId,
         confirmDelete.subjectId,
         confirmDelete.partId ?? null,
@@ -396,7 +501,7 @@ export function LibraryBuilder({ library, loading, onRefresh }: LibraryBuilderPr
     itemId: string,
     direction: 'up' | 'down'
   ) => {
-    const res = await reorderLibraryNode(kind, path, itemId, direction);
+    const res = await ops.reorderNode(kind, path, itemId, direction);
     if (res.success) {
       await onRefresh();
     } else {
@@ -472,7 +577,7 @@ export function LibraryBuilder({ library, loading, onRefresh }: LibraryBuilderPr
               className="h-7 w-7"
               title={isHidden ? 'Show on website' : 'Hide from website'}
               onClick={async () => {
-                const r = await toggleLibraryChapterStatus(cls.id, subj.id, partId, chapter.id);
+                const r = await ops.toggleChapterStatus(cls.id, subj.id, partId, chapter.id);
                 if (r.success) await onRefresh();
               }}
             >
@@ -597,6 +702,48 @@ export function LibraryBuilder({ library, loading, onRefresh }: LibraryBuilderPr
                             </span>
                           )}
                         </Badge>
+                        {isPremiumMode && (
+                          <button
+                            type="button"
+                            data-admin-toggle-preview="true"
+                            onClick={async () => {
+                              if (!ops.toggleFreePreview) return;
+                              const r = await ops.toggleFreePreview(
+                                cls.id,
+                                subj.id,
+                                partId,
+                                chapter.id,
+                                topic.id
+                              );
+                              if (r.success) {
+                                toast({
+                                  title: topic.isFreePreview ? 'Locked for Buyers' : 'Marked as Free Sample',
+                                  description: topic.isFreePreview
+                                    ? `${topic.name} now requires course purchase.`
+                                    : `${topic.name} is now unlocked as a free demo video.`,
+                                });
+                                await onRefresh();
+                              }
+                            }}
+                            title="Click to switch between Free Sample Demo and Paid Locked video"
+                            className={cn(
+                              'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border transition-colors cursor-pointer',
+                              topic.isFreePreview
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                                : 'bg-amber-50/90 text-amber-700 border-amber-200 hover:bg-amber-100'
+                            )}
+                          >
+                            {topic.isFreePreview ? (
+                              <>
+                                <Unlock className="w-2.5 h-2.5" /> Free Sample
+                              </>
+                            ) : (
+                              <>
+                                <Lock className="w-2.5 h-2.5" /> Locked
+                              </>
+                            )}
+                          </button>
+                        )}
                       </div>
                       <a
                         href={topic.youtubeUrl}
@@ -771,7 +918,8 @@ export function LibraryBuilder({ library, loading, onRefresh }: LibraryBuilderPr
                 No classes created yet
               </h3>
               <p className="text-xs text-muted-foreground mt-1 max-w-md mx-auto">
-                Click &ldquo;Add Class&rdquo; to create your first class. Only classes you create here will show on the Free Courses page.
+                Click &ldquo;Add Class&rdquo; to create your first class. Only classes you create here will show on the{' '}
+                {isPremiumMode ? 'Premium Courses' : 'Free Courses'} page.
               </p>
             </div>
             <Button
@@ -927,11 +1075,24 @@ export function LibraryBuilder({ library, loading, onRefresh }: LibraryBuilderPr
                         <span className="text-sm font-bold text-[#0B1F4B] dark:text-white truncate">
                           {subj.name}
                         </span>
+                        {isPremiumMode && (
+                          <Badge
+                            variant="outline"
+                            className="text-[10.5px] font-extrabold bg-amber-50 text-amber-800 border-amber-200 px-2 py-0 shrink-0 tabular-nums"
+                          >
+                            {(subj.price ?? 0) > 0 ? `₹${Number(subj.price).toLocaleString('en-IN')}` : 'Free'}
+                          </Badge>
+                        )}
                         <span className="text-[11px] font-semibold text-slate-500">
                           {stats.partsCount > 0
                             ? `(${stats.partsCount} ${stats.partsCount === 1 ? 'Part' : 'Parts'} · ${stats.chaptersCount} ${stats.chaptersCount === 1 ? 'Chapter' : 'Chapters'})`
                             : `(${stats.chaptersCount} ${stats.chaptersCount === 1 ? 'Chapter' : 'Chapters'})`}
                         </span>
+                        {isPremiumMode && stats.topicsCount > 0 && (
+                          <span className="text-[10.5px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-1.5 py-0.5 rounded-md">
+                            {stats.freePreviewCount} Free · {stats.lockedCount} Locked
+                          </span>
+                        )}
                       </button>
 
                       <div className="flex items-center gap-1 flex-wrap">
@@ -998,15 +1159,20 @@ export function LibraryBuilder({ library, loading, onRefresh }: LibraryBuilderPr
                           size="icon"
                           variant="ghost"
                           className="h-7 w-7"
-                          title="Edit Subject & Order"
+                          title={isPremiumMode ? 'Edit Subject, Price & Order' : 'Edit Subject & Order'}
                           onClick={() =>
                             openNameModal({
                               kind: 'subject',
                               mode: 'rename',
-                              title: 'Edit Subject',
+                              title: isPremiumMode ? 'Edit Subject & Pricing' : 'Edit Subject',
                               placeholder: 'Subject name',
                               initialValue: subj.name,
                               initialOrder: typeof subj.order === 'number' ? subj.order : sIdx + 1,
+                              initialPrice: typeof subj.price === 'number' ? subj.price : 1999,
+                              initialOriginalPrice:
+                                typeof subj.originalPrice === 'number' ? subj.originalPrice : 3999,
+                              initialValidity: subj.validity || '1 Year Full Access',
+                              initialBatchName: subj.batchName || 'Academic Session 2026–27',
                               classId: activeClass.id,
                               subjectId: subj.id,
                             })
@@ -1234,21 +1400,88 @@ export function LibraryBuilder({ library, loading, onRefresh }: LibraryBuilderPr
             </div>
 
             {nameModal?.kind === 'subject' && (
-              <div className="space-y-1.5">
-                <Label htmlFor="node-order-input" className="text-xs font-bold uppercase tracking-wider">
-                  Order Number
-                </Label>
-                <Input
-                  id="node-order-input"
-                  type="number"
-                  min={0}
-                  value={orderInput}
-                  onChange={(e) => setOrderInput(e.target.value)}
-                  placeholder="e.g. 1"
-                />
-                <p className="text-[11px] text-muted-foreground">
-                  Lower number shows first (e.g. 1, 2, 3...).
-                </p>
+              <div className="space-y-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="node-order-input" className="text-xs font-bold uppercase tracking-wider">
+                    Order Number
+                  </Label>
+                  <Input
+                    id="node-order-input"
+                    type="number"
+                    min={0}
+                    value={orderInput}
+                    onChange={(e) => setOrderInput(e.target.value)}
+                    placeholder="e.g. 1"
+                  />
+                  <p className="text-[11px] text-muted-foreground">
+                    Lower number shows first (e.g. 1, 2, 3...).
+                  </p>
+                </div>
+
+                {isPremiumMode && (
+                  <div className="rounded-lg border border-amber-200/80 bg-amber-50/45 p-3 space-y-3">
+                    <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-amber-800">
+                      <Crown className="w-3.5 h-3.5 text-amber-600" />
+                      <span>Subject Pricing & Batch Access</span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <div className="space-y-1">
+                        <Label htmlFor="subj-price-input" className="text-[11px] font-bold">
+                          Selling Price (₹)
+                        </Label>
+                        <Input
+                          id="subj-price-input"
+                          type="number"
+                          min={0}
+                          value={priceInput}
+                          onChange={(e) => setPriceInput(e.target.value)}
+                          placeholder="1999"
+                          className="h-9 bg-white text-xs font-semibold"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <Label htmlFor="subj-mrp-input" className="text-[11px] font-bold">
+                          Original MRP (₹)
+                        </Label>
+                        <Input
+                          id="subj-mrp-input"
+                          type="number"
+                          min={0}
+                          value={originalPriceInput}
+                          onChange={(e) => setOriginalPriceInput(e.target.value)}
+                          placeholder="3999"
+                          className="h-9 bg-white text-xs"
+                        />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <div className="space-y-1">
+                        <Label htmlFor="subj-validity-input" className="text-[11px] font-bold">
+                          Validity
+                        </Label>
+                        <Input
+                          id="subj-validity-input"
+                          value={validityInput}
+                          onChange={(e) => setValidityInput(e.target.value)}
+                          placeholder="1 Year Full Access"
+                          className="h-9 bg-white text-xs"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <Label htmlFor="subj-batch-input" className="text-[11px] font-bold">
+                          Batch Label
+                        </Label>
+                        <Input
+                          id="subj-batch-input"
+                          value={batchNameInput}
+                          onChange={(e) => setBatchNameInput(e.target.value)}
+                          placeholder="Academic Session 2026–27"
+                          className="h-9 bg-white text-xs"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 
@@ -1387,6 +1620,29 @@ export function LibraryBuilder({ library, loading, onRefresh }: LibraryBuilderPr
                 />
               </div>
             </div>
+
+            {isPremiumMode && (
+              <label
+                htmlFor="topic-free-preview-toggle"
+                className="flex items-start gap-2.5 p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 cursor-pointer"
+              >
+                <input
+                  id="topic-free-preview-toggle"
+                  type="checkbox"
+                  checked={topicIsFreePreview}
+                  onChange={(e) => setTopicIsFreePreview(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#155EEF] focus:ring-[#155EEF]"
+                />
+                <div className="space-y-0.5">
+                  <span className="block text-xs font-bold text-[#0B1F4B] dark:text-white">
+                    Unlock as Free Sample Video
+                  </span>
+                  <span className="block text-[11px] text-slate-500 dark:text-slate-400">
+                    Students can watch this video for free before buying the course; unchecked videos stay locked behind checkout.
+                  </span>
+                </div>
+              </label>
+            )}
           </div>
 
           <DialogFooter className="gap-2 pt-2">

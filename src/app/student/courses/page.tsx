@@ -87,7 +87,7 @@ export default function MyCoursesPage() {
                             <span>Validity: {course.validity}</span>
                         </div>
                         <Button asChild className="w-full font-bold rounded-xl shadow-lg shadow-primary/10 group/btn h-10">
-                            <Link href="/paid-courses">
+                            <Link href={course.courseHref || "/premium-courses"}>
                                 <PlayCircle className="w-4 h-4 mr-2 transition-transform group-hover/btn:scale-110" />
                                 CONTINUE STUDYING
                             </Link>
@@ -107,7 +107,7 @@ export default function MyCoursesPage() {
                 You haven't enrolled in any premium courses yet. Start your journey today!
               </p>
               <Button asChild size="lg" className="rounded-full px-8 font-bold shadow-lg shadow-primary/20">
-                <Link href="/paid-courses">Explore Premium Courses</Link>
+                <Link href="/premium-courses">Explore Premium Courses</Link>
               </Button>
             </Card>
           )}
