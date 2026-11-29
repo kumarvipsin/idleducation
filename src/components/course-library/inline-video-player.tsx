@@ -44,7 +44,7 @@ export function InlineVideoPlayer({
   return (
     <div
       data-inline-player="true"
-      className="relative w-full aspect-video rounded-xl overflow-hidden bg-[#070B14] border border-slate-900/10 dark:border-slate-800 shadow-[0_6px_18px_-6px_rgba(11,31,75,0.18)]"
+      className="relative w-full aspect-video rounded-xl overflow-hidden bg-[#070B14] border border-slate-900/10 dark:border-slate-800 shadow-[0_6px_18px_-6px_rgba(11,31,75,0.18)] [transform:translate3d(0,0,0)] [backface-visibility:hidden]"
     >
       <iframe
         key={`${video.id}-${shouldAutoplay ? 'play' : 'idle'}`}

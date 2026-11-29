@@ -865,7 +865,7 @@ export function Header() {
                 data-site-header="true"
                 data-mobile-menu-open={isMobileMenuOpen ? "true" : "false"}
                 className={cn(
-                    "fixed top-0 left-0 right-0 w-full z-[60] border-b h-[75px] bg-white/[0.98] md:bg-white/[0.97] dark:bg-slate-950/95 backdrop-blur-md transition-[border-color,background-color,box-shadow] duration-200",
+                    "fixed top-0 left-0 right-0 w-full z-[60] border-b h-[75px] bg-white md:bg-white/[0.97] dark:bg-slate-950 md:dark:bg-slate-950/95 md:backdrop-blur-md transition-[border-color,background-color,box-shadow] duration-200",
                     isScrolled 
                         ? "border-slate-200/90 dark:border-slate-800 shadow-[0_1px_3px_rgba(6,18,46,0.04)]" 
                         : "border-slate-200/75 md:border-slate-200/70 dark:border-slate-800/80"

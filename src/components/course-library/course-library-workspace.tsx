@@ -198,7 +198,6 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
   const [shouldAutoplay, setShouldAutoplay] = useState<boolean>(false);
   const [openDropdown, setOpenDropdown] = useState<'subject' | 'part' | null>(null);
   const [dropdownLeft, setDropdownLeft] = useState<number>(0);
-  const [isVideoPinned, setIsVideoPinned] = useState<boolean>(false);
   const [processingSubjectId, setProcessingSubjectId] = useState<string | null>(null);
 
   const filterBarRef = useRef<HTMLDivElement>(null);
@@ -268,30 +267,6 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
       window.removeEventListener('blur', handleWindowBlur);
     };
   }, [openDropdown]);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const syncPinnedState = () => {
-      if (window.innerWidth >= 1024 || window.innerHeight < 540) {
-        setIsVideoPinned(false);
-        return;
-      }
-      const cardEl = workspaceCardRef.current;
-      if (!cardEl) {
-        setIsVideoPinned(false);
-        return;
-      }
-      const rect = cardEl.getBoundingClientRect();
-      setIsVideoPinned(rect.top < 74 && rect.bottom > 220);
-    };
-    syncPinnedState();
-    window.addEventListener('scroll', syncPinnedState, { passive: true });
-    window.addEventListener('resize', syncPinnedState, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', syncPinnedState);
-      window.removeEventListener('resize', syncPinnedState);
-    };
-  }, []);
 
   const activeClassTab = useMemo(
     () =>
@@ -441,7 +416,7 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
 
         // Mobile / tablet (< 1024px): keep tapped chapter & its expanded topics cleanly visible below the pinned video player
         if (window.innerWidth < 1024) {
-          const videoBottom = videoColumnRef.current?.getBoundingClientRect().bottom ?? 74;
+          const videoBottom = videoColumnRef.current?.getBoundingClientRect().bottom ?? 75;
           const activeWrapper = activeBtn.parentElement;
           const playlistEl = activeWrapper?.querySelector(
             '[data-chapter-playlist="true"]'
@@ -1102,10 +1077,7 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                     <div
                       ref={videoColumnRef}
                       data-video-column="true"
-                      className={cn(
-                        'min-w-0 free-courses-mobile-sticky z-20 -mx-2.5 mt-0 px-2.5 pt-2.5 pb-2.5 sm:-mx-3.5 sm:mt-0 sm:px-3.5 sm:pt-3.5 sm:pb-3.5 bg-white dark:bg-slate-900 border-b border-[#E8EEF5] dark:border-slate-800 lg:static lg:m-0 lg:p-0 lg:w-full lg:bg-transparent lg:border-b-0 lg:rounded-none lg:shadow-none transition-shadow duration-150 rounded-t-none',
-                        isVideoPinned ? 'shadow-[0_6px_16px_-10px_rgba(11,31,75,0.16)]' : ''
-                      )}
+                      className="min-w-0 free-courses-mobile-sticky z-20 -mx-2.5 mt-0 px-2.5 pt-2.5 pb-2.5 sm:-mx-3.5 sm:mt-0 sm:px-3.5 sm:pt-3.5 sm:pb-3.5 bg-white dark:bg-slate-900 border-b border-[#E8EEF5] dark:border-slate-800 shadow-[0_3px_10px_-8px_rgba(11,31,75,0.12)] lg:static lg:m-0 lg:p-0 lg:w-full lg:bg-transparent lg:border-b-0 lg:rounded-none lg:shadow-none rounded-t-none"
                     >
                       {activeVideo ? (
                         isPremium && activeVideo.isLocked ? (
@@ -1252,59 +1224,128 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
 
                     {/* Unified Chapters & Topics Container */}
                     <div className="w-full lg:relative lg:min-h-0">
+                      {/* Mobile-only curriculum section framing */}
+                      <div className="lg:hidden flex items-center justify-between px-0.5 pt-3 pb-2">
+                        <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#64748B] dark:text-slate-400">
+                          Course Curriculum
+                        </span>
+                        <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+                          {activePartGroup.chapters.length}{' '}
+                          {activePartGroup.chapters.length === 1 ? 'Chapter' : 'Chapters'}
+                        </span>
+                      </div>
+
                       <div
                         ref={chaptersContainerRef}
                         data-desktop-chapters="true"
-                        className="w-full mt-2.5 sm:mt-3 lg:mt-0 rounded-xl bg-[#F8FAFC] dark:bg-slate-800/35 lg:border lg:border-[#EEF2F7] dark:lg:border-slate-800/80 divide-y divide-[#EAEFF5]/80 dark:divide-slate-800/75 overflow-hidden lg:overflow-x-hidden lg:overflow-y-auto lg:absolute lg:inset-x-0 lg:top-0 lg:max-h-full no-scrollbar"
+                        className="w-full space-y-2 lg:space-y-0 lg:rounded-xl lg:bg-[#F8FAFC] dark:lg:bg-slate-800/35 lg:border lg:border-[#E2E8F0]/90 dark:lg:border-slate-800/80 lg:divide-y lg:divide-[#E8EEF5]/90 dark:lg:divide-slate-800/75 lg:overflow-x-hidden lg:overflow-y-auto lg:absolute lg:inset-x-0 lg:top-0 lg:max-h-full no-scrollbar"
                       >
                         {activePartGroup.chapters.map((chapter, chapIdx) => {
                           const isActiveChap = chapter.name === activeChapterGroup.name;
                           const { prefix, title } = splitChapterLabel(chapter.name);
                           const kicker = prefix || `Chapter ${chapIdx + 1}`;
+                          const chapNumLabel = String(chapIdx + 1).padStart(2, '0');
+                          const lessonCount = chapter.videos.length;
                           const freeDemoCount = isPremium && !isSubjectUnlocked
                             ? chapter.videos.filter((v) => !v.isLocked).length
                             : 0;
 
                           return (
-                            <div key={chapter.name}>
+                            <div
+                              key={chapter.name}
+                              className={cn(
+                                'overflow-hidden transition-colors duration-150 rounded-xl border lg:rounded-none lg:border-0',
+                                isActiveChap
+                                  ? 'bg-white dark:bg-slate-900 border-[#CBD5E1]/95 dark:border-slate-700 shadow-[0_6px_18px_-10px_rgba(11,31,75,0.14)] lg:shadow-none'
+                                  : 'bg-[#F8FAFC]/90 dark:bg-slate-800/40 border-[#E6ECF5] dark:border-slate-800/80 lg:bg-transparent'
+                              )}
+                            >
                               <button
                                 type="button"
                                 data-chapter-btn="true"
                                 aria-expanded={isActiveChap}
                                 onClick={(e) => handleSelectChapter(chapter.name, e.currentTarget)}
-                                className="w-full px-3.5 py-2.5 sm:py-3 flex items-center justify-between gap-3 text-left transition-colors duration-150 cursor-pointer bg-transparent hover:bg-slate-900/[0.025] dark:hover:bg-slate-800/45"
+                                className={cn(
+                                  'w-full px-3 py-2.5 sm:px-3.5 sm:py-3 flex items-center justify-between gap-2.5 sm:gap-3 text-left transition-colors duration-150 cursor-pointer',
+                                  isActiveChap
+                                    ? 'bg-white dark:bg-slate-900/80'
+                                    : 'bg-transparent hover:bg-white/70 dark:hover:bg-slate-800/55 lg:hover:bg-slate-900/[0.025]'
+                                )}
                               >
-                                <div className="min-w-0 flex-1">
+                                <div className="flex items-start gap-2.5 sm:gap-3 min-w-0 flex-1">
                                   <span
-                                    data-chapter-kicker="true"
-                                    className="block text-[10.5px] font-medium tracking-[0.02em] leading-none text-[#64748B]/90 dark:text-slate-400/90"
+                                    aria-hidden="true"
+                                    className={cn(
+                                      'w-7 h-7 sm:w-[30px] sm:h-[30px] rounded-lg flex items-center justify-center text-[11px] font-bold tabular-nums shrink-0 mt-0.5 transition-colors duration-150',
+                                      isActiveChap
+                                        ? isPremium
+                                          ? 'bg-gradient-to-br from-[#0B1F4B] to-[#16367D] text-amber-300 shadow-[0_2px_6px_-1px_rgba(11,31,75,0.28)]'
+                                          : 'bg-[#0B1F4B] dark:bg-blue-600 text-white shadow-[0_2px_6px_-1px_rgba(11,31,75,0.22)]'
+                                        : 'bg-white dark:bg-slate-800 border border-[#E2E8F0] dark:border-slate-700 text-slate-500 dark:text-slate-400'
+                                    )}
                                   >
-                                    {kicker}
+                                    {chapNumLabel}
                                   </span>
-                                  {title.toLowerCase() !== kicker.toLowerCase() && (
-                                    <span
-                                      data-chapter-title="true"
-                                      className="block text-[13px] sm:text-[13.5px] font-medium text-[#0F172A] dark:text-slate-100 leading-[1.4] break-words mt-1"
-                                    >
-                                      {title}
-                                    </span>
-                                  )}
+
+                                  <div className="min-w-0 flex-1">
+                                    <div className="flex items-center gap-1.5 flex-wrap">
+                                      <span
+                                        data-chapter-kicker="true"
+                                        className="text-[10.5px] font-semibold uppercase tracking-[0.04em] leading-none text-[#64748B] dark:text-slate-400"
+                                      >
+                                        {kicker}
+                                      </span>
+                                      <span
+                                        aria-hidden="true"
+                                        className="text-[10px] leading-none text-slate-300 dark:text-slate-600"
+                                      >
+                                        •
+                                      </span>
+                                      <span className="text-[10.5px] font-medium leading-none text-slate-400 dark:text-slate-500 tabular-nums">
+                                        {lessonCount > 0
+                                          ? `${lessonCount} ${lessonCount === 1 ? 'Lesson' : 'Lessons'}`
+                                          : 'Upcoming'}
+                                      </span>
+                                    </div>
+                                    {title.toLowerCase() !== kicker.toLowerCase() && (
+                                      <span
+                                        data-chapter-title="true"
+                                        className={cn(
+                                          'block text-[13px] sm:text-[13.5px] leading-[1.38] break-words mt-1',
+                                          isActiveChap
+                                            ? 'font-bold text-[#0B1F4B] dark:text-white tracking-[-0.01em]'
+                                            : 'font-semibold text-[#1E293B] dark:text-slate-200'
+                                        )}
+                                      >
+                                        {title}
+                                      </span>
+                                    )}
+                                  </div>
                                 </div>
 
                                 <div className="flex items-center justify-center gap-2 shrink-0">
                                   {freeDemoCount > 0 && (
-                                    <span className="px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200/70 text-emerald-700 text-[9.5px] font-bold uppercase tracking-wide">
+                                    <span className="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/45 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 text-[9.5px] font-bold uppercase tracking-wide">
                                       {freeDemoCount} Free
                                     </span>
                                   )}
-                                  <ChevronDown
+                                  <span
                                     className={cn(
-                                      'w-4 h-4 transition-transform duration-200',
+                                      'w-6 h-6 rounded-full flex items-center justify-center transition-colors lg:w-auto lg:h-auto lg:bg-transparent',
                                       isActiveChap
-                                        ? 'rotate-180 text-slate-500 dark:text-slate-400'
-                                        : 'text-slate-400/90 dark:text-slate-500'
+                                        ? 'bg-slate-100 dark:bg-slate-800'
+                                        : 'bg-slate-200/55 dark:bg-slate-800/70'
                                     )}
-                                  />
+                                  >
+                                    <ChevronDown
+                                      className={cn(
+                                        'w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform duration-200',
+                                        isActiveChap
+                                          ? 'rotate-180 text-slate-600 dark:text-slate-300'
+                                          : 'text-slate-400 dark:text-slate-500'
+                                      )}
+                                    />
+                                  </span>
                                 </div>
                               </button>
 
@@ -1312,7 +1353,7 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                                 chapter.videos.length > 0 ? (
                                   <div
                                     data-chapter-playlist="true"
-                                    className="bg-white/75 dark:bg-slate-900/45 border-t border-[#EDF1F7] dark:border-slate-800/70 py-1"
+                                    className="bg-white dark:bg-slate-900/55 border-t border-[#EDF1F7] dark:border-slate-800/75 p-1.5 sm:p-2 space-y-1"
                                   >
                                     {chapter.videos.map((video, idx) => {
                                       const isActiveVid = video.id === activeVideo?.id;
@@ -1327,19 +1368,19 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                                           data-topic-row={lockedTopic ? 'locked' : 'unlocked'}
                                           onClick={() => handleSelectVideo(video)}
                                           className={cn(
-                                            'group w-full text-left flex items-center gap-2.5 pl-4 pr-3.5 py-2 transition-colors duration-150 cursor-pointer min-h-[36px] relative',
+                                            'group w-full text-left flex items-center gap-2.5 pl-3 pr-2.5 py-2 rounded-lg transition-colors duration-150 cursor-pointer min-h-[40px] relative',
                                             isActiveVid
                                               ? lockedTopic
-                                                ? 'bg-amber-50/75 dark:bg-amber-950/25'
-                                                : 'bg-[#EFF6FF] dark:bg-blue-950/35'
-                                              : 'bg-transparent hover:bg-[#F1F5F9]/80 dark:hover:bg-slate-800/40'
+                                                ? 'bg-amber-50/85 dark:bg-amber-950/30 ring-1 ring-amber-200/80 dark:ring-amber-800/50'
+                                                : 'bg-[#EFF6FF] dark:bg-blue-950/40 ring-1 ring-[#BFDBFE]/75 dark:ring-blue-800/50'
+                                              : 'bg-transparent hover:bg-slate-50 dark:hover:bg-slate-800/45'
                                           )}
                                         >
                                           {isActiveVid && (
                                             <span
                                               aria-hidden="true"
                                               className={cn(
-                                                'absolute left-0 top-1.5 bottom-1.5 w-[2.5px] rounded-r-full',
+                                                'absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full',
                                                 lockedTopic ? 'bg-amber-500' : 'bg-[#155EEF]'
                                               )}
                                             />
@@ -1348,14 +1389,14 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                                           <span
                                             data-topic-play-circle={isActiveVid ? 'active' : 'idle'}
                                             className={cn(
-                                              'w-[19px] h-[19px] rounded-full flex items-center justify-center shrink-0 transition-colors duration-150',
+                                              'w-[21px] h-[21px] rounded-full flex items-center justify-center shrink-0 transition-colors duration-150',
                                               lockedTopic
                                                 ? isActiveVid
                                                   ? 'bg-amber-500 text-white'
-                                                  : 'bg-slate-200/75 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+                                                  : 'bg-slate-200/80 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
                                                 : isActiveVid
-                                                  ? 'bg-[#155EEF] text-white'
-                                                  : 'bg-slate-200/75 dark:bg-slate-800 text-slate-500 dark:text-slate-400 group-hover:bg-slate-200 dark:group-hover:bg-slate-700'
+                                                  ? 'bg-[#155EEF] text-white shadow-[0_2px_6px_-1px_rgba(21,94,239,0.35)]'
+                                                  : 'bg-slate-200/80 dark:bg-slate-800 text-slate-500 dark:text-slate-400 group-hover:bg-slate-300/70 dark:group-hover:bg-slate-700'
                                             )}
                                           >
                                             {lockedTopic ? (
@@ -1368,14 +1409,14 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                                           <div className="min-w-0 flex-1">
                                             <span
                                               className={cn(
-                                                'block text-[12.5px] sm:text-[13px] leading-[1.4] break-words transition-colors',
+                                                'block text-[12.5px] sm:text-[13px] leading-[1.38] break-words transition-colors',
                                                 lockedTopic
                                                   ? isActiveVid
-                                                    ? 'font-medium text-amber-800 dark:text-amber-300'
-                                                    : 'font-normal text-slate-600 dark:text-slate-300 group-hover:text-slate-900'
+                                                    ? 'font-semibold text-amber-900 dark:text-amber-300'
+                                                    : 'font-medium text-slate-600 dark:text-slate-300 group-hover:text-slate-900'
                                                   : isActiveVid
-                                                    ? 'font-medium text-[#155EEF] dark:text-blue-400'
-                                                    : 'font-normal text-slate-600 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-white'
+                                                    ? 'font-semibold text-[#155EEF] dark:text-blue-400'
+                                                    : 'font-medium text-slate-700 dark:text-slate-300 group-hover:text-[#0B1F4B] dark:group-hover:text-white'
                                               )}
                                             >
                                               {idx + 1}. {video.title}
@@ -1385,7 +1426,7 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                                           {showFreeBadge && (
                                             <span
                                               data-topic-free-badge="true"
-                                              className="px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-[9px] font-bold uppercase tracking-wider shrink-0"
+                                              className="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/45 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 text-[9px] font-bold uppercase tracking-wider shrink-0"
                                             >
                                               FREE
                                             </span>
@@ -1400,25 +1441,25 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                                 ) : (
                                   <div
                                     data-chapter-playlist="true"
-                                    className="bg-white/75 dark:bg-slate-900/45 border-t border-[#EDF1F7] dark:border-slate-800/70 py-1"
+                                    className="bg-white dark:bg-slate-900/55 border-t border-[#EDF1F7] dark:border-slate-800/75 p-1.5 sm:p-2"
                                   >
                                     <div
                                       data-chapter-empty="true"
-                                      className="relative pl-4 pr-3.5 py-2 min-h-[36px] flex items-center gap-2.5 bg-slate-100/75 dark:bg-slate-800/45"
+                                      className="relative pl-3 pr-2.5 py-2 min-h-[40px] rounded-lg flex items-center gap-2.5 bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/50"
                                     >
                                       <span
                                         aria-hidden="true"
-                                        className="absolute left-0 top-1.5 bottom-1.5 w-[2.5px] rounded-r-full bg-slate-400 dark:bg-slate-500"
+                                        className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-slate-400 dark:bg-slate-500"
                                       />
-                                      <span className="w-[19px] h-[19px] rounded-full bg-slate-200/75 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center shrink-0">
+                                      <span className="w-[21px] h-[21px] rounded-full bg-slate-200/85 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center shrink-0">
                                         <Play className="w-2.5 h-2.5 fill-current ml-[0.5px]" />
                                       </span>
-                                      <span className="text-[12px] sm:text-[12.5px] font-medium text-slate-600 dark:text-slate-300">
+                                      <span className="text-[12px] sm:text-[12.5px] font-semibold text-slate-600 dark:text-slate-300">
                                         Videos Coming Soon
                                       </span>
                                       <Clock
                                         aria-hidden="true"
-                                        className="w-3.5 h-3.5 text-slate-400/80 shrink-0 ml-auto"
+                                        className="w-3.5 h-3.5 text-slate-400/85 shrink-0 ml-auto"
                                       />
                                     </div>
                                   </div>

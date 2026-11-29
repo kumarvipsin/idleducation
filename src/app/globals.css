@@ -1048,9 +1048,15 @@ button[role="combobox"].border-b[data-state="open"],
   display: none;
 }
 
-@media (max-width: 1023px) and (min-height: 540px) {
+@media (max-width: 1023px) and (min-height: 440px) {
   .free-courses-mobile-sticky {
+    position: -webkit-sticky;
     position: sticky;
-    top: 74px;
+    top: 75px;
+    transform: translate3d(0, 0, 0);
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    will-change: transform;
+    isolation: isolate;
   }
 }
