@@ -13,11 +13,11 @@ const CBSE_CONFIG: ProgramPageConfig = {
   title: 'CBSE Board & Foundation (Classes 9–12)',
   subtitle:
     'Clear concepts, NCERT mastery, and board-focused test practice across Class 9, Class 10, and Class 11–12 Science, Commerce & Arts streams.',
-  meta: [
-    { label: 'Session', value: '2026–27' },
-    { label: 'Classes', value: 'Class 9 · 10 · 11 · 12' },
-    { label: 'Modes', value: 'Offline · Online · Hybrid' },
-  ],
+  meta: [],
+  hideTopBar: true,
+  hideHeroMeta: true,
+  hideBottomSections: true,
+  heroVariant: 'studio',
   tracksHeading: 'Choose Your Class & Stream',
   tracks: [
     {
@@ -117,12 +117,7 @@ const CBSE_CONFIG: ProgramPageConfig = {
       ctaLabel: 'Explore Streams',
     },
   ],
-  features: [
-    { title: 'NCERT + Sample Papers', detail: 'Every topic covered cleanly from NCERT to CBSE sample papers.' },
-    { title: 'Subjective Writing Drills', detail: 'Step-by-step marking scheme guidance to boost board scores.' },
-    { title: 'Small Mentor Batches', detail: 'Individual progress checks & parent feedback cycles.' },
-    { title: 'Flexible Modes', detail: 'Study in Delhi classrooms, online live, or hybrid mode.' },
-  ],
+  features: [],
 };
 
 export default function CbseProgramPage() {

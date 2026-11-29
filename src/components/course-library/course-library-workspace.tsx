@@ -141,6 +141,84 @@ function PremiumHeroIllustration() {
   );
 }
 
+function TopicMiniThumbnail({
+  thumbnailUrl,
+  isLocked,
+  isActive,
+  isComingSoon = false,
+  isPremiumTone = false,
+}: {
+  thumbnailUrl?: string;
+  isLocked: boolean;
+  isActive: boolean;
+  isComingSoon?: boolean;
+  isPremiumTone?: boolean;
+}) {
+  const [imgFailed, setImgFailed] = useState(false);
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [thumbnailUrl]);
+
+  const showImg = !isLocked && !isComingSoon && Boolean(thumbnailUrl) && !imgFailed;
+
+  return (
+    <span
+      data-topic-thumb={isComingSoon ? 'coming-soon' : isActive ? 'active' : 'idle'}
+      aria-hidden="true"
+      className={cn(
+        'w-[52px] sm:w-[56px] aspect-video rounded-[5px] overflow-hidden shrink-0 flex items-center justify-center relative transition-all duration-150',
+        isComingSoon
+          ? 'bg-gradient-to-br from-[#06112C] via-[#0B1E4B] to-[#132F6E] border border-[#1E3A8A]/65 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
+          : isLocked
+            ? cn(
+                'bg-gradient-to-br from-[#081636] to-[#132F6E] border',
+                isActive ? 'border-amber-400/80 ring-1 ring-amber-400/50' : 'border-[#1E3A8A]/55'
+              )
+            : showImg
+              ? cn(
+                  'bg-slate-900',
+                  isActive
+                    ? 'ring-2 ring-[#155EEF]/85 shadow-[0_2px_6px_-2px_rgba(21,94,239,0.45)]'
+                    : 'border border-slate-200/85 dark:border-slate-700/80'
+                )
+              : cn(
+                  'bg-gradient-to-br from-slate-800 to-slate-900 border',
+                  isActive ? 'border-[#155EEF] ring-1 ring-[#155EEF]/50' : 'border-slate-700/60'
+                )
+      )}
+    >
+      {isComingSoon ? (
+        <>
+          <span className="absolute inset-0 bg-[radial-gradient(circle,_rgba(147,197,253,0.18)_0.75px,_transparent_0.75px)] [background-size:6px_6px] opacity-60 pointer-events-none" />
+          <span
+            className={cn(
+              'relative z-10 w-[18px] h-[18px] rounded-full border flex items-center justify-center',
+              isPremiumTone
+                ? 'bg-amber-400/15 border-amber-300/45 text-amber-300'
+                : 'bg-blue-400/20 border-blue-300/45 text-blue-200'
+            )}
+          >
+            <Play className="w-2 h-2 fill-current ml-[0.5px]" />
+          </span>
+        </>
+      ) : isLocked ? (
+        <Lock className="w-3 h-3 text-amber-300" />
+      ) : showImg ? (
+        <img
+          src={thumbnailUrl}
+          alt=""
+          loading="lazy"
+          onError={() => setImgFailed(true)}
+          className="w-full h-full object-cover"
+        />
+      ) : (
+        <Play className="w-3 h-3 text-white/90 fill-current ml-[0.5px]" />
+      )}
+    </span>
+  );
+}
+
 interface CourseLibraryWorkspaceProps {
   mode: 'free' | 'premium';
   library: TFreeLibraryClass[];
@@ -1386,25 +1464,11 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                                             />
                                           )}
 
-                                          <span
-                                            data-topic-play-circle={isActiveVid ? 'active' : 'idle'}
-                                            className={cn(
-                                              'w-[21px] h-[21px] rounded-full flex items-center justify-center shrink-0 transition-colors duration-150',
-                                              lockedTopic
-                                                ? isActiveVid
-                                                  ? 'bg-amber-500 text-white'
-                                                  : 'bg-slate-200/80 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
-                                                : isActiveVid
-                                                  ? 'bg-[#155EEF] text-white shadow-[0_2px_6px_-1px_rgba(21,94,239,0.35)]'
-                                                  : 'bg-slate-200/80 dark:bg-slate-800 text-slate-500 dark:text-slate-400 group-hover:bg-slate-300/70 dark:group-hover:bg-slate-700'
-                                            )}
-                                          >
-                                            {lockedTopic ? (
-                                              <Lock className="w-2.5 h-2.5" />
-                                            ) : (
-                                              <Play className="w-2.5 h-2.5 fill-current ml-[0.5px]" />
-                                            )}
-                                          </span>
+                                          <TopicMiniThumbnail
+                                            thumbnailUrl={video.thumbnailUrl}
+                                            isLocked={lockedTopic}
+                                            isActive={isActiveVid}
+                                          />
 
                                           <div className="min-w-0 flex-1">
                                             <span
@@ -1451,9 +1515,12 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                                         aria-hidden="true"
                                         className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-slate-400 dark:bg-slate-500"
                                       />
-                                      <span className="w-[21px] h-[21px] rounded-full bg-slate-200/85 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center shrink-0">
-                                        <Play className="w-2.5 h-2.5 fill-current ml-[0.5px]" />
-                                      </span>
+                                      <TopicMiniThumbnail
+                                        isLocked={false}
+                                        isActive={false}
+                                        isComingSoon={true}
+                                        isPremiumTone={isPremium}
+                                      />
                                       <span className="text-[12px] sm:text-[12.5px] font-semibold text-slate-600 dark:text-slate-300">
                                         Videos Coming Soon
                                       </span>
