@@ -1117,9 +1117,11 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
 
               <div className="grid grid-cols-2 gap-2">
                 <Link
-                  href={`/free-courses/course/${encodeURIComponent(course.id)}?class=${encodeURIComponent(cardClassLabel)}`}
-                  target="_blank"
-                  rel="opener"
+                  href={
+                    cardClassLabel && cardClassLabel !== 'Free Course'
+                      ? `/free-courses/course/${encodeURIComponent(course.id)}?class=${encodeURIComponent(cardClassLabel)}`
+                      : `/free-courses/course/${encodeURIComponent(course.id)}`
+                  }
                   data-course-details-btn={course.name}
                   className="h-[38px] w-full px-2.5 rounded-lg border border-[#DCE3ED] dark:border-slate-700 bg-white dark:bg-slate-800/90 hover:bg-[#F8FAFF] hover:border-[#155EEF]/45 text-[#0B1F4B] dark:text-slate-100 hover:text-[#155EEF] text-[12px] font-semibold inline-flex items-center justify-center whitespace-nowrap cursor-pointer transition-colors duration-150"
                 >
@@ -1393,6 +1395,36 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
 
         {sampleAction}
       </div>
+    </div>
+  );
+
+  /** Renders a course list as a horizontal swipe carousel on mobile (when >1 course) and 2/3-col grid on md+/lg+. */
+  const renderResponsiveCourseStrip = (
+    courses: BrowseCourseItem[],
+    keyPrefix: string,
+    containerDataAttr: Record<string, string | undefined>
+  ) => (
+    <div
+      {...containerDataAttr}
+      className={cn(
+        courses.length === 1
+          ? 'flex justify-center md:block md:max-w-[358px]'
+          : 'flex gap-3.5 overflow-x-auto snap-x snap-mandatory no-scrollbar pt-0.5 pb-2 -mb-1 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-5 md:overflow-visible md:pt-0 md:pb-0 md:mb-0'
+      )}
+    >
+      {courses.map((course) => (
+        <div
+          key={`${keyPrefix}::${course.id}`}
+          className={cn(
+            courses.length === 1
+              ? 'w-full max-w-[340px] md:max-w-none'
+              : 'w-[min(312px,82vw)] shrink-0 snap-start md:w-auto md:shrink',
+            'h-full'
+          )}
+        >
+          {renderCourseCard(course)}
+        </div>
+      ))}
     </div>
   );
 
@@ -2294,43 +2326,16 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                             </button>
                           </div>
 
-                          <div
-                            data-all-class-scroll={clsName}
-                            className={cn(
-                              clsCourses.length === 1
-                                ? 'flex justify-center md:block md:max-w-[358px]'
-                                : 'flex gap-3.5 overflow-x-auto snap-x snap-mandatory no-scrollbar pt-0.5 pb-2 -mb-1 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-5 md:overflow-visible md:pt-0 md:pb-0 md:mb-0'
-                            )}
-                          >
-                            {clsCourses.map((course) => (
-                              <div
-                                key={`${clsName}::${course.id}`}
-                                className={cn(
-                                  clsCourses.length === 1
-                                    ? 'w-full max-w-[340px] md:max-w-none'
-                                    : 'w-[min(312px,82vw)] shrink-0 snap-start md:w-auto md:shrink',
-                                  'h-full'
-                                )}
-                              >
-                                {renderCourseCard(course)}
-                              </div>
-                            ))}
-                          </div>
+                          {renderResponsiveCourseStrip(clsCourses, clsName, {
+                            'data-all-class-scroll': clsName,
+                          })}
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <div
-                      data-course-browser-grid="true"
-                      className={cn(
-                        'grid gap-4 md:gap-5',
-                        browseCourses.length === 1
-                          ? 'grid-cols-1 max-w-[340px] md:max-w-[358px] mx-auto w-full md:mx-0'
-                          : 'grid-cols-1 justify-items-center md:justify-items-stretch md:grid-cols-2 lg:grid-cols-3 [&>[data-course-card]]:w-full [&>[data-course-card]]:max-w-[340px] md:[&>[data-course-card]]:max-w-none'
-                      )}
-                    >
-                      {browseCourses.map((course) => renderCourseCard(course))}
-                    </div>
+                    renderResponsiveCourseStrip(browseCourses, activeClassTab, {
+                      'data-course-browser-grid': 'true',
+                    })
                   )
                 ) : (
                   <div className="bg-white dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 rounded-[14px] shadow-[0_1px_2px_rgba(11,31,75,0.03),0_6px_16px_-10px_rgba(11,31,75,0.08)] py-10 px-6 text-center max-w-md mx-auto">

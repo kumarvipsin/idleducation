@@ -2,7 +2,11 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { ArrowLeft, BookOpen } from 'lucide-react';
 import { getPublicFreeCourseLibrary } from '@/app/actions/free-courses';
-import { filterLibraryClassCourses, type CourseLibraryGroup } from '@/lib/course-library';
+import {
+  filterLibraryClassCourses,
+  slugifyLibraryNode,
+  type CourseLibraryGroup,
+} from '@/lib/course-library';
 import { CourseDetailView } from '@/components/course-library/course-detail-view';
 
 export const dynamic = 'force-dynamic';
@@ -12,16 +16,25 @@ interface CourseDetailPageProps {
   searchParams: Promise<{ class?: string }>;
 }
 
+function safeDecodeParam(value?: string): string {
+  if (!value) return '';
+  try {
+    return decodeURIComponent(value).trim();
+  } catch {
+    return value.trim();
+  }
+}
+
 async function resolvePublicCourse(
   rawCourseId: string,
   rawClass?: string
 ): Promise<{ className: string; course: CourseLibraryGroup } | null> {
-  const courseId = decodeURIComponent(rawCourseId || '').trim();
+  const courseId = safeDecodeParam(rawCourseId);
   if (!courseId) return null;
 
   const { data: library } = await getPublicFreeCourseLibrary();
   const classes = Array.isArray(library) ? library : [];
-  const preferredClass = decodeURIComponent(rawClass || '').trim().toLowerCase();
+  const preferredClass = safeDecodeParam(rawClass).toLowerCase();
 
   const searchClasses = preferredClass
     ? [
@@ -30,10 +43,14 @@ async function resolvePublicCourse(
       ]
     : classes;
 
+  const targetLower = courseId.toLowerCase();
   for (const cls of searchClasses) {
     const courses = filterLibraryClassCourses(cls, '');
     const matched = courses.find(
-      (c) => c.id === courseId || c.id.toLowerCase() === courseId.toLowerCase()
+      (c) =>
+        c.id === courseId ||
+        c.id.toLowerCase() === targetLower ||
+        slugifyLibraryNode(c.name) === targetLower
     );
     if (matched) {
       return { className: cls.name, course: matched };
