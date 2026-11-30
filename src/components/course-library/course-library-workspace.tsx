@@ -2935,7 +2935,7 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
               <section
                 data-more-courses-strip="true"
                 aria-label={`Other Courses in ${activeClassTab}`}
-                className="pt-2 sm:pt-3 space-y-3"
+                className="pt-2 sm:pt-3 space-y-3 overflow-x-auto w-full"
               >
                 <div className="px-0.5">
                   {renderCourseSectionHeading(`Other Courses in ${activeClassTab}`, carouselCourses.length)}
@@ -2943,7 +2943,7 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
 
                 <div
                   data-more-courses-scroll="true"
-                  className="flex flex-row gap-3.5 overflow-x-auto snap-x snap-mandatory no-scrollbar pt-0.5 pb-2 -mb-1 flex-nowrap"
+                  className="flex flex-row gap-3.5 overflow-x-auto snap-x snap-mandatory no-scrollbar pt-0.5 pb-2 -mb-1 flex-nowrap relative after:content-[''] after:absolute after:top-0 after:right-0 after:w-8 after:h-full after:bg-gradient-to-l after:from-white after:to-transparent after:pointer-events-none"
                 >
                   {carouselCourses.map((course) => (
                     <div
