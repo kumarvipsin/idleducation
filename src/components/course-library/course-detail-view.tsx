@@ -5,20 +5,81 @@ import Link from 'next/link';
 import {
   ArrowLeft,
   ArrowRight,
+  Atom,
   BookOpen,
+  BookText,
+  Calculator,
   Calendar,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
+  FlaskConical,
+  Globe,
   GraduationCap,
+  Landmark,
+  Languages,
   Layers,
   Play,
   Sparkles,
+  TrendingUp,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { CourseLibraryGroup } from '@/lib/course-library';
 import { getCourseCoverThumbnail } from '@/lib/course-library';
 import { CourseCardCoverMedia } from './course-cover-media';
+
+/** Returns a crisp, consistent subject icon matched to common curriculum subject names. */
+function renderSubjectIcon(subjectName: string, className = 'w-4 h-4') {
+  const key = subjectName.toLowerCase();
+  if (key.includes('math') || key.includes('calculus') || key.includes('algebra')) {
+    return <Calculator className={className} strokeWidth={2} />;
+  }
+  if (key.includes('physic')) {
+    return <Atom className={className} strokeWidth={2} />;
+  }
+  if (key.includes('science') || key.includes('chem') || key.includes('bio')) {
+    return <FlaskConical className={className} strokeWidth={2} />;
+  }
+  if (key.includes('hindi') || key.includes('sanskrit') || key.includes('language')) {
+    return <Languages className={className} strokeWidth={2} />;
+  }
+  if (key.includes('english') || key.includes('literature')) {
+    return <BookText className={className} strokeWidth={2} />;
+  }
+  if (key.includes('politic') || key.includes('civics') || key.includes('history')) {
+    return <Landmark className={className} strokeWidth={2} />;
+  }
+  if (key.includes('social') || key.includes('sst') || key.includes('geog')) {
+    return <Globe className={className} strokeWidth={2} />;
+  }
+  if (key.includes('econ') || key.includes('commerc') || key.includes('account') || key.includes('business')) {
+    return <TrendingUp className={className} strokeWidth={2} />;
+  }
+  return <BookOpen className={className} strokeWidth={2} />;
+}
+
+/** Shared IDL Blue icon well used consistently across Overview and Content subject items. */
+function SubjectIconBadge({
+  subjectName,
+  className,
+  iconClassName,
+}: {
+  subjectName: string;
+  className?: string;
+  iconClassName?: string;
+}) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        'inline-flex items-center justify-center rounded-lg border border-[#DBEAFE] dark:border-blue-800/50 bg-[#EFF6FF] dark:bg-blue-950/55 text-[#155EEF] dark:text-blue-400 shrink-0 transition-colors duration-150',
+        className
+      )}
+    >
+      {renderSubjectIcon(subjectName, iconClassName)}
+    </span>
+  );
+}
 
 interface CourseDetailViewProps {
   className: string;
@@ -534,16 +595,20 @@ export function CourseDetailView({ className, course }: CourseDetailViewProps) {
                 {/* Subjects Included Links */}
                 <div className="pt-5 border-t border-slate-100 dark:border-slate-800 space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-[14px] sm:text-[15px] font-bold text-[#0B1F4B] dark:text-white">
-                      Subjects Included ({course.subjects.length})
+                    <h3 className="text-[14px] sm:text-[15px] font-bold text-[#0B1F4B] dark:text-white flex items-center gap-2">
+                      <span>Subjects Included</span>
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[#EFF6FF] dark:bg-blue-950/50 border border-[#DBEAFE] dark:border-blue-800/50 text-[#155EEF] dark:text-blue-400 text-[11px] font-bold tabular-nums leading-none">
+                        {course.subjects.length}
+                      </span>
                     </h3>
                     {course.subjects.length > 0 && (
                       <button
                         type="button"
                         onClick={() => setActiveTab('content')}
-                        className="text-[12px] font-semibold text-[#155EEF] hover:underline cursor-pointer"
+                        className="inline-flex items-center gap-0.5 text-[12px] font-semibold text-[#155EEF] hover:text-[#0B1F4B] dark:hover:text-blue-300 transition-colors cursor-pointer"
                       >
-                        View Full Syllabus
+                        <span>View Full Syllabus</span>
+                        <ChevronRight className="w-3.5 h-3.5" />
                       </button>
                     )}
                   </div>
@@ -555,7 +620,7 @@ export function CourseDetailView({ className, course }: CourseDetailViewProps) {
                   ) : (
                     <div
                       data-course-detail-subjects="true"
-                      className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+                      className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3"
                     >
                       {course.subjects.map((subj) => {
                         const subjChapters = subj.parts.reduce(
@@ -568,20 +633,26 @@ export function CourseDetailView({ className, course }: CourseDetailViewProps) {
                             href={buildStudyUrl(subj.name)}
                             onClick={(e) => handleOpenCourseInPreviousTab(e, subj.name)}
                             data-course-detail-subject-item={`${course.name}::${subj.name}`}
-                            className="px-3.5 py-3 rounded-[6px] border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/70 hover:bg-[#EFF6FF] hover:border-[#BFDBFE] flex items-center justify-between gap-3 transition-colors group/subj"
+                            className="px-3 py-2.5 rounded-xl border border-[#DCE4F0] dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-[0_1px_2px_rgba(11,31,75,0.03)] hover:bg-[#F8FAFF] dark:hover:bg-slate-800/80 hover:border-[#93C5FD] dark:hover:border-blue-700 hover:shadow-[0_6px_16px_-10px_rgba(21,94,239,0.22)] flex items-center justify-between gap-2.5 transition-all duration-150 group/subj"
                           >
-                            <div className="min-w-0">
-                              <p className="text-[13.5px] font-bold text-[#0B1F4B] dark:text-white group-hover/subj:text-[#155EEF] truncate">
-                                {subj.name}
-                              </p>
-                              <p className="text-[11.5px] font-medium text-slate-500 dark:text-slate-400 tabular-nums mt-0.5">
-                                {subjChapters} {subjChapters === 1 ? 'Chapter' : 'Chapters'} ·{' '}
-                                {subj.totalVideos} {subj.totalVideos === 1 ? 'Video' : 'Videos'}
-                              </p>
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <SubjectIconBadge
+                                subjectName={subj.name}
+                                className="w-9 h-9 group-hover/subj:bg-[#155EEF] group-hover/subj:border-[#155EEF] group-hover/subj:text-white"
+                              />
+                              <div className="min-w-0">
+                                <p className="text-[13.5px] font-bold text-[#0B1F4B] dark:text-white group-hover/subj:text-[#155EEF] dark:group-hover/subj:text-blue-400 leading-tight truncate transition-colors">
+                                  {subj.name}
+                                </p>
+                                <p className="text-[11.5px] font-medium text-slate-500 dark:text-slate-400 tabular-nums mt-0.5 truncate">
+                                  {subjChapters} {subjChapters === 1 ? 'Chapter' : 'Chapters'} ·{' '}
+                                  {subj.totalVideos} {subj.totalVideos === 1 ? 'Video' : 'Videos'}
+                                </p>
+                              </div>
                             </div>
-                            <span className="inline-flex items-center gap-1 text-[11.5px] font-bold text-[#155EEF] shrink-0">
+                            <span className="h-7 px-2.5 rounded-md border border-[#DCE4F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 text-[#0B1F4B] dark:text-slate-200 group-hover/subj:border-[#0B1F4B] group-hover/subj:bg-[#0B1F4B] group-hover/subj:text-white dark:group-hover/subj:border-blue-500 dark:group-hover/subj:bg-blue-600 text-[11px] font-bold inline-flex items-center gap-1 shrink-0 transition-colors duration-150">
                               <span>Study</span>
-                              <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover/subj:translate-x-0.5" />
+                              <ArrowRight className="w-3 h-3 transition-transform group-hover/subj:translate-x-0.5" />
                             </span>
                           </Link>
                         );
@@ -636,6 +707,11 @@ export function CourseDetailView({ className, course }: CourseDetailViewProps) {
                                   'w-4 h-4 text-slate-500 shrink-0 transition-transform duration-150',
                                   isExpanded ? 'rotate-0' : '-rotate-90'
                                 )}
+                              />
+                              <SubjectIconBadge
+                                subjectName={subj.name}
+                                className="w-8 h-8"
+                                iconClassName="w-3.5 h-3.5"
                               />
                               <div className="min-w-0">
                                 <p className="text-[13.5px] sm:text-[14px] font-bold text-[#0B1F4B] dark:text-white truncate">
