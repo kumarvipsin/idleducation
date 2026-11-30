@@ -39,40 +39,36 @@ export function CourseCardCoverMedia({
     <div
       data-course-card-media="true"
       className={cn(
-        'relative w-full shrink-0 overflow-hidden bg-gradient-to-br from-[#071538] via-[#0B1F4B] to-[#1D4ED8] select-none',
+        'relative w-full shrink-0 overflow-hidden border-b border-[#E8EEF6] dark:border-slate-800 bg-gradient-to-br from-[#08173A] via-[#0E275E] to-[#1D4ED8] select-none',
         heightClass
       )}
     >
       <div
         className={cn(
-          'absolute inset-0 z-0 flex flex-col justify-between p-3.5 bg-gradient-to-br from-[#071538] via-[#0E2963] to-[#1D4ED8] transition-opacity duration-200',
+          'absolute inset-0 z-0 flex flex-col justify-between p-3.5 bg-gradient-to-br from-[#08173A] via-[#0E275E] to-[#1D4ED8] transition-opacity duration-200',
           showImg && imgLoaded ? 'opacity-0 pointer-events-none' : 'opacity-100'
         )}
       >
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(circle,_rgba(147,197,253,0.16)_1px,_transparent_1px)] [background-size:14px_14px] opacity-65 pointer-events-none"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute -right-8 -bottom-10 w-36 h-36 rounded-full bg-sky-400/20 blur-2xl pointer-events-none"
+          className="absolute inset-0 bg-[radial-gradient(circle,_rgba(147,197,253,0.14)_1px,_transparent_1px)] [background-size:16px_16px] opacity-40 pointer-events-none"
         />
         <div className="relative z-10 flex items-center justify-between gap-2">
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/12 border border-white/20 text-blue-100 text-[10px] font-bold tracking-wider uppercase">
+          <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-white/12 border border-white/20 text-blue-50 text-[10px] font-semibold tracking-wide uppercase">
             {classNameLabel}
           </span>
         </div>
         <div className="relative z-10 flex items-end justify-between gap-3">
           <div className="min-w-0 space-y-0.5">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-sky-300/90 truncate">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-sky-200/90 truncate">
               {courseTitle}
             </p>
-            <p className="text-[15px] sm:text-[16px] font-extrabold text-white leading-tight line-clamp-2">
+            <p className="text-[14.5px] sm:text-[15.5px] font-bold text-white leading-tight line-clamp-2">
               {courseName}
             </p>
           </div>
-          <div className="w-10 h-10 rounded-full bg-white/95 text-[#155EEF] flex items-center justify-center shadow-md shrink-0 group-hover/card:scale-105 transition-transform">
-            <Play className="w-4 h-4 fill-current ml-0.5" />
+          <div className="w-9 h-9 rounded-full bg-white/95 text-[#155EEF] flex items-center justify-center shadow-sm shrink-0 group-hover/card:bg-white transition-colors">
+            <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
           </div>
         </div>
       </div>
@@ -86,16 +82,10 @@ export function CourseCardCoverMedia({
           onLoad={() => setImgLoaded(true)}
           onError={() => setImgFailed(true)}
           className={cn(
-            'relative z-[1] w-full h-full object-cover group-hover/card:scale-[1.03] transition-all duration-300',
+            'relative z-[1] w-full h-full object-cover object-center group-hover/card:scale-[1.015] transition-[transform,opacity] duration-300 ease-out',
             imgLoaded ? 'opacity-100' : 'opacity-0'
           )}
         />
-      )}
-
-      {isActive && (
-        <span className="absolute top-2.5 right-2.5 z-10 px-2.5 py-0.5 rounded-full bg-white/95 dark:bg-slate-900/95 text-[#155EEF] dark:text-blue-400 border border-blue-200/80 text-[10px] font-extrabold uppercase tracking-wider shadow-xs">
-          Playing
-        </span>
       )}
     </div>
   );
