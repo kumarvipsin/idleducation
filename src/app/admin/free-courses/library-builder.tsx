@@ -28,9 +28,14 @@ import {
   Crown,
   Lock,
   Unlock,
+  Calendar,
+  Upload,
+  Image as ImageIcon,
+  X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
@@ -61,10 +66,18 @@ import {
 } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { parseYouTubeUrl } from '@/lib/youtube';
+import {
+  COURSE_MEDIUM_OPTIONS,
+  DEFAULT_ACADEMIC_YEAR,
+  DEFAULT_COURSE_MEDIUM,
+  getClassCourseList,
+  normalizeCourseMedium,
+} from '@/lib/course-library';
 import { cn } from '@/lib/utils';
 import type {
   TFreeLibraryChapter,
   TFreeLibraryClass,
+  TFreeLibraryCourse,
   TFreeLibrarySubject,
   TFreeLibraryTopic,
 } from '@/app/actions/types';
@@ -72,6 +85,11 @@ import {
   createLibraryClass,
   renameLibraryClass,
   deleteLibraryClass,
+  createLibraryCourse,
+  updateLibraryCourse,
+  uploadLibraryCourseCoverImage,
+  toggleLibraryCourseStatus,
+  deleteLibraryCourse,
   createLibrarySubject,
   renameLibrarySubject,
   deleteLibrarySubject,
@@ -107,8 +125,9 @@ import {
   reorderPremiumLibraryNode,
 } from '@/app/actions/premium-courses';
 
-const QUICK_SUGGESTIONS: Record<'class' | 'subject' | 'part' | 'chapter', string[]> = {
+const QUICK_SUGGESTIONS: Record<'class' | 'course' | 'subject' | 'part' | 'chapter', string[]> = {
   class: ['Class 9', 'Class 10', 'Class 11', 'Class 12'],
+  course: ['Complete Syllabus', 'Exam Crash Course', 'Rapid Revision', 'One-Shot Series'],
   subject: ['Mathematics', 'Science', 'English', 'Social Studies'],
   part: ['Part 1', 'Part 2', 'Part 3'],
   chapter: ['Chapter 1', 'Chapter 2', 'Chapter 3'],
@@ -117,17 +136,24 @@ const QUICK_SUGGESTIONS: Record<'class' | 'subject' | 'part' | 'chapter', string
 const MEDIUM_OPTIONS = ['Hindi / English', 'Hinglish', 'English Medium', 'Hindi Medium'];
 
 type NameModalState = {
-  kind: 'class' | 'subject' | 'part' | 'chapter';
+  kind: 'class' | 'course' | 'subject' | 'part' | 'chapter';
   mode: 'add' | 'rename';
   title: string;
   placeholder: string;
   initialValue: string;
   initialOrder?: number;
+  initialAcademicYear?: string;
+  initialMedium?: string;
+  initialStream?: string;
+  initialBadgeLabel?: string;
+  initialDescription?: string;
+  initialThumbnailUrl?: string;
   initialPrice?: number;
   initialOriginalPrice?: number;
   initialValidity?: string;
   initialBatchName?: string;
   classId?: string;
+  courseId?: string;
   subjectId?: string;
   partId?: string | null;
   chapterId?: string;
@@ -137,6 +163,7 @@ type TopicModalState = {
   mode: 'add' | 'edit';
   breadcrumb: string;
   classId: string;
+  courseId?: string;
   subjectId: string;
   partId: string | null;
   chapterId: string;
@@ -144,9 +171,10 @@ type TopicModalState = {
 } | null;
 
 type ConfirmDeleteState = {
-  kind: 'class' | 'subject' | 'part' | 'chapter' | 'topic';
+  kind: 'class' | 'course' | 'subject' | 'part' | 'chapter' | 'topic';
   label: string;
   classId: string;
+  courseId?: string;
   subjectId?: string;
   partId?: string | null;
   chapterId?: string;
@@ -191,19 +219,73 @@ export function LibraryBuilder({
         createClass: createPremiumLibraryClass,
         renameClass: renamePremiumLibraryClass,
         deleteClass: deletePremiumLibraryClass,
-        createSubject: createPremiumLibrarySubject,
-        renameSubject: updatePremiumLibrarySubject,
-        deleteSubject: deletePremiumLibrarySubject,
-        createPart: createPremiumLibraryPart,
-        renamePart: renamePremiumLibraryPart,
-        deletePart: deletePremiumLibraryPart,
-        createChapter: createPremiumLibraryChapter,
-        renameChapter: renamePremiumLibraryChapter,
-        toggleChapterStatus: togglePremiumLibraryChapterStatus,
-        deleteChapter: deletePremiumLibraryChapter,
+        createSubject: (
+          classId: string,
+          name: string,
+          order?: number,
+          meta?: Parameters<typeof createPremiumLibrarySubject>[3],
+          _courseId?: string | null
+        ) => createPremiumLibrarySubject(classId, name, order, meta),
+        renameSubject: (
+          classId: string,
+          subjectId: string,
+          name: string,
+          order?: number,
+          meta?: Parameters<typeof updatePremiumLibrarySubject>[4],
+          _courseId?: string | null
+        ) => updatePremiumLibrarySubject(classId, subjectId, name, order, meta),
+        deleteSubject: (classId: string, subjectId: string, _courseId?: string | null) =>
+          deletePremiumLibrarySubject(classId, subjectId),
+        createPart: (classId: string, subjectId: string, name: string, _courseId?: string | null) =>
+          createPremiumLibraryPart(classId, subjectId, name),
+        renamePart: (
+          classId: string,
+          subjectId: string,
+          partId: string,
+          name: string,
+          _courseId?: string | null
+        ) => renamePremiumLibraryPart(classId, subjectId, partId, name),
+        deletePart: (classId: string, subjectId: string, partId: string, _courseId?: string | null) =>
+          deletePremiumLibraryPart(classId, subjectId, partId),
+        createChapter: (
+          classId: string,
+          subjectId: string,
+          partId: string | null,
+          name: string,
+          _courseId?: string | null
+        ) => createPremiumLibraryChapter(classId, subjectId, partId, name),
+        renameChapter: (
+          classId: string,
+          subjectId: string,
+          partId: string | null,
+          chapterId: string,
+          name: string,
+          _courseId?: string | null
+        ) => renamePremiumLibraryChapter(classId, subjectId, partId, chapterId, name),
+        toggleChapterStatus: (
+          classId: string,
+          subjectId: string,
+          partId: string | null,
+          chapterId: string,
+          _courseId?: string | null
+        ) => togglePremiumLibraryChapterStatus(classId, subjectId, partId, chapterId),
+        deleteChapter: (
+          classId: string,
+          subjectId: string,
+          partId: string | null,
+          chapterId: string,
+          _courseId?: string | null
+        ) => deletePremiumLibraryChapter(classId, subjectId, partId, chapterId),
         upsertTopic: upsertPremiumLibraryTopic,
         toggleFreePreview: togglePremiumTopicFreePreview,
-        deleteTopic: deletePremiumLibraryTopic,
+        deleteTopic: (
+          classId: string,
+          subjectId: string,
+          partId: string | null,
+          chapterId: string,
+          topicId: string,
+          _courseId?: string | null
+        ) => deletePremiumLibraryTopic(classId, subjectId, partId, chapterId, topicId),
         reorderNode: reorderPremiumLibraryNode,
       };
     }
@@ -211,8 +293,21 @@ export function LibraryBuilder({
       createClass: createLibraryClass,
       renameClass: renameLibraryClass,
       deleteClass: deleteLibraryClass,
-      createSubject: createLibrarySubject,
-      renameSubject: renameLibrarySubject,
+      createSubject: (
+        classId: string,
+        name: string,
+        order?: number,
+        _meta?: unknown,
+        courseId?: string | null
+      ) => createLibrarySubject(classId, name, order, courseId),
+      renameSubject: (
+        classId: string,
+        subjectId: string,
+        name: string,
+        order?: number,
+        _meta?: unknown,
+        courseId?: string | null
+      ) => renameLibrarySubject(classId, subjectId, name, order, courseId),
       deleteSubject: deleteLibrarySubject,
       createPart: createLibraryPart,
       renamePart: renameLibraryPart,
@@ -229,6 +324,8 @@ export function LibraryBuilder({
   }, [isPremiumMode]);
 
   const [selectedClassId, setSelectedClassId] = useState<string>('');
+  const [selectedCourseId, setSelectedCourseId] = useState<string>('');
+  const [adminYearFilter, setAdminYearFilter] = useState<string>('ALL');
   const [expandedSubjectId, setExpandedSubjectId] = useState<string | null>(null);
   const [expandedPartId, setExpandedPartId] = useState<string | null>(null);
   const [expandedChapterId, setExpandedChapterId] = useState<string | null>(null);
@@ -236,6 +333,14 @@ export function LibraryBuilder({
   const [nameModal, setNameModal] = useState<NameModalState>(null);
   const [nameInput, setNameInput] = useState('');
   const [orderInput, setOrderInput] = useState('1');
+  const [academicYearInput, setAcademicYearInput] = useState(DEFAULT_ACADEMIC_YEAR);
+  const [courseClassIdInput, setCourseClassIdInput] = useState('');
+  const [courseStreamInput, setCourseStreamInput] = useState('');
+  const [courseMediumInput, setCourseMediumInput] = useState('English');
+  const [badgeLabelInput, setBadgeLabelInput] = useState('');
+  const [courseDescriptionInput, setCourseDescriptionInput] = useState('');
+  const [courseThumbnailInput, setCourseThumbnailInput] = useState('');
+  const [uploadingCourseThumb, setUploadingCourseThumb] = useState(false);
   const [priceInput, setPriceInput] = useState('1999');
   const [originalPriceInput, setOriginalPriceInput] = useState('3999');
   const [validityInput, setValidityInput] = useState('1 Year Full Access');
@@ -258,6 +363,36 @@ export function LibraryBuilder({
     return library.find((c) => c.id === selectedClassId) || library[0];
   }, [library, selectedClassId]);
 
+  const classCourses: TFreeLibraryCourse[] = useMemo(() => {
+    if (!activeClass || isPremiumMode) return [];
+    return getClassCourseList(activeClass);
+  }, [activeClass, isPremiumMode]);
+
+  const availableAdminYears = useMemo(() => {
+    if (classCourses.length === 0) return [];
+    return Array.from(new Set(classCourses.map((c) => c.academicYear))).filter(Boolean);
+  }, [classCourses]);
+
+  const filteredClassCourses = useMemo(() => {
+    if (adminYearFilter === 'ALL' || !availableAdminYears.includes(adminYearFilter)) {
+      return classCourses;
+    }
+    return classCourses.filter((c) => c.academicYear === adminYearFilter);
+  }, [classCourses, adminYearFilter, availableAdminYears]);
+
+  const activeCourse: TFreeLibraryCourse | null = useMemo(() => {
+    if (isPremiumMode || classCourses.length === 0) return null;
+    const pool = filteredClassCourses.length > 0 ? filteredClassCourses : classCourses;
+    return pool.find((c) => c.id === selectedCourseId) || pool[0] || null;
+  }, [isPremiumMode, classCourses, filteredClassCourses, selectedCourseId]);
+
+  const activeCourseId = isPremiumMode ? undefined : activeCourse?.id;
+  const displayedSubjects: TFreeLibrarySubject[] = useMemo(() => {
+    if (!activeClass) return [];
+    if (isPremiumMode) return activeClass.subjects;
+    return activeCourse?.subjects || activeClass.subjects;
+  }, [activeClass, isPremiumMode, activeCourse]);
+
   const activeClassIndex = useMemo(
     () => (activeClass ? library.findIndex((c) => c.id === activeClass.id) : -1),
     [library, activeClass]
@@ -267,6 +402,8 @@ export function LibraryBuilder({
   useEffect(() => {
     if (activeClass && activeClass.id !== selectedClassId) {
       setSelectedClassId(activeClass.id);
+      setSelectedCourseId('');
+      setAdminYearFilter('ALL');
       setExpandedSubjectId(null);
       setExpandedPartId(null);
       setExpandedChapterId(null);
@@ -275,6 +412,15 @@ export function LibraryBuilder({
 
   const handleSelectClass = (classId: string) => {
     setSelectedClassId(classId);
+    setSelectedCourseId('');
+    setAdminYearFilter('ALL');
+    setExpandedSubjectId(null);
+    setExpandedPartId(null);
+    setExpandedChapterId(null);
+  };
+
+  const handleSelectCourse = (courseId: string) => {
+    setSelectedCourseId(courseId);
     setExpandedSubjectId(null);
     setExpandedPartId(null);
     setExpandedChapterId(null);
@@ -303,13 +449,45 @@ export function LibraryBuilder({
   const openNameModal = (cfg: NonNullable<NameModalState>) => {
     setNameInput(cfg.initialValue);
     setOrderInput(cfg.initialOrder !== undefined ? String(cfg.initialOrder) : '1');
-    setPriceInput(cfg.initialPrice !== undefined ? String(cfg.initialPrice) : '1999');
+    setCourseClassIdInput(cfg.classId || activeClass?.id || '');
+    setCourseStreamInput(cfg.initialStream || '');
+    setAcademicYearInput(cfg.initialAcademicYear || DEFAULT_ACADEMIC_YEAR);
+    setCourseMediumInput(normalizeCourseMedium(cfg.initialMedium));
+    setBadgeLabelInput(cfg.initialBadgeLabel || '');
+    setCourseDescriptionInput(cfg.initialDescription || '');
+    setCourseThumbnailInput(cfg.initialThumbnailUrl || '');
+    const defaultPrice = cfg.kind === 'course' ? '0' : '1999';
+    const defaultOrig = cfg.kind === 'course' ? '0' : '3999';
+    const defaultValidity = cfg.kind === 'course' ? '' : '1 Year Full Access';
+    setPriceInput(cfg.initialPrice !== undefined ? String(cfg.initialPrice) : defaultPrice);
     setOriginalPriceInput(
-      cfg.initialOriginalPrice !== undefined ? String(cfg.initialOriginalPrice) : '3999'
+      cfg.initialOriginalPrice !== undefined ? String(cfg.initialOriginalPrice) : defaultOrig
     );
-    setValidityInput(cfg.initialValidity || '1 Year Full Access');
+    setValidityInput(cfg.initialValidity || defaultValidity);
     setBatchNameInput(cfg.initialBatchName || 'Academic Session 2026–27');
     setNameModal(cfg);
+  };
+
+  const handleCourseCoverUpload = async (file?: File | null) => {
+    if (!file) return;
+    setUploadingCourseThumb(true);
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await uploadLibraryCourseCoverImage(fd);
+      if (res.success && (res.previewUrl || res.url)) {
+        setCourseThumbnailInput(res.previewUrl || res.url || '');
+        toast({ title: 'Uploaded', description: 'Course cover image ready.' });
+      } else {
+        toast({
+          variant: 'destructive',
+          title: 'Upload Failed',
+          description: res.message || 'Could not upload cover image.',
+        });
+      }
+    } finally {
+      setUploadingCourseThumb(false);
+    }
   };
 
   const openTopicModal = (cfg: NonNullable<TopicModalState>) => {
@@ -342,6 +520,7 @@ export function LibraryBuilder({
       success: false,
       message: 'Invalid action',
     };
+    const scopedCourseId = nameModal.courseId ?? activeCourseId;
 
     if (nameModal.kind === 'class') {
       res =
@@ -349,6 +528,49 @@ export function LibraryBuilder({
           ? await ops.createClass(nameInput)
           : await ops.renameClass(nameModal.classId!, nameInput);
       if (res.success && res.id) handleSelectClass(res.id);
+    } else if (nameModal.kind === 'course' && nameModal.classId) {
+      const targetClassId = courseClassIdInput || nameModal.classId;
+      const parsedOrder = Number(orderInput);
+      const validOrder =
+        orderInput.trim() !== '' && Number.isFinite(parsedOrder) ? parsedOrder : undefined;
+      const parsedPrice = Math.max(0, Number(priceInput) || 0);
+      const parsedOriginalPrice = Math.max(0, Number(originalPriceInput) || 0);
+      res =
+        nameModal.mode === 'add'
+          ? await createLibraryCourse(targetClassId, {
+              name: nameInput,
+              academicYear: academicYearInput,
+              medium: courseMediumInput,
+              stream: courseStreamInput,
+              badgeLabel: badgeLabelInput,
+              description: courseDescriptionInput,
+              thumbnailUrl: courseThumbnailInput,
+              validity: validityInput,
+              price: parsedPrice,
+              originalPrice: parsedOriginalPrice,
+              order: validOrder,
+            })
+          : await updateLibraryCourse(nameModal.classId, nameModal.courseId!, {
+              name: nameInput,
+              academicYear: academicYearInput,
+              medium: courseMediumInput,
+              stream: courseStreamInput,
+              badgeLabel: badgeLabelInput,
+              description: courseDescriptionInput,
+              thumbnailUrl: courseThumbnailInput,
+              validity: validityInput,
+              price: parsedPrice,
+              originalPrice: parsedOriginalPrice,
+              order: validOrder,
+              targetClassId: targetClassId !== nameModal.classId ? targetClassId : undefined,
+            });
+      if (res.success) {
+        if (targetClassId !== selectedClassId) {
+          setSelectedClassId(targetClassId);
+        }
+        setAdminYearFilter('ALL');
+        if (res.id) handleSelectCourse(res.id);
+      }
     } else if (nameModal.kind === 'subject' && nameModal.classId) {
       const parsedOrder = Number(orderInput);
       const validOrder =
@@ -363,13 +585,20 @@ export function LibraryBuilder({
         : undefined;
       res =
         nameModal.mode === 'add'
-          ? await ops.createSubject(nameModal.classId, nameInput, validOrder, premiumMeta)
+          ? await ops.createSubject(
+              nameModal.classId,
+              nameInput,
+              validOrder,
+              premiumMeta,
+              scopedCourseId
+            )
           : await ops.renameSubject(
               nameModal.classId,
               nameModal.subjectId!,
               nameInput,
               validOrder,
-              premiumMeta
+              premiumMeta,
+              scopedCourseId
             );
       if (res.success && res.id) {
         setExpandedSubjectId(res.id);
@@ -379,8 +608,14 @@ export function LibraryBuilder({
     } else if (nameModal.kind === 'part' && nameModal.classId && nameModal.subjectId) {
       res =
         nameModal.mode === 'add'
-          ? await ops.createPart(nameModal.classId, nameModal.subjectId, nameInput)
-          : await ops.renamePart(nameModal.classId, nameModal.subjectId, nameModal.partId!, nameInput);
+          ? await ops.createPart(nameModal.classId, nameModal.subjectId, nameInput, scopedCourseId)
+          : await ops.renamePart(
+              nameModal.classId,
+              nameModal.subjectId,
+              nameModal.partId!,
+              nameInput,
+              scopedCourseId
+            );
       if (res.success) {
         setExpandedSubjectId(nameModal.subjectId);
         if (res.id) setExpandedPartId(res.id);
@@ -390,13 +625,20 @@ export function LibraryBuilder({
       const targetPartId = nameModal.partId ?? null;
       res =
         nameModal.mode === 'add'
-          ? await ops.createChapter(nameModal.classId, nameModal.subjectId, targetPartId, nameInput)
+          ? await ops.createChapter(
+              nameModal.classId,
+              nameModal.subjectId,
+              targetPartId,
+              nameInput,
+              scopedCourseId
+            )
           : await ops.renameChapter(
               nameModal.classId,
               nameModal.subjectId,
               targetPartId,
               nameModal.chapterId!,
-              nameInput
+              nameInput,
+              scopedCourseId
             );
       if (res.success) {
         setExpandedSubjectId(nameModal.subjectId);
@@ -421,6 +663,7 @@ export function LibraryBuilder({
     const res = await ops.upsertTopic(
       {
         classId: topicModal.classId,
+        ...(isPremiumMode ? {} : { courseId: topicModal.courseId ?? activeCourseId }),
         subjectId: topicModal.subjectId,
         partId: topicModal.partId,
         chapterId: topicModal.chapterId,
@@ -458,18 +701,29 @@ export function LibraryBuilder({
   const handleConfirmDelete = async () => {
     if (!confirmDelete) return;
     let res = { success: false, message: 'Failed' };
+    const scopedCourseId = confirmDelete.courseId ?? activeCourseId;
+
     if (confirmDelete.kind === 'class') {
       res = await ops.deleteClass(confirmDelete.classId);
+    } else if (confirmDelete.kind === 'course' && confirmDelete.courseId) {
+      res = await deleteLibraryCourse(confirmDelete.classId, confirmDelete.courseId);
+      if (res.success) handleSelectCourse('');
     } else if (confirmDelete.kind === 'subject' && confirmDelete.subjectId) {
-      res = await ops.deleteSubject(confirmDelete.classId, confirmDelete.subjectId);
+      res = await ops.deleteSubject(confirmDelete.classId, confirmDelete.subjectId, scopedCourseId);
     } else if (confirmDelete.kind === 'part' && confirmDelete.subjectId && confirmDelete.partId) {
-      res = await ops.deletePart(confirmDelete.classId, confirmDelete.subjectId, confirmDelete.partId);
+      res = await ops.deletePart(
+        confirmDelete.classId,
+        confirmDelete.subjectId,
+        confirmDelete.partId,
+        scopedCourseId
+      );
     } else if (confirmDelete.kind === 'chapter' && confirmDelete.subjectId && confirmDelete.chapterId) {
       res = await ops.deleteChapter(
         confirmDelete.classId,
         confirmDelete.subjectId,
         confirmDelete.partId ?? null,
-        confirmDelete.chapterId
+        confirmDelete.chapterId,
+        scopedCourseId
       );
     } else if (
       confirmDelete.kind === 'topic' &&
@@ -482,7 +736,8 @@ export function LibraryBuilder({
         confirmDelete.subjectId,
         confirmDelete.partId ?? null,
         confirmDelete.chapterId,
-        confirmDelete.topicId
+        confirmDelete.topicId,
+        scopedCourseId
       );
     }
 
@@ -496,12 +751,20 @@ export function LibraryBuilder({
   };
 
   const handleReorder = async (
-    kind: 'class' | 'subject' | 'part' | 'chapter' | 'topic',
-    path: { classId: string; subjectId?: string; partId?: string | null; chapterId?: string },
+    kind: 'class' | 'course' | 'subject' | 'part' | 'chapter' | 'topic',
+    path: { classId: string; courseId?: string; subjectId?: string; partId?: string | null; chapterId?: string },
     itemId: string,
     direction: 'up' | 'down'
   ) => {
-    const res = await ops.reorderNode(kind, path, itemId, direction);
+    const res =
+      kind === 'course'
+        ? await reorderLibraryNode('course', { classId: path.classId }, itemId, direction)
+        : await ops.reorderNode(
+            kind,
+            isPremiumMode ? path : { ...path, courseId: path.courseId ?? activeCourseId },
+            itemId,
+            direction
+          );
     if (res.success) {
       await onRefresh();
     } else {
@@ -521,8 +784,8 @@ export function LibraryBuilder({
     const isHidden = chapter.status === 'hide';
     const partId = part?.id ?? null;
     const breadcrumb = part
-      ? `${cls.name} › ${subj.name} › ${part.name} › ${chapter.name}`
-      : `${cls.name} › ${subj.name} › ${chapter.name}`;
+      ? `${cls.name} › ${activeCourse ? `${activeCourse.name} › ` : ''}${subj.name} › ${part.name} › ${chapter.name}`
+      : `${cls.name} › ${activeCourse ? `${activeCourse.name} › ` : ''}${subj.name} › ${chapter.name}`;
 
     return (
       <div
@@ -562,6 +825,7 @@ export function LibraryBuilder({
                   mode: 'add',
                   breadcrumb,
                   classId: cls.id,
+                  courseId: activeCourseId,
                   subjectId: subj.id,
                   partId,
                   chapterId: chapter.id,
@@ -577,7 +841,13 @@ export function LibraryBuilder({
               className="h-7 w-7"
               title={isHidden ? 'Show on website' : 'Hide from website'}
               onClick={async () => {
-                const r = await ops.toggleChapterStatus(cls.id, subj.id, partId, chapter.id);
+                const r = await ops.toggleChapterStatus(
+                  cls.id,
+                  subj.id,
+                  partId,
+                  chapter.id,
+                  activeCourseId
+                );
                 if (r.success) await onRefresh();
               }}
             >
@@ -872,7 +1142,7 @@ export function LibraryBuilder({
                       isSelected ? 'bg-white/20 text-white' : 'bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
                     )}
                   >
-                    {cls.subjects.length}
+                    {isPremiumMode ? cls.subjects.length : getClassCourseList(cls).length}
                   </span>
                 </button>
               );
@@ -950,33 +1220,74 @@ export function LibraryBuilder({
               <h2 className="text-base font-extrabold text-[#0B1F4B] dark:text-white truncate">
                 {activeClass.name}
               </h2>
-              <Badge variant="secondary" className="text-[11px] font-bold">
-                {activeClass.subjects.length} {activeClass.subjects.length === 1 ? 'Subject' : 'Subjects'}
-              </Badge>
+              {isPremiumMode ? (
+                <Badge variant="secondary" className="text-[11px] font-bold">
+                  {activeClass.subjects.length} {activeClass.subjects.length === 1 ? 'Subject' : 'Subjects'}
+                </Badge>
+              ) : (
+                <Badge variant="secondary" className="text-[11px] font-bold">
+                  {classCourses.length} {classCourses.length === 1 ? 'Course' : 'Courses'}
+                </Badge>
+              )}
             </div>
 
             <div className="flex items-center gap-1 flex-wrap">
-              <Button
-                size="sm"
-                onClick={() =>
-                  openNameModal({
-                    kind: 'subject',
-                    mode: 'add',
-                    title: `Add Subject to ${activeClass.name}`,
-                    placeholder: 'e.g. Mathematics',
-                    initialValue: '',
-                    initialOrder:
-                      activeClass.subjects.reduce(
-                        (max, s) => Math.max(max, typeof s.order === 'number' ? s.order : 0),
-                        0
-                      ) + 1,
-                    classId: activeClass.id,
-                  })
-                }
-                className="h-8 px-3 text-xs font-bold bg-[#155EEF] hover:bg-[#1049C4] text-white mr-1"
-              >
-                <Plus className="w-3.5 h-3.5 mr-1" /> Add Subject
-              </Button>
+              {isPremiumMode ? (
+                <Button
+                  size="sm"
+                  onClick={() =>
+                    openNameModal({
+                      kind: 'subject',
+                      mode: 'add',
+                      title: `Add Subject to ${activeClass.name}`,
+                      placeholder: 'e.g. Mathematics',
+                      initialValue: '',
+                      initialOrder:
+                        activeClass.subjects.reduce(
+                          (max, s) => Math.max(max, typeof s.order === 'number' ? s.order : 0),
+                          0
+                        ) + 1,
+                      classId: activeClass.id,
+                    })
+                  }
+                  className="h-8 px-3 text-xs font-bold bg-[#155EEF] hover:bg-[#1049C4] text-white mr-1"
+                >
+                  <Plus className="w-3.5 h-3.5 mr-1" /> Add Subject
+                </Button>
+              ) : (
+                <Button
+                  size="sm"
+                  data-admin-add-course="true"
+                  onClick={() =>
+                    openNameModal({
+                      kind: 'course',
+                      mode: 'add',
+                      title: 'Create New Course',
+                      placeholder: 'Enter course name',
+                      initialValue: '',
+                      initialAcademicYear:
+                        adminYearFilter !== 'ALL' ? adminYearFilter : DEFAULT_ACADEMIC_YEAR,
+                      initialMedium: 'English',
+                      initialStream: '',
+                      initialBadgeLabel: '',
+                      initialDescription: '',
+                      initialThumbnailUrl: '',
+                      initialValidity: '',
+                      initialPrice: 0,
+                      initialOriginalPrice: 0,
+                      initialOrder:
+                        classCourses.reduce(
+                          (max, c) => Math.max(max, typeof c.order === 'number' ? c.order : 0),
+                          0
+                        ) + 1,
+                      classId: activeClass.id,
+                    })
+                  }
+                  className="h-8 px-3 text-xs font-bold bg-[#155EEF] hover:bg-[#1049C4] text-white mr-1"
+                >
+                  <Plus className="w-3.5 h-3.5 mr-1" /> Launch Course
+                </Button>
+              )}
               <Button
                 size="icon"
                 variant="ghost"
@@ -1033,14 +1344,336 @@ export function LibraryBuilder({
             </div>
           </div>
 
-          {/* Subjects Grouped Under Selected Class */}
+          {/* Courses & Academic Year Strip (Free Courses Multi-Batch Organizer) */}
+          {!isPremiumMode && activeCourse && (
+            <div
+              data-admin-courses-panel="true"
+              className="px-4 py-3 bg-blue-50/25 dark:bg-slate-900/60 border-b border-slate-100 dark:border-slate-800 space-y-2.5"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#64748B]">
+                    <Calendar className="w-3.5 h-3.5 text-[#155EEF]" />
+                    <span>Courses &amp; Sessions</span>
+                  </span>
+                  {availableAdminYears.length > 1 && (
+                    <div className="flex items-center gap-1 ml-1">
+                      {(['ALL', ...availableAdminYears] as string[]).map((yr) => (
+                        <button
+                          key={yr}
+                          type="button"
+                          onClick={() => setAdminYearFilter(yr)}
+                          className={cn(
+                            'h-6 px-2 rounded-md text-[10.5px] font-bold border transition-colors cursor-pointer',
+                            adminYearFilter === yr
+                              ? 'bg-[#0B1F4B] text-white border-[#0B1F4B]'
+                              : 'bg-white text-slate-600 border-slate-200 hover:border-blue-300'
+                          )}
+                        >
+                          {yr === 'ALL' ? 'All Years' : yr}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <Button
+                  size="sm"
+                  data-admin-add-subject="true"
+                  onClick={() =>
+                    openNameModal({
+                      kind: 'subject',
+                      mode: 'add',
+                      title: `Add Subject to ${activeCourse.name}`,
+                      placeholder: 'e.g. Mathematics',
+                      initialValue: '',
+                      initialOrder:
+                        displayedSubjects.reduce(
+                          (max, s) => Math.max(max, typeof s.order === 'number' ? s.order : 0),
+                          0
+                        ) + 1,
+                      classId: activeClass.id,
+                      courseId: activeCourse.id,
+                    })
+                  }
+                  className="h-7.5 px-2.5 text-[11px] font-bold bg-[#0B1F4B] hover:bg-[#143072] text-white"
+                >
+                  <Plus className="w-3 h-3 mr-1" /> Add Subject to {activeCourse.name}
+                </Button>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {filteredClassCourses.map((course) => {
+                  const isActiveCourseTab = course.id === activeCourse.id;
+                  const isHiddenCourse = course.status === 'hide';
+                  return (
+                    <button
+                      key={course.id}
+                      type="button"
+                      data-admin-course-tab={course.name}
+                      onClick={() => handleSelectCourse(course.id)}
+                      className={cn(
+                        'h-8 px-3 rounded-lg border text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-2',
+                        isActiveCourseTab
+                          ? 'bg-[#0B1F4B] text-white border-[#0B1F4B] shadow-2xs'
+                          : 'bg-white dark:bg-slate-800 text-[#0B1F4B] dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-blue-300'
+                      )}
+                    >
+                      <span>{course.name}</span>
+                      <span
+                        className={cn(
+                          'text-[10px] px-1.5 py-0.5 rounded font-bold tabular-nums',
+                          isActiveCourseTab
+                            ? 'bg-white/15 text-blue-100'
+                            : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+                        )}
+                      >
+                        {course.academicYear}
+                      </span>
+                      <span
+                        className={cn(
+                          'text-[10px] px-1.5 py-0.5 rounded font-semibold',
+                          isActiveCourseTab
+                            ? 'bg-emerald-400/20 text-emerald-100'
+                            : 'bg-emerald-50 text-emerald-700'
+                        )}
+                      >
+                        {normalizeCourseMedium(course.medium)}
+                      </span>
+                      {course.stream && (
+                        <span
+                          className={cn(
+                            'text-[9.5px] uppercase tracking-wide px-1.5 py-0.5 rounded font-bold',
+                            isActiveCourseTab
+                              ? 'bg-sky-400/20 text-sky-100'
+                              : 'bg-indigo-50 text-indigo-700'
+                          )}
+                        >
+                          {course.stream}
+                        </span>
+                      )}
+                      {course.badgeLabel && (
+                        <span
+                          className={cn(
+                            'text-[9.5px] uppercase tracking-wide px-1.5 py-0.5 rounded font-bold',
+                            isActiveCourseTab
+                              ? 'bg-amber-400/20 text-amber-200'
+                              : 'bg-blue-50 text-[#155EEF]'
+                          )}
+                        >
+                          {course.badgeLabel}
+                        </span>
+                      )}
+                      <span
+                        className={cn(
+                          'text-[10px] px-1.5 py-0.5 rounded-full font-bold tabular-nums',
+                          isActiveCourseTab
+                            ? 'bg-white/20 text-white'
+                            : 'bg-slate-100 dark:bg-slate-700 text-slate-500'
+                        )}
+                      >
+                        {course.subjects.length}
+                      </span>
+                      {isHiddenCourse && <EyeOff className="w-3 h-3 opacity-75" />}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11.5px] text-slate-600 dark:text-slate-400">
+                <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                  <span className="font-bold text-[#0B1F4B] dark:text-white truncate">
+                    Editing: {activeCourse.name}
+                  </span>
+                  {activeCourse.stream && (
+                    <>
+                      <span className="text-slate-400">·</span>
+                      <span className="font-semibold text-[#155EEF]">{activeCourse.stream}</span>
+                    </>
+                  )}
+                  <span className="text-slate-400">·</span>
+                  <span className="font-semibold text-slate-500">{activeCourse.academicYear}</span>
+                  <span className="text-slate-400">·</span>
+                  <span className="font-semibold text-emerald-700 dark:text-emerald-400">
+                    {normalizeCourseMedium(activeCourse.medium)}
+                  </span>
+                  {activeCourse.thumbnailUrl && (
+                    <Badge variant="outline" className="text-[10px] text-blue-700 border-blue-200 bg-blue-50/70">
+                      Cover Set
+                    </Badge>
+                  )}
+                  {activeCourse.status === 'hide' && (
+                    <Badge variant="outline" className="text-[10px] text-amber-600 border-amber-300">
+                      Hidden on Website
+                    </Badge>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-1">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-7 px-2 text-[10.5px] font-bold mr-1"
+                    onClick={() =>
+                      openNameModal({
+                        kind: 'course',
+                        mode: 'rename',
+                        title: 'Edit Course Details, Cover Photo & Description',
+                        placeholder: 'Enter course name',
+                        initialValue: activeCourse.name,
+                        initialAcademicYear: activeCourse.academicYear,
+                        initialMedium: normalizeCourseMedium(activeCourse.medium),
+                        initialStream: activeCourse.stream || '',
+                        initialBadgeLabel: activeCourse.badgeLabel || '',
+                        initialDescription: activeCourse.description || '',
+                        initialThumbnailUrl: activeCourse.thumbnailUrl || '',
+                        initialValidity: activeCourse.validity || '',
+                        initialPrice: activeCourse.price ?? 0,
+                        initialOriginalPrice: activeCourse.originalPrice ?? 0,
+                        initialOrder: activeCourse.order,
+                        classId: activeClass.id,
+                        courseId: activeCourse.id,
+                      })
+                    }
+                    title="Upload or change course cover image"
+                  >
+                    <ImageIcon className="w-3 h-3 mr-1 text-[#155EEF]" />
+                    {activeCourse.thumbnailUrl ? 'Change Photo' : 'Add Photo'}
+                  </Button>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="h-7 w-7"
+                    title={activeCourse.status === 'hide' ? 'Show course on website' : 'Hide course from website'}
+                    onClick={async () => {
+                      const r = await toggleLibraryCourseStatus(activeClass.id, activeCourse.id);
+                      if (r.success) await onRefresh();
+                    }}
+                  >
+                    {activeCourse.status === 'hide' ? (
+                      <EyeOff className="w-3.5 h-3.5 text-slate-400" />
+                    ) : (
+                      <Eye className="w-3.5 h-3.5 text-emerald-600" />
+                    )}
+                  </Button>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="h-7 w-7"
+                    disabled={classCourses.findIndex((c) => c.id === activeCourse.id) <= 0}
+                    onClick={() => handleReorder('course', { classId: activeClass.id }, activeCourse.id, 'up')}
+                    title="Move Course Left"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                  </Button>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="h-7 w-7"
+                    disabled={
+                      classCourses.findIndex((c) => c.id === activeCourse.id) >=
+                      classCourses.length - 1
+                    }
+                    onClick={() => handleReorder('course', { classId: activeClass.id }, activeCourse.id, 'down')}
+                    title="Move Course Right"
+                  >
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Button>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="h-7 w-7"
+                    onClick={() =>
+                      openNameModal({
+                        kind: 'course',
+                        mode: 'rename',
+                        title: 'Edit Course Details & Card Info',
+                        placeholder: 'Enter course name',
+                        initialValue: activeCourse.name,
+                        initialAcademicYear: activeCourse.academicYear,
+                        initialMedium: normalizeCourseMedium(activeCourse.medium),
+                        initialStream: activeCourse.stream || '',
+                        initialBadgeLabel: activeCourse.badgeLabel || '',
+                        initialDescription: activeCourse.description || '',
+                        initialThumbnailUrl: activeCourse.thumbnailUrl || '',
+                        initialValidity: activeCourse.validity || '',
+                        initialPrice: activeCourse.price ?? 0,
+                        initialOriginalPrice: activeCourse.originalPrice ?? 0,
+                        initialOrder: activeCourse.order,
+                        classId: activeClass.id,
+                        courseId: activeCourse.id,
+                      })
+                    }
+                    title="Edit Course & Year"
+                  >
+                    <Edit className="w-3.5 h-3.5" />
+                  </Button>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="h-7 w-7 text-destructive"
+                    onClick={() =>
+                      setConfirmDelete({
+                        kind: 'course',
+                        label: `${activeClass.name} › ${activeCourse.name} (${activeCourse.academicYear})`,
+                        classId: activeClass.id,
+                        courseId: activeCourse.id,
+                      })
+                    }
+                    title="Delete Course"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Subjects Grouped Under Selected Class / Course */}
           <div className="p-3.5 sm:p-4 space-y-3">
-            {activeClass.subjects.length === 0 ? (
+            {!isPremiumMode && !activeCourse ? (
+              <div
+                data-admin-empty-class-courses="true"
+                className="text-center py-8 px-4 text-xs text-muted-foreground border border-dashed rounded-xl space-y-3"
+              >
+                <p>
+                  No courses created in <strong>{activeClass.name}</strong> yet. Frontend stays clean until you add your first course.
+                </p>
+                <Button
+                  size="sm"
+                  data-admin-empty-add-course="true"
+                  onClick={() =>
+                    openNameModal({
+                      kind: 'course',
+                      mode: 'add',
+                      title: 'Create New Course',
+                      placeholder: 'Enter course name',
+                      initialValue: '',
+                      initialAcademicYear:
+                        adminYearFilter !== 'ALL' ? adminYearFilter : DEFAULT_ACADEMIC_YEAR,
+                      initialMedium: 'English',
+                      initialStream: '',
+                      initialBadgeLabel: '',
+                      initialDescription: '',
+                      initialThumbnailUrl: '',
+                      initialValidity: '',
+                      initialPrice: 0,
+                      initialOriginalPrice: 0,
+                      initialOrder: 1,
+                      classId: activeClass.id,
+                    })
+                  }
+                  className="h-8 px-3 text-xs font-bold bg-[#155EEF] hover:bg-[#1049C4] text-white"
+                >
+                  <Plus className="w-3.5 h-3.5 mr-1" /> Create Course in {activeClass.name}
+                </Button>
+              </div>
+            ) : displayedSubjects.length === 0 ? (
               <div className="text-center py-8 text-xs text-muted-foreground border border-dashed rounded-xl">
-                No subjects in <strong>{activeClass.name}</strong> yet. Click <strong>+ Add Subject</strong> above to create Mathematics, Science, etc.
+                No subjects in <strong>{activeCourse ? activeCourse.name : activeClass.name}</strong> yet. Click <strong>+ Add Subject</strong> above to create Mathematics, Science, etc.
               </div>
             ) : (
-              activeClass.subjects.map((subj, sIdx) => {
+              displayedSubjects.map((subj, sIdx) => {
                 const isSubjOpen = expandedSubjectId === subj.id;
                 const directChapters = subj.chapters || [];
                 const stats = getSubjectStats(subj);
@@ -1107,6 +1740,7 @@ export function LibraryBuilder({
                               placeholder: `e.g. Part ${subj.parts.length + 1}`,
                               initialValue: `Part ${subj.parts.length + 1}`,
                               classId: activeClass.id,
+                              courseId: activeCourseId,
                               subjectId: subj.id,
                             })
                           }
@@ -1125,6 +1759,7 @@ export function LibraryBuilder({
                               placeholder: `e.g. Chapter ${directChapters.length + 1}`,
                               initialValue: '',
                               classId: activeClass.id,
+                              courseId: activeCourseId,
                               subjectId: subj.id,
                               partId: null,
                             })
@@ -1148,7 +1783,7 @@ export function LibraryBuilder({
                           size="icon"
                           variant="ghost"
                           className="h-7 w-7"
-                          disabled={sIdx === activeClass.subjects.length - 1}
+                          disabled={sIdx === displayedSubjects.length - 1}
                           onClick={() =>
                             handleReorder('subject', { classId: activeClass.id }, subj.id, 'down')
                           }
@@ -1377,17 +2012,19 @@ export function LibraryBuilder({
 
       {/* Add / Rename Folder Modal */}
       <Dialog open={!!nameModal} onOpenChange={(o) => !o && setNameModal(null)}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-base font-black">{nameModal?.title}</DialogTitle>
             <DialogDescription className="text-xs">
-              Enter a clear name or pick a quick preset below.
+              {nameModal?.kind === 'course'
+                ? 'Enter course details below.'
+                : 'Enter a clear name or pick a quick preset below.'}
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSaveName} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="node-name-input" className="text-xs font-bold uppercase tracking-wider">
-                Name *
+                {nameModal?.kind === 'course' ? 'Course Name *' : 'Name *'}
               </Label>
               <Input
                 id="node-name-input"
@@ -1398,6 +2035,245 @@ export function LibraryBuilder({
                 required
               />
             </div>
+
+            {nameModal?.kind === 'course' && (
+              <div className="space-y-3 rounded-lg border border-blue-200/80 bg-blue-50/35 p-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-end">
+                  <div className="space-y-1">
+                    <Label htmlFor="course-class-select" className="text-[11px] font-bold uppercase tracking-wider">
+                      Select Class *
+                    </Label>
+                    <Select
+                      value={courseClassIdInput}
+                      onValueChange={(val) => setCourseClassIdInput(val)}
+                    >
+                      <SelectTrigger
+                        id="course-class-select"
+                        data-admin-course-class-select="true"
+                        className="h-9 bg-white text-xs font-semibold"
+                      >
+                        <SelectValue placeholder="Choose class" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {library.map((cls) => (
+                          <SelectItem key={cls.id} value={cls.id}>
+                            {cls.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <Label htmlFor="course-stream-input" className="text-[11px] font-bold uppercase tracking-wider whitespace-nowrap">
+                        Course Stream (Optional)
+                      </Label>
+                      {courseStreamInput && (
+                        <button
+                          type="button"
+                          onClick={() => setCourseStreamInput('')}
+                          className="text-[10px] font-semibold text-slate-500 hover:text-destructive cursor-pointer shrink-0"
+                        >
+                          Clear
+                        </button>
+                      )}
+                    </div>
+                    <Input
+                      id="course-stream-input"
+                      data-admin-course-stream-input="true"
+                      value={courseStreamInput}
+                      onChange={(e) => setCourseStreamInput(e.target.value)}
+                      placeholder="Optional"
+                      className="h-9 bg-white text-xs font-semibold"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="course-description-input" className="text-[11px] font-bold uppercase tracking-wider">
+                    Course Description (Shown in Course Details)
+                  </Label>
+                  <Textarea
+                    id="course-description-input"
+                    data-admin-course-description-input="true"
+                    rows={3}
+                    value={courseDescriptionInput}
+                    onChange={(e) => setCourseDescriptionInput(e.target.value)}
+                    placeholder="Describe batch coverage, subjects included, exam preparation focus, and features..."
+                    className="bg-white text-xs min-h-[70px] resize-y"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="course-cover-input" className="text-[11px] font-bold uppercase tracking-wider">
+                    Course Cover Photo (Upload now or anytime via Edit)
+                  </Label>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      id="course-cover-input"
+                      data-admin-course-cover-input="true"
+                      value={courseThumbnailInput}
+                      onChange={(e) => setCourseThumbnailInput(e.target.value)}
+                      placeholder="Paste image URL or upload photo (optional)"
+                      className="h-9 bg-white text-xs flex-1"
+                    />
+                    <input
+                      id="course-cover-file-input"
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        e.currentTarget.value = '';
+                        handleCourseCoverUpload(file);
+                      }}
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={uploadingCourseThumb}
+                      onClick={() => document.getElementById('course-cover-file-input')?.click()}
+                      className="h-9 px-2.5 text-xs font-bold bg-white shrink-0"
+                    >
+                      {uploadingCourseThumb ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" />
+                      ) : (
+                        <Upload className="w-3.5 h-3.5 mr-1" />
+                      )}
+                      Upload
+                    </Button>
+                    {courseThumbnailInput && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="h-9 w-9 shrink-0 text-slate-500 hover:text-destructive"
+                        onClick={() => setCourseThumbnailInput('')}
+                        title="Remove cover image"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </Button>
+                    )}
+                  </div>
+                  {courseThumbnailInput && (
+                    <div className="relative w-36 aspect-video rounded-md overflow-hidden border border-slate-200 bg-slate-100">
+                      <img
+                        src={courseThumbnailInput}
+                        alt="Course cover preview"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  )}
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label className="text-[11px] font-bold uppercase tracking-wider">
+                    Course Language *
+                  </Label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {COURSE_MEDIUM_OPTIONS.map((med) => {
+                      const active = courseMediumInput === med;
+                      return (
+                        <button
+                          key={med}
+                          type="button"
+                          data-admin-course-medium-btn={med}
+                          onClick={() => setCourseMediumInput(med)}
+                          className={cn(
+                            'h-9 px-3 rounded-lg border text-xs font-bold cursor-pointer transition-colors flex items-center justify-center',
+                            active
+                              ? 'bg-[#0B1F4B] text-white border-[#0B1F4B] shadow-2xs'
+                              : 'bg-white text-slate-700 border-slate-200 hover:border-[#155EEF]'
+                          )}
+                        >
+                          {med}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="course-validity-input" className="text-[11px] font-bold uppercase tracking-wider">
+                    Course Validity
+                  </Label>
+                  <Input
+                    id="course-validity-input"
+                    data-admin-course-validity-input="true"
+                    value={validityInput}
+                    onChange={(e) => setValidityInput(e.target.value)}
+                    placeholder="Enter validity (optional)"
+                    className="h-9 bg-white text-xs font-medium"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="space-y-1">
+                    <Label htmlFor="course-mrp-input" className="text-[11px] font-bold uppercase tracking-wider">
+                      Course Price / MRP (₹)
+                    </Label>
+                    <Input
+                      id="course-mrp-input"
+                      data-admin-course-mrp-input="true"
+                      type="number"
+                      min={0}
+                      step="0.01"
+                      value={originalPriceInput}
+                      onChange={(e) => setOriginalPriceInput(e.target.value)}
+                      placeholder="0.00"
+                      className="h-9 bg-white text-xs font-semibold tabular-nums"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="course-price-input" className="text-[11px] font-bold uppercase tracking-wider">
+                      Selling Price (₹)
+                    </Label>
+                    <Input
+                      id="course-price-input"
+                      data-admin-course-price-input="true"
+                      type="number"
+                      min={0}
+                      step="0.01"
+                      value={priceInput}
+                      onChange={(e) => setPriceInput(e.target.value)}
+                      placeholder="0.00"
+                      className="h-9 bg-white text-xs font-semibold tabular-nums"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="space-y-1">
+                    <Label htmlFor="course-year-input" className="text-[11px] font-bold uppercase tracking-wider">
+                      Academic Year *
+                    </Label>
+                    <Input
+                      id="course-year-input"
+                      value={academicYearInput}
+                      onChange={(e) => setAcademicYearInput(e.target.value)}
+                      placeholder="2026–27"
+                      className="h-9 bg-white text-xs font-semibold"
+                      required
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="course-order-input" className="text-[11px] font-bold uppercase tracking-wider">
+                      Order Number
+                    </Label>
+                    <Input
+                      id="course-order-input"
+                      type="number"
+                      min={0}
+                      value={orderInput}
+                      onChange={(e) => setOrderInput(e.target.value)}
+                      placeholder="1"
+                      className="h-9 bg-white text-xs font-semibold"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
 
             {nameModal?.kind === 'subject' && (
               <div className="space-y-3">
@@ -1485,7 +2361,7 @@ export function LibraryBuilder({
               </div>
             )}
 
-            {nameModal?.mode === 'add' && (
+            {nameModal?.mode === 'add' && nameModal.kind !== 'course' && (
               <div className="flex flex-wrap gap-1.5">
                 {QUICK_SUGGESTIONS[nameModal.kind].map((chip) => (
                   <button

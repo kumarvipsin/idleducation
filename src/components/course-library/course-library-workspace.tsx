@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo, useEffect, useRef } from 'react';
+import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Script from 'next/script';
 import {
@@ -8,6 +9,7 @@ import {
   Search,
   X,
   ChevronDown,
+  ChevronRight,
   BookOpen,
   GraduationCap,
   SlidersHorizontal,
@@ -17,9 +19,16 @@ import {
   CheckCircle2,
   Loader2,
   Clock,
+  Calendar,
+  ArrowUpRight,
+  ArrowLeft,
+  ArrowRight,
+  Layers,
+  Languages,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { CourseCardCoverMedia } from './course-cover-media';
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
 import { createRazorpayOrder } from '@/app/actions/forms';
@@ -30,13 +39,20 @@ import {
 import { syncServerSessionFromProfile } from '@/app/actions/auth';
 import { InlineVideoPlayer } from '@/components/course-library/inline-video-player';
 import {
+  ALL_COURSE_STREAM_OPTIONS,
+  COURSE_MEDIUM_OPTIONS,
+  filterLibraryClassCourses,
   filterLibraryClassSubjects,
+  getCourseCoverThumbnail,
   getHeroHighlightLabel,
   splitChapterLabel,
+  type CourseLibraryGroup,
   type PlayableLibraryVideo,
   type SubjectLibraryGroup,
 } from '@/lib/course-library';
 import type { TFreeLibraryClass } from '@/app/actions/types';
+
+type BrowseCourseItem = CourseLibraryGroup & { className?: string };
 
 function FreeHeroIllustration() {
   return (
@@ -262,19 +278,31 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
   );
 
   const initialClass = searchParams.get('class') || '';
+  const initialCourseParam = searchParams.get('course') || '';
+  const initialSubjectParam = searchParams.get('subject') || '';
   const [selectedClass, setSelectedClass] = useState<string>(() => {
-    const matched = classTabs.find((c) => c.toLowerCase() === initialClass.toLowerCase().trim());
-    return matched || classTabs[0] || '';
+    const trimmed = initialClass.toLowerCase().trim();
+    if (!isPremium && (!trimmed || trimmed === 'all')) return 'ALL';
+    const matched = classTabs.find((c) => c.toLowerCase() === trimmed);
+    return matched || (isPremium ? classTabs[0] || '' : 'ALL');
   });
-  const [selectedSubject, setSelectedSubject] = useState<string>(
-    searchParams.get('subject') || ''
+  const [returnToAllOnBack, setReturnToAllOnBack] = useState<boolean>(false);
+  const [selectedSubject, setSelectedSubject] = useState<string>(initialSubjectParam);
+  const [selectedCourseId, setSelectedCourseId] = useState<string>(initialCourseParam);
+  const [isFreeStudyActive, setIsFreeStudyActive] = useState<boolean>(
+    Boolean(initialCourseParam || initialSubjectParam)
   );
+  const [selectedBrowseCourseName, setSelectedBrowseCourseName] = useState<string>('ALL');
+  const [selectedBrowseStream, setSelectedBrowseStream] = useState<string>('ALL');
+  const [selectedLanguages, setSelectedLanguages] = useState<string[]>([]);
   const [selectedPart, setSelectedPart] = useState<string>('');
   const [selectedChapter, setSelectedChapter] = useState<string>('');
   const [selectedVideoId, setSelectedVideoId] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [shouldAutoplay, setShouldAutoplay] = useState<boolean>(false);
-  const [openDropdown, setOpenDropdown] = useState<'subject' | 'part' | null>(null);
+  const [openDropdown, setOpenDropdown] = useState<
+    'browseCourse' | 'browseStream' | 'medium' | 'course' | 'subject' | 'part' | null
+  >(null);
   const [dropdownLeft, setDropdownLeft] = useState<number>(0);
   const [processingSubjectId, setProcessingSubjectId] = useState<string | null>(null);
 
@@ -283,6 +311,25 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
   const videoColumnRef = useRef<HTMLDivElement>(null);
   const chaptersContainerRef = useRef<HTMLDivElement>(null);
   const closeDropdownTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const initialStudyScrollDoneRef = useRef<boolean>(false);
+  const openerStudyHandlerRef = useRef<
+    ((payload: Record<string, unknown>) => void) | null
+  >(null);
+
+  const scrollWorkspaceIntoView = () => {
+    if (typeof window === 'undefined') return;
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const target = workspaceCardRef.current;
+        if (!target) return;
+        const rect = target.getBoundingClientRect();
+        if (rect.top < 72 || rect.top > 320) {
+          const top = rect.top + window.scrollY - 92;
+          window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+        }
+      });
+    });
+  };
 
   const cancelCloseDropdown = () => {
     if (closeDropdownTimerRef.current) {
@@ -304,7 +351,12 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
     }, 120);
   };
 
-  const toggleFilterDropdown = (type: 'subject' | 'part', triggerEl: HTMLButtonElement) => {
+  const showStudyWorkspace = isPremium || isFreeStudyActive;
+
+  const toggleFilterDropdown = (
+    type: 'browseCourse' | 'browseStream' | 'medium' | 'course' | 'subject' | 'part',
+    triggerEl: HTMLButtonElement
+  ) => {
     cancelCloseDropdown();
     if (openDropdown === type) {
       setOpenDropdown(null);
@@ -313,7 +365,14 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
     if (filterBarRef.current) {
       const containerRect = filterBarRef.current.getBoundingClientRect();
       const triggerRect = triggerEl.getBoundingClientRect();
-      const menuMinWidth = type === 'subject' ? 190 : 210;
+      const menuMinWidth =
+        type === 'browseCourse' || type === 'course'
+          ? 240
+          : type === 'medium'
+            ? 200
+            : type === 'subject'
+              ? 190
+              : 210;
       const rawLeft = triggerRect.left - containerRect.left;
       const maxLeft = Math.max(0, containerRect.width - menuMinWidth);
       setDropdownLeft(Math.max(0, Math.min(rawLeft, maxLeft)));
@@ -346,22 +405,43 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
     };
   }, [openDropdown]);
 
-  const activeClassTab = useMemo(
-    () =>
+  const isAllClassesSelected = !isPremium && selectedClass.toUpperCase().trim() === 'ALL';
+
+  const activeClassTab = useMemo(() => {
+    if (isAllClassesSelected) return 'ALL';
+    return (
       classTabs.find((c) => c.toLowerCase() === selectedClass.toLowerCase().trim()) ||
       classTabs[0] ||
-      '',
-    [classTabs, selectedClass]
-  );
+      ''
+    );
+  }, [isAllClassesSelected, classTabs, selectedClass]);
 
   useEffect(() => {
     const cls = searchParams.get('class');
+    const crs = searchParams.get('course') || '';
     const subj = searchParams.get('subject') || '';
     if (cls) {
+      if (!isPremium && cls.toLowerCase().trim() === 'all') {
+        setSelectedClass('ALL');
+        setReturnToAllOnBack(false);
+        setSelectedCourseId('');
+        setSelectedSubject('');
+        setIsFreeStudyActive(false);
+        setSelectedPart('');
+        setSelectedChapter('');
+        setSelectedVideoId('');
+        setShouldAutoplay(false);
+        return;
+      }
       const matched = classTabs.find((c) => c.toLowerCase() === cls.toLowerCase().trim());
       if (matched) {
         setSelectedClass(matched);
+        setSelectedCourseId(crs);
         setSelectedSubject(subj);
+        if (!isPremium) {
+          setIsFreeStudyActive(Boolean(crs || subj));
+          if (!crs && !subj) setReturnToAllOnBack(false);
+        }
         setSelectedPart('');
         setSelectedChapter('');
         setSelectedVideoId('');
@@ -369,23 +449,175 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
         return;
       }
     }
+    if (crs) setSelectedCourseId(crs);
     if (subj) {
       setSelectedSubject(subj);
     }
-  }, [searchParams, classTabs]);
+    if (!isPremium && (crs || subj)) {
+      setIsFreeStudyActive(true);
+    }
+  }, [searchParams, classTabs, isPremium]);
 
-  const activeClassDoc = useMemo(
-    () =>
+  useEffect(() => {
+    if (isPremium || !isFreeStudyActive || initialStudyScrollDoneRef.current) return;
+    if (!initialCourseParam && !initialSubjectParam) return;
+    initialStudyScrollDoneRef.current = true;
+    scrollWorkspaceIntoView();
+  }, [isPremium, isFreeStudyActive, initialCourseParam, initialSubjectParam]);
+
+  const activeClassDoc = useMemo(() => {
+    if (isAllClassesSelected) return null;
+    return (
       libraryData.find(
         (c) => c.name.toLowerCase().trim() === activeClassTab.toLowerCase().trim()
-      ) || null,
-    [libraryData, activeClassTab]
+      ) || null
+    );
+  }, [isAllClassesSelected, libraryData, activeClassTab]);
+
+  const unfilteredCourseGroups: BrowseCourseItem[] = useMemo(() => {
+    if (isPremium) return [];
+    if (isAllClassesSelected) {
+      return libraryData.flatMap((cls) =>
+        filterLibraryClassCourses(cls, '').map((c) => ({ ...c, className: cls.name }))
+      );
+    }
+    return filterLibraryClassCourses(activeClassDoc, '').map((c) => ({
+      ...c,
+      className: activeClassDoc?.name,
+    }));
+  }, [isPremium, isAllClassesSelected, libraryData, activeClassDoc]);
+
+  const searchFilteredCourseGroups: BrowseCourseItem[] = useMemo(() => {
+    if (isPremium) return [];
+    if (isAllClassesSelected) {
+      const q = searchQuery.toLowerCase().trim();
+      return libraryData.flatMap((cls) => {
+        const clsMatches = Boolean(q && cls.name.toLowerCase().includes(q));
+        return filterLibraryClassCourses(cls, clsMatches ? '' : searchQuery).map((c) => ({
+          ...c,
+          className: cls.name,
+        }));
+      });
+    }
+    return filterLibraryClassCourses(activeClassDoc, searchQuery).map((c) => ({
+      ...c,
+      className: activeClassDoc?.name,
+    }));
+  }, [isPremium, isAllClassesSelected, libraryData, activeClassDoc, searchQuery]);
+
+  const matchesSelectedLanguages = (med: string) =>
+    selectedLanguages.length === 0 ||
+    selectedLanguages.some((l) => l.toLowerCase() === med.toLowerCase());
+
+  const mediumFilteredUnfilteredCourses: BrowseCourseItem[] = useMemo(() => {
+    if (selectedLanguages.length === 0) return unfilteredCourseGroups;
+    return unfilteredCourseGroups.filter((c) => matchesSelectedLanguages(c.medium));
+  }, [unfilteredCourseGroups, selectedLanguages]);
+
+  const courseGroups: BrowseCourseItem[] = useMemo(() => {
+    if (selectedLanguages.length === 0) return searchFilteredCourseGroups;
+    return searchFilteredCourseGroups.filter((c) => matchesSelectedLanguages(c.medium));
+  }, [searchFilteredCourseGroups, selectedLanguages]);
+
+  const activeCourseGroup: CourseLibraryGroup | null = useMemo(() => {
+    if (isPremium || courseGroups.length === 0) return null;
+    const requested = courseGroups.find(
+      (c) =>
+        c.id === selectedCourseId ||
+        c.name.toLowerCase() === selectedCourseId.toLowerCase()
+    );
+    if (requested && (requested.subjects.length > 0 || !searchQuery)) {
+      return requested;
+    }
+    return (
+      courseGroups.find((c) => c.subjects.length > 0) ||
+      requested ||
+      courseGroups[0]
+    );
+  }, [isPremium, courseGroups, selectedCourseId, searchQuery]);
+
+  const availableBrowseCourseNames = useMemo(
+    () => Array.from(new Set(unfilteredCourseGroups.map((c) => c.name))).filter(Boolean),
+    [unfilteredCourseGroups]
   );
 
-  const subjectGroups = useMemo(
-    () => filterLibraryClassSubjects(activeClassDoc, searchQuery),
-    [activeClassDoc, searchQuery]
+  const availableBrowseStreams = useMemo(() => {
+    const raw = Array.from(
+      new Set(unfilteredCourseGroups.map((c) => (c.stream || '').trim()).filter(Boolean))
+    );
+    const presetOrder = ALL_COURSE_STREAM_OPTIONS.map((s) => s.toLowerCase());
+    return raw.sort((a, b) => {
+      const ia = presetOrder.indexOf(a.toLowerCase());
+      const ib = presetOrder.indexOf(b.toLowerCase());
+      if (ia !== -1 && ib !== -1) return ia - ib;
+      if (ia !== -1) return -1;
+      if (ib !== -1) return 1;
+      return a.localeCompare(b);
+    });
+  }, [unfilteredCourseGroups]);
+
+  const availableBrowseMediums: readonly string[] = COURSE_MEDIUM_OPTIONS;
+
+  const carouselCourses: BrowseCourseItem[] = useMemo(
+    () => (searchQuery ? courseGroups : mediumFilteredUnfilteredCourses),
+    [searchQuery, courseGroups, mediumFilteredUnfilteredCourses]
   );
+
+  const browseCourses: BrowseCourseItem[] = useMemo(() => {
+    let list = carouselCourses;
+    if (
+      !isAllClassesSelected &&
+      selectedBrowseCourseName !== 'ALL' &&
+      availableBrowseCourseNames.some(
+        (n) => n.toLowerCase() === selectedBrowseCourseName.toLowerCase()
+      )
+    ) {
+      list = list.filter(
+        (c) => c.name.toLowerCase() === selectedBrowseCourseName.toLowerCase()
+      );
+    }
+    if (
+      selectedBrowseStream !== 'ALL' &&
+      availableBrowseStreams.some(
+        (s) => s.toLowerCase() === selectedBrowseStream.toLowerCase()
+      )
+    ) {
+      list = list.filter(
+        (c) => (c.stream || '').trim().toLowerCase() === selectedBrowseStream.toLowerCase()
+      );
+    }
+    return list;
+  }, [
+    isAllClassesSelected,
+    carouselCourses,
+    selectedBrowseCourseName,
+    availableBrowseCourseNames,
+    selectedBrowseStream,
+    availableBrowseStreams,
+  ]);
+
+  const browseCoursesByClass = useMemo(() => {
+    if (!isAllClassesSelected) return [];
+    const groups: Array<{ className: string; courses: BrowseCourseItem[] }> = [];
+    const map = new Map<string, BrowseCourseItem[]>();
+    browseCourses.forEach((crs) => {
+      const cls = crs.className || 'Other Courses';
+      if (!map.has(cls)) {
+        const arr: BrowseCourseItem[] = [];
+        map.set(cls, arr);
+        groups.push({ className: cls, courses: arr });
+      }
+      map.get(cls)!.push(crs);
+    });
+    return groups;
+  }, [isAllClassesSelected, browseCourses]);
+
+  const subjectGroups = useMemo(() => {
+    if (!isPremium && activeCourseGroup) {
+      return activeCourseGroup.subjects;
+    }
+    return filterLibraryClassSubjects(activeClassDoc, searchQuery);
+  }, [isPremium, activeCourseGroup, activeClassDoc, searchQuery]);
 
   const activeSubjectGroup: SubjectLibraryGroup | null = useMemo(() => {
     if (subjectGroups.length === 0) return null;
@@ -430,23 +662,181 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
     return null;
   }, [activeSubjectGroup]);
 
-  const syncUrl = (cls: string, subj?: string) => {
+  const syncUrl = (cls: string, subj?: string, courseId?: string) => {
     if (typeof window === 'undefined' || !cls) return;
+    if (!isPremium && cls.toUpperCase() === 'ALL' && !subj && !courseId) {
+      window.history.replaceState(null, '', window.location.pathname);
+      return;
+    }
     const params = new URLSearchParams();
     params.set('class', cls);
+    if (!isPremium && courseId) {
+      params.set('course', courseId);
+    }
     if (subj) params.set('subject', subj);
     window.history.replaceState(null, '', `?${params.toString()}`);
   };
 
   const handleSelectClass = (cls: string) => {
     setSelectedClass(cls);
+    setReturnToAllOnBack(false);
+    setSelectedCourseId('');
+    setSelectedBrowseCourseName('ALL');
+    setSelectedBrowseStream('ALL');
+    setSelectedLanguages([]);
     setSelectedSubject('');
     setSelectedPart('');
     setSelectedChapter('');
     setSelectedVideoId('');
     setShouldAutoplay(false);
     setOpenDropdown(null);
+    setIsFreeStudyActive(false);
     syncUrl(cls);
+  };
+
+  const hasActiveBrowseFilters =
+    (!isAllClassesSelected && selectedBrowseCourseName !== 'ALL') ||
+    (availableBrowseStreams.length > 0 && selectedBrowseStream !== 'ALL') ||
+    selectedLanguages.length > 0;
+
+  const resetBrowseFilters = () => {
+    setSelectedBrowseCourseName('ALL');
+    setSelectedBrowseStream('ALL');
+    setSelectedLanguages([]);
+    setOpenDropdown(null);
+  };
+
+  const applyLanguagesSelection = (nextLangs: string[]) => {
+    setSelectedLanguages(nextLangs);
+    if (!isPremium && showStudyWorkspace) {
+      const pool =
+        nextLangs.length === 0
+          ? unfilteredCourseGroups
+          : unfilteredCourseGroups.filter((c) =>
+              nextLangs.some((l) => l.toLowerCase() === c.medium.toLowerCase())
+            );
+      if (pool.length === 0) {
+        setSelectedPart('');
+        setSelectedChapter('');
+        setSelectedVideoId('');
+        return;
+      }
+      const alreadyMatches =
+        nextLangs.length === 0 ||
+        (activeCourseGroup &&
+          nextLangs.some((l) => l.toLowerCase() === activeCourseGroup.medium.toLowerCase()));
+      if (!alreadyMatches || !activeCourseGroup) {
+        const matched =
+          (activeCourseGroup &&
+            pool.find(
+              (c) => c.name.toLowerCase() === activeCourseGroup.name.toLowerCase()
+            )) ||
+          pool.find((c) => c.subjects.length > 0) ||
+          pool[0];
+        const nextSubj =
+          matched.subjects.find(
+            (s) => s.name.toLowerCase() === (activeSubjectGroup?.name || '').toLowerCase()
+          )?.name ||
+          matched.subjects.find((s) => s.totalVideos > 0)?.name ||
+          matched.subjects[0]?.name ||
+          '';
+        setSelectedCourseId(matched.id);
+        setSelectedSubject(nextSubj);
+        setSelectedPart('');
+        setSelectedChapter('');
+        setSelectedVideoId('');
+        setShouldAutoplay(false);
+        syncUrl(activeClassTab, nextSubj, matched.id);
+      }
+    }
+  };
+
+  const handleToggleLanguage = (lang: string) => {
+    const exists = selectedLanguages.some((l) => l.toLowerCase() === lang.toLowerCase());
+    const nextLangs = exists
+      ? selectedLanguages.filter((l) => l.toLowerCase() !== lang.toLowerCase())
+      : [...selectedLanguages, lang];
+    applyLanguagesSelection(nextLangs);
+  };
+
+  const filterPillBaseClass = isPremium
+    ? 'h-8 px-3 rounded-lg border transition-colors duration-150 inline-flex items-center gap-1.5 text-[12px] sm:text-[12.5px] font-medium cursor-pointer shrink-0 whitespace-nowrap'
+    : 'h-[26px] sm:h-[28px] px-2.5 sm:px-3 rounded-full border transition-colors duration-150 inline-flex items-center gap-1 text-[11px] sm:text-[11.5px] font-medium cursor-pointer shrink-0 whitespace-nowrap';
+
+  const filterPillChevronSize = isPremium ? 'w-3.5 h-3.5' : 'w-3 h-3';
+
+  const renderMediumTrigger = () => {
+    const labelText =
+      selectedLanguages.length === 0 ? 'Languages' : selectedLanguages.join(', ');
+    return (
+      <button
+        type="button"
+        data-medium-trigger="true"
+        aria-label="Select Languages"
+        aria-haspopup="listbox"
+        aria-expanded={openDropdown === 'medium'}
+        onClick={(e) => toggleFilterDropdown('medium', e.currentTarget)}
+        onMouseEnter={() => {
+          if (openDropdown === 'medium') {
+            cancelCloseDropdown();
+          } else if (openDropdown) {
+            closeDropdown();
+          }
+        }}
+        onMouseLeave={() => {
+          if (openDropdown === 'medium') scheduleCloseDropdown();
+        }}
+        className={cn(
+          filterPillBaseClass,
+          openDropdown === 'medium' || selectedLanguages.length > 0
+            ? 'bg-[#F8FAFF] dark:bg-slate-900 border-[#155EEF]/55 text-[#155EEF]'
+            : 'bg-white dark:bg-slate-900 border-[#E2E8F0] dark:border-slate-800 text-[#0B1F4B] dark:text-slate-100 hover:border-[#CBD5E1] hover:bg-slate-50/70'
+        )}
+      >
+        <span data-medium-current="true" className="font-medium whitespace-nowrap">
+          {labelText}
+        </span>
+        <ChevronDown
+          className={cn(
+            filterPillChevronSize,
+            'transition-transform duration-150 shrink-0',
+            openDropdown === 'medium' ? 'rotate-180 text-[#155EEF]' : 'text-slate-400'
+          )}
+        />
+      </button>
+    );
+  };
+
+  const handleBackToCourses = () => {
+    const nextClass = !isPremium && returnToAllOnBack ? 'ALL' : activeClassTab;
+    setIsFreeStudyActive(false);
+    setReturnToAllOnBack(false);
+    if (nextClass === 'ALL') {
+      setSelectedClass('ALL');
+    }
+    setSelectedCourseId('');
+    setSelectedSubject('');
+    setSelectedPart('');
+    setSelectedChapter('');
+    setSelectedVideoId('');
+    setShouldAutoplay(false);
+    setOpenDropdown(null);
+    syncUrl(nextClass);
+  };
+
+  const handleSelectCourseFromDropdown = (course: BrowseCourseItem) => {
+    const targetClass = !isPremium && course.className ? course.className : activeClassTab;
+    const nextSubj =
+      course.subjects.find((s) => s.totalVideos > 0)?.name || course.subjects[0]?.name || '';
+    setSelectedCourseId(course.id);
+    setSelectedSubject(nextSubj);
+    setSelectedPart('');
+    setSelectedChapter('');
+    setSelectedVideoId('');
+    setShouldAutoplay(false);
+    setOpenDropdown(null);
+    setIsFreeStudyActive(true);
+    syncUrl(targetClass, nextSubj, course.id);
   };
 
   const handleSelectSubject = (subjName: string) => {
@@ -456,7 +846,400 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
     setSelectedVideoId('');
     setShouldAutoplay(false);
     setOpenDropdown(null);
-    syncUrl(activeClassTab, subjName);
+    setIsFreeStudyActive(true);
+    syncUrl(activeClassTab, subjName, activeCourseGroup?.id);
+  };
+
+  const handleSelectCourseAndSubject = (course: BrowseCourseItem, subjName?: string) => {
+    const targetClass =
+      !isPremium && course.className ? course.className : activeClassTab;
+    if (isAllClassesSelected && course.className) {
+      setReturnToAllOnBack(true);
+      setSelectedClass(course.className);
+    }
+    const nextSubj =
+      subjName ||
+      course.subjects.find((s) => s.totalVideos > 0)?.name ||
+      course.subjects[0]?.name ||
+      '';
+    setSelectedCourseId(course.id);
+    setSelectedSubject(nextSubj);
+    setSelectedPart('');
+    setSelectedChapter('');
+    setSelectedVideoId('');
+    setShouldAutoplay(false);
+    setOpenDropdown(null);
+    setIsFreeStudyActive(true);
+    syncUrl(targetClass, nextSubj, course.id);
+    scrollWorkspaceIntoView();
+  };
+
+  openerStudyHandlerRef.current = (payload: Record<string, unknown>) => {
+    if (payload.type === 'IDL_SELECT_CLASS_BROWSE') {
+      const targetCls = String(payload.targetClass || 'ALL').trim();
+      const nextClass =
+        targetCls.toUpperCase() === 'ALL'
+          ? 'ALL'
+          : classTabs.find((c) => c.toLowerCase() === targetCls.toLowerCase()) || 'ALL';
+      handleSelectClass(nextClass);
+      if (typeof window !== 'undefined') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      return;
+    }
+    if (payload.type !== 'IDL_OPEN_COURSE_STUDY') return;
+    const clsName = String(payload.className || '').trim();
+    const courseId = String(payload.courseId || '').trim();
+    const subjectName = payload.subjectName ? String(payload.subjectName).trim() : undefined;
+    const matchedClass =
+      libraryData.find((c) => c.name.toLowerCase().trim() === clsName.toLowerCase()) ||
+      libraryData.find((c) =>
+        filterLibraryClassCourses(c, '').some((crs) => crs.id === courseId)
+      );
+    if (!matchedClass) return;
+    const crsObj = filterLibraryClassCourses(matchedClass, '').find((crs) => crs.id === courseId);
+    if (!crsObj) return;
+    setSelectedBrowseCourseName('ALL');
+    setSelectedBrowseStream('ALL');
+    setSelectedLanguages([]);
+    handleSelectCourseAndSubject(
+      { ...crsObj, className: matchedClass.name },
+      subjectName || undefined
+    );
+  };
+
+  useEffect(() => {
+    if (isPremium || typeof window === 'undefined') return;
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+      const data = event.data;
+      if (
+        !data ||
+        (data.type !== 'IDL_OPEN_COURSE_STUDY' && data.type !== 'IDL_SELECT_CLASS_BROWSE')
+      ) {
+        return;
+      }
+      openerStudyHandlerRef.current?.(data as Record<string, unknown>);
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, [isPremium]);
+
+  const renderCourseCard = (course: BrowseCourseItem, variant: 'grid' | 'compact') => {
+    const isActiveCourse = showStudyWorkspace && course.id === activeCourseGroup?.id;
+    const isGrid = variant === 'grid';
+    const cardKey = `${course.className || activeClassTab}::${course.id}`;
+    const cardClassLabel = course.className || (isAllClassesSelected ? 'Free Course' : activeClassTab);
+    const mainCourseTitle = course.name;
+    const subTitleLabel = course.badgeLabel?.trim() || '';
+    const hasDistinctSubtitle =
+      Boolean(subTitleLabel) &&
+      subTitleLabel.toLowerCase() !== mainCourseTitle.trim().toLowerCase();
+    const coverThumbUrl = getCourseCoverThumbnail(course);
+    const validityText = course.validity?.trim() || '';
+    const coursePrice =
+      typeof course.price === 'number' && Number.isFinite(course.price) && course.price >= 0
+        ? course.price
+        : 0;
+    const courseOriginalPrice =
+      typeof course.originalPrice === 'number' &&
+      Number.isFinite(course.originalPrice) &&
+      course.originalPrice >= 0
+        ? course.originalPrice
+        : 0;
+    const courseChapters = course.subjects.reduce(
+      (acc, subj) =>
+        acc + subj.parts.reduce((pAcc, part) => pAcc + part.chapters.length, 0),
+      0
+    );
+
+    if (isGrid) {
+      return (
+        <div
+          key={cardKey}
+          data-course-card={course.name}
+          data-course-card-class={course.className || activeClassTab}
+          className="group/card rounded-2xl border border-[#DCE4F0] dark:border-slate-800 hover:border-[#155EEF]/50 bg-white dark:bg-slate-900 overflow-hidden flex flex-col h-full shadow-[0_8px_22px_-14px_rgba(11,31,75,0.10)] hover:shadow-[0_14px_30px_-14px_rgba(21,94,239,0.22)] transition-all duration-150"
+        >
+          {/* ── TOP 40%: COURSE COVER IMAGE ── */}
+          <button
+            type="button"
+            onClick={() => handleSelectCourseAndSubject(course)}
+            className="w-full text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155EEF] shrink-0"
+            aria-label={`Explore ${course.name}`}
+          >
+            <CourseCardCoverMedia
+              thumbnailUrl={coverThumbUrl}
+              classNameLabel={cardClassLabel}
+              courseTitle={subTitleLabel}
+              courseName={mainCourseTitle}
+              isActive={isActiveCourse}
+              heightClass="h-[144px] sm:h-[150px]"
+            />
+          </button>
+
+          {/* ── BOTTOM 60%: COMPACT COURSE DETAILS & FOOTER ── */}
+          <div className="flex flex-col justify-between flex-1 p-3.5 min-h-[214px] sm:min-h-[222px] gap-2">
+            <div>
+              {/* Row 1 & 2: Class + Course Name (Left) · Language + Text Session below Language (Right) */}
+              <div className="space-y-1 mb-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    data-course-card-class-label="true"
+                    className="text-[12.5px] sm:text-[13px] font-bold text-[#E05600] dark:text-orange-400 leading-none truncate"
+                  >
+                    {cardClassLabel}
+                  </span>
+                  <span
+                    data-course-card-medium={course.medium}
+                    className="shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-[7px] bg-slate-50 dark:bg-slate-800/85 border border-slate-200/90 dark:border-slate-700 text-[#0B1F4B] dark:text-slate-200 text-[10px] sm:text-[10.5px] font-bold tracking-wide leading-none"
+                  >
+                    {course.medium}
+                  </span>
+                </div>
+
+                <div className="flex items-baseline justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleSelectCourseAndSubject(course)}
+                    className="text-left min-w-0 flex-1 cursor-pointer group/title"
+                  >
+                    <h3
+                      data-course-card-title={mainCourseTitle}
+                      className="font-bold text-[15px] sm:text-[16px] text-[#0B1F4B] dark:text-white leading-snug group-hover/title:text-[#155EEF] transition-colors line-clamp-1"
+                    >
+                      {mainCourseTitle}
+                    </h3>
+                  </button>
+                  {course.academicYear && (
+                    <span
+                      data-course-card-session={course.academicYear}
+                      className="shrink-0 text-[10.5px] font-medium text-slate-500 dark:text-slate-400 leading-none whitespace-nowrap tabular-nums"
+                    >
+                      Session: {course.academicYear}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* Row 3: Board / Sub-Title Label (e.g. Secondary Board) */}
+              {hasDistinctSubtitle && (
+                <div
+                  data-course-card-name-row={subTitleLabel}
+                  className="flex items-center gap-1.5 text-[12px] sm:text-[12.5px] font-semibold text-[#0B1F4B] dark:text-slate-200 mb-1 min-w-0"
+                >
+                  <BookOpen className="w-3.5 h-3.5 text-[#155EEF] shrink-0" />
+                  <span className="truncate">{subTitleLabel}</span>
+                </div>
+              )}
+
+              {/* Row 4: Course Stream (Right above Validity, matching text size & UI) */}
+              {course.stream && (
+                <div
+                  data-course-card-stream={course.stream}
+                  className="flex items-center gap-1.5 text-[11.5px] sm:text-[12px] font-medium text-slate-500 dark:text-slate-400 mb-1 min-w-0"
+                >
+                  <GraduationCap className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <span className="truncate">Stream: {course.stream}</span>
+                </div>
+              )}
+
+              {/* Row 5: Course Validity (only when added in backend) */}
+              {validityText && (
+                <div
+                  data-course-card-validity={validityText}
+                  className="flex items-center gap-1.5 text-[11.5px] sm:text-[12px] font-medium text-slate-500 dark:text-slate-400 mb-1 min-w-0"
+                >
+                  <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <span className="truncate">Validity: {validityText}</span>
+                </div>
+              )}
+
+              {/* Row 6: Subject, Chapter & Video Counts */}
+              <div
+                data-course-card-stats="true"
+                className="flex items-center gap-1.5 text-[11.5px] sm:text-[12px] font-medium text-slate-500 dark:text-slate-400 tabular-nums min-w-0"
+              >
+                <Layers className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                <span className="truncate">
+                  {course.subjects.length}{' '}
+                  {course.subjects.length === 1 ? 'Subject' : 'Subjects'} ·{' '}
+                  {courseChapters} {courseChapters === 1 ? 'Chapter' : 'Chapters'} ·{' '}
+                  {course.totalVideos}{' '}
+                  {course.totalVideos === 1 ? 'Video' : 'Videos'}
+                </span>
+              </div>
+            </div>
+
+            {/* Row 7: Footer — Dotted Divider, Price Row on Top, [Course Details] Left + [Explore] Right Below */}
+            <div className="pt-2.5 border-t border-dotted border-slate-200/95 dark:border-slate-700/80 space-y-2.5">
+              <div
+                data-course-card-price="true"
+                className="flex items-baseline justify-between gap-2 min-w-0"
+              >
+                <div className="flex items-baseline gap-1.5 min-w-0 leading-none">
+                  <span
+                    data-course-price-selling="true"
+                    className="text-[17px] sm:text-[18.5px] font-black text-[#0B1F4B] dark:text-white tabular-nums"
+                  >
+                    ₹{coursePrice.toFixed(2)}
+                  </span>
+                  <span
+                    data-course-price-mrp="true"
+                    className="text-[12px] sm:text-[12.5px] text-slate-400 dark:text-slate-500 line-through font-medium tabular-nums"
+                  >
+                    ₹{courseOriginalPrice.toFixed(2)}
+                  </span>
+                </div>
+                {coursePrice === 0 && (
+                  <span className="self-center inline-flex shrink-0 items-center px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/45 border border-emerald-200/70 dark:border-emerald-800/50 text-emerald-700 dark:text-emerald-300 text-[9.5px] font-extrabold uppercase tracking-wider leading-none">
+                    FREE
+                  </span>
+                )}
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <Link
+                  href={`/free-courses/course/${encodeURIComponent(course.id)}?class=${encodeURIComponent(cardClassLabel)}`}
+                  target="_blank"
+                  rel="opener"
+                  data-course-details-btn={course.name}
+                  className="h-10 w-full px-2 rounded-[5px] border border-[#CBD5E1] dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-[#EFF6FF] hover:border-[#155EEF]/55 text-[#0B1F4B] dark:text-slate-100 hover:text-[#155EEF] text-[11.5px] sm:text-[12px] font-bold inline-flex items-center justify-center whitespace-nowrap cursor-pointer transition-colors"
+                >
+                  <span>Course Details</span>
+                </Link>
+                <button
+                  type="button"
+                  data-course-open-btn={course.name}
+                  onClick={() => handleSelectCourseAndSubject(course)}
+                  className="h-10 w-full px-2 rounded-[5px] bg-[#0B1F4B] hover:bg-[#155EEF] dark:bg-blue-600 dark:hover:bg-blue-500 text-white text-[11.5px] sm:text-[12px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer transition-colors group/cta"
+                >
+                  <span>Explore</span>
+                  <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover/cta:translate-x-0.5 shrink-0" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div
+        key={cardKey}
+        data-course-card={course.name}
+        data-course-card-class={course.className || activeClassTab}
+        className={cn(
+          'rounded-2xl border flex flex-col justify-between transition-all duration-150 bg-white dark:bg-slate-900',
+          'w-[274px] sm:w-[306px] shrink-0 snap-start p-3.5 sm:p-4 gap-3',
+          isActiveCourse
+            ? 'border-[#155EEF]/60 ring-1 ring-[#155EEF]/15 shadow-[0_10px_26px_-14px_rgba(21,94,239,0.28)]'
+            : 'border-[#DCE4F0] dark:border-slate-800 hover:border-[#155EEF]/45 shadow-[0_6px_18px_-12px_rgba(11,31,75,0.08)]'
+        )}
+      >
+        <button
+          type="button"
+          onClick={() => handleSelectCourseAndSubject(course)}
+          className="text-left w-full space-y-2 cursor-pointer group"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+              {isAllClassesSelected && course.className && (
+                <span className="inline-flex items-center px-2 py-0.5 rounded bg-[#0B1F4B] dark:bg-blue-600 text-white text-[10px] font-bold">
+                  {course.className}
+                </span>
+              )}
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-bold tabular-nums">
+                <Calendar className="w-2.5 h-2.5 text-slate-500" />
+                <span>{course.academicYear}</span>
+              </span>
+              <span
+                data-course-card-medium={course.medium}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/75 dark:border-emerald-800/50 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold"
+              >
+                <Languages className="w-2.5 h-2.5 shrink-0" />
+                <span>{course.medium}</span>
+              </span>
+              {course.badgeLabel && (
+                <span className="px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/45 border border-blue-200/70 dark:border-blue-800/50 text-[#155EEF] dark:text-blue-400 text-[10px] font-bold">
+                  {course.badgeLabel}
+                </span>
+              )}
+            </div>
+
+            {isActiveCourse ? (
+              <span className="px-2 py-0.5 rounded-full bg-[#EFF6FF] dark:bg-blue-950/50 border border-[#BFDBFE]/80 text-[#155EEF] dark:text-blue-400 text-[9.5px] font-extrabold uppercase tracking-wider shrink-0">
+                Playing
+              </span>
+            ) : (
+              <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-[#155EEF] transition-colors shrink-0" />
+            )}
+          </div>
+
+          <div>
+            <h3 className="font-bold text-[#0B1F4B] dark:text-white leading-snug group-hover:text-[#155EEF] transition-colors line-clamp-1 text-[14.5px] sm:text-[15.5px]">
+              {course.name}
+            </h3>
+            <p className="text-[11.5px] font-medium text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
+              {course.subjects.length}{' '}
+              {course.subjects.length === 1 ? 'Subject' : 'Subjects'} ·{' '}
+              {courseChapters} {courseChapters === 1 ? 'Chapter' : 'Chapters'}
+              {course.totalVideos > 0 && (
+                <>
+                  {' '}
+                  · {course.totalVideos} {course.totalVideos === 1 ? 'Video' : 'Videos'}
+                </>
+              )}
+            </p>
+          </div>
+        </button>
+
+        <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800/80 space-y-2">
+          <div className="flex flex-wrap gap-1.5">
+            {course.subjects.length === 0 ? (
+              <span className="text-[11px] font-medium text-slate-400">
+                Subjects coming soon
+              </span>
+            ) : (
+              course.subjects.map((subj) => {
+                const isActiveCardSubj =
+                  isActiveCourse && subj.name === activeSubjectGroup?.name;
+                const chipMeta = subj.totalVideos > 0 ? `${subj.totalVideos}` : 'Soon';
+                return (
+                  <button
+                    key={subj.id}
+                    type="button"
+                    data-course-subject-chip={`${course.name}::${subj.name}`}
+                    data-course-class-chip={`${course.className || activeClassTab}::${course.name}::${subj.name}`}
+                    onClick={() => handleSelectCourseAndSubject(course, subj.name)}
+                    className={cn(
+                      'px-2.5 py-1.5 rounded-lg border text-[11.5px] font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5 max-w-full',
+                      isActiveCardSubj
+                        ? 'bg-[#0B1F4B] dark:bg-blue-600 text-white border-[#0B1F4B] dark:border-blue-600 shadow-2xs'
+                        : 'bg-[#F8FAFC] dark:bg-slate-800/70 text-[#0B1F4B] dark:text-slate-200 border-[#E2E8F0] dark:border-slate-700 hover:bg-[#EFF6FF] hover:border-[#BFDBFE] hover:text-[#155EEF]'
+                    )}
+                  >
+                    <span className="truncate">{subj.name}</span>
+                    <span
+                      className={cn(
+                        'text-[10px] font-medium tabular-nums shrink-0',
+                        isActiveCardSubj
+                          ? 'text-blue-100'
+                          : subj.totalVideos > 0
+                            ? 'text-[#155EEF] dark:text-blue-400'
+                            : 'text-slate-400'
+                      )}
+                    >
+                      · {chipMeta}
+                    </span>
+                  </button>
+                );
+              })
+            )}
+          </div>
+        </div>
+      </div>
+    );
   };
 
   const handleSelectPart = (partName: string) => {
@@ -784,12 +1567,36 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
             {/* ── 2. CLEAN CONTROLS ROW: ALL + CLASS TABS | SEARCH BAR | FILTER + SUBJECT & PART DROPDOWNS ── */}
             <div className="flex flex-col md:grid md:grid-cols-[minmax(0,1fr)_270px] lg:grid-cols-[minmax(0,1fr)_310px] gap-2.5 md:gap-x-4 md:gap-y-2.5">
               <div className="order-1 flex items-center gap-2.5 border-b border-[#E2E8F0] dark:border-slate-800 min-w-0">
-                <span
-                  data-class-all-label="true"
-                  className="inline-flex items-center justify-center w-[72px] pb-2.5 text-[13px] font-medium tracking-wide text-slate-400 dark:text-slate-500 select-none shrink-0 cursor-default"
-                >
-                  ALL
-                </span>
+                {isPremium ? (
+                  <span
+                    data-class-all-label="true"
+                    className="inline-flex items-center justify-center w-[72px] pb-2.5 text-[13px] font-medium tracking-wide text-slate-400 dark:text-slate-500 select-none shrink-0 cursor-default"
+                  >
+                    ALL
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={isAllClassesSelected}
+                    data-class-all-label="true"
+                    onClick={() => handleSelectClass('ALL')}
+                    className={cn(
+                      'relative inline-flex items-center justify-center w-[72px] pb-2.5 text-[13px] tracking-wide shrink-0 transition-colors cursor-pointer',
+                      isAllClassesSelected
+                        ? 'font-semibold text-[#155EEF] dark:text-blue-400'
+                        : 'font-medium text-slate-500 dark:text-slate-400 hover:text-[#0B1F4B] dark:hover:text-slate-200'
+                    )}
+                  >
+                    ALL
+                    {isAllClassesSelected && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute bottom-0 inset-x-2 h-[2px] rounded-full bg-[#155EEF] dark:bg-blue-400"
+                      />
+                    )}
+                  </button>
+                )}
                 <span
                   data-class-divider="true"
                   aria-hidden="true"
@@ -835,7 +1642,10 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                 <div className="relative w-full md:w-[270px] lg:w-[310px] shrink-0">
                   <div
                     data-search-box="true"
-                    className="w-full h-9 rounded-full bg-white dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 flex items-center px-3.5 gap-2 shadow-[0_1px_2px_rgba(15,23,42,0.03)] focus-within:border-[#155EEF]/55 focus-within:ring-2 focus-within:ring-[#155EEF]/10 transition-all"
+                    className={cn(
+                      'w-full h-9 bg-white dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 flex items-center px-3.5 gap-2 shadow-[0_1px_2px_rgba(15,23,42,0.03)] focus-within:border-[#155EEF]/55 focus-within:ring-2 focus-within:ring-[#155EEF]/10 transition-all',
+                      isPremium ? 'rounded-full' : 'rounded-[5px]'
+                    )}
                   >
                     <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                     <input
@@ -860,7 +1670,10 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                 </div>
               </div>
 
-              {subjectGroups.length > 0 && activeSubjectGroup && (
+              {((!showStudyWorkspace && !isPremium && unfilteredCourseGroups.length > 0) ||
+                (showStudyWorkspace &&
+                  ((subjectGroups.length > 0 && Boolean(activeSubjectGroup)) ||
+                    (!isPremium && unfilteredCourseGroups.length > 0)))) && (
                 <div
                   ref={filterBarRef}
                   data-filter-bar="true"
@@ -872,9 +1685,14 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                   >
                     <span
                       data-filter-badge="true"
-                      className="inline-flex items-center justify-center gap-1.5 h-8 w-[72px] rounded-lg text-[12px] font-medium text-slate-500 dark:text-slate-400 select-none shrink-0"
+                      className={cn(
+                        'inline-flex items-center justify-center gap-1.5 w-[72px] rounded-full font-medium text-slate-500 dark:text-slate-400 select-none shrink-0',
+                        isPremium
+                          ? 'h-8 text-[12px]'
+                          : 'h-[26px] sm:h-[28px] text-[11px] sm:text-[11.5px]'
+                      )}
                     >
-                      <SlidersHorizontal className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
+                      <SlidersHorizontal className="w-3 h-3 text-slate-400 dark:text-slate-500 shrink-0" />
                       <span>Filter</span>
                     </span>
                     <span
@@ -883,84 +1701,495 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                       className="h-4 w-px bg-[#E2E8F0] dark:bg-slate-800 shrink-0"
                     />
 
-                    <button
-                      type="button"
-                      data-subject-trigger="true"
-                      aria-label="Select Subject"
-                      aria-haspopup="listbox"
-                      aria-expanded={openDropdown === 'subject'}
-                      onClick={(e) => toggleFilterDropdown('subject', e.currentTarget)}
-                      onMouseEnter={() => {
-                        if (openDropdown === 'subject') {
-                          cancelCloseDropdown();
-                        } else if (openDropdown) {
-                          closeDropdown();
-                        }
-                      }}
-                      onMouseLeave={() => {
-                        if (openDropdown === 'subject') scheduleCloseDropdown();
-                      }}
-                      className={cn(
-                        'h-8 px-3 rounded-lg border transition-colors duration-150 inline-flex items-center gap-1.5 text-[12px] sm:text-[12.5px] font-medium cursor-pointer shrink-0 whitespace-nowrap',
-                        openDropdown === 'subject'
-                          ? 'bg-[#F8FAFF] dark:bg-slate-900 border-[#155EEF]/55 text-[#155EEF]'
-                          : 'bg-white dark:bg-slate-900 border-[#E2E8F0] dark:border-slate-800 text-[#0B1F4B] dark:text-slate-100 hover:border-[#CBD5E1] hover:bg-slate-50/70'
-                      )}
-                    >
-                      <span data-subject-current="true" className="font-medium whitespace-nowrap">
-                        {activeSubjectGroup.name}
-                      </span>
-                      <ChevronDown
-                        className={cn(
-                          'w-3.5 h-3.5 transition-transform duration-150 shrink-0',
-                          openDropdown === 'subject'
-                            ? 'rotate-180 text-[#155EEF]'
-                            : 'text-slate-400'
+                    {!showStudyWorkspace && !isPremium ? (
+                      <>
+                        {!isAllClassesSelected && (
+                          <button
+                            type="button"
+                            data-browse-course-trigger="true"
+                            aria-label="Filter by Course"
+                            aria-haspopup="listbox"
+                            aria-expanded={openDropdown === 'browseCourse'}
+                            onClick={(e) => toggleFilterDropdown('browseCourse', e.currentTarget)}
+                            onMouseEnter={() => {
+                              if (openDropdown === 'browseCourse') {
+                                cancelCloseDropdown();
+                              } else if (openDropdown) {
+                                closeDropdown();
+                              }
+                            }}
+                            onMouseLeave={() => {
+                              if (openDropdown === 'browseCourse') scheduleCloseDropdown();
+                            }}
+                            className={cn(
+                              filterPillBaseClass,
+                              openDropdown === 'browseCourse' || selectedBrowseCourseName !== 'ALL'
+                                ? 'bg-[#F8FAFF] dark:bg-slate-900 border-[#155EEF]/55 text-[#155EEF]'
+                                : 'bg-white dark:bg-slate-900 border-[#E2E8F0] dark:border-slate-800 text-[#0B1F4B] dark:text-slate-100 hover:border-[#CBD5E1] hover:bg-slate-50/70'
+                            )}
+                          >
+                            <span data-browse-course-current="true" className="font-medium whitespace-nowrap">
+                              {selectedBrowseCourseName === 'ALL'
+                                ? 'All Courses'
+                                : selectedBrowseCourseName}
+                            </span>
+                            <ChevronDown
+                              className={cn(
+                                filterPillChevronSize,
+                                'transition-transform duration-150 shrink-0',
+                                openDropdown === 'browseCourse'
+                                  ? 'rotate-180 text-[#155EEF]'
+                                  : 'text-slate-400'
+                              )}
+                            />
+                          </button>
                         )}
-                      />
-                    </button>
 
-                    {activeSubjectGroup.hasParts && activeSubjectGroup.parts.length > 0 && (
-                      <button
-                        type="button"
-                        data-part-trigger="true"
-                        aria-label="Select Part"
-                        aria-haspopup="listbox"
-                        aria-expanded={openDropdown === 'part'}
-                        onClick={(e) => toggleFilterDropdown('part', e.currentTarget)}
-                        onMouseEnter={() => {
-                          if (openDropdown === 'part') {
-                            cancelCloseDropdown();
-                          } else if (openDropdown) {
-                            closeDropdown();
-                          }
-                        }}
-                        onMouseLeave={() => {
-                          if (openDropdown === 'part') scheduleCloseDropdown();
-                        }}
-                        className={cn(
-                          'h-8 px-3 rounded-lg border transition-colors duration-150 inline-flex items-center gap-1.5 text-[12px] sm:text-[12.5px] font-medium cursor-pointer shrink-0 whitespace-nowrap',
-                          openDropdown === 'part'
-                            ? 'bg-[#F8FAFF] dark:bg-slate-900 border-[#155EEF]/55 text-[#155EEF]'
-                            : 'bg-white dark:bg-slate-900 border-[#E2E8F0] dark:border-slate-800 text-[#0B1F4B] dark:text-slate-100 hover:border-[#CBD5E1] hover:bg-slate-50/70'
+                        {availableBrowseStreams.length > 0 && (
+                          <button
+                            type="button"
+                            data-stream-trigger="true"
+                            aria-label="Filter by Stream"
+                            aria-haspopup="listbox"
+                            aria-expanded={openDropdown === 'browseStream'}
+                            onClick={(e) => toggleFilterDropdown('browseStream', e.currentTarget)}
+                            onMouseEnter={() => {
+                              if (openDropdown === 'browseStream') {
+                                cancelCloseDropdown();
+                              } else if (openDropdown) {
+                                closeDropdown();
+                              }
+                            }}
+                            onMouseLeave={() => {
+                              if (openDropdown === 'browseStream') scheduleCloseDropdown();
+                            }}
+                            className={cn(
+                              filterPillBaseClass,
+                              openDropdown === 'browseStream' || selectedBrowseStream !== 'ALL'
+                                ? 'bg-[#F8FAFF] dark:bg-slate-900 border-[#155EEF]/55 text-[#155EEF]'
+                                : 'bg-white dark:bg-slate-900 border-[#E2E8F0] dark:border-slate-800 text-[#0B1F4B] dark:text-slate-100 hover:border-[#CBD5E1] hover:bg-slate-50/70'
+                            )}
+                          >
+                            <span data-stream-current="true" className="font-medium whitespace-nowrap">
+                              {selectedBrowseStream === 'ALL'
+                                ? 'All Streams'
+                                : selectedBrowseStream}
+                            </span>
+                            <ChevronDown
+                              className={cn(
+                                filterPillChevronSize,
+                                'transition-transform duration-150 shrink-0',
+                                openDropdown === 'browseStream'
+                                  ? 'rotate-180 text-[#155EEF]'
+                                  : 'text-slate-400'
+                              )}
+                            />
+                          </button>
                         )}
-                      >
-                        <span data-part-current="true" className="font-medium whitespace-nowrap">
-                          {activePartGroup?.name}
-                        </span>
-                        <ChevronDown
-                          className={cn(
-                            'w-3.5 h-3.5 transition-transform duration-150 shrink-0',
-                            openDropdown === 'part'
-                              ? 'rotate-180 text-[#155EEF]'
-                              : 'text-slate-400'
-                          )}
-                        />
-                      </button>
+
+                        {renderMediumTrigger()}
+
+                        {hasActiveBrowseFilters && (
+                          <button
+                            type="button"
+                            data-reset-browse-filters="true"
+                            onClick={resetBrowseFilters}
+                            className="h-[26px] sm:h-[28px] px-2.5 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 text-[11px] font-semibold text-slate-600 dark:text-slate-300 inline-flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap"
+                          >
+                            <X className="w-3 h-3" />
+                            <span>Clear</span>
+                          </button>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        {activeSubjectGroup && (
+                          <>
+                            {!isPremium && activeCourseGroup && (
+                              <button
+                                type="button"
+                                data-course-trigger="true"
+                                aria-label="Select Course"
+                                aria-haspopup="listbox"
+                                aria-expanded={openDropdown === 'course'}
+                                onClick={(e) => toggleFilterDropdown('course', e.currentTarget)}
+                                onMouseEnter={() => {
+                                  if (openDropdown === 'course') {
+                                    cancelCloseDropdown();
+                                  } else if (openDropdown) {
+                                    closeDropdown();
+                                  }
+                                }}
+                                onMouseLeave={() => {
+                                  if (openDropdown === 'course') scheduleCloseDropdown();
+                                }}
+                                className={cn(
+                                  filterPillBaseClass,
+                                  openDropdown === 'course'
+                                    ? 'bg-[#F8FAFF] dark:bg-slate-900 border-[#155EEF]/55 text-[#155EEF]'
+                                    : 'bg-white dark:bg-slate-900 border-[#E2E8F0] dark:border-slate-800 text-[#0B1F4B] dark:text-slate-100 hover:border-[#CBD5E1] hover:bg-slate-50/70'
+                                )}
+                              >
+                                <Layers className="w-3 h-3 text-[#155EEF] shrink-0" />
+                                <span data-course-current="true" className="font-medium whitespace-nowrap">
+                                  {activeCourseGroup.name}
+                                </span>
+                                {mediumFilteredUnfilteredCourses.filter(
+                                  (c) => c.name.toLowerCase() === activeCourseGroup.name.toLowerCase()
+                                ).length > 1 && (
+                                  <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
+                                    ({activeCourseGroup.medium})
+                                  </span>
+                                )}
+                                <ChevronDown
+                                  className={cn(
+                                    filterPillChevronSize,
+                                    'transition-transform duration-150 shrink-0',
+                                    openDropdown === 'course'
+                                      ? 'rotate-180 text-[#155EEF]'
+                                      : 'text-slate-400'
+                                  )}
+                                />
+                              </button>
+                            )}
+
+                            <button
+                              type="button"
+                              data-subject-trigger="true"
+                              aria-label="Select Subject"
+                              aria-haspopup="listbox"
+                              aria-expanded={openDropdown === 'subject'}
+                              onClick={(e) => toggleFilterDropdown('subject', e.currentTarget)}
+                              onMouseEnter={() => {
+                                if (openDropdown === 'subject') {
+                                  cancelCloseDropdown();
+                                } else if (openDropdown) {
+                                  closeDropdown();
+                                }
+                              }}
+                              onMouseLeave={() => {
+                                if (openDropdown === 'subject') scheduleCloseDropdown();
+                              }}
+                              className={cn(
+                                filterPillBaseClass,
+                                openDropdown === 'subject'
+                                  ? 'bg-[#F8FAFF] dark:bg-slate-900 border-[#155EEF]/55 text-[#155EEF]'
+                                  : 'bg-white dark:bg-slate-900 border-[#E2E8F0] dark:border-slate-800 text-[#0B1F4B] dark:text-slate-100 hover:border-[#CBD5E1] hover:bg-slate-50/70'
+                              )}
+                            >
+                              <span data-subject-current="true" className="font-medium whitespace-nowrap">
+                                {activeSubjectGroup.name}
+                              </span>
+                              <ChevronDown
+                                className={cn(
+                                  filterPillChevronSize,
+                                  'transition-transform duration-150 shrink-0',
+                                  openDropdown === 'subject'
+                                    ? 'rotate-180 text-[#155EEF]'
+                                    : 'text-slate-400'
+                                )}
+                              />
+                            </button>
+
+                            {activeSubjectGroup.hasParts && activeSubjectGroup.parts.length > 0 && (
+                              <button
+                                type="button"
+                                data-part-trigger="true"
+                                aria-label="Select Part"
+                                aria-haspopup="listbox"
+                                aria-expanded={openDropdown === 'part'}
+                                onClick={(e) => toggleFilterDropdown('part', e.currentTarget)}
+                                onMouseEnter={() => {
+                                  if (openDropdown === 'part') {
+                                    cancelCloseDropdown();
+                                  } else if (openDropdown) {
+                                    closeDropdown();
+                                  }
+                                }}
+                                onMouseLeave={() => {
+                                  if (openDropdown === 'part') scheduleCloseDropdown();
+                                }}
+                                className={cn(
+                                  filterPillBaseClass,
+                                  openDropdown === 'part'
+                                    ? 'bg-[#F8FAFF] dark:bg-slate-900 border-[#155EEF]/55 text-[#155EEF]'
+                                    : 'bg-white dark:bg-slate-900 border-[#E2E8F0] dark:border-slate-800 text-[#0B1F4B] dark:text-slate-100 hover:border-[#CBD5E1] hover:bg-slate-50/70'
+                                )}
+                              >
+                                <span data-part-current="true" className="font-medium whitespace-nowrap">
+                                  {activePartGroup?.name}
+                                </span>
+                                <ChevronDown
+                                  className={cn(
+                                    filterPillChevronSize,
+                                    'transition-transform duration-150 shrink-0',
+                                    openDropdown === 'part'
+                                      ? 'rotate-180 text-[#155EEF]'
+                                      : 'text-slate-400'
+                                  )}
+                                />
+                              </button>
+                            )}
+                          </>
+                        )}
+                        {!isPremium && renderMediumTrigger()}
+                      </>
                     )}
                   </div>
 
-                  {openDropdown === 'subject' && (
+                  {openDropdown === 'browseCourse' && !showStudyWorkspace && !isPremium && (
+                    <div
+                      style={{ left: `${dropdownLeft}px` }}
+                      onMouseEnter={cancelCloseDropdown}
+                      onMouseLeave={scheduleCloseDropdown}
+                      className="absolute top-full pt-1.5 z-30"
+                    >
+                      <div
+                        role="listbox"
+                        aria-label="Course filter options"
+                        data-browse-course-menu="true"
+                        className="min-w-[240px] max-w-[calc(100vw-24px)] rounded-xl bg-white dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 shadow-[0_8px_20px_-6px_rgba(11,31,75,0.12)] p-1"
+                      >
+                        <button
+                          role="option"
+                          aria-selected={selectedBrowseCourseName === 'ALL'}
+                          type="button"
+                          data-browse-course-option="ALL"
+                          onClick={() => {
+                            setSelectedBrowseCourseName('ALL');
+                            closeDropdown();
+                          }}
+                          className={cn(
+                            'w-full px-3 py-2 rounded-lg flex items-center gap-2 text-left text-[12.5px] transition-colors cursor-pointer',
+                            selectedBrowseCourseName === 'ALL'
+                              ? 'bg-[#EFF6FF] dark:bg-blue-950/40 text-[#155EEF] dark:text-blue-400 font-semibold'
+                              : 'text-[#0B1F4B] dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium'
+                          )}
+                        >
+                          <span className="flex-1 truncate">All Courses</span>
+                          <span className="text-[10.5px] text-slate-400 tabular-nums">
+                            {unfilteredCourseGroups.length}
+                          </span>
+                          {selectedBrowseCourseName === 'ALL' && (
+                            <Check className="w-3.5 h-3.5 text-[#155EEF] shrink-0" />
+                          )}
+                        </button>
+                        {availableBrowseCourseNames.map((cname) => {
+                          const isSelected =
+                            selectedBrowseCourseName.toLowerCase() === cname.toLowerCase();
+                          const count = unfilteredCourseGroups.filter(
+                            (c) => c.name.toLowerCase() === cname.toLowerCase()
+                          ).length;
+                          return (
+                            <button
+                              key={cname}
+                              role="option"
+                              aria-selected={isSelected}
+                              type="button"
+                              data-browse-course-option={cname}
+                              onClick={() => {
+                                setSelectedBrowseCourseName(cname);
+                                closeDropdown();
+                              }}
+                              className={cn(
+                                'w-full px-3 py-2 rounded-lg flex items-center gap-2 text-left text-[12.5px] transition-colors cursor-pointer',
+                                isSelected
+                                  ? 'bg-[#EFF6FF] dark:bg-blue-950/40 text-[#155EEF] dark:text-blue-400 font-semibold'
+                                  : 'text-[#0B1F4B] dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium'
+                              )}
+                            >
+                              <span className="flex-1 truncate">{cname}</span>
+                              <span className="text-[10.5px] text-slate-400 tabular-nums">
+                                {count}
+                              </span>
+                              {isSelected && (
+                                <Check className="w-3.5 h-3.5 text-[#155EEF] shrink-0" />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {openDropdown === 'browseStream' &&
+                    !showStudyWorkspace &&
+                    !isPremium &&
+                    availableBrowseStreams.length > 0 && (
+                    <div
+                      style={{ left: `${dropdownLeft}px` }}
+                      onMouseEnter={cancelCloseDropdown}
+                      onMouseLeave={scheduleCloseDropdown}
+                      className="absolute top-full pt-1.5 z-30"
+                    >
+                      <div
+                        role="listbox"
+                        aria-label="Stream filter options"
+                        data-stream-menu="true"
+                        className="min-w-[220px] max-w-[calc(100vw-24px)] rounded-xl bg-white dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 shadow-[0_8px_20px_-6px_rgba(11,31,75,0.12)] p-1"
+                      >
+                        <button
+                          role="option"
+                          aria-selected={selectedBrowseStream === 'ALL'}
+                          type="button"
+                          data-stream-option="ALL"
+                          onClick={() => {
+                            setSelectedBrowseStream('ALL');
+                            closeDropdown();
+                          }}
+                          className={cn(
+                            'w-full px-3 py-2 rounded-lg flex items-center gap-2 text-left text-[12.5px] transition-colors cursor-pointer',
+                            selectedBrowseStream === 'ALL'
+                              ? 'bg-[#EFF6FF] dark:bg-blue-950/40 text-[#155EEF] dark:text-blue-400 font-semibold'
+                              : 'text-[#0B1F4B] dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium'
+                          )}
+                        >
+                          <span className="flex-1 truncate">All Streams</span>
+                          <span className="text-[10.5px] text-slate-400 tabular-nums">
+                            {unfilteredCourseGroups.length}
+                          </span>
+                          {selectedBrowseStream === 'ALL' && (
+                            <Check className="w-3.5 h-3.5 text-[#155EEF] shrink-0" />
+                          )}
+                        </button>
+                        {availableBrowseStreams.map((streamName) => {
+                          const isSelected =
+                            selectedBrowseStream.toLowerCase() === streamName.toLowerCase();
+                          const count = unfilteredCourseGroups.filter(
+                            (c) => (c.stream || '').trim().toLowerCase() === streamName.toLowerCase()
+                          ).length;
+                          return (
+                            <button
+                              key={streamName}
+                              role="option"
+                              aria-selected={isSelected}
+                              type="button"
+                              data-stream-option={streamName}
+                              onClick={() => {
+                                setSelectedBrowseStream(streamName);
+                                closeDropdown();
+                              }}
+                              className={cn(
+                                'w-full px-3 py-2 rounded-lg flex items-center gap-2 text-left text-[12.5px] transition-colors cursor-pointer',
+                                isSelected
+                                  ? 'bg-[#EFF6FF] dark:bg-blue-950/40 text-[#155EEF] dark:text-blue-400 font-semibold'
+                                  : 'text-[#0B1F4B] dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium'
+                              )}
+                            >
+                              <span className="flex-1 truncate">{streamName}</span>
+                              <span className="text-[10.5px] text-slate-400 tabular-nums">
+                                {count}
+                              </span>
+                              {isSelected && (
+                                <Check className="w-3.5 h-3.5 text-[#155EEF] shrink-0" />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {openDropdown === 'medium' && !isPremium && (
+                    <div
+                      style={{ left: `${dropdownLeft}px` }}
+                      onMouseEnter={cancelCloseDropdown}
+                      onMouseLeave={scheduleCloseDropdown}
+                      className="absolute top-full pt-1.5 z-30"
+                    >
+                      <div
+                        role="listbox"
+                        aria-label="Languages options"
+                        aria-multiselectable="true"
+                        data-medium-menu="true"
+                        className="min-w-[215px] max-w-[calc(100vw-24px)] rounded-xl bg-white dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 shadow-[0_10px_28px_-8px_rgba(11,31,75,0.16)] overflow-hidden divide-y divide-slate-100 dark:divide-slate-800 p-1"
+                      >
+                        {availableBrowseMediums.map((lang) => {
+                          const isChecked = selectedLanguages.some(
+                            (l) => l.toLowerCase() === lang.toLowerCase()
+                          );
+                          return (
+                            <button
+                              key={lang}
+                              role="option"
+                              aria-selected={isChecked}
+                              type="button"
+                              data-medium-option={lang}
+                              onClick={() => handleToggleLanguage(lang)}
+                              className="w-full px-3.5 py-2.5 rounded-lg flex items-center justify-between gap-3 text-left text-[13px] text-[#0B1F4B] dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors cursor-pointer"
+                            >
+                              <span className={cn('truncate', isChecked ? 'font-semibold' : 'font-medium')}>
+                                {lang}
+                              </span>
+                              <span
+                                data-language-checkbox={isChecked ? 'checked' : 'unchecked'}
+                                className={cn(
+                                  'w-4 h-4 rounded-[4px] border flex items-center justify-center shrink-0 transition-colors',
+                                  isChecked
+                                    ? 'bg-[#0B1F4B] dark:bg-blue-600 border-[#0B1F4B] dark:border-blue-600 text-white'
+                                    : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600'
+                                )}
+                              >
+                                {isChecked && <Check className="w-3 h-3 stroke-[2.75]" />}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {openDropdown === 'course' &&
+                    showStudyWorkspace &&
+                    !isPremium &&
+                    mediumFilteredUnfilteredCourses.length >= 1 && (
+                    <div
+                      style={{ left: `${dropdownLeft}px` }}
+                      onMouseEnter={cancelCloseDropdown}
+                      onMouseLeave={scheduleCloseDropdown}
+                      className="absolute top-full pt-1.5 z-30"
+                    >
+                      <div
+                        role="listbox"
+                        aria-label="Course options"
+                        data-course-menu="true"
+                        className="min-w-[240px] max-w-[calc(100vw-24px)] rounded-xl bg-white dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 shadow-[0_8px_20px_-6px_rgba(11,31,75,0.12)] p-1"
+                      >
+                        {mediumFilteredUnfilteredCourses.map((course) => {
+                          const isSelected = course.id === activeCourseGroup?.id;
+                          return (
+                            <button
+                              key={course.id}
+                              role="option"
+                              aria-selected={isSelected}
+                              type="button"
+                              data-course-option={course.name}
+                              onClick={() => handleSelectCourseFromDropdown(course)}
+                              className={cn(
+                                'w-full px-3 py-2 rounded-lg flex items-center gap-2 text-left text-[12.5px] transition-colors cursor-pointer',
+                                isSelected
+                                  ? 'bg-[#EFF6FF] dark:bg-blue-950/40 text-[#155EEF] dark:text-blue-400 font-semibold'
+                                  : 'text-[#0B1F4B] dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium'
+                              )}
+                            >
+                              <div className="flex-1 min-w-0">
+                                <div className="truncate">{course.name}</div>
+                                <div className="text-[10.5px] text-slate-400 font-medium tabular-nums">
+                                  {course.academicYear} · {course.medium} · {course.subjects.length}{' '}
+                                  {course.subjects.length === 1 ? 'Subject' : 'Subjects'}
+                                </div>
+                              </div>
+                              {isSelected && (
+                                <Check className="w-3.5 h-3.5 text-[#155EEF] shrink-0" />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {openDropdown === 'subject' && showStudyWorkspace && activeSubjectGroup && (
                     <div
                       style={{ left: `${dropdownLeft}px` }}
                       onMouseEnter={cancelCloseDropdown}
@@ -1018,6 +2247,8 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                   )}
 
                   {openDropdown === 'part' &&
+                    showStudyWorkspace &&
+                    activeSubjectGroup &&
                     activeSubjectGroup.hasParts &&
                     activeSubjectGroup.parts.length > 0 && (
                       <div
@@ -1063,8 +2294,157 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
               )}
             </div>
 
-            {/* ── 3. FLAGSHIP LEARNING STUDIO WORKSPACE ── */}
-            {subjectGroups.length > 0 && activeSubjectGroup ? (
+            {/* ── 3. STEP 1: COURSE & SUBJECT BROWSER (Free Courses Default) OR STEP 2: STUDY WORKSPACE ── */}
+            {!showStudyWorkspace && !isPremium ? (
+              <section
+                data-course-browser="true"
+                aria-label={isAllClassesSelected ? 'All Courses across all classes' : `Courses in ${activeClassTab}`}
+                className="space-y-4 pt-1"
+              >
+                <div className="flex flex-wrap items-end justify-between gap-3 px-0.5">
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h2 className="text-[16px] sm:text-[18px] font-bold text-[#0B1F4B] dark:text-white tracking-tight">
+                        {isAllClassesSelected ? 'All Courses' : `Courses in ${activeClassTab}`}
+                      </h2>
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[#EFF6FF] dark:bg-blue-950/40 border border-[#BFDBFE]/80 dark:border-blue-800/50 text-[#155EEF] dark:text-blue-400 text-[11px] font-bold tabular-nums">
+                        {browseCourses.length}{' '}
+                        {browseCourses.length === 1 ? 'Course' : 'Courses'}
+                      </span>
+                    </div>
+                    <p className="text-[12px] sm:text-[13px] text-slate-500 dark:text-slate-400">
+                      {isAllClassesSelected
+                        ? 'Showing free courses across all classes'
+                        : 'Choose a course batch and select the subject you want to study.'}
+                    </p>
+                  </div>
+                </div>
+
+                {browseCourses.length > 0 ? (
+                  isAllClassesSelected ? (
+                    <div
+                      data-course-browser-grid="true"
+                      className={cn(
+                        'space-y-5 md:space-y-0 md:grid md:gap-4',
+                        browseCourses.length === 1
+                          ? 'md:grid-cols-1 md:max-w-[340px]'
+                          : 'md:grid-cols-2 lg:grid-cols-3'
+                      )}
+                    >
+                      {browseCoursesByClass.map(({ className: clsName, courses: clsCourses }) => (
+                        <div
+                          key={clsName}
+                          data-all-class-section={clsName}
+                          className="space-y-2.5 md:contents"
+                        >
+                          <div className="flex items-center justify-between gap-2 px-0.5 md:hidden">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <h3 className="text-[14px] font-bold text-[#0B1F4B] dark:text-white truncate">
+                                {clsName}
+                              </h3>
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[#EFF6FF] dark:bg-blue-950/40 border border-[#BFDBFE]/80 dark:border-blue-800/50 text-[#155EEF] dark:text-blue-400 text-[10.5px] font-bold tabular-nums">
+                                {clsCourses.length}
+                              </span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => handleSelectClass(clsName)}
+                              className="text-[11.5px] font-semibold text-[#155EEF] inline-flex items-center gap-0.5 cursor-pointer shrink-0"
+                            >
+                              <span>View Class</span>
+                              <ChevronRight className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+
+                          <div
+                            data-all-class-scroll={clsName}
+                            className={cn(
+                              clsCourses.length === 1
+                                ? 'flex justify-center md:contents'
+                                : 'flex gap-3.5 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-1 md:contents'
+                            )}
+                          >
+                            {clsCourses.map((course) => (
+                              <div
+                                key={`${clsName}::${course.id}`}
+                                className={cn(
+                                  clsCourses.length === 1
+                                    ? 'w-full max-w-[340px] md:max-w-none'
+                                    : 'w-[min(316px,82vw)] shrink-0 snap-start md:w-auto md:shrink',
+                                  'h-full'
+                                )}
+                              >
+                                {renderCourseCard(course, 'grid')}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div
+                      data-course-browser-grid="true"
+                      className={cn(
+                        'grid gap-4',
+                        browseCourses.length === 1
+                          ? 'grid-cols-1 max-w-[340px] mx-auto w-full md:mx-0'
+                          : 'grid-cols-1 justify-items-center md:justify-items-stretch md:grid-cols-2 lg:grid-cols-3 [&>[data-course-card]]:w-full [&>[data-course-card]]:max-w-[340px] md:[&>[data-course-card]]:max-w-none'
+                      )}
+                    >
+                      {browseCourses.map((course) => renderCourseCard(course, 'grid'))}
+                    </div>
+                  )
+                ) : (
+                  <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl py-10 px-6 text-center max-w-md mx-auto">
+                    <div className="w-11 h-11 rounded-xl bg-blue-50 text-[#155EEF] flex items-center justify-center mx-auto mb-3">
+                      <BookOpen className="w-5 h-5" />
+                    </div>
+                    <h2 className="text-[15px] font-bold text-[#0B1F4B] dark:text-white">
+                      {searchQuery
+                        ? isAllClassesSelected
+                          ? 'No matching courses found'
+                          : `No matching courses in ${activeClassTab}`
+                        : hasActiveBrowseFilters
+                          ? isAllClassesSelected
+                            ? 'No courses match selected filters'
+                            : `No courses match selected filters in ${activeClassTab}`
+                          : isAllClassesSelected
+                            ? 'No free courses added yet'
+                            : `No courses added to ${activeClassTab} yet`}
+                    </h2>
+                    <p className="text-[12px] text-slate-500 mt-1">
+                      {searchQuery || hasActiveBrowseFilters
+                        ? 'Try clearing your search or changing course/medium filters.'
+                        : 'Courses created in Admin will appear here.'}
+                    </p>
+                    {(searchQuery || hasActiveBrowseFilters) && (
+                      <div className="mt-4 flex items-center justify-center gap-2">
+                        {searchQuery && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setSearchQuery('')}
+                            className="text-xs font-bold rounded-lg"
+                          >
+                            Clear Search
+                          </Button>
+                        )}
+                        {hasActiveBrowseFilters && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={resetBrowseFilters}
+                            className="text-xs font-bold rounded-lg"
+                          >
+                            Show All Courses
+                          </Button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </section>
+            ) : subjectGroups.length > 0 && activeSubjectGroup ? (
               activePartGroup && activePartGroup.chapters.length > 0 && activeChapterGroup ? (
                 <div
                   ref={workspaceCardRef}
@@ -1077,9 +2457,31 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                     data-premium-purchase-bar={isPremium ? 'true' : undefined}
                     className="flex items-center justify-between gap-2 pb-2.5 mb-0 sm:pb-3 sm:mb-0 lg:mb-3.5 border-b border-[#EDF1F7] dark:border-slate-800"
                   >
-                    <span className="text-[12.5px] sm:text-[14px] font-bold text-[#0B1F4B] dark:text-white truncate min-w-0">
-                      {activeClassTab} · {activeSubjectGroup.name}
-                    </span>
+                    <div className="flex items-center gap-2 min-w-0">
+                      {!isPremium && (
+                        <button
+                          type="button"
+                          data-back-to-courses="true"
+                          onClick={handleBackToCourses}
+                          aria-label="Back to courses"
+                          className="inline-flex items-center gap-1 h-7 px-2 sm:px-2.5 rounded-lg border border-[#DCE4F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/80 hover:bg-[#EFF6FF] hover:border-[#BFDBFE] hover:text-[#155EEF] text-[#0B1F4B] dark:text-slate-200 text-[11px] sm:text-[11.5px] font-semibold transition-colors cursor-pointer shrink-0"
+                        >
+                          <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
+                          <span>Courses</span>
+                        </button>
+                      )}
+                      <span className="text-[12.5px] sm:text-[14px] font-bold text-[#0B1F4B] dark:text-white truncate">
+                        {activeClassTab} · {activeSubjectGroup.name}
+                      </span>
+                      {!isPremium && activeCourseGroup && (
+                        <span
+                          data-active-course-badge="true"
+                          className="hidden sm:inline-flex items-center px-2 py-0.5 rounded bg-[#EFF6FF] dark:bg-blue-950/40 border border-[#BFDBFE]/80 dark:border-blue-800/50 text-[#155EEF] dark:text-blue-400 text-[10.5px] font-semibold truncate shrink-0"
+                        >
+                          {activeCourseGroup.name} · {activeCourseGroup.medium} · {activeCourseGroup.academicYear}
+                        </span>
+                      )}
+                    </div>
 
                     <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
                       {isPremium ? (
@@ -1540,10 +2942,59 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                   </div>
                 </div>
               ) : (
-                <div className="bg-white dark:bg-slate-900 border border-[#E8EDF4] dark:border-slate-800 rounded-2xl py-10 px-6 text-center text-sm text-slate-500">
-                  {activeSubjectGroup.hasParts && activePartGroup
-                    ? `No chapters added to ${activePartGroup.name} yet.`
-                    : `No chapters added to ${activeSubjectGroup.name} yet.`}
+                <div className="bg-white dark:bg-slate-900 border border-[#E8EDF4] dark:border-slate-800 rounded-2xl p-3.5 sm:p-5 space-y-4">
+                  {!isPremium && (
+                    <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#EDF1F7] dark:border-slate-800">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <button
+                          type="button"
+                          data-back-to-courses="true"
+                          onClick={handleBackToCourses}
+                          aria-label="Back to courses"
+                          className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg border border-[#DCE4F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/80 hover:bg-[#EFF6FF] hover:border-[#BFDBFE] hover:text-[#155EEF] text-[#0B1F4B] dark:text-slate-200 text-[11.5px] font-semibold transition-colors cursor-pointer shrink-0"
+                        >
+                          <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
+                          <span>Courses</span>
+                        </button>
+                        <span className="text-[13px] sm:text-[14px] font-bold text-[#0B1F4B] dark:text-white truncate">
+                          {activeClassTab} · {activeSubjectGroup.name}
+                        </span>
+                        {activeCourseGroup && (
+                          <span
+                            data-active-course-badge="true"
+                            className="hidden sm:inline-flex items-center px-2 py-0.5 rounded bg-[#EFF6FF] dark:bg-blue-950/40 border border-[#BFDBFE]/80 text-[#155EEF] text-[10.5px] font-semibold shrink-0"
+                          >
+                            {activeCourseGroup.name} · {activeCourseGroup.medium} · {activeCourseGroup.academicYear}
+                          </span>
+                        )}
+                      </div>
+                      <span
+                        data-free-badge="true"
+                        className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-[3px] bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 text-emerald-700 text-[11px] font-bold shrink-0"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                        <span>Free Course</span>
+                      </span>
+                    </div>
+                  )}
+                  <div className="py-6 text-center space-y-3">
+                    <p className="text-sm text-slate-500">
+                      {activeSubjectGroup.hasParts && activePartGroup
+                        ? `No chapters added to ${activePartGroup.name} yet.`
+                        : `No chapters added to ${activeSubjectGroup.name} yet.`}
+                    </p>
+                    {!isPremium && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={handleBackToCourses}
+                        className="text-xs font-bold rounded-lg"
+                      >
+                        ← Back to All Courses
+                      </Button>
+                    )}
+                  </div>
                 </div>
               )
             ) : (
@@ -1554,15 +3005,21 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                 <h2 className="text-[15px] font-bold text-[#0B1F4B] dark:text-white">
                   {searchQuery
                     ? `No matching videos in ${activeClassTab}`
-                    : `No subjects added to ${activeClassTab} yet`}
+                    : !isPremium && selectedLanguages.length > 0 && !activeCourseGroup
+                      ? `No ${selectedLanguages.join(' / ')} courses in ${activeClassTab} yet`
+                      : !isPremium && activeCourseGroup
+                        ? `No subjects added to ${activeCourseGroup.name} yet`
+                        : `No subjects added to ${activeClassTab} yet`}
                 </h2>
                 <p className="text-[12px] text-slate-500 mt-1">
                   {searchQuery
                     ? 'Try clearing your search or checking another class.'
-                    : 'Subjects and chapters created in Admin will appear here.'}
+                    : !isPremium && selectedLanguages.length > 0 && !activeCourseGroup
+                      ? 'Switch the language filter above or return to view all courses.'
+                      : 'Subjects and chapters created in Admin will appear here.'}
                 </p>
-                {searchQuery && (
-                  <div className="mt-4 flex items-center justify-center">
+                <div className="mt-4 flex items-center justify-center gap-2">
+                  {searchQuery && (
                     <Button
                       variant="outline"
                       size="sm"
@@ -1571,9 +3028,61 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                     >
                       Clear Search
                     </Button>
-                  </div>
-                )}
+                  )}
+                  {!isPremium && selectedLanguages.length > 0 && !activeCourseGroup && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => applyLanguagesSelection([])}
+                      data-show-all-mediums="true"
+                      className="text-xs font-bold rounded-lg"
+                    >
+                      Show All Languages
+                    </Button>
+                  )}
+                  {!isPremium && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={handleBackToCourses}
+                      data-back-to-courses="true"
+                      className="text-xs font-bold rounded-lg"
+                    >
+                      ← Back to Courses
+                    </Button>
+                  )}
+                </div>
               </div>
+            )}
+
+            {/* ── 4. OTHER COURSES IN ACTIVE CLASS (Shown in Study Mode when multiple courses exist) ── */}
+            {showStudyWorkspace && !isPremium && carouselCourses.length > 1 && (
+              <section
+                data-more-courses-strip="true"
+                aria-label={`Other Courses in ${activeClassTab}`}
+                className="pt-2 sm:pt-3 space-y-3"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2.5 px-0.5">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <h2 className="text-[14.5px] sm:text-[16px] font-bold text-[#0B1F4B] dark:text-white tracking-tight truncate">
+                      Other Courses in {activeClassTab}
+                    </h2>
+                    <span className="text-[11.5px] font-semibold text-slate-400 dark:text-slate-500 tabular-nums shrink-0">
+                      ({carouselCourses.length}{' '}
+                      {carouselCourses.length === 1 ? 'Course' : 'Courses'})
+                    </span>
+                  </div>
+                </div>
+
+                <div
+                  data-more-courses-scroll="true"
+                  className="flex items-stretch gap-3 sm:gap-3.5 overflow-x-auto pb-2 snap-x snap-mandatory no-scrollbar"
+                >
+                  {carouselCourses.map((course) => renderCourseCard(course, 'compact'))}
+                </div>
+              </section>
             )}
           </>
         )}

@@ -3,10 +3,42 @@ import { parseYouTubeUrl } from '@/lib/youtube';
 import type {
   TFreeLibraryChapter,
   TFreeLibraryClass,
+  TFreeLibraryCourse,
   TFreeLibraryPart,
   TFreeLibrarySubject,
   TFreeLibraryTopic,
 } from '@/app/actions/types';
+
+export const DEFAULT_COURSE_ID = 'crs_default';
+export const DEFAULT_COURSE_NAME = 'Complete Syllabus';
+export const DEFAULT_ACADEMIC_YEAR = '2026–27';
+export const COURSE_MEDIUM_OPTIONS = ['English', 'Hindi'] as const;
+export type TCourseMedium = (typeof COURSE_MEDIUM_OPTIONS)[number];
+export const DEFAULT_COURSE_MEDIUM: TCourseMedium = 'English';
+export const SENIOR_STREAM_OPTIONS = ['Science', 'Commerce', 'Arts'] as const;
+export const JUNIOR_STREAM_OPTIONS = ['Foundation', 'Secondary Board'] as const;
+export const ALL_COURSE_STREAM_OPTIONS = [
+  'Foundation',
+  'Secondary Board',
+  'Science',
+  'Commerce',
+  'Arts',
+] as const;
+
+export function getStreamPresetsForClass(className?: string | null): readonly string[] {
+  const num = extractOrderNumber(className || '', 0);
+  if (num >= 11) return SENIOR_STREAM_OPTIONS;
+  if (num > 0 && num <= 10) return JUNIOR_STREAM_OPTIONS;
+  return ALL_COURSE_STREAM_OPTIONS;
+}
+
+export function normalizeCourseMedium(raw?: string | null): TCourseMedium {
+  const val = String(raw || '').trim().replace(/\s+/g, ' ').toLowerCase();
+  if (val.includes('hindi') && !val.includes('english')) {
+    return 'Hindi';
+  }
+  return 'English';
+}
 
 export interface PlayableLibraryVideo {
   id: string;
@@ -48,6 +80,22 @@ export interface SubjectLibraryGroup {
   medium?: string;
   description?: string;
   isPurchased: boolean;
+}
+
+export interface CourseLibraryGroup {
+  id: string;
+  name: string;
+  academicYear: string;
+  medium: string;
+  stream?: string;
+  badgeLabel?: string;
+  description?: string;
+  thumbnailUrl?: string;
+  validity?: string;
+  price: number;
+  originalPrice: number;
+  subjects: SubjectLibraryGroup[];
+  totalVideos: number;
 }
 
 export function makeNodeId(prefix: string): string {
@@ -153,66 +201,194 @@ export function normalizeChapterNode(ch: any, cIdx: number): TFreeLibraryChapter
   };
 }
 
-export function normalizeLibraryClassDoc(id: string, data: any): TFreeLibraryClass {
-  const serialized = serializeFirestoreData(data);
-  const rawSubjects = Array.isArray(serialized.subjects) ? serialized.subjects : [];
-
-  const subjects: TFreeLibrarySubject[] = rawSubjects.map((s: any, sIdx: number): TFreeLibrarySubject => {
-    const rawParts = Array.isArray(s?.parts) ? s.parts : [];
-    const parts: TFreeLibraryPart[] = rawParts.map((p: any, pIdx: number): TFreeLibraryPart => {
-      const rawChapters = Array.isArray(p?.chapters) ? p.chapters : [];
-      const chapters: TFreeLibraryChapter[] = rawChapters.map((ch: any, cIdx: number) =>
-        normalizeChapterNode(ch, cIdx)
-      );
-      return {
-        id: String(p?.id || makeNodeId('pt')),
-        name: normalizeLibraryText(String(p?.name || `Part ${pIdx + 1}`)),
-        order: typeof p?.order === 'number' ? p.order : pIdx,
-        chapters: sortByOrder(chapters),
-      };
-    });
-
-    const rawDirectChapters = Array.isArray(s?.chapters) ? s.chapters : [];
-    const directChapters: TFreeLibraryChapter[] = rawDirectChapters.map((ch: any, cIdx: number) =>
+export function normalizeSubjectNode(s: any, sIdx: number): TFreeLibrarySubject {
+  const rawParts = Array.isArray(s?.parts) ? s.parts : [];
+  const parts: TFreeLibraryPart[] = rawParts.map((p: any, pIdx: number): TFreeLibraryPart => {
+    const rawChapters = Array.isArray(p?.chapters) ? p.chapters : [];
+    const chapters: TFreeLibraryChapter[] = rawChapters.map((ch: any, cIdx: number) =>
       normalizeChapterNode(ch, cIdx)
     );
-
-    const subj: TFreeLibrarySubject = {
-      id: String(s?.id || makeNodeId('sub')),
-      name: normalizeLibraryText(String(s?.name || 'Subject')),
-      order: typeof s?.order === 'number' ? s.order : sIdx,
-      parts: sortByOrder(parts),
-      chapters: sortByOrder(directChapters),
+    return {
+      id: String(p?.id || makeNodeId('pt')),
+      name: normalizeLibraryText(String(p?.name || `Part ${pIdx + 1}`)),
+      order: typeof p?.order === 'number' ? p.order : pIdx,
+      chapters: sortByOrder(chapters),
     };
-    if (typeof s?.price === 'number') subj.price = s.price;
-    if (typeof s?.originalPrice === 'number') subj.originalPrice = s.originalPrice;
-    if (typeof s?.validity === 'string' && s.validity) subj.validity = normalizeLibraryText(s.validity);
-    if (typeof s?.batchName === 'string' && s.batchName) subj.batchName = normalizeLibraryText(s.batchName);
-    if (typeof s?.medium === 'string' && s.medium) subj.medium = normalizeLibraryText(s.medium);
-    if (typeof s?.description === 'string' && s.description) subj.description = normalizeLibraryText(s.description);
-    if (typeof s?.isPurchased === 'boolean') subj.isPurchased = s.isPurchased;
-    return subj;
   });
 
-  return {
+  const rawDirectChapters = Array.isArray(s?.chapters) ? s.chapters : [];
+  const directChapters: TFreeLibraryChapter[] = rawDirectChapters.map((ch: any, cIdx: number) =>
+    normalizeChapterNode(ch, cIdx)
+  );
+
+  const subj: TFreeLibrarySubject = {
+    id: String(s?.id || makeNodeId('sub')),
+    name: normalizeLibraryText(String(s?.name || 'Subject')),
+    order: typeof s?.order === 'number' ? s.order : sIdx,
+    parts: sortByOrder(parts),
+    chapters: sortByOrder(directChapters),
+  };
+  if (typeof s?.price === 'number') subj.price = s.price;
+  if (typeof s?.originalPrice === 'number') subj.originalPrice = s.originalPrice;
+  if (typeof s?.validity === 'string' && s.validity) subj.validity = normalizeLibraryText(s.validity);
+  if (typeof s?.batchName === 'string' && s.batchName) subj.batchName = normalizeLibraryText(s.batchName);
+  if (typeof s?.medium === 'string' && s.medium) subj.medium = normalizeLibraryText(s.medium);
+  if (typeof s?.description === 'string' && s.description) subj.description = normalizeLibraryText(s.description);
+  if (typeof s?.isPurchased === 'boolean') subj.isPurchased = s.isPurchased;
+  return subj;
+}
+
+export function normalizeCourseNode(c: any, cIdx: number): TFreeLibraryCourse {
+  const rawSubjects = Array.isArray(c?.subjects) ? c.subjects : [];
+  const badge = normalizeLibraryText(String(c?.badgeLabel || ''));
+  const stream = normalizeLibraryText(String(c?.stream || ''));
+  const description = normalizeLibraryText(String(c?.description || ''));
+  const medium = normalizeCourseMedium(c?.medium);
+  const thumbnailUrl = cleanThumbnailUrl(
+    typeof c?.thumbnailUrl === 'string' ? c.thumbnailUrl : undefined
+  );
+  const validity = normalizeLibraryText(String(c?.validity || ''));
+  const parsedPrice =
+    typeof c?.price === 'number' && Number.isFinite(c.price) && c.price >= 0 ? c.price : 0;
+  const parsedOriginalPrice =
+    typeof c?.originalPrice === 'number' &&
+    Number.isFinite(c.originalPrice) &&
+    c.originalPrice >= 0
+      ? c.originalPrice
+      : 0;
+  const node: TFreeLibraryCourse = {
+    id: String(c?.id || makeNodeId('crs')),
+    name: normalizeLibraryText(String(c?.name || DEFAULT_COURSE_NAME)),
+    academicYear: normalizeLibraryText(String(c?.academicYear || DEFAULT_ACADEMIC_YEAR)),
+    medium,
+    order: typeof c?.order === 'number' ? c.order : cIdx,
+    status: c?.status === 'hide' ? 'hide' : 'show',
+    subjects: sortByOrder(rawSubjects.map((s: any, sIdx: number) => normalizeSubjectNode(s, sIdx))),
+  };
+  if (stream) node.stream = stream;
+  if (badge) node.badgeLabel = badge;
+  if (description) node.description = description;
+  if (thumbnailUrl) node.thumbnailUrl = thumbnailUrl;
+  if (validity) node.validity = validity;
+  if (parsedPrice > 0 || typeof c?.price === 'number') node.price = parsedPrice;
+  if (parsedOriginalPrice > 0 || typeof c?.originalPrice === 'number') {
+    node.originalPrice = parsedOriginalPrice;
+  }
+  return node;
+}
+
+export function normalizeLibraryClassDoc(id: string, data: any): TFreeLibraryClass {
+  const serialized = serializeFirestoreData(data);
+  const rawCourses = Array.isArray(serialized.courses) ? serialized.courses : [];
+  const rawSubjects = Array.isArray(serialized.subjects) ? serialized.subjects : [];
+
+  const courses: TFreeLibraryCourse[] | undefined =
+    rawCourses.length > 0
+      ? sortByOrder(rawCourses.map((c: any, cIdx: number) => normalizeCourseNode(c, cIdx)))
+      : undefined;
+
+  const fallbackSubjects: TFreeLibrarySubject[] = sortByOrder(
+    rawSubjects.map((s: any, sIdx: number) => normalizeSubjectNode(s, sIdx))
+  );
+  const syncedSubjects =
+    courses && courses.length > 0
+      ? (courses.find((c) => c.status !== 'hide') || courses[0]).subjects
+      : fallbackSubjects;
+
+  const docObj: TFreeLibraryClass = {
     id,
     name: normalizeLibraryText(String(serialized.name || id)),
     order:
       typeof serialized.order === 'number'
         ? serialized.order
         : extractOrderNumber(String(serialized.name || id)),
-    subjects: sortByOrder(subjects),
+    subjects: syncedSubjects,
     createdAt: serialized.createdAt || '',
     updatedAt: serialized.updatedAt || '',
   };
+  if (courses) docObj.courses = courses;
+  return docObj;
+}
+
+export function getClassCourseList(cls: TFreeLibraryClass): TFreeLibraryCourse[] {
+  if (Array.isArray(cls.courses)) {
+    return cls.courses;
+  }
+  if (Array.isArray(cls.subjects) && cls.subjects.length > 0) {
+    return [
+      {
+        id: DEFAULT_COURSE_ID,
+        name: DEFAULT_COURSE_NAME,
+        academicYear: DEFAULT_ACADEMIC_YEAR,
+        medium: DEFAULT_COURSE_MEDIUM,
+        badgeLabel: 'Full Syllabus',
+        order: 0,
+        status: 'show',
+        subjects: cls.subjects,
+      },
+    ];
+  }
+  return [];
+}
+
+export function ensureClassCoursesArray(cls: TFreeLibraryClass): TFreeLibraryCourse[] {
+  if (Array.isArray(cls.courses)) {
+    return cls.courses;
+  }
+  if (Array.isArray(cls.subjects) && cls.subjects.length > 0) {
+    cls.courses = [
+      {
+        id: DEFAULT_COURSE_ID,
+        name: DEFAULT_COURSE_NAME,
+        academicYear: DEFAULT_ACADEMIC_YEAR,
+        medium: DEFAULT_COURSE_MEDIUM,
+        badgeLabel: 'Full Syllabus',
+        order: 0,
+        status: 'show',
+        subjects: cls.subjects,
+      },
+    ];
+  } else {
+    cls.courses = [];
+  }
+  return cls.courses;
+}
+
+export function syncClassPrimarySubjects(cls: TFreeLibraryClass) {
+  if (Array.isArray(cls.courses)) {
+    if (cls.courses.length > 0) {
+      const primary = cls.courses.find((c) => c.status !== 'hide') || cls.courses[0];
+      cls.subjects = primary.subjects;
+    } else {
+      cls.subjects = [];
+    }
+  }
+}
+
+export function getTargetSubjectsArray(
+  cls: TFreeLibraryClass,
+  courseId?: string | null
+): { subjects: TFreeLibrarySubject[] | null; course?: TFreeLibraryCourse; error?: string } {
+  if (Array.isArray(cls.courses) && cls.courses.length > 0) {
+    const target = courseId ? cls.courses.find((c) => c.id === courseId) : cls.courses[0];
+    if (!target) return { subjects: null, error: 'Course not found.' };
+    return { subjects: target.subjects, course: target };
+  }
+  if (courseId && courseId !== DEFAULT_COURSE_ID) {
+    return { subjects: null, error: 'Course not found.' };
+  }
+  return { subjects: cls.subjects };
 }
 
 export function getSubjectChapterList(
   cls: TFreeLibraryClass,
   subjectId: string,
-  partId?: string | null
+  partId?: string | null,
+  courseId?: string | null
 ): { container: { chapters: TFreeLibraryChapter[] } | null; label: string; error?: string } {
-  const subj = cls.subjects.find((s) => s.id === subjectId);
+  const { subjects, error } = getTargetSubjectsArray(cls, courseId);
+  if (error || !subjects) return { container: null, label: '', error: error || 'Course not found.' };
+  const subj = subjects.find((s) => s.id === subjectId);
   if (!subj) return { container: null, label: '', error: 'Subject not found.' };
   if (partId) {
     const part = subj.parts.find((p) => p.id === partId);
@@ -227,9 +403,12 @@ export function setSubjectChapterList(
   cls: TFreeLibraryClass,
   subjectId: string,
   partId: string | null | undefined,
-  nextChapters: TFreeLibraryChapter[]
+  nextChapters: TFreeLibraryChapter[],
+  courseId?: string | null
 ): string | null {
-  const subj = cls.subjects.find((s) => s.id === subjectId);
+  const { subjects, error } = getTargetSubjectsArray(cls, courseId);
+  if (error || !subjects) return error || 'Course not found.';
+  const subj = subjects.find((s) => s.id === subjectId);
   if (!subj) return 'Subject not found.';
   if (partId) {
     const part = subj.parts.find((p) => p.id === partId);
@@ -291,11 +470,11 @@ export function getYouTubeEmbedUrl(url: string, autoplay: boolean): string {
   return url;
 }
 
-export function filterLibraryClassSubjects(
-  classDoc: TFreeLibraryClass | null,
-  query: string
+export function filterSubjectsList(
+  rawSubjects: TFreeLibrarySubject[],
+  query: string,
+  parentMatched = false
 ): SubjectLibraryGroup[] {
-  if (!classDoc) return [];
   const q = query.toLowerCase().trim();
   const groups: SubjectLibraryGroup[] = [];
 
@@ -347,8 +526,8 @@ export function filterLibraryClassSubjects(
     return chapters;
   };
 
-  classDoc.subjects.forEach((subj) => {
-    const subjMatches = !q || subj.name.toLowerCase().includes(q);
+  rawSubjects.forEach((subj) => {
+    const subjMatches = parentMatched || !q || subj.name.toLowerCase().includes(q);
     const hasParts = subj.parts.length > 0;
     const parts: PartLibraryGroup[] = [];
 
@@ -403,4 +582,87 @@ export function filterLibraryClassSubjects(
   });
 
   return groups;
+}
+
+export function filterLibraryClassSubjects(
+  classDoc: TFreeLibraryClass | null,
+  query: string
+): SubjectLibraryGroup[] {
+  if (!classDoc) return [];
+  return filterSubjectsList(classDoc.subjects, query);
+}
+
+export function getCourseCoverThumbnail(
+  course: Pick<CourseLibraryGroup, 'thumbnailUrl' | 'subjects'>
+): string | undefined {
+  const direct = cleanThumbnailUrl(course.thumbnailUrl);
+  if (direct) return direct;
+  for (const subj of course.subjects) {
+    for (const part of subj.parts) {
+      for (const chap of part.chapters) {
+        for (const video of chap.videos) {
+          const vidThumb = cleanThumbnailUrl(video.thumbnailUrl);
+          if (vidThumb) return vidThumb;
+        }
+      }
+    }
+  }
+  return undefined;
+}
+
+export function filterLibraryClassCourses(
+  classDoc: TFreeLibraryClass | null,
+  query: string
+): CourseLibraryGroup[] {
+  if (!classDoc) return [];
+  const q = query.toLowerCase().trim();
+  const visibleCourses = getClassCourseList(classDoc).filter((c) => c.status !== 'hide');
+  const results: CourseLibraryGroup[] = [];
+
+  visibleCourses.forEach((course) => {
+    const courseMedium = normalizeCourseMedium(course.medium);
+    const courseStream = normalizeLibraryText(course.stream || '');
+    const courseDescription = normalizeLibraryText(course.description || '');
+    const courseValidity = normalizeLibraryText(course.validity || '');
+    const coursePrice =
+      typeof course.price === 'number' && Number.isFinite(course.price) && course.price >= 0
+        ? course.price
+        : 0;
+    const courseOriginalPrice =
+      typeof course.originalPrice === 'number' &&
+      Number.isFinite(course.originalPrice) &&
+      course.originalPrice >= 0
+        ? course.originalPrice
+        : 0;
+    const courseMatches =
+      !q ||
+      course.name.toLowerCase().includes(q) ||
+      course.academicYear.toLowerCase().includes(q) ||
+      courseMedium.toLowerCase().includes(q) ||
+      courseStream.toLowerCase().includes(q) ||
+      courseValidity.toLowerCase().includes(q) ||
+      courseDescription.toLowerCase().includes(q) ||
+      Boolean(course.badgeLabel?.toLowerCase().includes(q));
+    const subjects = filterSubjectsList(course.subjects, query, courseMatches);
+    const totalVideos = subjects.reduce((sum, s) => sum + s.totalVideos, 0);
+    if (!q || courseMatches || subjects.length > 0) {
+      results.push({
+        id: course.id,
+        name: course.name,
+        academicYear: course.academicYear,
+        medium: courseMedium,
+        stream: courseStream || undefined,
+        badgeLabel: course.badgeLabel,
+        description: courseDescription || undefined,
+        thumbnailUrl: cleanThumbnailUrl(course.thumbnailUrl),
+        validity: courseValidity || undefined,
+        price: coursePrice,
+        originalPrice: courseOriginalPrice,
+        subjects,
+        totalVideos,
+      });
+    }
+  });
+
+  return results;
 }

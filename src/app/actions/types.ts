@@ -448,10 +448,28 @@ export interface TFreeLibrarySubject {
   isPurchased?: boolean;
 }
 
+export interface TFreeLibraryCourse {
+  id: string;
+  name: string;
+  academicYear: string;
+  medium?: string;
+  stream?: string;
+  badgeLabel?: string;
+  description?: string;
+  thumbnailUrl?: string;
+  validity?: string;
+  price?: number;
+  originalPrice?: number;
+  order: number;
+  status: 'show' | 'hide';
+  subjects: TFreeLibrarySubject[];
+}
+
 export interface TFreeLibraryClass {
   id: string;
   name: string;
   order: number;
+  courses?: TFreeLibraryCourse[];
   subjects: TFreeLibrarySubject[];
   createdAt?: string;
   updatedAt?: string;

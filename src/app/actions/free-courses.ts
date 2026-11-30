@@ -16,12 +16,30 @@ import {
   orderBy,
   getDoc,
 } from "firebase/firestore";
-import { uploadFileToGCS } from '@/lib/gcs';
+import { uploadFileToGCS, getSignedUrl } from '@/lib/gcs';
 import { serializeFirestoreData } from './utils';
 import { parseYouTubeUrl } from '@/lib/youtube';
+import {
+  cleanThumbnailUrl,
+  compareNatural,
+  DEFAULT_ACADEMIC_YEAR,
+  ensureClassCoursesArray,
+  extractOrderNumber,
+  getSubjectChapterList,
+  getTargetSubjectsArray,
+  makeNodeId,
+  normalizeClassKey,
+  normalizeCourseMedium,
+  normalizeLibraryClassDoc,
+  normalizeLibraryText as normalizeText,
+  setSubjectChapterList,
+  sortByOrder,
+  syncClassPrimarySubjects,
+} from '@/lib/course-library';
 import type {
   TFreeCourse,
   TFreeLibraryClass,
+  TFreeLibraryCourse,
   TFreeLibrarySubject,
   TFreeLibraryPart,
   TFreeLibraryChapter,
@@ -421,34 +439,10 @@ export async function deleteFreeCourse(id: string) {
 }
 
 // ============================================================================
-// STRUCTURED FREE COURSE LIBRARY (Class -> Subject -> Part -> Chapter -> Topic)
+// STRUCTURED FREE COURSE LIBRARY (Class -> Course -> Subject -> Part -> Chapter -> Topic)
 // ============================================================================
 
 const LIBRARY_COLLECTION = 'freeCourseLibrary';
-
-function makeNodeId(prefix: string): string {
-  return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
-}
-
-function normalizeText(value: string = ''): string {
-  return value.trim().replace(/\s+/g, ' ');
-}
-
-function normalizeClassKey(name: string = ''): string {
-  return normalizeText(name).toLowerCase();
-}
-
-function extractOrderNumber(text: string, fallback = 99): number {
-  const m = normalizeText(text).match(/\d+/);
-  return m ? Number(m[0]) : fallback;
-}
-
-function compareNatural(a: string, b: string): number {
-  return normalizeText(a).localeCompare(normalizeText(b), 'en', {
-    numeric: true,
-    sensitivity: 'base',
-  });
-}
 
 function getSubjectPriority(subjectName: string = ''): number {
   const s = subjectName.toLowerCase();
@@ -459,101 +453,20 @@ function getSubjectPriority(subjectName: string = ''): number {
   return 50;
 }
 
-function sortByOrder<T extends { order?: number; name?: string }>(items: T[]): T[] {
-  return [...items]
-    .sort((a, b) => {
-      const orderA = typeof a.order === 'number' ? a.order : Number.MAX_SAFE_INTEGER;
-      const orderB = typeof b.order === 'number' ? b.order : Number.MAX_SAFE_INTEGER;
-      const diff = orderA - orderB;
-      if (diff !== 0) return diff;
-      return compareNatural(a.name || '', b.name || '');
-    })
-    .map((item, idx) => ({
-      ...item,
-      order: typeof item.order === 'number' ? item.order : idx + 1,
-    }));
+function resolveWritableSubjects(cls: TFreeLibraryClass, courseId?: string | null) {
+  if (courseId) {
+    ensureClassCoursesArray(cls);
+  }
+  return getTargetSubjectsArray(cls, courseId);
 }
 
-function cleanThumbnailUrl(url?: string): string | undefined {
-  if (!url) return undefined;
-  const trimmed = url.trim();
-  if (!trimmed || trimmed.includes('dQw4w9WgXcQ')) return undefined;
-  return trimmed;
-}
-
-function normalizeTopicNode(raw: any, fallbackIdx: number): TFreeLibraryTopic {
-  const parsed = raw?.youtubeUrl ? parseYouTubeUrl(String(raw.youtubeUrl)) : null;
-  return {
-    id: String(raw?.id || makeNodeId('tp')),
-    name: normalizeText(String(raw?.name || 'Untitled Topic')),
-    youtubeUrl: String(raw?.youtubeUrl || '').trim(),
-    youtubeType: raw?.youtubeType === 'playlist' || parsed?.type === 'playlist' ? 'playlist' : 'video',
-    youtubeVideoId: raw?.youtubeVideoId || parsed?.videoId || '',
-    youtubePlaylistId: raw?.youtubePlaylistId || parsed?.playlistId || '',
-    thumbnailUrl: cleanThumbnailUrl(raw?.thumbnailUrl || parsed?.thumbnailUrl) || '',
-    description: normalizeText(String(raw?.description || '')),
-    medium: normalizeText(String(raw?.medium || 'Hindi / English')),
-    order: typeof raw?.order === 'number' ? raw.order : fallbackIdx,
-    status: raw?.status === 'hide' ? 'hide' : 'show',
-  };
-}
-
-function normalizeChapterNode(ch: any, cIdx: number): TFreeLibraryChapter {
-  const rawTopics = Array.isArray(ch?.topics) ? ch.topics : [];
-  const mappedTopics: TFreeLibraryTopic[] = rawTopics.map((tp: any, tIdx: number) =>
-    normalizeTopicNode(tp, tIdx)
-  );
-  return {
-    id: String(ch?.id || makeNodeId('ch')),
-    name: normalizeText(String(ch?.name || `Chapter ${cIdx + 1}`)),
-    order: typeof ch?.order === 'number' ? ch.order : cIdx,
-    status: ch?.status === 'hide' ? 'hide' : 'show',
-    topics: sortByOrder(mappedTopics),
-  };
-}
-
-function normalizeLibraryClassDoc(id: string, data: any): TFreeLibraryClass {
-  const serialized = serializeFirestoreData(data);
-  const rawSubjects = Array.isArray(serialized.subjects) ? serialized.subjects : [];
-
-  const subjects: TFreeLibrarySubject[] = rawSubjects
-    .map((s: any, sIdx: number): TFreeLibrarySubject => {
-      const rawParts = Array.isArray(s?.parts) ? s.parts : [];
-      const parts: TFreeLibraryPart[] = rawParts.map((p: any, pIdx: number): TFreeLibraryPart => {
-        const rawChapters = Array.isArray(p?.chapters) ? p.chapters : [];
-        const chapters: TFreeLibraryChapter[] = rawChapters.map((ch: any, cIdx: number) =>
-          normalizeChapterNode(ch, cIdx)
-        );
-        return {
-          id: String(p?.id || makeNodeId('pt')),
-          name: normalizeText(String(p?.name || `Part ${pIdx + 1}`)),
-          order: typeof p?.order === 'number' ? p.order : pIdx,
-          chapters: sortByOrder(chapters),
-        };
-      });
-
-      const rawDirectChapters = Array.isArray(s?.chapters) ? s.chapters : [];
-      const directChapters: TFreeLibraryChapter[] = rawDirectChapters.map((ch: any, cIdx: number) =>
-        normalizeChapterNode(ch, cIdx)
-      );
-
-      return {
-        id: String(s?.id || makeNodeId('sub')),
-        name: normalizeText(String(s?.name || 'Subject')),
-        order: typeof s?.order === 'number' ? s.order : sIdx,
-        parts: sortByOrder(parts),
-        chapters: sortByOrder(directChapters),
-      };
-    });
-
-  return {
-    id,
-    name: normalizeText(String(serialized.name || id)),
-    order: typeof serialized.order === 'number' ? serialized.order : extractOrderNumber(String(serialized.name || id)),
-    subjects: sortByOrder(subjects),
-    createdAt: serialized.createdAt || '',
-    updatedAt: serialized.updatedAt || '',
-  };
+function assignWritableSubjects(
+  cls: TFreeLibraryClass,
+  course: TFreeLibraryCourse | undefined,
+  nextSubjects: TFreeLibrarySubject[]
+) {
+  if (course) course.subjects = nextSubjects;
+  else cls.subjects = nextSubjects;
 }
 
 async function revalidateFreeCourseRoutes() {
@@ -581,12 +494,17 @@ async function mutateLibraryClass(
     if (errorMsg) {
       return { success: false, message: errorMsg };
     }
-    await updateDoc(docRef, {
+    syncClassPrimarySubjects(cls);
+    const payload: Record<string, any> = {
       name: cls.name,
       order: cls.order,
       subjects: cls.subjects,
       updatedAt: serverTimestamp(),
-    });
+    };
+    if (Array.isArray(cls.courses)) {
+      payload.courses = cls.courses;
+    }
+    await updateDoc(docRef, payload);
     await revalidateFreeCourseRoutes();
     return { success: true, message: 'Updated successfully.' };
   } catch (error: any) {
@@ -709,6 +627,59 @@ function buildLegacyClassGroups(
   return result;
 }
 
+function stripGcsSignedQuery(raw?: string | null): string {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed) return '';
+  if (trimmed.includes('storage.googleapis.com/')) {
+    return trimmed.split('?')[0];
+  }
+  return trimmed;
+}
+
+async function resolveDisplayThumbnailUrl(url?: string): Promise<string | undefined> {
+  if (!url) return undefined;
+  const trimmed = url.trim();
+  if (!trimmed) return undefined;
+  if (
+    trimmed.includes('storage.googleapis.com/') &&
+    !trimmed.includes('GoogleAccessId=') &&
+    !trimmed.includes('Signature=') &&
+    !trimmed.includes('X-Goog-Signature=')
+  ) {
+    try {
+      return await getSignedUrl(trimmed);
+    } catch {
+      return trimmed;
+    }
+  }
+  return trimmed;
+}
+
+/**
+ * Uploads a cover image for a structured course batch to Google Cloud Storage.
+ */
+export async function uploadLibraryCourseCoverImage(
+  formData: FormData
+): Promise<{ success: boolean; url?: string; previewUrl?: string; message?: string }> {
+  try {
+    const file = formData.get('file') as File | null;
+    if (!file || file.size === 0) {
+      return { success: false, message: 'Please choose an image file.' };
+    }
+    if (!file.type.startsWith('image/')) {
+      return { success: false, message: 'Only JPG, PNG, or WebP images are supported.' };
+    }
+    const safeExt = (file.name.split('.').pop() || 'png').replace(/[^a-zA-Z0-9]/g, '') || 'png';
+    const destination = `free-courses/covers/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${safeExt}`;
+    const publicUrl = await uploadFileToGCS(file, destination);
+    const previewUrl = (await resolveDisplayThumbnailUrl(publicUrl)) || publicUrl;
+    return { success: true, url: publicUrl, previewUrl };
+  } catch (error: any) {
+    console.error('Error uploading course cover image:', error);
+    return { success: false, message: error?.message || 'Failed to upload course image.' };
+  }
+}
+
 /**
  * Fetches structured library classes for Admin UI.
  */
@@ -718,6 +689,20 @@ export async function getFreeCourseLibrary() {
     const classes = snap.docs
       .map((d) => normalizeLibraryClassDoc(d.id, d.data()))
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || compareNatural(a.name, b.name));
+
+    await Promise.all(
+      classes.map(async (cls) => {
+        if (!Array.isArray(cls.courses)) return;
+        await Promise.all(
+          cls.courses.map(async (crs) => {
+            if (crs.thumbnailUrl) {
+              crs.thumbnailUrl = await resolveDisplayThumbnailUrl(crs.thumbnailUrl);
+            }
+          })
+        );
+      })
+    );
+
     return { success: true, data: classes };
   } catch (error: any) {
     console.error('Error fetching free course library:', error);
@@ -739,17 +724,34 @@ export async function getPublicFreeCourseLibrary(): Promise<{ success: boolean; 
           topics: ch.topics.filter((tp) => tp.status !== 'hide' && Boolean(tp.youtubeUrl)),
         }));
 
-    const libClasses: TFreeLibraryClass[] = (libRes.success && libRes.data ? libRes.data : []).map((cls) => ({
-      ...cls,
-      subjects: cls.subjects.map((subj) => ({
-        ...subj,
-        parts: subj.parts.map((part) => ({
-          ...part,
-          chapters: filterVisibleChapters(part.chapters),
-        })),
-        chapters: filterVisibleChapters(subj.chapters || []),
+    const sanitizeSubject = (subj: TFreeLibrarySubject): TFreeLibrarySubject => ({
+      ...subj,
+      parts: subj.parts.map((part) => ({
+        ...part,
+        chapters: filterVisibleChapters(part.chapters),
       })),
-    }));
+      chapters: filterVisibleChapters(subj.chapters || []),
+    });
+
+    const libClasses: TFreeLibraryClass[] = (libRes.success && libRes.data ? libRes.data : []).map((cls) => {
+      const sanitizedCourses =
+        Array.isArray(cls.courses) && cls.courses.length > 0
+          ? cls.courses
+              .filter((course) => course.status !== 'hide')
+              .map((course) => ({
+                ...course,
+                subjects: course.subjects.map(sanitizeSubject),
+              }))
+          : undefined;
+
+      return {
+        ...cls,
+        ...(sanitizedCourses ? { courses: sanitizedCourses } : {}),
+        subjects: sanitizedCourses
+          ? sanitizedCourses[0]?.subjects || []
+          : cls.subjects.map(sanitizeSubject),
+      };
+    });
 
     return { success: true, data: libClasses };
   } catch (error) {
@@ -856,29 +858,251 @@ export async function deleteLibraryClass(classId: string) {
   }
 }
 
+export async function createLibraryCourse(
+  classId: string,
+  payload: {
+    name: string;
+    academicYear?: string;
+    medium?: string;
+    stream?: string;
+    badgeLabel?: string;
+    description?: string;
+    thumbnailUrl?: string;
+    validity?: string;
+    price?: number;
+    originalPrice?: number;
+    order?: number;
+    status?: 'show' | 'hide';
+  }
+) {
+  const name = normalizeText(payload.name);
+  const academicYear = normalizeText(payload.academicYear || DEFAULT_ACADEMIC_YEAR);
+  const medium = normalizeCourseMedium(payload.medium);
+  const stream = normalizeText(payload.stream || '');
+  const badgeLabel = normalizeText(payload.badgeLabel || '');
+  const description = normalizeText(payload.description || '');
+  const thumbnailUrl = cleanThumbnailUrl(stripGcsSignedQuery(payload.thumbnailUrl));
+  const validity = normalizeText(payload.validity || '');
+  const parsedPrice =
+    typeof payload.price === 'number' && Number.isFinite(payload.price) && payload.price >= 0
+      ? payload.price
+      : 0;
+  const parsedOriginalPrice =
+    typeof payload.originalPrice === 'number' &&
+    Number.isFinite(payload.originalPrice) &&
+    payload.originalPrice >= 0
+      ? payload.originalPrice
+      : 0;
+  if (!name) return { success: false, message: 'Course name is required.' };
+
+  const newCourseId = makeNodeId('crs');
+  const res = await mutateLibraryClass(classId, (cls) => {
+    const courses = ensureClassCoursesArray(cls);
+    const dup = courses.find(
+      (c) =>
+        c.name.toLowerCase() === name.toLowerCase() &&
+        c.academicYear.toLowerCase() === academicYear.toLowerCase() &&
+        normalizeCourseMedium(c.medium) === medium &&
+        normalizeText(c.stream || '').toLowerCase() === stream.toLowerCase()
+    );
+    if (dup) {
+      return `Course "${name} (${academicYear} · ${medium}${stream ? ` · ${stream}` : ''})" already exists in ${cls.name}.`;
+    }
+    const maxOrder = courses.reduce(
+      (max, c) => Math.max(max, typeof c.order === 'number' ? c.order : 0),
+      0
+    );
+    const nextOrder =
+      typeof payload.order === 'number' && Number.isFinite(payload.order)
+        ? payload.order
+        : maxOrder + 1;
+
+    const newCourse: TFreeLibraryCourse = {
+      id: newCourseId,
+      name,
+      academicYear,
+      medium,
+      price: parsedPrice,
+      originalPrice: parsedOriginalPrice,
+      order: nextOrder,
+      status: payload.status === 'hide' ? 'hide' : 'show',
+      subjects: [],
+    };
+    if (stream) newCourse.stream = stream;
+    if (badgeLabel) newCourse.badgeLabel = badgeLabel;
+    if (description) newCourse.description = description;
+    if (thumbnailUrl) newCourse.thumbnailUrl = thumbnailUrl;
+    if (validity) newCourse.validity = validity;
+    courses.push(newCourse);
+    cls.courses = sortByOrder(courses);
+  });
+  return res.success ? { ...res, id: newCourseId } : res;
+}
+
+export async function updateLibraryCourse(
+  classId: string,
+  courseId: string,
+  payload: {
+    name: string;
+    academicYear?: string;
+    medium?: string;
+    stream?: string;
+    badgeLabel?: string;
+    description?: string;
+    thumbnailUrl?: string;
+    validity?: string;
+    price?: number;
+    originalPrice?: number;
+    order?: number;
+    status?: 'show' | 'hide';
+    targetClassId?: string;
+  }
+) {
+  const name = normalizeText(payload.name);
+  const academicYear = normalizeText(payload.academicYear || DEFAULT_ACADEMIC_YEAR);
+  const medium = normalizeCourseMedium(payload.medium);
+  const stream = normalizeText(payload.stream || '');
+  const badgeLabel = normalizeText(payload.badgeLabel || '');
+  const description = normalizeText(payload.description || '');
+  const thumbnailUrl = cleanThumbnailUrl(stripGcsSignedQuery(payload.thumbnailUrl));
+  const validity = normalizeText(payload.validity || '');
+  if (!name) return { success: false, message: 'Course name is required.' };
+
+  const applyUpdate = (target: TFreeLibraryCourse) => {
+    target.name = name;
+    target.academicYear = academicYear;
+    target.medium = medium;
+    if (payload.stream !== undefined) {
+      if (stream) target.stream = stream;
+      else delete target.stream;
+    }
+    if (badgeLabel) target.badgeLabel = badgeLabel;
+    else delete target.badgeLabel;
+    if (payload.description !== undefined) {
+      if (description) target.description = description;
+      else delete target.description;
+    }
+    if (payload.thumbnailUrl !== undefined) {
+      if (thumbnailUrl) target.thumbnailUrl = thumbnailUrl;
+      else delete target.thumbnailUrl;
+    }
+    if (payload.validity !== undefined) {
+      if (validity) target.validity = validity;
+      else delete target.validity;
+    }
+    if (typeof payload.price === 'number' && Number.isFinite(payload.price) && payload.price >= 0) {
+      target.price = payload.price;
+    }
+    if (
+      typeof payload.originalPrice === 'number' &&
+      Number.isFinite(payload.originalPrice) &&
+      payload.originalPrice >= 0
+    ) {
+      target.originalPrice = payload.originalPrice;
+    }
+    if (typeof payload.order === 'number' && Number.isFinite(payload.order)) {
+      target.order = payload.order;
+    }
+    if (payload.status === 'show' || payload.status === 'hide') {
+      target.status = payload.status;
+    }
+  };
+
+  if (payload.targetClassId && payload.targetClassId !== classId) {
+    try {
+      const srcRef = doc(db, LIBRARY_COLLECTION, classId);
+      const dstRef = doc(db, LIBRARY_COLLECTION, payload.targetClassId);
+      const [srcSnap, dstSnap] = await Promise.all([getDoc(srcRef), getDoc(dstRef)]);
+      if (!srcSnap.exists() || !dstSnap.exists()) {
+        return { success: false, message: 'Target class not found.' };
+      }
+      const srcCls = normalizeLibraryClassDoc(srcSnap.id, srcSnap.data());
+      const dstCls = normalizeLibraryClassDoc(dstSnap.id, dstSnap.data());
+      const srcCourses = ensureClassCoursesArray(srcCls);
+      const idx = srcCourses.findIndex((c) => c.id === courseId);
+      if (idx === -1) return { success: false, message: 'Course not found.' };
+      const [moved] = srcCourses.splice(idx, 1);
+      applyUpdate(moved);
+      const dstCourses = ensureClassCoursesArray(dstCls);
+      dstCourses.push(moved);
+      srcCls.courses = sortByOrder(srcCourses);
+      dstCls.courses = sortByOrder(dstCourses);
+      syncClassPrimarySubjects(srcCls);
+      syncClassPrimarySubjects(dstCls);
+      await Promise.all([
+        updateDoc(srcRef, {
+          name: srcCls.name,
+          order: srcCls.order,
+          subjects: srcCls.subjects,
+          courses: srcCls.courses,
+          updatedAt: serverTimestamp(),
+        }),
+        updateDoc(dstRef, {
+          name: dstCls.name,
+          order: dstCls.order,
+          subjects: dstCls.subjects,
+          courses: dstCls.courses,
+          updatedAt: serverTimestamp(),
+        }),
+      ]);
+      await revalidateFreeCourseRoutes();
+      return { success: true, id: moved.id, message: `Course moved to ${dstCls.name}.` };
+    } catch (error: any) {
+      return { success: false, message: error?.message || 'Failed to move course.' };
+    }
+  }
+
+  return mutateLibraryClass(classId, (cls) => {
+    const courses = ensureClassCoursesArray(cls);
+    const target = courses.find((c) => c.id === courseId);
+    if (!target) return 'Course not found.';
+    applyUpdate(target);
+    cls.courses = sortByOrder(courses);
+  });
+}
+
+export async function toggleLibraryCourseStatus(classId: string, courseId: string) {
+  return mutateLibraryClass(classId, (cls) => {
+    const courses = ensureClassCoursesArray(cls);
+    const target = courses.find((c) => c.id === courseId);
+    if (!target) return 'Course not found.';
+    target.status = target.status === 'hide' ? 'show' : 'hide';
+  });
+}
+
+export async function deleteLibraryCourse(classId: string, courseId: string) {
+  return mutateLibraryClass(classId, (cls) => {
+    const courses = ensureClassCoursesArray(cls);
+    cls.courses = courses.filter((c) => c.id !== courseId);
+  });
+}
+
 export async function createLibrarySubject(
   classId: string,
   rawName: string,
-  rawOrder?: number
+  rawOrder?: number,
+  courseId?: string | null
 ) {
   const name = normalizeText(rawName);
   if (!name) return { success: false, message: 'Subject name is required.' };
   const newSubjectId = makeNodeId('sub');
   const res = await mutateLibraryClass(classId, (cls) => {
-    if (cls.subjects.some((s) => s.name.toLowerCase() === name.toLowerCase())) {
-      return `Subject "${name}" already exists in ${cls.name}.`;
+    const { subjects, course, error } = resolveWritableSubjects(cls, courseId);
+    if (error || !subjects) return error || 'Course not found.';
+    if (subjects.some((s) => s.name.toLowerCase() === name.toLowerCase())) {
+      return `Subject "${name}" already exists in ${course?.name || cls.name}.`;
     }
-    const maxOrder = cls.subjects.reduce((max, s) => Math.max(max, typeof s.order === 'number' ? s.order : 0), 0);
+    const maxOrder = subjects.reduce((max, s) => Math.max(max, typeof s.order === 'number' ? s.order : 0), 0);
     const nextOrder =
       typeof rawOrder === 'number' && Number.isFinite(rawOrder) ? rawOrder : maxOrder + 1;
-    cls.subjects.push({
+    subjects.push({
       id: newSubjectId,
       name,
       order: nextOrder,
       parts: [],
       chapters: [],
     });
-    cls.subjects = sortByOrder(cls.subjects);
+    assignWritableSubjects(cls, course, sortByOrder(subjects));
   });
   return res.success ? { ...res, id: newSubjectId } : res;
 }
@@ -887,33 +1111,53 @@ export async function renameLibrarySubject(
   classId: string,
   subjectId: string,
   rawName: string,
-  rawOrder?: number
+  rawOrder?: number,
+  courseId?: string | null
 ) {
   const name = normalizeText(rawName);
   if (!name) return { success: false, message: 'Subject name is required.' };
   return mutateLibraryClass(classId, (cls) => {
-    const subj = cls.subjects.find((s) => s.id === subjectId);
+    const { subjects, course, error } = resolveWritableSubjects(cls, courseId);
+    if (error || !subjects) return error || 'Course not found.';
+    const subj = subjects.find((s) => s.id === subjectId);
     if (!subj) return 'Subject not found.';
     subj.name = name;
     if (typeof rawOrder === 'number' && Number.isFinite(rawOrder)) {
       subj.order = rawOrder;
     }
-    cls.subjects = sortByOrder(cls.subjects);
+    assignWritableSubjects(cls, course, sortByOrder(subjects));
   });
 }
 
-export async function deleteLibrarySubject(classId: string, subjectId: string) {
+export async function deleteLibrarySubject(
+  classId: string,
+  subjectId: string,
+  courseId?: string | null
+) {
   return mutateLibraryClass(classId, (cls) => {
-    cls.subjects = cls.subjects.filter((s) => s.id !== subjectId);
+    const { subjects, course, error } = resolveWritableSubjects(cls, courseId);
+    if (error || !subjects) return error || 'Course not found.';
+    assignWritableSubjects(
+      cls,
+      course,
+      subjects.filter((s) => s.id !== subjectId)
+    );
   });
 }
 
-export async function createLibraryPart(classId: string, subjectId: string, rawName: string) {
+export async function createLibraryPart(
+  classId: string,
+  subjectId: string,
+  rawName: string,
+  courseId?: string | null
+) {
   const name = normalizeText(rawName);
   if (!name) return { success: false, message: 'Part name is required.' };
   const newPartId = makeNodeId('pt');
   const res = await mutateLibraryClass(classId, (cls) => {
-    const subj = cls.subjects.find((s) => s.id === subjectId);
+    const { subjects, error } = resolveWritableSubjects(cls, courseId);
+    if (error || !subjects) return error || 'Course not found.';
+    const subj = subjects.find((s) => s.id === subjectId);
     if (!subj) return 'Subject not found.';
     if (subj.parts.some((p) => p.name.toLowerCase() === name.toLowerCase())) {
       return `Part "${name}" already exists.`;
@@ -928,69 +1172,52 @@ export async function createLibraryPart(classId: string, subjectId: string, rawN
   return res.success ? { ...res, id: newPartId } : res;
 }
 
-export async function renameLibraryPart(classId: string, subjectId: string, partId: string, rawName: string) {
+export async function renameLibraryPart(
+  classId: string,
+  subjectId: string,
+  partId: string,
+  rawName: string,
+  courseId?: string | null
+) {
   const name = normalizeText(rawName);
   if (!name) return { success: false, message: 'Part name is required.' };
   return mutateLibraryClass(classId, (cls) => {
-    const part = cls.subjects.find((s) => s.id === subjectId)?.parts.find((p) => p.id === partId);
+    const { subjects, error } = resolveWritableSubjects(cls, courseId);
+    if (error || !subjects) return error || 'Course not found.';
+    const part = subjects.find((s) => s.id === subjectId)?.parts.find((p) => p.id === partId);
     if (!part) return 'Part not found.';
     part.name = name;
   });
 }
 
-export async function deleteLibraryPart(classId: string, subjectId: string, partId: string) {
+export async function deleteLibraryPart(
+  classId: string,
+  subjectId: string,
+  partId: string,
+  courseId?: string | null
+) {
   return mutateLibraryClass(classId, (cls) => {
-    const subj = cls.subjects.find((s) => s.id === subjectId);
+    const { subjects, error } = resolveWritableSubjects(cls, courseId);
+    if (error || !subjects) return error || 'Course not found.';
+    const subj = subjects.find((s) => s.id === subjectId);
     if (!subj) return 'Subject not found.';
     subj.parts = subj.parts.filter((p) => p.id !== partId).map((p, i) => ({ ...p, order: i }));
   });
-}
-
-function getSubjectChapterList(
-  cls: TFreeLibraryClass,
-  subjectId: string,
-  partId?: string | null
-): { container: { chapters: TFreeLibraryChapter[] } | null; label: string; error?: string } {
-  const subj = cls.subjects.find((s) => s.id === subjectId);
-  if (!subj) return { container: null, label: '', error: 'Subject not found.' };
-  if (partId) {
-    const part = subj.parts.find((p) => p.id === partId);
-    if (!part) return { container: null, label: '', error: 'Part not found.' };
-    return { container: part, label: part.name };
-  }
-  if (!subj.chapters) subj.chapters = [];
-  return { container: { chapters: subj.chapters }, label: subj.name };
-}
-
-function setSubjectChapterList(
-  cls: TFreeLibraryClass,
-  subjectId: string,
-  partId: string | null | undefined,
-  nextChapters: TFreeLibraryChapter[]
-): string | null {
-  const subj = cls.subjects.find((s) => s.id === subjectId);
-  if (!subj) return 'Subject not found.';
-  if (partId) {
-    const part = subj.parts.find((p) => p.id === partId);
-    if (!part) return 'Part not found.';
-    part.chapters = nextChapters;
-  } else {
-    subj.chapters = nextChapters;
-  }
-  return null;
 }
 
 export async function createLibraryChapter(
   classId: string,
   subjectId: string,
   partId: string | null,
-  rawName: string
+  rawName: string,
+  courseId?: string | null
 ) {
   const name = normalizeText(rawName);
   if (!name) return { success: false, message: 'Chapter name is required.' };
   const newChapterId = makeNodeId('ch');
   const res = await mutateLibraryClass(classId, (cls) => {
-    const { container, label, error } = getSubjectChapterList(cls, subjectId, partId);
+    if (courseId) ensureClassCoursesArray(cls);
+    const { container, label, error } = getSubjectChapterList(cls, subjectId, partId, courseId);
     if (error || !container) return error || 'Target container not found.';
     if (container.chapters.some((ch) => ch.name.toLowerCase() === name.toLowerCase())) {
       return `Chapter "${name}" already exists in ${label}.`;
@@ -1011,12 +1238,14 @@ export async function renameLibraryChapter(
   subjectId: string,
   partId: string | null,
   chapterId: string,
-  rawName: string
+  rawName: string,
+  courseId?: string | null
 ) {
   const name = normalizeText(rawName);
   if (!name) return { success: false, message: 'Chapter name is required.' };
   return mutateLibraryClass(classId, (cls) => {
-    const { container, error } = getSubjectChapterList(cls, subjectId, partId);
+    if (courseId) ensureClassCoursesArray(cls);
+    const { container, error } = getSubjectChapterList(cls, subjectId, partId, courseId);
     if (error || !container) return error || 'Chapter not found.';
     const ch = container.chapters.find((c) => c.id === chapterId);
     if (!ch) return 'Chapter not found.';
@@ -1028,10 +1257,12 @@ export async function toggleLibraryChapterStatus(
   classId: string,
   subjectId: string,
   partId: string | null,
-  chapterId: string
+  chapterId: string,
+  courseId?: string | null
 ) {
   return mutateLibraryClass(classId, (cls) => {
-    const { container, error } = getSubjectChapterList(cls, subjectId, partId);
+    if (courseId) ensureClassCoursesArray(cls);
+    const { container, error } = getSubjectChapterList(cls, subjectId, partId, courseId);
     if (error || !container) return error || 'Chapter not found.';
     const ch = container.chapters.find((c) => c.id === chapterId);
     if (!ch) return 'Chapter not found.';
@@ -1043,20 +1274,29 @@ export async function deleteLibraryChapter(
   classId: string,
   subjectId: string,
   partId: string | null,
-  chapterId: string
+  chapterId: string,
+  courseId?: string | null
 ) {
   return mutateLibraryClass(classId, (cls) => {
-    const { container, error } = getSubjectChapterList(cls, subjectId, partId);
+    if (courseId) ensureClassCoursesArray(cls);
+    const { container, error } = getSubjectChapterList(cls, subjectId, partId, courseId);
     if (error || !container) return error || 'Chapter not found.';
     const filtered = container.chapters
       .filter((ch) => ch.id !== chapterId)
       .map((ch, i) => ({ ...ch, order: i }));
-    return setSubjectChapterList(cls, subjectId, partId, filtered);
+    return setSubjectChapterList(cls, subjectId, partId, filtered, courseId);
   });
 }
 
 export async function upsertLibraryTopic(
-  path: { classId: string; subjectId: string; partId?: string | null; chapterId: string; topicId?: string },
+  path: {
+    classId: string;
+    courseId?: string | null;
+    subjectId: string;
+    partId?: string | null;
+    chapterId: string;
+    topicId?: string;
+  },
   payload: { name: string; youtubeUrl: string; medium?: string; description?: string; status?: 'show' | 'hide' }
 ) {
   const name = normalizeText(payload.name);
@@ -1067,7 +1307,8 @@ export async function upsertLibraryTopic(
   if (!parsed.isValid) return { success: false, message: parsed.error || 'Please paste a valid YouTube link.' };
 
   return mutateLibraryClass(path.classId, (cls) => {
-    const { container, error } = getSubjectChapterList(cls, path.subjectId, path.partId);
+    if (path.courseId) ensureClassCoursesArray(cls);
+    const { container, error } = getSubjectChapterList(cls, path.subjectId, path.partId, path.courseId);
     if (error || !container) return error || 'Chapter not found.';
     const ch = container.chapters.find((c) => c.id === path.chapterId);
     if (!ch) return 'Chapter not found.';
@@ -1103,10 +1344,12 @@ export async function deleteLibraryTopic(
   subjectId: string,
   partId: string | null,
   chapterId: string,
-  topicId: string
+  topicId: string,
+  courseId?: string | null
 ) {
   return mutateLibraryClass(classId, (cls) => {
-    const { container, error } = getSubjectChapterList(cls, subjectId, partId);
+    if (courseId) ensureClassCoursesArray(cls);
+    const { container, error } = getSubjectChapterList(cls, subjectId, partId, courseId);
     if (error || !container) return error || 'Chapter not found.';
     const ch = container.chapters.find((c) => c.id === chapterId);
     if (!ch) return 'Chapter not found.';
@@ -1115,8 +1358,8 @@ export async function deleteLibraryTopic(
 }
 
 export async function reorderLibraryNode(
-  kind: 'class' | 'subject' | 'part' | 'chapter' | 'topic',
-  path: { classId: string; subjectId?: string; partId?: string | null; chapterId?: string },
+  kind: 'class' | 'course' | 'subject' | 'part' | 'chapter' | 'topic',
+  path: { classId: string; courseId?: string | null; subjectId?: string; partId?: string | null; chapterId?: string },
   itemId: string,
   direction: 'up' | 'down'
 ) {
@@ -1140,14 +1383,21 @@ export async function reorderLibraryNode(
 
   return mutateLibraryClass(path.classId, (cls) => {
     let arr: { id: string; order: number }[] | undefined;
-    if (kind === 'subject') arr = cls.subjects;
-    else if (kind === 'part' && path.subjectId) arr = cls.subjects.find((s) => s.id === path.subjectId)?.parts;
-    else if (kind === 'chapter' && path.subjectId) {
-      arr = getSubjectChapterList(cls, path.subjectId, path.partId).container?.chapters;
-    } else if (kind === 'topic' && path.subjectId && path.chapterId) {
-      arr = getSubjectChapterList(cls, path.subjectId, path.partId).container?.chapters.find(
-        (c) => c.id === path.chapterId
-      )?.topics;
+    if (kind === 'course') {
+      arr = ensureClassCoursesArray(cls);
+    } else {
+      const { subjects } = resolveWritableSubjects(cls, path.courseId);
+      if (!subjects) return 'Course not found.';
+      if (kind === 'subject') arr = subjects;
+      else if (kind === 'part' && path.subjectId) {
+        arr = subjects.find((s) => s.id === path.subjectId)?.parts;
+      } else if (kind === 'chapter' && path.subjectId) {
+        arr = getSubjectChapterList(cls, path.subjectId, path.partId, path.courseId).container?.chapters;
+      } else if (kind === 'topic' && path.subjectId && path.chapterId) {
+        arr = getSubjectChapterList(cls, path.subjectId, path.partId, path.courseId).container?.chapters.find(
+          (c) => c.id === path.chapterId
+        )?.topics;
+      }
     }
     if (!arr) return 'Item list not found.';
     const idx = arr.findIndex((x) => x.id === itemId);
