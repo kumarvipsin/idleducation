@@ -2943,7 +2943,7 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
 
                 <div
                   data-more-courses-scroll="true"
-                  className="flex gap-3.5 overflow-x-auto snap-x snap-mandatory no-scrollbar pt-0.5 pb-2 -mb-1 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-5 md:overflow-visible md:pt-0 md:pb-0 md:mb-0"
+                  className="flex flex-row gap-3.5 overflow-x-auto snap-x snap-mandatory no-scrollbar pt-0.5 pb-2 -mb-1 flex-nowrap"
                 >
                   {carouselCourses.map((course) => (
                     <div
