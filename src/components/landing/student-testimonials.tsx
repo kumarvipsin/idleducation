@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { Dialog, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { VideoModalDialogContent } from "@/components/ui/video-modal-dialog";
+import { HandDrawnUnderline } from "@/components/ui/hand-drawn-underline";
 import { Play } from "lucide-react";
 
 /* ═══════════════════════════════════════════════════════════════════════
@@ -682,7 +683,9 @@ export function StudentTestimonials({ testimonials }: { testimonials?: TTestimon
           {/* Description heading */}
           <h2 className="text-[15px] min-[360px]:text-[15.5px] min-[390px]:text-[16.5px] sm:text-[28px] md:text-[34px] font-[800] tracking-[-0.015em] leading-[1.22] max-w-4xl mx-auto whitespace-nowrap">
             <span className="text-[#062B67] dark:text-white">Celebrate Achievement.{' '}</span>
-            <span className="text-[#155EEF] dark:text-blue-400">Inspire Excellence.</span>
+            <span className="text-[#155EEF] dark:text-blue-400">
+              Inspire <HandDrawnUnderline>Excellence.</HandDrawnUnderline>
+            </span>
           </h2>
         </div>
 

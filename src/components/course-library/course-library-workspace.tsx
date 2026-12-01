@@ -27,6 +27,7 @@ import {
   Languages,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { HandDrawnUnderline } from '@/components/ui/hand-drawn-underline';
 import { cn } from '@/lib/utils';
 import { CourseCardCoverMedia } from './course-cover-media';
 import { useAuth } from '@/context/auth-context';
@@ -761,7 +762,7 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
 
   const filterPillBaseClass = isPremium
     ? 'h-8 px-3 rounded-lg border transition-colors duration-150 inline-flex items-center gap-1.5 text-[12px] sm:text-[12.5px] font-medium cursor-pointer shrink-0 whitespace-nowrap'
-    : 'h-[26px] sm:h-[28px] px-2.5 sm:px-3 rounded-full border shadow-[0_1px_2px_rgba(11,31,75,0.025)] transition-colors duration-150 inline-flex items-center gap-1 text-[11px] sm:text-[11.5px] font-medium cursor-pointer shrink-0 whitespace-nowrap';
+    : 'h-8 px-3 rounded-full border shadow-[0_1px_2px_rgba(11,31,75,0.025)] transition-colors duration-150 inline-flex items-center gap-1.5 text-[11.5px] sm:text-[12px] font-medium cursor-pointer shrink-0 whitespace-nowrap';
 
   const filterPillChevronSize = isPremium ? 'w-3.5 h-3.5' : 'w-3 h-3';
 
@@ -927,17 +928,40 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
 
   const renderCourseSectionHeading = (
     title: string,
-    courseCount: number
-  ) => (
-    <div className="flex items-center gap-2 min-w-0">
-      <h2 className="text-[13.5px] sm:text-[15px] font-bold text-[#0B1F4B] dark:text-white tracking-tight truncate">
-        {title}
-      </h2>
-      <span className="inline-flex shrink-0 items-center px-2 py-0.5 rounded-full bg-[#EFF6FF] dark:bg-blue-950/40 border border-[#BFDBFE]/80 dark:border-blue-800/50 text-[#155EEF] dark:text-blue-400 text-[10.5px] font-bold tabular-nums whitespace-nowrap">
-        {courseCount} {courseCount === 1 ? 'Course' : 'Courses'}
-      </span>
-    </div>
-  );
+    courseCount: number,
+    highlightPhrase?: string
+  ) => {
+    const trimmedHighlight = highlightPhrase?.trim() || '';
+    const highlightIdx = trimmedHighlight
+      ? title.toLowerCase().lastIndexOf(trimmedHighlight.toLowerCase())
+      : -1;
+    const prefix = highlightIdx >= 0 ? title.slice(0, highlightIdx) : title;
+    const match =
+      highlightIdx >= 0
+        ? title.slice(highlightIdx, highlightIdx + trimmedHighlight.length)
+        : '';
+    const suffix =
+      highlightIdx >= 0 ? title.slice(highlightIdx + trimmedHighlight.length) : '';
+
+    return (
+      <div className="flex items-center gap-2.5 min-w-0">
+        <h2 className="text-[17px] sm:text-[18px] md:text-[20px] font-semibold text-[#0B1F4B] dark:text-white tracking-[-0.015em] leading-snug">
+          {match ? (
+            <>
+              {prefix}
+              <HandDrawnUnderline>{match}</HandDrawnUnderline>
+              {suffix}
+            </>
+          ) : (
+            title
+          )}
+        </h2>
+        <span className="inline-flex shrink-0 items-center px-2.5 py-[3px] rounded-full bg-[#EFF6FF] dark:bg-blue-950/45 border border-[#BFDBFE]/85 dark:border-blue-800/50 text-[#155EEF] dark:text-blue-400 text-[11px] font-semibold tabular-nums leading-none whitespace-nowrap">
+          {courseCount} {courseCount === 1 ? 'Course' : 'Courses'}
+        </span>
+      </div>
+    );
+  };
 
   const renderCourseCard = (course: BrowseCourseItem) => {
     const isActiveCourse = showStudyWorkspace && course.id === activeCourseGroup?.id;
@@ -1123,7 +1147,7 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                       : `/free-courses/course/${encodeURIComponent(course.id)}`
                   }
                   data-course-details-btn={course.name}
-                  className="h-[38px] w-full px-2.5 rounded-lg border border-[#DCE3ED] dark:border-slate-700 bg-white dark:bg-slate-800/90 hover:bg-[#F8FAFF] hover:border-[#155EEF]/45 text-[#0B1F4B] dark:text-slate-100 hover:text-[#155EEF] text-[12px] font-semibold inline-flex items-center justify-center whitespace-nowrap cursor-pointer transition-colors duration-150"
+                  className="h-[42px] sm:h-[44px] w-full px-3 rounded-[5px] border border-[#DCE3ED] dark:border-slate-700 bg-white dark:bg-slate-800/90 hover:bg-[#F8FAFF] hover:border-[#155EEF]/45 text-[#0B1F4B] dark:text-slate-100 hover:text-[#155EEF] text-[12px] sm:text-[12.5px] font-semibold inline-flex items-center justify-center shadow-[0_1px_2px_rgba(11,31,75,0.04)] whitespace-nowrap cursor-pointer transition-colors duration-150"
                 >
                   <span>Course Details</span>
                 </Link>
@@ -1131,7 +1155,7 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                   type="button"
                   data-course-open-btn={course.name}
                   onClick={() => handleSelectCourseAndSubject(course)}
-                  className="h-[38px] w-full px-2.5 rounded-lg bg-[#0B1F4B] hover:bg-[#155EEF] dark:bg-blue-600 dark:hover:bg-blue-500 text-white text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 shadow-[0_1px_2px_rgba(11,31,75,0.12)] whitespace-nowrap cursor-pointer transition-colors duration-150 group/cta"
+                  className="h-[42px] sm:h-[44px] w-full px-3 rounded-[5px] bg-[#0B1F4B] hover:bg-[#155EEF] dark:bg-blue-600 dark:hover:bg-blue-500 text-white text-[12px] sm:text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5 shadow-[0_1px_2px_rgba(11,31,75,0.12)] whitespace-nowrap cursor-pointer transition-colors duration-150 group/cta"
                 >
                   <span>Explore</span>
                   <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover/cta:translate-x-0.5 shrink-0" />
@@ -1405,26 +1429,39 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
     containerDataAttr: Record<string, string | undefined>
   ) => (
     <div
-      {...containerDataAttr}
       className={cn(
-        courses.length === 1
-          ? 'flex justify-center md:block md:max-w-[358px]'
-          : 'flex gap-3.5 overflow-x-auto snap-x snap-mandatory no-scrollbar pt-0.5 pb-2 -mb-1 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-5 md:overflow-visible md:pt-0 md:pb-0 md:mb-0'
+        'relative min-w-0',
+        courses.length > 1 && '-mx-3.5 md:mx-0'
       )}
     >
-      {courses.map((course) => (
+      <div
+        {...containerDataAttr}
+        className={cn(
+          courses.length === 1
+            ? 'flex justify-center md:block md:max-w-[358px]'
+            : 'flex gap-3.5 overflow-x-auto snap-x snap-mandatory no-scrollbar px-3.5 scroll-px-3.5 pt-0.5 pb-2.5 -mb-1.5 md:px-0 md:scroll-px-0 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-5 md:overflow-visible md:pt-0 md:pb-0 md:mb-0'
+        )}
+      >
+        {courses.map((course) => (
+          <div
+            key={`${keyPrefix}::${course.id}`}
+            className={cn(
+              courses.length === 1
+                ? 'w-full max-w-[340px] md:max-w-none'
+                : 'w-[min(308px,78vw)] shrink-0 snap-start md:w-auto md:shrink',
+              'h-full'
+            )}
+          >
+            {renderCourseCard(course)}
+          </div>
+        ))}
+      </div>
+      {courses.length > 1 && (
         <div
-          key={`${keyPrefix}::${course.id}`}
-          className={cn(
-            courses.length === 1
-              ? 'w-full max-w-[340px] md:max-w-none'
-              : 'w-[min(312px,82vw)] shrink-0 snap-start md:w-auto md:shrink',
-            'h-full'
-          )}
-        >
-          {renderCourseCard(course)}
-        </div>
-      ))}
+          aria-hidden="true"
+          className="pointer-events-none md:hidden absolute inset-y-0 right-0 w-7 bg-gradient-to-l from-[#F7F9FC] via-[#F7F9FC]/60 to-transparent dark:from-slate-950 dark:via-slate-950/60"
+        />
+      )}
     </div>
   );
 
@@ -1432,10 +1469,10 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
     <div
       data-page={isPremium ? 'premium-courses' : 'free-courses'}
       className={cn(
-        'text-[#0B1F4B] dark:text-slate-100',
+        'text-[#0B1F4B] dark:text-slate-100 overflow-x-clip',
         isPremium
           ? 'bg-[#F6F8FC] dark:bg-slate-950 pb-8 sm:pb-10'
-          : 'bg-[#F7F9FC] dark:bg-slate-950 pb-8 sm:pb-12'
+          : 'bg-[#F7F9FC] bg-[linear-gradient(180deg,#F7F9FC_0%,#F7F9FC_82%,#EEF3FA_100%)] dark:bg-none dark:bg-slate-950 pb-14 sm:pb-20 border-b border-[#E4ECF7] dark:border-slate-800/80'
       )}
     >
       {isPremium && (
@@ -1444,10 +1481,10 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
 
       <div
         className={cn(
-          'max-w-[1160px] mx-auto pt-2.5 sm:pt-3.5',
+          'max-w-[1160px] mx-auto pt-3 sm:pt-4',
           isPremium
             ? 'px-3 sm:px-6 space-y-3 sm:space-y-3.5'
-            : 'px-3.5 sm:px-6 space-y-3 sm:space-y-4'
+            : 'px-3.5 sm:px-6 space-y-3.5 sm:space-y-4'
         )}
       >
         {/* ── 1. EXCLUSIVE STUDIO HERO BANNER (Light Sky for Free, Royal Navy-Gold for Premium) ── */}
@@ -1562,7 +1599,7 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
         ) : (
           <>
             {/* ── 2. CLEAN CONTROLS ROW: ALL + CLASS TABS | SEARCH BAR | FILTER + SUBJECT & PART DROPDOWNS ── */}
-            <div className="flex flex-col md:grid md:grid-cols-[minmax(0,1fr)_270px] lg:grid-cols-[minmax(0,1fr)_310px] gap-2.5 md:gap-x-4 md:gap-y-2.5">
+            <div className="flex flex-col md:grid md:grid-cols-[minmax(0,1fr)_270px] lg:grid-cols-[minmax(0,1fr)_310px] gap-3 md:gap-x-5 md:gap-y-3">
               <div className="order-1 flex items-center gap-2.5 border-b border-[#E2E8F0] dark:border-slate-800 min-w-0">
                 {isPremium ? (
                   <span
@@ -1678,7 +1715,7 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                 >
                   <div
                     data-filter-scroll="true"
-                    className="flex items-center flex-nowrap gap-2.5 overflow-x-auto no-scrollbar pr-2"
+                    className="flex items-center flex-nowrap gap-2 sm:gap-2.5 overflow-x-auto no-scrollbar pr-2 py-0.5"
                   >
                     <span
                       data-filter-badge="true"
@@ -1686,7 +1723,7 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                         'inline-flex items-center justify-center gap-1.5 w-[72px] rounded-full font-medium text-slate-500 dark:text-slate-400 select-none shrink-0',
                         isPremium
                           ? 'h-8 text-[12px]'
-                          : 'h-[26px] sm:h-[28px] text-[11px] sm:text-[11.5px]'
+                          : 'h-8 text-[11.5px] sm:text-[12px]'
                       )}
                     >
                       <SlidersHorizontal className="w-3 h-3 text-slate-400 dark:text-slate-500 shrink-0" />
@@ -1791,7 +1828,7 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                             type="button"
                             data-reset-browse-filters="true"
                             onClick={resetBrowseFilters}
-                            className="h-[26px] sm:h-[28px] px-2.5 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 text-[11px] font-semibold text-slate-600 dark:text-slate-300 inline-flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap"
+                            className="h-8 px-3 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 text-[11.5px] sm:text-[12px] font-semibold text-slate-600 dark:text-slate-300 inline-flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap"
                           >
                             <X className="w-3 h-3" />
                             <span>Clear</span>
@@ -2294,11 +2331,15 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
               <section
                 data-course-browser="true"
                 aria-label={isAllClassesSelected ? 'All Courses across all classes' : `Courses in ${activeClassTab}`}
-                className="space-y-3 pt-1"
+                className="space-y-3.5 sm:space-y-4 pt-1 sm:pt-2"
               >
                 {!isAllClassesSelected && (
-                  <div className="px-0.5">
-                    {renderCourseSectionHeading(`Explore ${activeClassTab} Courses`, browseCourses.length)}
+                  <div className="px-0.5 pb-1">
+                    {renderCourseSectionHeading(
+                      `Explore ${activeClassTab} Courses`,
+                      browseCourses.length,
+                      `${activeClassTab} Courses`
+                    )}
                   </div>
                 )}
 
@@ -2306,20 +2347,24 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                   isAllClassesSelected ? (
                     <div
                       data-course-browser-grid="true"
-                      className="space-y-6"
+                      className="space-y-6 sm:space-y-7"
                     >
                       {browseCoursesByClass.map(({ className: clsName, courses: clsCourses }) => (
                         <div
                           key={clsName}
                           data-all-class-section={clsName}
-                          className="space-y-3"
+                          className="space-y-3.5 sm:space-y-4"
                         >
-                          <div className="flex items-center justify-between gap-2 px-0.5">
-                            {renderCourseSectionHeading(`Explore ${clsName} Courses`, clsCourses.length)}
+                          <div className="flex items-center justify-between gap-3 px-0.5 pb-1">
+                            {renderCourseSectionHeading(
+                              `Explore ${clsName} Courses`,
+                              clsCourses.length,
+                              `${clsName} Courses`
+                            )}
                             <button
                               type="button"
                               onClick={() => handleSelectClass(clsName)}
-                              className="group text-[11.5px] sm:text-[12px] font-semibold text-[#155EEF] hover:text-[#0B46C6] hover:underline inline-flex items-center gap-0.5 cursor-pointer shrink-0 transition-colors"
+                              className="group text-[12px] sm:text-[12.5px] font-semibold text-[#155EEF] hover:text-[#0B46C6] hover:underline inline-flex items-center gap-0.5 cursor-pointer shrink-0 transition-colors"
                             >
                               <span>View Class</span>
                               <ChevronRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />

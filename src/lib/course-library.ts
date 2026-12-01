@@ -59,6 +59,8 @@ export interface PlayableLibraryVideo {
 export interface ChapterLibraryGroup {
   name: string;
   videos: PlayableLibraryVideo[];
+  notesPdfUrl?: string;
+  notesPdfTitle?: string;
 }
 
 export interface PartLibraryGroup {
@@ -187,6 +189,19 @@ export function normalizeTopicNode(raw: any, fallbackIdx: number): TFreeLibraryT
   return node;
 }
 
+/** Extracts optional PDF notes metadata from a chapter record when present. */
+function extractChapterNotesFields(
+  ch?: { notesPdfUrl?: unknown; notesPdfTitle?: unknown } | null
+): { notesPdfUrl?: string; notesPdfTitle?: string } {
+  const notesPdfUrl = typeof ch?.notesPdfUrl === 'string' ? ch.notesPdfUrl.trim() : '';
+  const notesPdfTitle =
+    typeof ch?.notesPdfTitle === 'string' ? normalizeLibraryText(ch.notesPdfTitle) : '';
+  return {
+    ...(notesPdfUrl ? { notesPdfUrl } : {}),
+    ...(notesPdfTitle ? { notesPdfTitle } : {}),
+  };
+}
+
 export function normalizeChapterNode(ch: any, cIdx: number): TFreeLibraryChapter {
   const rawTopics = Array.isArray(ch?.topics) ? ch.topics : [];
   const mappedTopics: TFreeLibraryTopic[] = rawTopics.map((tp: any, tIdx: number) =>
@@ -198,6 +213,7 @@ export function normalizeChapterNode(ch: any, cIdx: number): TFreeLibraryChapter
     order: typeof ch?.order === 'number' ? ch.order : cIdx,
     status: ch?.status === 'hide' ? 'hide' : 'show',
     topics: sortByOrder(mappedTopics),
+    ...extractChapterNotesFields(ch),
   };
 }
 
@@ -520,7 +536,11 @@ export function filterSubjectsList(
       });
 
       if (videos.length > 0 || !q || chapMatches) {
-        chapters.push({ name: chap.name, videos });
+        chapters.push({
+          name: chap.name,
+          videos,
+          ...extractChapterNotesFields(chap),
+        });
       }
     });
     return chapters;

@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
+import { HandDrawnUnderline } from "@/components/ui/hand-drawn-underline";
 
 interface ResourceItem {
   id: string;
@@ -70,7 +71,9 @@ export function StudyResources() {
           {/* Description heading */}
           <h2 className="text-[15px] min-[360px]:text-[15.5px] min-[390px]:text-[16.5px] sm:text-[28px] md:text-[34px] font-[800] tracking-[-0.015em] leading-[1.22] max-w-4xl mx-auto whitespace-nowrap">
             <span className="text-[#062B67] dark:text-white">Everything You Need.{' '}</span>
-            <span className="text-[#155EEF] dark:text-blue-400">All in One Place.</span>
+            <span className="text-[#155EEF] dark:text-blue-400">
+              All in <HandDrawnUnderline>One Place.</HandDrawnUnderline>
+            </span>
           </h2>
         </div>
 

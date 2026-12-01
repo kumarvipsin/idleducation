@@ -424,6 +424,8 @@ export interface TFreeLibraryChapter {
   order: number;
   status: 'show' | 'hide';
   topics: TFreeLibraryTopic[];
+  notesPdfUrl?: string;
+  notesPdfTitle?: string;
 }
 
 export interface TFreeLibraryPart {
