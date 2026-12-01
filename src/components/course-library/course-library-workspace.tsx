@@ -928,7 +928,6 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
 
   const renderCourseSectionHeading = (
     title: string,
-    courseCount: number,
     highlightPhrase?: string
   ) => {
     const trimmedHighlight = highlightPhrase?.trim() || '';
@@ -944,7 +943,7 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
       highlightIdx >= 0 ? title.slice(highlightIdx + trimmedHighlight.length) : '';
 
     return (
-      <div className="flex items-center gap-2.5 min-w-0">
+      <div className="min-w-0">
         <h2 className="text-[17px] sm:text-[18px] md:text-[20px] font-semibold text-[#0B1F4B] dark:text-white tracking-[-0.015em] leading-snug">
           {match ? (
             <>
@@ -956,9 +955,6 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
             title
           )}
         </h2>
-        <span className="inline-flex shrink-0 items-center px-2.5 py-[3px] rounded-full bg-[#EFF6FF] dark:bg-blue-950/45 border border-[#BFDBFE]/85 dark:border-blue-800/50 text-[#155EEF] dark:text-blue-400 text-[11px] font-semibold tabular-nums leading-none whitespace-nowrap">
-          {courseCount} {courseCount === 1 ? 'Course' : 'Courses'}
-        </span>
       </div>
     );
   };
@@ -2337,7 +2333,6 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                   <div className="px-0.5 pb-1">
                     {renderCourseSectionHeading(
                       `Explore ${activeClassTab} Courses`,
-                      browseCourses.length,
                       `${activeClassTab} Courses`
                     )}
                   </div>
@@ -2358,7 +2353,6 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                           <div className="flex items-center justify-between gap-3 px-0.5 pb-1">
                             {renderCourseSectionHeading(
                               `Explore ${clsName} Courses`,
-                              clsCourses.length,
                               `${clsName} Courses`
                             )}
                             <button
@@ -3082,7 +3076,7 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                 className="pt-2 sm:pt-3 space-y-3"
               >
                 <div className="px-0.5">
-                  {renderCourseSectionHeading(`Other Courses in ${activeClassTab}`, carouselCourses.length)}
+                  {renderCourseSectionHeading(`Other Courses in ${activeClassTab}`)}
                 </div>
 
                 <div
