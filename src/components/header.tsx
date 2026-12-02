@@ -9,7 +9,7 @@ import {
     Edit, Headset, CheckCircle2, MapPin, Search,
     Sparkles, PlayCircle, ShieldCheck, ChevronRight, Award, Bell,
     Atom, Stethoscope, Presentation, MessageSquareText, CircleHelp, Target,
-    Instagram, ArrowRight
+    Instagram, ArrowRight, Gift
 } from "lucide-react";
 import { Button } from "./ui/button";
 import { useAuth, type UserProfile } from "@/context/auth-context";
@@ -715,9 +715,9 @@ export function Header() {
         { href: "/scholarship", label: "Scholarship", icon: Award, iconColor: "text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60" },
     ];
 
-    const navItemClass = "relative h-auto py-2 md:px-1.5 lg:px-2 xl:px-2.5 text-[12.5px] lg:text-[13.5px] xl:text-[14.5px] font-bold tracking-[0.01em] [word-spacing:0.03em] text-[#06122E] dark:text-slate-100 hover:text-[#155EEF] dark:hover:text-blue-400 hover:bg-transparent rounded-none transition-colors duration-150 after:absolute after:bottom-0.5 after:left-1.5 after:right-1.5 lg:after:left-2 lg:after:right-2 xl:after:left-2.5 xl:after:right-2.5 after:h-[2.5px] after:rounded-full after:origin-center after:scale-x-0 after:bg-[#155EEF] after:transition-transform after:duration-200 hover:after:scale-x-100";
+    const navItemClass = "relative h-auto py-2 md:px-1 lg:px-1.5 xl:px-2.5 uppercase text-[11px] lg:text-[12px] xl:text-[13.5px] font-bold tracking-[0.025em] lg:tracking-[0.03em] [word-spacing:0.04em] text-[#06122E] dark:text-slate-100 hover:text-[#155EEF] dark:hover:text-blue-400 hover:bg-transparent rounded-none transition-colors duration-150 after:absolute after:bottom-0.5 after:left-1 after:right-1 lg:after:left-1.5 lg:after:right-1.5 xl:after:left-2.5 xl:after:right-2.5 after:h-[2.5px] after:rounded-full after:origin-center after:scale-x-0 after:bg-[#155EEF] after:transition-transform after:duration-200 hover:after:scale-x-100";
     const navAuthButtonClass = "px-4 md:px-[18px] py-0 rounded-[7px] bg-[#06122E] hover:bg-[#155EEF] active:bg-[#08215E] border-0 text-white h-[33px] md:h-[35px] flex items-center justify-center cursor-pointer select-none touch-manipulation whitespace-nowrap font-bold text-[12px] md:text-[12.5px] leading-none tracking-[0.07em] antialiased transition-colors duration-150 shadow-none outline-none focus-visible:outline-none";
-    const mobileNavTopItemClass = "touch-manipulation group relative min-h-[52px] flex items-center justify-between w-full text-[15px] font-bold tracking-[0.01em] [word-spacing:0.03em] transition-colors duration-150 text-left cursor-pointer select-none outline-none focus-visible:outline-none";
+    const mobileNavTopItemClass = "touch-manipulation group relative min-h-[52px] flex items-center justify-between w-full uppercase text-[14px] font-bold tracking-[0.03em] [word-spacing:0.04em] transition-colors duration-150 text-left cursor-pointer select-none outline-none focus-visible:outline-none";
     const mobileNavIdleColor = "text-[#06122E] dark:text-slate-100 hover:text-[#155EEF]";
     const mobileNavActiveColor = "text-[#155EEF] dark:text-blue-400";
 
@@ -738,20 +738,26 @@ export function Header() {
                         ? 'Student'
                         : 'Member';
             const displayName = (user.name || user.email?.split('@')[0] || 'User').trim();
-            const nameParts = displayName.split(/\s+/).filter(Boolean);
-            const initials =
-                nameParts.length >= 2
-                    ? `${nameParts[0][0]}${nameParts[nameParts.length - 1][0]}`.toUpperCase()
-                    : displayName.slice(0, 2).toUpperCase() || 'U';
             const dashboardHref = getDashboardPath(user);
-            const dashboardLabel = 'Dashboard';
-            const triggerLabel = user.role === 'admin' ? 'ADMIN' : user.role === 'teacher' ? 'TEACHER' : user.role === 'student' ? 'STUDENT' : 'ACCOUNT';
+            const profileHref = getProfilePath(user);
+            const profileMenuBaseItemClass =
+                "w-full px-4 py-2.5 flex items-center gap-3 text-left text-[14px] font-semibold text-[#1E293B] dark:text-slate-100 outline-none";
+            const profileMenuItemClass =
+                `${profileMenuBaseItemClass} hover:bg-[#F5F8FD] dark:hover:bg-slate-800/70 transition-colors cursor-pointer`;
+            const profileStaticMenuItemClass =
+                `${profileMenuBaseItemClass} select-none cursor-default`;
+            const profileIconBadgeClass =
+                "w-7 h-7 rounded-full bg-[#64748B]/90 dark:bg-slate-700 text-white inline-flex items-center justify-center shrink-0";
 
             return (
                 <div
                     ref={profileMenuRef}
-                    onMouseEnter={() => handleMouseEnter('profile')}
-                    onMouseLeave={handleMouseLeave}
+                    onPointerEnter={(e) => {
+                        if (e.pointerType !== 'touch') handleMouseEnter('profile');
+                    }}
+                    onPointerLeave={(e) => {
+                        if (e.pointerType !== 'touch') handleMouseLeave();
+                    }}
                     className="relative h-full flex items-center"
                 >
                     <button
@@ -762,20 +768,37 @@ export function Header() {
                         aria-expanded={activeMenu === 'profile'}
                         aria-haspopup="menu"
                         onClick={() => {
-                            if (activeMenu === 'profile') {
-                                setActiveMenu(null);
-                            } else {
-                                handleMouseEnter('profile');
-                            }
+                            setActiveMenu((prev) => (prev === 'profile' ? null : 'profile'));
                         }}
-                        className={navAuthButtonClass}
+                        className={cn(
+                            "relative inline-flex items-center justify-center w-[32px] h-[32px] md:w-[36px] md:h-[36px] rounded-full border-[1.5px] bg-[#A3A8AF] dark:bg-slate-600 cursor-pointer select-none touch-manipulation transition-all duration-150 outline-none after:content-[''] after:absolute after:-inset-1.5 md:after:inset-0 after:rounded-full focus-visible:ring-2 focus-visible:ring-[#155EEF] focus-visible:ring-offset-1",
+                            activeMenu === 'profile'
+                                ? "border-[#155EEF]/75 ring-2 ring-[#155EEF]/15 dark:border-blue-400 dark:ring-blue-400/20"
+                                : "border-[#848D98] dark:border-slate-500 hover:border-[#64748B] dark:hover:border-slate-400 hover:brightness-[0.97]"
+                        )}
                     >
-                        {triggerLabel}
+                        <Avatar className="!h-full !w-full">
+                            <AvatarImage src={user.photoURL ?? undefined} alt={displayName} className="object-cover" />
+                            <AvatarFallback className="bg-[#A3A8AF] dark:bg-slate-600 flex items-center justify-center p-0">
+                                <svg
+                                    aria-hidden="true"
+                                    viewBox="0 0 100 100"
+                                    className="h-full w-full block"
+                                >
+                                    <circle cx="50" cy="50" r="50" className="fill-[#A3A8AF] dark:fill-slate-600" />
+                                    <circle cx="50" cy="36.5" r="18.5" fill="#F8F8F8" />
+                                    <path
+                                        d="M 14.85 78.89 A 40.50 40.50 0 0 1 85.15 78.89 A 45.50 45.50 0 0 1 14.85 78.89 Z"
+                                        fill="#F8F8F8"
+                                    />
+                                </svg>
+                            </AvatarFallback>
+                        </Avatar>
                     </button>
 
                     <div
-                        onMouseEnter={() => {
-                            if (menuTimeoutRef.current) {
+                        onPointerEnter={(e) => {
+                            if (e.pointerType !== 'touch' && menuTimeoutRef.current) {
                                 clearTimeout(menuTimeoutRef.current);
                                 menuTimeoutRef.current = null;
                             }
@@ -786,9 +809,11 @@ export function Header() {
                                 menuTimeoutRef.current = null;
                             }
                         }}
-                        onMouseLeave={handleMouseLeave}
+                        onPointerLeave={(e) => {
+                            if (e.pointerType !== 'touch') handleMouseLeave();
+                        }}
                         className={cn(
-                            "absolute top-full right-0 pt-2 w-[272px] z-[80] transition-all duration-200 ease-in-out",
+                            "absolute top-full right-0 pt-2 w-[252px] max-w-[calc(100vw-1.5rem)] z-[80] transition-all duration-200 ease-in-out",
                             activeMenu === 'profile'
                                 ? "opacity-100 translate-y-0 visible pointer-events-auto"
                                 : "opacity-0 -translate-y-1 invisible pointer-events-none"
@@ -799,42 +824,64 @@ export function Header() {
                             aria-label="Profile menu"
                             data-testid="navbar-profile-menu"
                             data-state={activeMenu === 'profile' ? 'open' : 'closed'}
-                            className="overflow-hidden rounded-[15px] border border-[#E5EAF2] bg-white shadow-[0_14px_34px_-10px_rgba(11,27,67,0.14),0_2px_6px_-2px_rgba(11,27,67,0.05)]"
+                            className="overflow-hidden rounded-[16px] border border-[#E5EAF2] dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_14px_38px_-10px_rgba(11,27,67,0.16),0_2px_8px_-2px_rgba(11,27,67,0.06)] py-1.5"
                         >
-                            <div className="px-3.5 py-3">
-                                <div className="flex items-center gap-2.5">
-                                    <Avatar className="h-[42px] w-[42px] border border-[#E5EAF2] shrink-0">
-                                        <AvatarImage src={user.photoURL ?? undefined} alt={displayName} />
-                                        <AvatarFallback className="bg-[#0B1B43] text-white text-sm font-semibold">
-                                            {initials}
-                                        </AvatarFallback>
-                                    </Avatar>
-                                    <div className="min-w-0 flex-1">
-                                        <p className="truncate text-[15px] font-extrabold tracking-[-0.01em] text-[#0B224D] leading-snug">
-                                            {displayName}
-                                        </p>
-                                        <p className="truncate text-[12px] font-semibold tracking-[0.005em] text-[#475E82] leading-snug mt-0.5">
-                                            {roleLabel}
-                                        </p>
-                                    </div>
-                                </div>
+                            <div className="px-4 py-2.5 border-b border-[#EFF3F8] dark:border-slate-800">
+                                <p className="truncate text-[13.5px] font-bold text-[#0B224D] dark:text-white leading-tight">
+                                    {displayName}
+                                </p>
+                                <p className="truncate text-[11px] font-medium text-[#64748B] dark:text-slate-400 leading-tight mt-0.5">
+                                    {roleLabel}
+                                </p>
                             </div>
-                            <div className="h-px w-full bg-[#EFF3F8]" />
-                            <div className="relative flex w-full items-stretch">
+
+                            <div className="py-1">
+                                <Link
+                                    href={profileHref}
+                                    role="menuitem"
+                                    onClick={() => setActiveMenu(null)}
+                                    className={profileMenuItemClass}
+                                >
+                                    <span className={profileIconBadgeClass} aria-hidden="true">
+                                        <User className="w-3.5 h-3.5 stroke-[2.2]" />
+                                    </span>
+                                    <span>Profile</span>
+                                </Link>
+
                                 <Link
                                     href={dashboardHref}
                                     role="menuitem"
                                     onClick={() => setActiveMenu(null)}
-                                    className="flex-1 flex h-[44px] items-center justify-center gap-2 px-3 text-[13.5px] font-bold tracking-[0.005em] text-[#173568] hover:bg-[#EAF2FF] active:bg-[#DBEAFE] focus:bg-[#EAF2FF] focus:text-[#0B224D] outline-none transition-colors cursor-pointer"
+                                    className={profileMenuItemClass}
                                 >
-                                    <LayoutDashboard className="!h-[17px] !w-[17px] text-[#2864E8] shrink-0" />
-                                    <span>{dashboardLabel}</span>
+                                    <span className={profileIconBadgeClass} aria-hidden="true">
+                                        <LayoutDashboard className="w-3.5 h-3.5 stroke-[2.2]" />
+                                    </span>
+                                    <span>Dashboard</span>
                                 </Link>
+
                                 <div
-                                    aria-hidden="true"
-                                    data-testid="dropdown-actions-divider"
-                                    className="pointer-events-none absolute left-1/2 top-1/2 z-10 h-[18px] w-px -translate-x-1/2 -translate-y-1/2 bg-[#CBD5E1] dark:bg-slate-700"
-                                />
+                                    role="menuitem"
+                                    aria-disabled="true"
+                                    className={profileStaticMenuItemClass}
+                                >
+                                    <span className={profileIconBadgeClass} aria-hidden="true">
+                                        <Headset className="w-3.5 h-3.5 stroke-[2.2]" />
+                                    </span>
+                                    <span>Report an issue</span>
+                                </div>
+
+                                <div
+                                    role="menuitem"
+                                    aria-disabled="true"
+                                    className={profileStaticMenuItemClass}
+                                >
+                                    <span className={profileIconBadgeClass} aria-hidden="true">
+                                        <Gift className="w-3.5 h-3.5 stroke-[2.2]" />
+                                    </span>
+                                    <span>Refer your friends</span>
+                                </div>
+
                                 <button
                                     type="button"
                                     role="menuitem"
@@ -842,10 +889,12 @@ export function Header() {
                                         setActiveMenu(null);
                                         await handleLogout();
                                     }}
-                                    className="flex-1 flex h-[44px] items-center justify-center gap-2 px-3 text-[13.5px] font-bold tracking-[0.005em] text-[#DC2626] hover:bg-[#FEECEC] active:bg-[#FEE2E2] focus:bg-[#FEECEC] focus:text-[#B91C1C] outline-none transition-colors cursor-pointer"
+                                    className={cn(profileMenuItemClass, "hover:bg-[#FFF5F5] dark:hover:bg-red-950/30")}
                                 >
-                                    <LogOut className="!h-[17px] !w-[17px] text-[#DC2626] shrink-0" />
-                                    <span>Logout</span>
+                                    <span className={profileIconBadgeClass} aria-hidden="true">
+                                        <LogOut className="w-3.5 h-3.5 stroke-[2.2]" />
+                                    </span>
+                                    <span>Sign out</span>
                                 </button>
                             </div>
                         </div>

@@ -245,18 +245,20 @@ export async function getStudentEnrolledCourses(userId: string) {
             : [];
 
         const premiumSubjects = purchaseDocs
-            .filter(d => d.type === 'premium_subject' && d.className && d.subjectName)
+            .filter(d => d.type === 'premium_subject' && d.className && (d.batchCourseId || d.subjectName))
             .map((d, idx) => ({
                 id: String(d.courseId || `prem_${idx}`),
-                title: String(d.title || `${d.className} — ${d.subjectName}`),
+                title: String(d.title || `${d.className} — ${d.batchName || d.subjectName}`),
                 class: String(d.className),
-                subject: String(d.subjectName),
-                medium: String(d.medium || 'Hindi / English'),
+                subject: String(d.subjectName || d.batchName || 'All Subjects'),
+                medium: String(d.medium || 'English'),
                 batchName: String(d.batchName || 'Premium Batch'),
                 validity: String(d.validity || '1 Year Full Access'),
                 price: Number(d.price || 0),
                 coverImageUrl: '',
-                courseHref: `/premium-courses?class=${encodeURIComponent(String(d.className))}&subject=${encodeURIComponent(String(d.subjectName))}`,
+                courseHref: d.batchCourseId
+                    ? `/premium-courses?class=${encodeURIComponent(String(d.className))}&course=${encodeURIComponent(String(d.batchCourseId))}`
+                    : `/premium-courses?class=${encodeURIComponent(String(d.className))}&subject=${encodeURIComponent(String(d.subjectName))}`,
             }));
 
         return { success: true, data: [...premiumSubjects, ...legacyPaid] };

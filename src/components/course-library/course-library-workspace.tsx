@@ -30,14 +30,12 @@ import { Button } from '@/components/ui/button';
 import { HandDrawnUnderline } from '@/components/ui/hand-drawn-underline';
 import { cn } from '@/lib/utils';
 import { CourseCardCoverMedia } from './course-cover-media';
+import { CourseSampleModal } from './course-sample-modal';
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
-import { createRazorpayOrder } from '@/app/actions/forms';
-import {
-  getPublicPremiumCourseLibrary,
-  recordPremiumCoursePurchase,
-} from '@/app/actions/premium-courses';
+import { getPublicPremiumCourseLibrary } from '@/app/actions/premium-courses';
 import { syncServerSessionFromProfile } from '@/app/actions/auth';
+import { startPremiumCourseCheckout } from '@/lib/premium-course-checkout';
 import { InlineVideoPlayer } from '@/components/course-library/inline-video-player';
 import {
   ALL_COURSE_STREAM_OPTIONS,
@@ -45,6 +43,7 @@ import {
   filterLibraryClassCourses,
   filterLibraryClassSubjects,
   getCourseCoverThumbnail,
+  getCourseSampleVideos,
   getHeroHighlightLabel,
   splitChapterLabel,
   type CourseLibraryGroup,
@@ -283,9 +282,9 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
   const initialSubjectParam = searchParams.get('subject') || '';
   const [selectedClass, setSelectedClass] = useState<string>(() => {
     const trimmed = initialClass.toLowerCase().trim();
-    if (!isPremium && (!trimmed || trimmed === 'all')) return 'ALL';
+    if (!trimmed || trimmed === 'all') return 'ALL';
     const matched = classTabs.find((c) => c.toLowerCase() === trimmed);
-    return matched || (isPremium ? classTabs[0] || '' : 'ALL');
+    return matched || 'ALL';
   });
   const [returnToAllOnBack, setReturnToAllOnBack] = useState<boolean>(false);
   const [selectedSubject, setSelectedSubject] = useState<string>(initialSubjectParam);
@@ -306,6 +305,7 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
   >(null);
   const [dropdownLeft, setDropdownLeft] = useState<number>(0);
   const [processingSubjectId, setProcessingSubjectId] = useState<string | null>(null);
+  const [sampleModalCourse, setSampleModalCourse] = useState<BrowseCourseItem | null>(null);
 
   const filterBarRef = useRef<HTMLDivElement>(null);
   const workspaceCardRef = useRef<HTMLDivElement>(null);
@@ -352,7 +352,7 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
     }, 120);
   };
 
-  const showStudyWorkspace = isPremium || isFreeStudyActive;
+  const showStudyWorkspace = isFreeStudyActive;
 
   const toggleFilterDropdown = (
     type: 'browseCourse' | 'browseStream' | 'medium' | 'course' | 'subject' | 'part',
@@ -406,7 +406,7 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
     };
   }, [openDropdown]);
 
-  const isAllClassesSelected = !isPremium && selectedClass.toUpperCase().trim() === 'ALL';
+  const isAllClassesSelected = selectedClass.toUpperCase().trim() === 'ALL';
 
   const activeClassTab = useMemo(() => {
     if (isAllClassesSelected) return 'ALL';
@@ -422,7 +422,7 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
     const crs = searchParams.get('course') || '';
     const subj = searchParams.get('subject') || '';
     if (cls) {
-      if (!isPremium && cls.toLowerCase().trim() === 'all') {
+      if (cls.toLowerCase().trim() === 'all') {
         setSelectedClass('ALL');
         setReturnToAllOnBack(false);
         setSelectedCourseId('');
@@ -439,10 +439,8 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
         setSelectedClass(matched);
         setSelectedCourseId(crs);
         setSelectedSubject(subj);
-        if (!isPremium) {
-          setIsFreeStudyActive(Boolean(crs || subj));
-          if (!crs && !subj) setReturnToAllOnBack(false);
-        }
+        setIsFreeStudyActive(Boolean(crs || subj));
+        if (!crs && !subj) setReturnToAllOnBack(false);
         setSelectedPart('');
         setSelectedChapter('');
         setSelectedVideoId('');
@@ -454,17 +452,17 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
     if (subj) {
       setSelectedSubject(subj);
     }
-    if (!isPremium && (crs || subj)) {
+    if (crs || subj) {
       setIsFreeStudyActive(true);
     }
-  }, [searchParams, classTabs, isPremium]);
+  }, [searchParams, classTabs]);
 
   useEffect(() => {
-    if (isPremium || !isFreeStudyActive || initialStudyScrollDoneRef.current) return;
+    if (!isFreeStudyActive || initialStudyScrollDoneRef.current) return;
     if (!initialCourseParam && !initialSubjectParam) return;
     initialStudyScrollDoneRef.current = true;
     scrollWorkspaceIntoView();
-  }, [isPremium, isFreeStudyActive, initialCourseParam, initialSubjectParam]);
+  }, [isFreeStudyActive, initialCourseParam, initialSubjectParam]);
 
   const activeClassDoc = useMemo(() => {
     if (isAllClassesSelected) return null;
@@ -476,7 +474,6 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
   }, [isAllClassesSelected, libraryData, activeClassTab]);
 
   const unfilteredCourseGroups: BrowseCourseItem[] = useMemo(() => {
-    if (isPremium) return [];
     if (isAllClassesSelected) {
       return libraryData.flatMap((cls) =>
         filterLibraryClassCourses(cls, '').map((c) => ({ ...c, className: cls.name }))
@@ -486,10 +483,9 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
       ...c,
       className: activeClassDoc?.name,
     }));
-  }, [isPremium, isAllClassesSelected, libraryData, activeClassDoc]);
+  }, [isAllClassesSelected, libraryData, activeClassDoc]);
 
   const searchFilteredCourseGroups: BrowseCourseItem[] = useMemo(() => {
-    if (isPremium) return [];
     if (isAllClassesSelected) {
       const q = searchQuery.toLowerCase().trim();
       return libraryData.flatMap((cls) => {
@@ -504,7 +500,7 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
       ...c,
       className: activeClassDoc?.name,
     }));
-  }, [isPremium, isAllClassesSelected, libraryData, activeClassDoc, searchQuery]);
+  }, [isAllClassesSelected, libraryData, activeClassDoc, searchQuery]);
 
   const matchesSelectedLanguages = (med: string) =>
     selectedLanguages.length === 0 ||
@@ -521,12 +517,18 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
   }, [searchFilteredCourseGroups, selectedLanguages]);
 
   const activeCourseGroup: CourseLibraryGroup | null = useMemo(() => {
-    if (isPremium || courseGroups.length === 0) return null;
-    const requested = courseGroups.find(
-      (c) =>
-        c.id === selectedCourseId ||
-        c.name.toLowerCase() === selectedCourseId.toLowerCase()
-    );
+    if (courseGroups.length === 0) return null;
+    const requested = selectedCourseId
+      ? courseGroups.find(
+          (c) =>
+            c.id === selectedCourseId ||
+            c.name.toLowerCase() === selectedCourseId.toLowerCase()
+        )
+      : selectedSubject
+        ? courseGroups.find((c) =>
+            c.subjects.some((s) => s.name.toLowerCase() === selectedSubject.toLowerCase())
+          )
+        : undefined;
     if (requested && (requested.subjects.length > 0 || !searchQuery)) {
       return requested;
     }
@@ -535,7 +537,7 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
       requested ||
       courseGroups[0]
     );
-  }, [isPremium, courseGroups, selectedCourseId, searchQuery]);
+  }, [courseGroups, selectedCourseId, selectedSubject, searchQuery]);
 
   const availableBrowseCourseNames = useMemo(
     () => Array.from(new Set(unfilteredCourseGroups.map((c) => c.name))).filter(Boolean),
@@ -614,11 +616,11 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
   }, [isAllClassesSelected, browseCourses]);
 
   const subjectGroups = useMemo(() => {
-    if (!isPremium && activeCourseGroup) {
+    if (activeCourseGroup) {
       return activeCourseGroup.subjects;
     }
     return filterLibraryClassSubjects(activeClassDoc, searchQuery);
-  }, [isPremium, activeCourseGroup, activeClassDoc, searchQuery]);
+  }, [activeCourseGroup, activeClassDoc, searchQuery]);
 
   const activeSubjectGroup: SubjectLibraryGroup | null = useMemo(() => {
     if (subjectGroups.length === 0) return null;
@@ -665,13 +667,13 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
 
   const syncUrl = (cls: string, subj?: string, courseId?: string) => {
     if (typeof window === 'undefined' || !cls) return;
-    if (!isPremium && cls.toUpperCase() === 'ALL' && !subj && !courseId) {
+    if (cls.toUpperCase() === 'ALL' && !subj && !courseId) {
       window.history.replaceState(null, '', window.location.pathname);
       return;
     }
     const params = new URLSearchParams();
     params.set('class', cls);
-    if (!isPremium && courseId) {
+    if (courseId) {
       params.set('course', courseId);
     }
     if (subj) params.set('subject', subj);
@@ -709,7 +711,7 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
 
   const applyLanguagesSelection = (nextLangs: string[]) => {
     setSelectedLanguages(nextLangs);
-    if (!isPremium && showStudyWorkspace) {
+    if (showStudyWorkspace) {
       const pool =
         nextLangs.length === 0
           ? unfilteredCourseGroups
@@ -760,11 +762,10 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
     applyLanguagesSelection(nextLangs);
   };
 
-  const filterPillBaseClass = isPremium
-    ? 'h-8 px-3 rounded-lg border transition-colors duration-150 inline-flex items-center gap-1.5 text-[12px] sm:text-[12.5px] font-medium cursor-pointer shrink-0 whitespace-nowrap'
-    : 'h-8 px-3 rounded-full border shadow-[0_1px_2px_rgba(11,31,75,0.025)] transition-colors duration-150 inline-flex items-center gap-1.5 text-[11.5px] sm:text-[12px] font-medium cursor-pointer shrink-0 whitespace-nowrap';
+  const filterPillBaseClass =
+    'h-8 px-3 rounded-full border shadow-[0_1px_2px_rgba(11,31,75,0.025)] transition-colors duration-150 inline-flex items-center gap-1.5 text-[11.5px] sm:text-[12px] font-medium cursor-pointer shrink-0 whitespace-nowrap';
 
-  const filterPillChevronSize = isPremium ? 'w-3.5 h-3.5' : 'w-3 h-3';
+  const filterPillChevronSize = 'w-3 h-3';
 
   const renderMediumTrigger = () => {
     const labelText =
@@ -809,7 +810,7 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
   };
 
   const handleBackToCourses = () => {
-    const nextClass = !isPremium && returnToAllOnBack ? 'ALL' : activeClassTab;
+    const nextClass = returnToAllOnBack ? 'ALL' : activeClassTab;
     setIsFreeStudyActive(false);
     setReturnToAllOnBack(false);
     if (nextClass === 'ALL') {
@@ -826,7 +827,7 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
   };
 
   const handleSelectCourseFromDropdown = (course: BrowseCourseItem) => {
-    const targetClass = !isPremium && course.className ? course.className : activeClassTab;
+    const targetClass = course.className ? course.className : activeClassTab;
     const nextSubj =
       course.subjects.find((s) => s.totalVideos > 0)?.name || course.subjects[0]?.name || '';
     setSelectedCourseId(course.id);
@@ -852,8 +853,7 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
   };
 
   const handleSelectCourseAndSubject = (course: BrowseCourseItem, subjName?: string) => {
-    const targetClass =
-      !isPremium && course.className ? course.className : activeClassTab;
+    const targetClass = course.className ? course.className : activeClassTab;
     if (isAllClassesSelected && course.className) {
       setReturnToAllOnBack(true);
       setSelectedClass(course.className);
@@ -910,7 +910,7 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
   };
 
   useEffect(() => {
-    if (isPremium || typeof window === 'undefined') return;
+    if (typeof window === 'undefined') return;
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin) return;
       const data = event.data;
@@ -924,7 +924,7 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [isPremium]);
+  }, []);
 
   const renderCourseSectionHeading = (
     title: string,
@@ -962,7 +962,9 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
   const renderCourseCard = (course: BrowseCourseItem) => {
     const isActiveCourse = showStudyWorkspace && course.id === activeCourseGroup?.id;
     const cardKey = `${course.className || activeClassTab}::${course.id}`;
-    const cardClassLabel = course.className || (isAllClassesSelected ? 'Free Course' : activeClassTab);
+    const fallbackClassLabel = isPremium ? 'Premium Course' : 'Free Course';
+    const cardClassLabel = course.className || (isAllClassesSelected ? fallbackClassLabel : activeClassTab);
+    const detailBasePath = isPremium ? '/premium-courses' : '/free-courses';
     const mainCourseTitle = course.name;
     const subTitleLabel = course.badgeLabel?.trim() || '';
     const hasDistinctSubtitle =
@@ -980,6 +982,16 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
       course.originalPrice >= 0
         ? course.originalPrice
         : 0;
+    const cardDiscountPct =
+      isPremium && courseOriginalPrice > coursePrice && coursePrice > 0
+        ? Math.round(((courseOriginalPrice - coursePrice) / courseOriginalPrice) * 100)
+        : 0;
+    const isCardUnlocked = !isPremium || Boolean(course.isPurchased) || coursePrice <= 0;
+    const sampleVideos = isPremium && !isCardUnlocked ? getCourseSampleVideos(course) : [];
+    const detailsHref =
+      cardClassLabel && cardClassLabel !== fallbackClassLabel
+        ? `${detailBasePath}/course/${encodeURIComponent(course.id)}?class=${encodeURIComponent(cardClassLabel)}`
+        : `${detailBasePath}/course/${encodeURIComponent(course.id)}`;
     const courseChapters = course.subjects.reduce(
       (acc, subj) =>
         acc + subj.parts.reduce((pAcc, part) => pAcc + part.chapters.length, 0),
@@ -1000,21 +1012,58 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
         )}
       >
           {/* ── TOP BANNER: SHARP EDGE-CONNECTED COVER ── */}
-          <button
-            type="button"
-            onClick={() => handleSelectCourseAndSubject(course)}
-            className="w-full text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155EEF] shrink-0"
-            aria-label={`Explore ${course.name}`}
-          >
-            <CourseCardCoverMedia
-              thumbnailUrl={coverThumbUrl}
-              classNameLabel={cardClassLabel}
-              courseTitle={subTitleLabel}
-              courseName={mainCourseTitle}
-              isActive={isActiveCourse}
-              heightClass="h-[140px] sm:h-[146px]"
-            />
-          </button>
+          <div className="relative shrink-0">
+            {isPremium && !isCardUnlocked ? (
+              <Link
+                href={detailsHref}
+                className="block w-full text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155EEF]"
+                aria-label={`View details for ${course.name}`}
+              >
+                <CourseCardCoverMedia
+                  thumbnailUrl={coverThumbUrl}
+                  classNameLabel={cardClassLabel}
+                  courseTitle={subTitleLabel}
+                  courseName={mainCourseTitle}
+                  isActive={isActiveCourse}
+                  heightClass="h-[140px] sm:h-[146px]"
+                />
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={() => handleSelectCourseAndSubject(course)}
+                className="w-full text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155EEF]"
+                aria-label={`Explore ${course.name}`}
+              >
+                <CourseCardCoverMedia
+                  thumbnailUrl={coverThumbUrl}
+                  classNameLabel={cardClassLabel}
+                  courseTitle={subTitleLabel}
+                  courseName={mainCourseTitle}
+                  isActive={isActiveCourse}
+                  heightClass="h-[140px] sm:h-[146px]"
+                />
+              </button>
+            )}
+
+            {sampleVideos.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setSampleModalCourse(course)}
+                data-course-card-sample-btn={course.name}
+                className="absolute bottom-2 right-2 z-10 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#06112C]/88 hover:bg-[#0B1F4B] backdrop-blur-md border border-amber-300/50 text-amber-200 text-[10.5px] font-extrabold shadow-md transition-all cursor-pointer"
+              >
+                <Play className="w-2.5 h-2.5 fill-current shrink-0" />
+                <span>
+                  {sampleVideos[0]?.isIntro && sampleVideos.length === 1
+                    ? 'Watch Intro'
+                    : sampleVideos.length > 1
+                      ? `${sampleVideos.length} Free Demos`
+                      : 'Free Demo'}
+                </span>
+              </button>
+            )}
+          </div>
 
           {/* ── COMPACT CARD BODY & FOOTER ── */}
           <div className="flex flex-col justify-between flex-1 px-3.5 pt-3 pb-3.5 sm:px-4 sm:pt-3.5 sm:pb-4 gap-2.5">
@@ -1037,18 +1086,32 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                 </div>
 
                 <div className="flex items-baseline justify-between gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleSelectCourseAndSubject(course)}
-                    className="text-left min-w-0 flex-1 cursor-pointer group/title"
-                  >
-                    <h3
-                      data-course-card-title={mainCourseTitle}
-                      className="font-bold text-[15px] sm:text-[15.5px] text-[#0B1F4B] dark:text-white tracking-[-0.01em] leading-[1.3] group-hover/title:text-[#155EEF] transition-colors line-clamp-1"
+                  {isPremium && !isCardUnlocked ? (
+                    <Link
+                      href={detailsHref}
+                      className="text-left min-w-0 flex-1 cursor-pointer group/title"
                     >
-                      {mainCourseTitle}
-                    </h3>
-                  </button>
+                      <h3
+                        data-course-card-title={mainCourseTitle}
+                        className="font-bold text-[15px] sm:text-[15.5px] text-[#0B1F4B] dark:text-white tracking-[-0.01em] leading-[1.3] group-hover/title:text-[#155EEF] transition-colors line-clamp-1"
+                      >
+                        {mainCourseTitle}
+                      </h3>
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleSelectCourseAndSubject(course)}
+                      className="text-left min-w-0 flex-1 cursor-pointer group/title"
+                    >
+                      <h3
+                        data-course-card-title={mainCourseTitle}
+                        className="font-bold text-[15px] sm:text-[15.5px] text-[#0B1F4B] dark:text-white tracking-[-0.01em] leading-[1.3] group-hover/title:text-[#155EEF] transition-colors line-clamp-1"
+                      >
+                        {mainCourseTitle}
+                      </h3>
+                    </button>
+                  )}
                   {course.academicYear && (
                     <span
                       data-course-card-session={course.academicYear}
@@ -1121,41 +1184,64 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                   >
                     ₹{coursePrice.toFixed(2)}
                   </span>
-                  <span
-                    data-course-price-mrp="true"
-                    className="text-[11.5px] text-slate-400 dark:text-slate-500 line-through font-normal tabular-nums"
-                  >
-                    ₹{courseOriginalPrice.toFixed(2)}
-                  </span>
+                  {(courseOriginalPrice > coursePrice || !isPremium) && (
+                    <span
+                      data-course-price-mrp="true"
+                      className="text-[11.5px] text-slate-400 dark:text-slate-500 line-through font-normal tabular-nums"
+                    >
+                      ₹{courseOriginalPrice.toFixed(2)}
+                    </span>
+                  )}
                 </div>
-                {coursePrice === 0 && (
+                {coursePrice === 0 ? (
                   <span className="self-center inline-flex shrink-0 items-center px-1.5 py-[3px] rounded-md bg-emerald-50/75 dark:bg-emerald-950/35 border border-emerald-200/65 dark:border-emerald-800/40 text-emerald-700 dark:text-emerald-300 text-[9.5px] font-semibold uppercase tracking-wider leading-none">
                     FREE
                   </span>
-                )}
+                ) : isPremium && course.isPurchased ? (
+                  <span className="self-center inline-flex shrink-0 items-center px-1.5 py-[3px] rounded-md bg-emerald-50/85 dark:bg-emerald-950/40 border border-emerald-200/75 dark:border-emerald-800/50 text-emerald-700 dark:text-emerald-300 text-[9.5px] font-bold uppercase tracking-wider leading-none">
+                    ENROLLED
+                  </span>
+                ) : cardDiscountPct > 0 ? (
+                  <span className="self-center inline-flex shrink-0 items-center px-1.5 py-[3px] rounded-md bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/50 text-amber-700 dark:text-amber-300 text-[9.5px] font-bold uppercase tracking-wider leading-none">
+                    {cardDiscountPct}% OFF
+                  </span>
+                ) : null}
               </div>
 
               <div className="grid grid-cols-2 gap-2">
                 <Link
-                  href={
-                    cardClassLabel && cardClassLabel !== 'Free Course'
-                      ? `/free-courses/course/${encodeURIComponent(course.id)}?class=${encodeURIComponent(cardClassLabel)}`
-                      : `/free-courses/course/${encodeURIComponent(course.id)}`
-                  }
+                  href={detailsHref}
                   data-course-details-btn={course.name}
                   className="h-[42px] sm:h-[44px] w-full px-3 rounded-[5px] border border-[#DCE3ED] dark:border-slate-700 bg-white dark:bg-slate-800/90 hover:bg-[#F8FAFF] hover:border-[#155EEF]/45 text-[#0B1F4B] dark:text-slate-100 hover:text-[#155EEF] text-[12px] sm:text-[12.5px] font-semibold inline-flex items-center justify-center shadow-[0_1px_2px_rgba(11,31,75,0.04)] whitespace-nowrap cursor-pointer transition-colors duration-150"
                 >
                   <span>Course Details</span>
                 </Link>
-                <button
-                  type="button"
-                  data-course-open-btn={course.name}
-                  onClick={() => handleSelectCourseAndSubject(course)}
-                  className="h-[42px] sm:h-[44px] w-full px-3 rounded-[5px] bg-[#0B1F4B] hover:bg-[#155EEF] dark:bg-blue-600 dark:hover:bg-blue-500 text-white text-[12px] sm:text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5 shadow-[0_1px_2px_rgba(11,31,75,0.12)] whitespace-nowrap cursor-pointer transition-colors duration-150 group/cta"
-                >
-                  <span>Explore</span>
-                  <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover/cta:translate-x-0.5 shrink-0" />
-                </button>
+                {isPremium && !isCardUnlocked ? (
+                  <button
+                    type="button"
+                    data-course-buy-btn={course.name}
+                    disabled={processingSubjectId === course.id}
+                    onClick={() => handleBuyBrowseCourse(course)}
+                    className="h-[42px] sm:h-[44px] w-full px-3 rounded-[5px] bg-gradient-to-b from-amber-300 to-amber-400 hover:from-amber-200 hover:to-amber-300 text-[#0B1F4B] text-[12px] sm:text-[12.5px] font-extrabold inline-flex items-center justify-center gap-1.5 shadow-[0_1px_2px_rgba(11,31,75,0.12)] whitespace-nowrap cursor-pointer transition-colors duration-150 disabled:opacity-60"
+                  >
+                    {processingSubjectId === course.id ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                    ) : (
+                      <Crown className="w-3.5 h-3.5 shrink-0" />
+                    )}
+                    <span>{processingSubjectId === course.id ? 'Processing...' : 'Buy Now'}</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    data-course-open-btn={course.name}
+                    onClick={() => handleSelectCourseAndSubject(course)}
+                    className="h-[42px] sm:h-[44px] w-full px-3 rounded-[5px] bg-[#0B1F4B] hover:bg-[#155EEF] dark:bg-blue-600 dark:hover:bg-blue-500 text-white text-[12px] sm:text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5 shadow-[0_1px_2px_rgba(11,31,75,0.12)] whitespace-nowrap cursor-pointer transition-colors duration-150 group/cta"
+                  >
+                    <span>Explore</span>
+                    <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover/cta:translate-x-0.5 shrink-0" />
+                  </button>
+                )}
               </div>
           </div>
         </div>
@@ -1241,126 +1327,143 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
     }
   };
 
-  const handleBuySubject = async (subj: SubjectLibraryGroup) => {
+  const runPremiumCheckout = async ({
+    processingKey,
+    classDoc,
+    batchCourseId,
+    subjectId,
+    subjectName,
+    price,
+    validity,
+    batchName,
+    medium,
+    callbackUrl,
+  }: {
+    processingKey: string;
+    classDoc: TFreeLibraryClass;
+    batchCourseId?: string;
+    subjectId: string;
+    subjectName: string;
+    price: number;
+    validity?: string;
+    batchName?: string;
+    medium?: string;
+    callbackUrl: string;
+  }) => {
+    setProcessingSubjectId(processingKey);
+    await startPremiumCourseCheckout({
+      user: user ? { uid: user.uid, email: user.email, name: user.name } : null,
+      classId: classDoc.id,
+      className: classDoc.name,
+      batchCourseId,
+      subjectId,
+      subjectName,
+      price,
+      validity,
+      batchName,
+      medium,
+      toast,
+      onLoginRequired: () => {
+        setProcessingSubjectId(null);
+        router.push(`/login?callbackUrl=${encodeURIComponent(callbackUrl)}`);
+      },
+      onSuccess: async () => {
+        const refreshed = await getPublicPremiumCourseLibrary();
+        if (refreshed.success && refreshed.data) {
+          setLibraryData(refreshed.data);
+        }
+      },
+      onFinally: () => setProcessingSubjectId(null),
+    });
+  };
+
+  const handleBuyBrowseCourse = async (course: BrowseCourseItem) => {
+    const targetClassDoc =
+      (course.className
+        ? libraryData.find((c) => c.name.toLowerCase().trim() === course.className!.toLowerCase().trim())
+        : undefined) ||
+      libraryData.find((c) =>
+        filterLibraryClassCourses(c, '').some((crs) => crs.id === course.id)
+      ) ||
+      activeClassDoc;
+    if (!targetClassDoc) return;
+
+    const firstPricedSubj = course.subjects.find((s) => (s.price ?? 0) > 0) || course.subjects[0];
+    const price =
+      course.price > 0
+        ? course.price
+        : (firstPricedSubj?.price ?? 0) > 0
+          ? firstPricedSubj!.price
+          : 1999;
+
+    await runPremiumCheckout({
+      processingKey: course.id,
+      classDoc: targetClassDoc,
+      batchCourseId: course.id,
+      subjectId: course.subjects[0]?.id || course.id,
+      subjectName: course.name,
+      price,
+      validity: course.validity || firstPricedSubj?.validity,
+      batchName: course.name,
+      medium: course.medium,
+      callbackUrl: `/premium-courses/course/${encodeURIComponent(course.id)}?class=${encodeURIComponent(
+        targetClassDoc.name
+      )}`,
+    });
+  };
+
+  const handleBuySubject = async (subj?: SubjectLibraryGroup | null) => {
     if (!activeClassDoc) return;
-    if (!user) {
-      toast({
-        title: 'Login Required',
-        description: `Please sign in to unlock ${activeClassDoc.name} · ${subj.name}.`,
-      });
-      const callbackUrl = `/premium-courses?class=${encodeURIComponent(activeClassDoc.name)}&subject=${encodeURIComponent(subj.name)}`;
-      router.push(`/login?callbackUrl=${encodeURIComponent(callbackUrl)}`);
-      return;
-    }
+    if (!subj && !activeCourseGroup) return;
+    const price =
+      (subj?.price ?? 0) > 0
+        ? subj!.price
+        : (activeCourseGroup?.price ?? 0) > 0
+          ? activeCourseGroup!.price
+          : 1999;
 
-    const price = subj.price > 0 ? subj.price : 1999;
-    setProcessingSubjectId(subj.id);
+    const targetId = subj?.id || activeCourseGroup?.id || '';
+    const targetName = subj?.name || activeCourseGroup?.name || 'Course';
+    const params = new URLSearchParams();
+    params.set('class', activeClassDoc.name);
+    if (activeCourseGroup?.id) params.set('course', activeCourseGroup.id);
+    if (subj?.name) params.set('subject', subj.name);
 
-    try {
-      await syncServerSessionFromProfile({ uid: user.uid, email: user.email });
-      const orderRes = await createRazorpayOrder(
-        { amount: price * 100, currency: 'INR' },
-        `prem_${subj.id}_${Date.now()}`
-      );
-      if (!orderRes.success || !orderRes.order) {
-        toast({
-          variant: 'destructive',
-          title: 'Payment Error',
-          description: orderRes.message || 'Could not initiate Razorpay checkout.',
-        });
-        setProcessingSubjectId(null);
-        return;
-      }
-
-      const RazorpayCtor = (window as unknown as { Razorpay?: new (opts: Record<string, unknown>) => { open: () => void } }).Razorpay;
-      if (!RazorpayCtor) {
-        toast({
-          variant: 'destructive',
-          title: 'Checkout Loading',
-          description: 'Payment gateway is still loading. Please try again in a moment.',
-        });
-        setProcessingSubjectId(null);
-        return;
-      }
-
-      const rzp = new RazorpayCtor({
-        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || 'rzp_test_RKEYtYbYMDeMpw',
-        amount: orderRes.order.amount,
-        currency: orderRes.order.currency || 'INR',
-        name: 'IDL Education',
-        description: `${activeClassDoc.name} — ${subj.name}`,
-        order_id: orderRes.order.id,
-        handler: async (response: {
-          razorpay_payment_id: string;
-          razorpay_order_id?: string;
-          razorpay_signature?: string;
-        }) => {
-          const rec = await recordPremiumCoursePurchase({
-            paymentId: response.razorpay_payment_id,
-            razorpayOrderId: response.razorpay_order_id,
-            razorpaySignature: response.razorpay_signature,
-            classId: activeClassDoc.id,
-            className: activeClassDoc.name,
-            subjectId: subj.id,
-            subjectName: subj.name,
-            price,
-            validity: subj.validity,
-            batchName: subj.batchName,
-            medium: subj.medium,
-          });
-          if (rec.success) {
-            toast({
-              title: 'Course Unlocked!',
-              description: rec.message,
-            });
-            const refreshed = await getPublicPremiumCourseLibrary();
-            if (refreshed.success && refreshed.data) {
-              setLibraryData(refreshed.data);
-            }
-          } else {
-            toast({
-              variant: 'destructive',
-              title: 'Enrollment Verification Failed',
-              description: rec.message,
-            });
-          }
-          setProcessingSubjectId(null);
-        },
-        prefill: {
-          name: user.name || '',
-          email: user.email || '',
-        },
-        theme: { color: '#0B1F4B' },
-        modal: {
-          ondismiss: () => setProcessingSubjectId(null),
-        },
-      });
-      rzp.open();
-    } catch (err: any) {
-      toast({
-        variant: 'destructive',
-        title: 'Checkout Error',
-        description: err?.message || 'Unable to start checkout.',
-      });
-      setProcessingSubjectId(null);
-    }
+    await runPremiumCheckout({
+      processingKey: targetId,
+      classDoc: activeClassDoc,
+      batchCourseId: activeCourseGroup?.id,
+      subjectId: subj?.id || activeCourseGroup?.id || '',
+      subjectName: targetName,
+      price,
+      validity: subj?.validity || activeCourseGroup?.validity,
+      batchName: activeCourseGroup?.name || subj?.batchName,
+      medium: activeCourseGroup?.medium || subj?.medium,
+      callbackUrl: `/premium-courses?${params.toString()}`,
+    });
   };
 
   const heroHighlight = useMemo(() => getHeroHighlightLabel(classTabs), [classTabs]);
 
+  const activeDisplayPrice =
+    (activeSubjectGroup?.price ?? 0) > 0
+      ? activeSubjectGroup!.price
+      : (activeCourseGroup?.price ?? 0);
+  const activeDisplayOrigPrice =
+    (activeSubjectGroup?.originalPrice ?? 0) > 0
+      ? activeSubjectGroup!.originalPrice
+      : (activeCourseGroup?.originalPrice ?? 0);
+
   const isSubjectUnlocked =
     !isPremium ||
     Boolean(activeSubjectGroup?.isPurchased) ||
-    (activeSubjectGroup?.price ?? 0) <= 0;
+    Boolean(activeCourseGroup?.isPurchased) ||
+    activeDisplayPrice <= 0;
 
   const discountPct =
-    activeSubjectGroup &&
-    activeSubjectGroup.originalPrice > activeSubjectGroup.price &&
-    activeSubjectGroup.price > 0
+    activeDisplayOrigPrice > activeDisplayPrice && activeDisplayPrice > 0
       ? Math.round(
-          ((activeSubjectGroup.originalPrice - activeSubjectGroup.price) /
-            activeSubjectGroup.originalPrice) *
-            100
+          ((activeDisplayOrigPrice - activeDisplayPrice) / activeDisplayOrigPrice) * 100
         )
       : 0;
 
@@ -1418,6 +1521,181 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
     </div>
   );
 
+  /** Renders 1-tap subject selector pills inside Study Mode when multiple subjects exist. */
+  const renderStudySubjectTabs = () => {
+    if (!activeCourseGroup || subjectGroups.length <= 1) return null;
+    return (
+      <div
+        data-study-subject-tabs="true"
+        role="tablist"
+        aria-label="Course subjects"
+        className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2 sm:py-2.5"
+      >
+        {subjectGroups.map((subj) => {
+          const isSelected = subj.name.toLowerCase() === activeSubjectGroup?.name.toLowerCase();
+          const subjChapters = subj.parts.reduce((acc, part) => acc + part.chapters.length, 0);
+          return (
+            <button
+              key={subj.id}
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
+              onClick={() => handleSelectSubject(subj.name)}
+              className={cn(
+                'inline-flex items-center gap-1.5 h-8 px-3 rounded-[5px] border text-[12px] font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150',
+                isSelected
+                  ? 'bg-[#0B1F4B] border-[#0B1F4B] text-white dark:bg-blue-600 dark:border-blue-600 shadow-[0_1px_2px_rgba(11,31,75,0.12)]'
+                  : 'bg-[#F8FAFC] dark:bg-slate-800/70 border-[#E2E8F0] dark:border-slate-700 text-[#0B1F4B] dark:text-slate-200 hover:bg-[#EFF6FF] hover:border-[#BFDBFE] hover:text-[#155EEF]'
+              )}
+            >
+              <span>{subj.name}</span>
+              <span
+                className={cn(
+                  'text-[10.5px] font-medium tabular-nums',
+                  isSelected ? 'text-blue-200 dark:text-blue-100' : 'text-slate-400 dark:text-slate-400'
+                )}
+              >
+                ({subjChapters})
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    );
+  };
+
+  /** Right-hand enrollment status or Buy CTA for Premium Study Workspace headers. */
+  const renderPremiumStatusSlot = () => {
+    if (!isPremium) return null;
+    if (isSubjectUnlocked) {
+      return (
+        <span
+          data-premium-enrolled="true"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold"
+        >
+          <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+          <span>
+            {activeSubjectGroup?.isPurchased || activeCourseGroup?.isPurchased
+              ? 'Enrolled · Full Access'
+              : 'Free Access Unlocked'}
+          </span>
+        </span>
+      );
+    }
+
+    const activeBuyKey = activeSubjectGroup?.id || activeCourseGroup?.id || '';
+    const isProcessing = Boolean(activeBuyKey) && processingSubjectId === activeBuyKey;
+    return (
+      <>
+        <div className="flex items-baseline gap-1 sm:gap-1.5 tabular-nums">
+          <span className="text-[13.5px] sm:text-[15px] font-extrabold text-[#0B1F4B] dark:text-white">
+            ₹{activeDisplayPrice.toLocaleString('en-IN')}
+          </span>
+          {activeDisplayOrigPrice > activeDisplayPrice && (
+            <span className="text-[10.5px] sm:text-[11px] line-through text-slate-400">
+              ₹{activeDisplayOrigPrice.toLocaleString('en-IN')}
+            </span>
+          )}
+          {discountPct > 0 && (
+            <span className="hidden sm:inline-flex px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200/80 text-amber-700 text-[10px] font-bold">
+              {discountPct}% OFF
+            </span>
+          )}
+        </div>
+        <button
+          type="button"
+          data-buy-course-btn="true"
+          disabled={isProcessing}
+          onClick={() => handleBuySubject(activeSubjectGroup)}
+          className="h-7 sm:h-8 px-2.5 sm:px-3.5 rounded-[5px] bg-[#0B1F4B] hover:bg-[#14306B] text-white text-[11px] sm:text-[12px] font-bold inline-flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer disabled:opacity-60"
+        >
+          {isProcessing ? (
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-300" />
+          ) : (
+            <Crown className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-300 shrink-0" />
+          )}
+          <span>{isProcessing ? 'Processing...' : 'Buy Course'}</span>
+        </button>
+      </>
+    );
+  };
+
+  /** Unified header bar shared across populated, empty-subject, and empty-course Study Workspace cards. */
+  const renderWorkspaceHeader = ({
+    desktopTitle,
+    chapterCountText,
+    rightSlot,
+  }: {
+    desktopTitle: string;
+    chapterCountText?: string;
+    rightSlot?: React.ReactNode;
+  }) => {
+    const hasSubjectTabs = Boolean(activeCourseGroup) && subjectGroups.length > 1;
+    return (
+      <div
+        data-workspace-header="true"
+        data-premium-purchase-bar={isPremium ? 'true' : undefined}
+        className={cn(
+          'flex items-center justify-between gap-2 pb-2.5 sm:pb-3 border-b border-[#EDF1F7] dark:border-slate-800',
+          hasSubjectTabs ? 'mb-0' : 'mb-0 lg:mb-3.5'
+        )}
+      >
+        <div className="flex items-center gap-2 min-w-0">
+          <button
+            type="button"
+            data-back-to-courses="true"
+            onClick={handleBackToCourses}
+            aria-label="Back to courses"
+            className="inline-flex items-center gap-1 h-7 px-2.5 rounded-[5px] border border-[#DCE4F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/80 hover:bg-[#EFF6FF] hover:border-[#BFDBFE] hover:text-[#155EEF] text-[#0B1F4B] dark:text-slate-200 text-[11.5px] font-semibold transition-colors cursor-pointer shrink-0"
+          >
+            <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
+            <span>Courses</span>
+          </button>
+          <span className="text-[12.5px] sm:text-[14px] font-bold text-[#0B1F4B] dark:text-white truncate">
+            {activeCourseGroup ? (
+              <>
+                <span className="sm:hidden">{activeCourseGroup.name}</span>
+                <span className="hidden sm:inline">{desktopTitle}</span>
+              </>
+            ) : (
+              desktopTitle
+            )}
+          </span>
+          {activeCourseGroup && (
+            <span
+              data-active-course-badge="true"
+              className="hidden sm:inline-flex items-center px-2 py-0.5 rounded bg-[#EFF6FF] dark:bg-blue-950/40 border border-[#BFDBFE]/80 dark:border-blue-800/50 text-[#155EEF] dark:text-blue-400 text-[10.5px] font-semibold truncate shrink-0"
+            >
+              {activeCourseGroup.name} · {activeCourseGroup.medium} · {activeCourseGroup.academicYear}
+            </span>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          {rightSlot ??
+            (isPremium ? (
+              renderPremiumStatusSlot()
+            ) : (
+              <>
+                {chapterCountText && (
+                  <span className="hidden sm:inline text-[11.5px] font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+                    {chapterCountText}
+                  </span>
+                )}
+                <span
+                  data-free-badge="true"
+                  className="inline-flex items-center gap-1.5 h-7 sm:h-8 px-2.5 sm:px-3.5 rounded-[5px] bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 text-[11px] sm:text-[12px] font-bold"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                  <span>Free Course</span>
+                </span>
+              </>
+            ))}
+        </div>
+      </div>
+    );
+  };
+
   /** Renders a course list as a horizontal swipe carousel on mobile (when >1 course) and 2/3-col grid on md+/lg+. */
   const renderResponsiveCourseStrip = (
     courses: BrowseCourseItem[],
@@ -1464,25 +1742,13 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
   return (
     <div
       data-page={isPremium ? 'premium-courses' : 'free-courses'}
-      className={cn(
-        'text-[#0B1F4B] dark:text-slate-100 overflow-x-clip',
-        isPremium
-          ? 'bg-[#F6F8FC] dark:bg-slate-950 pb-8 sm:pb-10'
-          : 'bg-[#F7F9FC] bg-[linear-gradient(180deg,#F7F9FC_0%,#F7F9FC_82%,#EEF3FA_100%)] dark:bg-none dark:bg-slate-950 pb-14 sm:pb-20 border-b border-[#E4ECF7] dark:border-slate-800/80'
-      )}
+      className="text-[#0B1F4B] dark:text-slate-100 overflow-x-clip bg-[#F7F9FC] bg-[linear-gradient(180deg,#F7F9FC_0%,#F7F9FC_82%,#EEF3FA_100%)] dark:bg-none dark:bg-slate-950 pb-14 sm:pb-20 border-b border-[#E4ECF7] dark:border-slate-800/80"
     >
       {isPremium && (
         <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
       )}
 
-      <div
-        className={cn(
-          'max-w-[1160px] mx-auto pt-3 sm:pt-4',
-          isPremium
-            ? 'px-3 sm:px-6 space-y-3 sm:space-y-3.5'
-            : 'px-3.5 sm:px-6 space-y-3.5 sm:space-y-4'
-        )}
-      >
+      <div className="max-w-[1160px] mx-auto pt-3 sm:pt-4 px-3.5 sm:px-6 space-y-3.5 sm:space-y-4">
         {/* ── 1. EXCLUSIVE STUDIO HERO BANNER (Light Sky for Free, Royal Navy-Gold for Premium) ── */}
         <section
           data-hero-banner="true"
@@ -1597,36 +1863,27 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
             {/* ── 2. CLEAN CONTROLS ROW: ALL + CLASS TABS | SEARCH BAR | FILTER + SUBJECT & PART DROPDOWNS ── */}
             <div className="flex flex-col md:grid md:grid-cols-[minmax(0,1fr)_270px] lg:grid-cols-[minmax(0,1fr)_310px] gap-3 md:gap-x-5 md:gap-y-3">
               <div className="order-1 flex items-center gap-2.5 border-b border-[#E2E8F0] dark:border-slate-800 min-w-0">
-                {isPremium ? (
-                  <span
-                    data-class-all-label="true"
-                    className="inline-flex items-center justify-center w-[72px] pb-2.5 text-[13px] font-medium tracking-wide text-slate-400 dark:text-slate-500 select-none shrink-0 cursor-default"
-                  >
-                    ALL
-                  </span>
-                ) : (
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={isAllClassesSelected}
-                    data-class-all-label="true"
-                    onClick={() => handleSelectClass('ALL')}
-                    className={cn(
-                      'relative inline-flex items-center justify-center w-[72px] pb-2.5 text-[13px] tracking-wide shrink-0 transition-colors cursor-pointer',
-                      isAllClassesSelected
-                        ? 'font-semibold text-[#155EEF] dark:text-blue-400'
-                        : 'font-medium text-slate-500 dark:text-slate-400 hover:text-[#0B1F4B] dark:hover:text-slate-200'
-                    )}
-                  >
-                    ALL
-                    {isAllClassesSelected && (
-                      <span
-                        aria-hidden="true"
-                        className="absolute bottom-0 inset-x-2 h-[2px] rounded-full bg-[#155EEF] dark:bg-blue-400"
-                      />
-                    )}
-                  </button>
-                )}
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={isAllClassesSelected}
+                  data-class-all-label="true"
+                  onClick={() => handleSelectClass('ALL')}
+                  className={cn(
+                    'relative inline-flex items-center justify-center w-[72px] pb-2.5 text-[13px] tracking-wide shrink-0 transition-colors cursor-pointer',
+                    isAllClassesSelected
+                      ? 'font-semibold text-[#155EEF] dark:text-blue-400'
+                      : 'font-medium text-slate-500 dark:text-slate-400 hover:text-[#0B1F4B] dark:hover:text-slate-200'
+                  )}
+                >
+                  ALL
+                  {isAllClassesSelected && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute bottom-0 inset-x-2 h-[2px] rounded-full bg-[#155EEF] dark:bg-blue-400"
+                    />
+                  )}
+                </button>
                 <span
                   data-class-divider="true"
                   aria-hidden="true"
@@ -1672,10 +1929,7 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                 <div className="relative w-full md:w-[270px] lg:w-[310px] shrink-0">
                   <div
                     data-search-box="true"
-                    className={cn(
-                      'w-full h-9 bg-white dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 flex items-center px-3.5 gap-2 shadow-[0_1px_2px_rgba(11,31,75,0.025)] focus-within:border-[#155EEF]/55 focus-within:ring-2 focus-within:ring-[#155EEF]/10 transition-all',
-                      isPremium ? 'rounded-full' : 'rounded-[5px]'
-                    )}
+                    className="w-full h-9 rounded-[5px] bg-white dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 flex items-center px-3.5 gap-2 shadow-[0_1px_2px_rgba(11,31,75,0.025)] focus-within:border-[#155EEF]/55 focus-within:ring-2 focus-within:ring-[#155EEF]/10 transition-all"
                   >
                     <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                     <input
@@ -1700,10 +1954,10 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                 </div>
               </div>
 
-              {((!showStudyWorkspace && !isPremium && unfilteredCourseGroups.length > 0) ||
+              {((!showStudyWorkspace && unfilteredCourseGroups.length > 0) ||
                 (showStudyWorkspace &&
                   ((subjectGroups.length > 0 && Boolean(activeSubjectGroup)) ||
-                    (!isPremium && unfilteredCourseGroups.length > 0)))) && (
+                    unfilteredCourseGroups.length > 0))) && (
                 <div
                   ref={filterBarRef}
                   data-filter-bar="true"
@@ -1715,12 +1969,7 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                   >
                     <span
                       data-filter-badge="true"
-                      className={cn(
-                        'inline-flex items-center justify-center gap-1.5 w-[72px] rounded-full font-medium text-slate-500 dark:text-slate-400 select-none shrink-0',
-                        isPremium
-                          ? 'h-8 text-[12px]'
-                          : 'h-8 text-[11.5px] sm:text-[12px]'
-                      )}
+                      className="inline-flex items-center justify-center gap-1.5 w-[72px] h-8 rounded-full font-medium text-[11.5px] sm:text-[12px] text-slate-500 dark:text-slate-400 select-none shrink-0"
                     >
                       <SlidersHorizontal className="w-3 h-3 text-slate-400 dark:text-slate-500 shrink-0" />
                       <span>Filter</span>
@@ -1731,7 +1980,7 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                       className="h-4 w-px bg-[#E2E8F0] dark:bg-slate-800 shrink-0"
                     />
 
-                    {!showStudyWorkspace && !isPremium ? (
+                    {!showStudyWorkspace ? (
                       <>
                         {!isAllClassesSelected && (
                           <button
@@ -1833,7 +2082,7 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                       </>
                     ) : (
                       <>
-                        {!isPremium && activeCourseGroup && (
+                        {activeCourseGroup && (
                           <button
                             type="button"
                             data-course-trigger="true"
@@ -1960,12 +2209,12 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                             )}
                           </>
                         )}
-                        {!isPremium && renderMediumTrigger()}
+                        {renderMediumTrigger()}
                       </>
                     )}
                   </div>
 
-                  {openDropdown === 'browseCourse' && !showStudyWorkspace && !isPremium && (
+                  {openDropdown === 'browseCourse' && !showStudyWorkspace && (
                     <div
                       style={{ left: `${dropdownLeft}px` }}
                       onMouseEnter={cancelCloseDropdown}
@@ -2042,7 +2291,6 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
 
                   {openDropdown === 'browseStream' &&
                     !showStudyWorkspace &&
-                    !isPremium &&
                     availableBrowseStreams.length > 0 && (
                     <div
                       style={{ left: `${dropdownLeft}px` }}
@@ -2118,7 +2366,7 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                     </div>
                   )}
 
-                  {openDropdown === 'medium' && !isPremium && (
+                  {openDropdown === 'medium' && (
                     <div
                       style={{ left: `${dropdownLeft}px` }}
                       onMouseEnter={cancelCloseDropdown}
@@ -2169,7 +2417,6 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
 
                   {openDropdown === 'course' &&
                     showStudyWorkspace &&
-                    !isPremium &&
                     mediumFilteredUnfilteredCourses.length >= 1 && (
                     <div
                       style={{ left: `${dropdownLeft}px` }}
@@ -2252,15 +2499,15 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                                 <span
                                   className={cn(
                                     'text-[10.5px] font-semibold tabular-nums shrink-0',
-                                    subj.isPurchased
+                                    subj.isPurchased || activeCourseGroup?.isPurchased
                                       ? 'text-emerald-600'
                                       : 'text-slate-400'
                                   )}
                                 >
-                                  {subj.isPurchased
+                                  {subj.isPurchased || activeCourseGroup?.isPurchased
                                     ? 'Owned'
-                                    : subj.price > 0
-                                      ? `₹${subj.price.toLocaleString('en-IN')}`
+                                    : (subj.price > 0 ? subj.price : activeCourseGroup?.price ?? 0) > 0
+                                      ? `₹${(subj.price > 0 ? subj.price : activeCourseGroup?.price ?? 0).toLocaleString('en-IN')}`
                                       : 'Free'}
                                 </span>
                               )}
@@ -2322,8 +2569,8 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
               )}
             </div>
 
-            {/* ── 3. STEP 1: COURSE & SUBJECT BROWSER (Free Courses Default) OR STEP 2: STUDY WORKSPACE ── */}
-            {!showStudyWorkspace && !isPremium ? (
+            {/* ── 3. STEP 1: COURSE & SUBJECT BROWSER OR STEP 2: STUDY WORKSPACE ── */}
+            {!showStudyWorkspace ? (
               <section
                 data-course-browser="true"
                 aria-label={isAllClassesSelected ? 'All Courses across all classes' : `Courses in ${activeClassTab}`}
@@ -2391,7 +2638,9 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                             ? 'No courses match selected filters'
                             : `No courses match selected filters in ${activeClassTab}`
                           : isAllClassesSelected
-                            ? 'No free courses added yet'
+                            ? isPremium
+                              ? 'No premium courses added yet'
+                              : 'No free courses added yet'
                             : `No courses added to ${activeClassTab} yet`}
                     </h2>
                     <p className="text-[12px] text-slate-500 mt-1">
@@ -2433,94 +2682,13 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                   data-workspace-card="true"
                   className="bg-white dark:bg-slate-900 border border-[#DCE4F0] dark:border-slate-800 rounded-2xl p-2.5 sm:p-3.5 shadow-[0_14px_36px_-14px_rgba(11,31,75,0.10),0_2px_6px_-1px_rgba(11,31,75,0.04)]"
                 >
-                  {/* Workspace Course Header Bar (Unified compact single-row header inside Free & Premium cards) */}
-                  <div
-                    data-workspace-header="true"
-                    data-premium-purchase-bar={isPremium ? 'true' : undefined}
-                    className="flex items-center justify-between gap-2 pb-2.5 mb-0 sm:pb-3 sm:mb-0 lg:mb-3.5 border-b border-[#EDF1F7] dark:border-slate-800"
-                  >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="text-[12.5px] sm:text-[14px] font-bold text-[#0B1F4B] dark:text-white truncate">
-                        {activeClassTab} · {activeSubjectGroup.name}
-                      </span>
-                      {!isPremium && activeCourseGroup && (
-                        <span
-                          data-active-course-badge="true"
-                          className="hidden sm:inline-flex items-center px-2 py-0.5 rounded bg-[#EFF6FF] dark:bg-blue-950/40 border border-[#BFDBFE]/80 dark:border-blue-800/50 text-[#155EEF] dark:text-blue-400 text-[10.5px] font-semibold truncate shrink-0"
-                        >
-                          {activeCourseGroup.name} · {activeCourseGroup.medium} · {activeCourseGroup.academicYear}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-                      {isPremium ? (
-                        isSubjectUnlocked ? (
-                          <span
-                            data-premium-enrolled="true"
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold"
-                          >
-                            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                            <span>
-                              {activeSubjectGroup.isPurchased
-                                ? 'Enrolled · Full Access'
-                                : 'Free Access Unlocked'}
-                            </span>
-                          </span>
-                        ) : (
-                          <>
-                            <div className="flex items-baseline gap-1 sm:gap-1.5 tabular-nums">
-                              <span className="text-[13.5px] sm:text-[15px] font-extrabold text-[#0B1F4B] dark:text-white">
-                                ₹{activeSubjectGroup.price.toLocaleString('en-IN')}
-                              </span>
-                              {activeSubjectGroup.originalPrice > activeSubjectGroup.price && (
-                                <span className="text-[10.5px] sm:text-[11px] line-through text-slate-400">
-                                  ₹{activeSubjectGroup.originalPrice.toLocaleString('en-IN')}
-                                </span>
-                              )}
-                              {discountPct > 0 && (
-                                <span className="hidden sm:inline-flex px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200/80 text-amber-700 text-[10px] font-bold">
-                                  {discountPct}% OFF
-                                </span>
-                              )}
-                            </div>
-                            <button
-                              type="button"
-                              data-buy-course-btn="true"
-                              disabled={processingSubjectId === activeSubjectGroup.id}
-                              onClick={() => handleBuySubject(activeSubjectGroup)}
-                              className="h-7 sm:h-8 px-2.5 sm:px-3.5 rounded-[3px] bg-[#0B1F4B] hover:bg-[#14306B] text-white text-[11px] sm:text-[12px] font-bold inline-flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer disabled:opacity-60"
-                            >
-                              {processingSubjectId === activeSubjectGroup.id ? (
-                                <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-300" />
-                              ) : (
-                                <Crown className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-300 shrink-0" />
-                              )}
-                              <span>
-                                {processingSubjectId === activeSubjectGroup.id
-                                  ? 'Processing...'
-                                  : 'Buy Course'}
-                              </span>
-                            </button>
-                          </>
-                        )
-                      ) : (
-                        <>
-                          <span className="hidden sm:inline text-[11.5px] font-medium text-slate-500 dark:text-slate-400 tabular-nums">
-                            {activePartGroup.chapters.length}{' '}
-                            {activePartGroup.chapters.length === 1 ? 'Chapter' : 'Chapters'}
-                          </span>
-                          <span
-                            data-free-badge="true"
-                            className="inline-flex items-center gap-1.5 h-7 sm:h-8 px-2.5 sm:px-3.5 rounded-[3px] bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 text-[11px] sm:text-[12px] font-bold"
-                          >
-                            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                            <span>Free Course</span>
-                          </span>
-                        </>
-                      )}
-                    </div>
-                  </div>
+                  {renderWorkspaceHeader({
+                    desktopTitle: `${activeClassTab} · ${activeSubjectGroup.name}`,
+                    chapterCountText: `${activePartGroup.chapters.length} ${
+                      activePartGroup.chapters.length === 1 ? 'Chapter' : 'Chapters'
+                    }`,
+                  })}
+                  {renderStudySubjectTabs()}
 
                   {/* Two-Column Split: Video Player (Sticky Mobile) + Chapter Playlist */}
                   <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_344px] gap-0 lg:gap-3.5 items-stretch">
@@ -2558,24 +2726,30 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                               </h2>
 
                               <p className="hidden sm:block text-[11.5px] text-slate-300/85 mt-1 leading-relaxed max-w-xs">
-                                Unlock {activeClassTab} {activeSubjectGroup.name} to access all lessons.
+                                Unlock {activeClassTab}{' '}
+                                {activeCourseGroup?.name || activeSubjectGroup.name} to access all
+                                lessons.
                               </p>
 
                               <div className="flex items-center justify-center gap-2 mt-2 sm:mt-3.5">
                                 <button
                                   type="button"
                                   data-locked-buy-btn="true"
-                                  disabled={processingSubjectId === activeSubjectGroup.id}
+                                  disabled={
+                                    processingSubjectId ===
+                                    (activeSubjectGroup.id || activeCourseGroup?.id || '')
+                                  }
                                   onClick={() => handleBuySubject(activeSubjectGroup)}
                                   className="h-7 sm:h-9 px-3 sm:px-4 rounded-lg bg-gradient-to-b from-amber-300 to-amber-400 hover:from-amber-200 hover:to-amber-300 text-[#0B1F4B] text-[10.5px] sm:text-[12px] font-extrabold inline-flex items-center gap-1.5 shadow-[0_6px_18px_-4px_rgba(251,191,36,0.45)] transition-all cursor-pointer disabled:opacity-60 shrink-0"
                                 >
-                                  {processingSubjectId === activeSubjectGroup.id ? (
+                                  {processingSubjectId ===
+                                  (activeSubjectGroup.id || activeCourseGroup?.id || '') ? (
                                     <Loader2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 animate-spin" />
                                   ) : (
                                     <Crown className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
                                   )}
                                   <span>
-                                    Buy Now · ₹{activeSubjectGroup.price.toLocaleString('en-IN')}
+                                    Buy Now · ₹{activeDisplayPrice.toLocaleString('en-IN')}
                                   </span>
                                 </button>
 
@@ -2599,12 +2773,31 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                             </div>
                           </div>
                         ) : (
-                          <InlineVideoPlayer
-                            video={activeVideo}
-                            isMountedViewport={true}
-                            shouldAutoplay={shouldAutoplay}
-                            onStartPlay={() => setShouldAutoplay(true)}
-                          />
+                          <>
+                            <InlineVideoPlayer
+                              video={activeVideo}
+                              isMountedViewport={true}
+                              shouldAutoplay={shouldAutoplay}
+                              onStartPlay={() => setShouldAutoplay(true)}
+                            />
+                            <div
+                              data-now-playing="true"
+                              className="mt-2 px-0.5 flex items-center justify-between gap-2 text-[11.5px] sm:text-[12px] min-w-0"
+                            >
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                <span className="inline-flex items-center gap-1 px-1.5 py-[2px] rounded bg-[#EFF6FF] dark:bg-blue-950/50 text-[#155EEF] dark:text-blue-400 text-[10px] font-bold uppercase tracking-wider shrink-0">
+                                  <Play className="w-2.5 h-2.5 fill-current" />
+                                  <span>Playing</span>
+                                </span>
+                                <span className="font-semibold text-[#0B1F4B] dark:text-slate-100 truncate">
+                                  {activeVideo.title}
+                                </span>
+                              </div>
+                              <span className="hidden sm:inline text-[11px] font-medium text-slate-400 dark:text-slate-500 shrink-0 truncate max-w-[180px]">
+                                {splitChapterLabel(activeChapterGroup.name).prefix || activeChapterGroup.name}
+                              </span>
+                            </div>
+                          </>
                         )
                       ) : (
                         renderEmptyVideoPanel(
@@ -2873,98 +3066,45 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                   </div>
                 </div>
               ) : (
-                <div className="bg-white dark:bg-slate-900 border border-[#E8EDF4] dark:border-slate-800 rounded-2xl p-3.5 sm:p-5 space-y-4">
-                  {!isPremium && (
-                    <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#EDF1F7] dark:border-slate-800">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <button
-                          type="button"
-                          data-back-to-courses="true"
-                          onClick={handleBackToCourses}
-                          aria-label="Back to courses"
-                          className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg border border-[#DCE4F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/80 hover:bg-[#EFF6FF] hover:border-[#BFDBFE] hover:text-[#155EEF] text-[#0B1F4B] dark:text-slate-200 text-[11.5px] font-semibold transition-colors cursor-pointer shrink-0"
-                        >
-                          <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
-                          <span>Courses</span>
-                        </button>
-                        <span className="text-[13px] sm:text-[14px] font-bold text-[#0B1F4B] dark:text-white truncate">
-                          {activeClassTab} · {activeSubjectGroup.name}
-                        </span>
-                        {activeCourseGroup && (
-                          <span
-                            data-active-course-badge="true"
-                            className="hidden sm:inline-flex items-center px-2 py-0.5 rounded bg-[#EFF6FF] dark:bg-blue-950/40 border border-[#BFDBFE]/80 text-[#155EEF] text-[10.5px] font-semibold shrink-0"
-                          >
-                            {activeCourseGroup.name} · {activeCourseGroup.medium} · {activeCourseGroup.academicYear}
-                          </span>
-                        )}
-                      </div>
-                      <span
-                        data-free-badge="true"
-                        className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-[3px] bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 text-emerald-700 text-[11px] font-bold shrink-0"
-                      >
-                        <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                        <span>Free Course</span>
-                      </span>
-                    </div>
-                  )}
-                  <div className="py-6 text-center space-y-3">
-                    <p className="text-sm text-slate-500">
+                <div
+                  ref={workspaceCardRef}
+                  data-workspace-card="true"
+                  className="bg-white dark:bg-slate-900 border border-[#DCE4F0] dark:border-slate-800 rounded-2xl p-2.5 sm:p-3.5 shadow-[0_14px_36px_-14px_rgba(11,31,75,0.10),0_2px_6px_-1px_rgba(11,31,75,0.04)]"
+                >
+                  {renderWorkspaceHeader({
+                    desktopTitle: `${activeClassTab} · ${activeSubjectGroup.name}`,
+                    chapterCountText: '0 Chapters',
+                  })}
+                  {renderStudySubjectTabs()}
+                  <div className="py-8 text-center space-y-3">
+                    <p className="text-sm text-slate-500 dark:text-slate-400">
                       {activeSubjectGroup.hasParts && activePartGroup
                         ? `No chapters added to ${activePartGroup.name} yet.`
                         : `No chapters added to ${activeSubjectGroup.name} yet.`}
                     </p>
-                    {!isPremium && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={handleBackToCourses}
-                        className="text-xs font-bold rounded-lg"
-                      >
-                        ← Back to All Courses
-                      </Button>
-                    )}
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={handleBackToCourses}
+                      className="text-xs font-bold rounded-[5px]"
+                    >
+                      ← Back to All Courses
+                    </Button>
                   </div>
                 </div>
               )
-            ) : !isPremium && activeCourseGroup && !searchQuery ? (
+            ) : activeCourseGroup && !searchQuery ? (
               <div
                 ref={workspaceCardRef}
                 data-workspace-card="true"
                 data-empty-course-workspace="true"
                 className="bg-white dark:bg-slate-900 border border-[#DCE4F0] dark:border-slate-800 rounded-2xl p-2.5 sm:p-3.5 shadow-[0_14px_36px_-14px_rgba(11,31,75,0.10),0_2px_6px_-1px_rgba(11,31,75,0.04)]"
               >
-                {/* Workspace Course Header Bar (Matches Populated Course Explore Page) */}
-                <div
-                  data-workspace-header="true"
-                  className="flex items-center justify-between gap-2 pb-2.5 mb-0 sm:pb-3 sm:mb-0 lg:mb-3.5 border-b border-[#EDF1F7] dark:border-slate-800"
-                >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="text-[12.5px] sm:text-[14px] font-bold text-[#0B1F4B] dark:text-white truncate">
-                      {activeClassTab} · {activeCourseGroup.name}
-                    </span>
-                    <span
-                      data-active-course-badge="true"
-                      className="hidden sm:inline-flex items-center px-2 py-0.5 rounded bg-[#EFF6FF] dark:bg-blue-950/40 border border-[#BFDBFE]/80 dark:border-blue-800/50 text-[#155EEF] dark:text-blue-400 text-[10.5px] font-semibold truncate shrink-0"
-                    >
-                      {activeCourseGroup.name} · {activeCourseGroup.medium} · {activeCourseGroup.academicYear}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-                    <span className="hidden sm:inline text-[11.5px] font-medium text-slate-500 dark:text-slate-400 tabular-nums">
-                      0 Chapters
-                    </span>
-                    <span
-                      data-free-badge="true"
-                      className="inline-flex items-center gap-1.5 h-7 sm:h-8 px-2.5 sm:px-3.5 rounded-[3px] bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 text-[11px] sm:text-[12px] font-bold"
-                    >
-                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                      <span>Free Course</span>
-                    </span>
-                  </div>
-                </div>
+                {renderWorkspaceHeader({
+                  desktopTitle: `${activeClassTab} · ${activeCourseGroup.name}`,
+                  chapterCountText: '0 Chapters',
+                })}
 
                 {/* Two-Column Split: Empty Video Player (Left) + Empty Curriculum Sidebar (Right) */}
                 <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_344px] gap-0 lg:gap-3.5 items-stretch">
@@ -3016,16 +3156,16 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                 <h2 className="text-[15px] font-bold text-[#0B1F4B] dark:text-white">
                   {searchQuery
                     ? `No matching videos in ${activeClassTab}`
-                    : !isPremium && selectedLanguages.length > 0 && !activeCourseGroup
+                    : selectedLanguages.length > 0 && !activeCourseGroup
                       ? `No ${selectedLanguages.join(' / ')} courses in ${activeClassTab} yet`
-                      : !isPremium && activeCourseGroup
+                      : activeCourseGroup
                         ? `No subjects added to ${activeCourseGroup.name} yet`
                         : `No subjects added to ${activeClassTab} yet`}
                 </h2>
                 <p className="text-[12px] text-slate-500 mt-1">
                   {searchQuery
                     ? 'Try clearing your search or checking another class.'
-                    : !isPremium && selectedLanguages.length > 0 && !activeCourseGroup
+                    : selectedLanguages.length > 0 && !activeCourseGroup
                       ? 'Switch the language filter above or return to view all courses.'
                       : 'Subjects and chapters created in Admin will appear here.'}
                 </p>
@@ -3040,7 +3180,7 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                       Clear Search
                     </Button>
                   )}
-                  {!isPremium && selectedLanguages.length > 0 && !activeCourseGroup && (
+                  {selectedLanguages.length > 0 && !activeCourseGroup && (
                     <Button
                       type="button"
                       variant="outline"
@@ -3052,51 +3192,99 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                       Show All Languages
                     </Button>
                   )}
-                  {!isPremium && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={handleBackToCourses}
-                      data-back-to-courses="true"
-                      className="text-xs font-bold rounded-lg"
-                    >
-                      ← Back to Courses
-                    </Button>
-                  )}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={handleBackToCourses}
+                    data-back-to-courses="true"
+                    className="text-xs font-bold rounded-lg"
+                  >
+                    ← Back to Courses
+                  </Button>
                 </div>
               </div>
             )}
 
             {/* ── 4. OTHER COURSES IN ACTIVE CLASS (Shown in Study Mode when multiple courses exist) ── */}
-            {showStudyWorkspace && !isPremium && carouselCourses.length > 1 && (
+            {showStudyWorkspace && carouselCourses.length > 1 && (
               <section
                 data-more-courses-strip="true"
                 aria-label={`Other Courses in ${activeClassTab}`}
-                className="pt-2 sm:pt-3 space-y-3"
+                className="pt-2 sm:pt-3 space-y-3.5 sm:space-y-4"
               >
-                <div className="px-0.5">
-                  {renderCourseSectionHeading(`Other Courses in ${activeClassTab}`)}
+                <div className="px-0.5 pb-1">
+                  {renderCourseSectionHeading(
+                    `Other Courses in ${activeClassTab}`,
+                    `Courses in ${activeClassTab}`
+                  )}
                 </div>
 
-                <div
-                  data-more-courses-scroll="true"
-                  className="flex flex-row gap-4 md:gap-5 overflow-x-auto snap-x snap-mandatory no-scrollbar pt-0.5 pb-2 -mb-1 flex-nowrap"
-                >
-                  {carouselCourses.map((course) => (
-                    <div
-                      key={`${course.className || activeClassTab}::strip::${course.id}`}
-                      className="w-[min(340px,88vw)] md:w-[calc((100%-20px)/2)] lg:w-[calc((100%-40px)/3)] shrink-0 snap-start h-full"
-                    >
-                      {renderCourseCard(course)}
-                    </div>
-                  ))}
+                <div className="relative min-w-0 -mx-3.5 md:mx-0">
+                  <div
+                    data-more-courses-scroll="true"
+                    className="flex flex-row gap-3.5 md:gap-5 overflow-x-auto snap-x snap-mandatory no-scrollbar px-3.5 scroll-px-3.5 md:px-0 md:scroll-px-0 pt-0.5 pb-2.5 -mb-1.5 md:pb-2 md:-mb-1 flex-nowrap"
+                  >
+                    {carouselCourses.map((course) => (
+                      <div
+                        key={`${course.className || activeClassTab}::strip::${course.id}`}
+                        className="w-[min(308px,78vw)] md:w-[calc((100%-20px)/2)] lg:w-[calc((100%-40px)/3)] shrink-0 snap-start h-full"
+                      >
+                        {renderCourseCard(course)}
+                      </div>
+                    ))}
+                  </div>
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none md:hidden absolute inset-y-0 right-0 w-7 bg-gradient-to-l from-[#F7F9FC] via-[#F7F9FC]/60 to-transparent dark:from-slate-950 dark:via-slate-950/60"
+                  />
                 </div>
               </section>
             )}
           </>
         )}
       </div>
+
+      <CourseSampleModal
+        open={Boolean(sampleModalCourse)}
+        onOpenChange={(open) => {
+          if (!open) setSampleModalCourse(null);
+        }}
+        className={sampleModalCourse?.className || activeClassTab}
+        course={sampleModalCourse}
+        sampleVideos={getCourseSampleVideos(sampleModalCourse)}
+        isPremium={isPremium}
+        isUnlocked={
+          !isPremium ||
+          Boolean(sampleModalCourse?.isPurchased) ||
+          (sampleModalCourse?.price ?? 0) <= 0
+        }
+        processingBuy={
+          Boolean(sampleModalCourse?.id) && processingSubjectId === sampleModalCourse?.id
+        }
+        detailsHref={
+          sampleModalCourse
+            ? sampleModalCourse.className &&
+              sampleModalCourse.className !== (isPremium ? 'Premium Course' : 'Free Course')
+              ? `${isPremium ? '/premium-courses' : '/free-courses'}/course/${encodeURIComponent(
+                  sampleModalCourse.id
+                )}?class=${encodeURIComponent(sampleModalCourse.className)}`
+              : `${isPremium ? '/premium-courses' : '/free-courses'}/course/${encodeURIComponent(
+                  sampleModalCourse.id
+                )}`
+            : undefined
+        }
+        onBuyCourse={() => {
+          if (!sampleModalCourse) return;
+          const target = sampleModalCourse;
+          setSampleModalCourse(null);
+          handleBuyBrowseCourse(target);
+        }}
+        onOpenFullCourse={() => {
+          if (!sampleModalCourse) return;
+          handleSelectCourseAndSubject(sampleModalCourse);
+        }}
+      />
     </div>
   );
 }

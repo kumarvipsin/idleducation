@@ -459,9 +459,12 @@ export interface TFreeLibraryCourse {
   badgeLabel?: string;
   description?: string;
   thumbnailUrl?: string;
+  introVideoUrl?: string;
+  introVideoTitle?: string;
   validity?: string;
   price?: number;
   originalPrice?: number;
+  isPurchased?: boolean;
   order: number;
   status: 'show' | 'hide';
   subjects: TFreeLibrarySubject[];
@@ -481,4 +484,5 @@ export type TPremiumLibraryTopic = TFreeLibraryTopic;
 export type TPremiumLibraryChapter = TFreeLibraryChapter;
 export type TPremiumLibraryPart = TFreeLibraryPart;
 export type TPremiumLibrarySubject = TFreeLibrarySubject;
+export type TPremiumLibraryCourse = TFreeLibraryCourse;
 export type TPremiumLibraryClass = TFreeLibraryClass;

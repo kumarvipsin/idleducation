@@ -109,6 +109,11 @@ import {
   createPremiumLibraryClass,
   renamePremiumLibraryClass,
   deletePremiumLibraryClass,
+  uploadPremiumLibraryCourseCoverImage,
+  createPremiumLibraryCourse,
+  updatePremiumLibraryCourse,
+  togglePremiumLibraryCourseStatus,
+  deletePremiumLibraryCourse,
   createPremiumLibrarySubject,
   updatePremiumLibrarySubject,
   deletePremiumLibrarySubject,
@@ -148,6 +153,8 @@ type NameModalState = {
   initialBadgeLabel?: string;
   initialDescription?: string;
   initialThumbnailUrl?: string;
+  initialIntroVideoUrl?: string;
+  initialIntroVideoTitle?: string;
   initialPrice?: number;
   initialOriginalPrice?: number;
   initialValidity?: string;
@@ -216,83 +223,52 @@ export function LibraryBuilder({
   const ops = useMemo(() => {
     if (isPremiumMode) {
       return {
+        uploadCourseCover: uploadPremiumLibraryCourseCoverImage,
         createClass: createPremiumLibraryClass,
         renameClass: renamePremiumLibraryClass,
         deleteClass: deletePremiumLibraryClass,
+        createCourse: createPremiumLibraryCourse,
+        updateCourse: updatePremiumLibraryCourse,
+        toggleCourseStatus: togglePremiumLibraryCourseStatus,
+        deleteCourse: deletePremiumLibraryCourse,
         createSubject: (
           classId: string,
           name: string,
           order?: number,
           meta?: Parameters<typeof createPremiumLibrarySubject>[3],
-          _courseId?: string | null
-        ) => createPremiumLibrarySubject(classId, name, order, meta),
+          courseId?: string | null
+        ) => createPremiumLibrarySubject(classId, name, order, meta, courseId),
         renameSubject: (
           classId: string,
           subjectId: string,
           name: string,
           order?: number,
           meta?: Parameters<typeof updatePremiumLibrarySubject>[4],
-          _courseId?: string | null
-        ) => updatePremiumLibrarySubject(classId, subjectId, name, order, meta),
-        deleteSubject: (classId: string, subjectId: string, _courseId?: string | null) =>
-          deletePremiumLibrarySubject(classId, subjectId),
-        createPart: (classId: string, subjectId: string, name: string, _courseId?: string | null) =>
-          createPremiumLibraryPart(classId, subjectId, name),
-        renamePart: (
-          classId: string,
-          subjectId: string,
-          partId: string,
-          name: string,
-          _courseId?: string | null
-        ) => renamePremiumLibraryPart(classId, subjectId, partId, name),
-        deletePart: (classId: string, subjectId: string, partId: string, _courseId?: string | null) =>
-          deletePremiumLibraryPart(classId, subjectId, partId),
-        createChapter: (
-          classId: string,
-          subjectId: string,
-          partId: string | null,
-          name: string,
-          _courseId?: string | null
-        ) => createPremiumLibraryChapter(classId, subjectId, partId, name),
-        renameChapter: (
-          classId: string,
-          subjectId: string,
-          partId: string | null,
-          chapterId: string,
-          name: string,
-          _courseId?: string | null
-        ) => renamePremiumLibraryChapter(classId, subjectId, partId, chapterId, name),
-        toggleChapterStatus: (
-          classId: string,
-          subjectId: string,
-          partId: string | null,
-          chapterId: string,
-          _courseId?: string | null
-        ) => togglePremiumLibraryChapterStatus(classId, subjectId, partId, chapterId),
-        deleteChapter: (
-          classId: string,
-          subjectId: string,
-          partId: string | null,
-          chapterId: string,
-          _courseId?: string | null
-        ) => deletePremiumLibraryChapter(classId, subjectId, partId, chapterId),
+          courseId?: string | null
+        ) => updatePremiumLibrarySubject(classId, subjectId, name, order, meta, courseId),
+        deleteSubject: deletePremiumLibrarySubject,
+        createPart: createPremiumLibraryPart,
+        renamePart: renamePremiumLibraryPart,
+        deletePart: deletePremiumLibraryPart,
+        createChapter: createPremiumLibraryChapter,
+        renameChapter: renamePremiumLibraryChapter,
+        toggleChapterStatus: togglePremiumLibraryChapterStatus,
+        deleteChapter: deletePremiumLibraryChapter,
         upsertTopic: upsertPremiumLibraryTopic,
         toggleFreePreview: togglePremiumTopicFreePreview,
-        deleteTopic: (
-          classId: string,
-          subjectId: string,
-          partId: string | null,
-          chapterId: string,
-          topicId: string,
-          _courseId?: string | null
-        ) => deletePremiumLibraryTopic(classId, subjectId, partId, chapterId, topicId),
+        deleteTopic: deletePremiumLibraryTopic,
         reorderNode: reorderPremiumLibraryNode,
       };
     }
     return {
+      uploadCourseCover: uploadLibraryCourseCoverImage,
       createClass: createLibraryClass,
       renameClass: renameLibraryClass,
       deleteClass: deleteLibraryClass,
+      createCourse: createLibraryCourse,
+      updateCourse: updateLibraryCourse,
+      toggleCourseStatus: toggleLibraryCourseStatus,
+      deleteCourse: deleteLibraryCourse,
       createSubject: (
         classId: string,
         name: string,
@@ -340,6 +316,8 @@ export function LibraryBuilder({
   const [badgeLabelInput, setBadgeLabelInput] = useState('');
   const [courseDescriptionInput, setCourseDescriptionInput] = useState('');
   const [courseThumbnailInput, setCourseThumbnailInput] = useState('');
+  const [courseIntroVideoUrlInput, setCourseIntroVideoUrlInput] = useState('');
+  const [courseIntroVideoTitleInput, setCourseIntroVideoTitleInput] = useState('');
   const [uploadingCourseThumb, setUploadingCourseThumb] = useState(false);
   const [priceInput, setPriceInput] = useState('1999');
   const [originalPriceInput, setOriginalPriceInput] = useState('3999');
@@ -364,9 +342,9 @@ export function LibraryBuilder({
   }, [library, selectedClassId]);
 
   const classCourses: TFreeLibraryCourse[] = useMemo(() => {
-    if (!activeClass || isPremiumMode) return [];
+    if (!activeClass) return [];
     return getClassCourseList(activeClass);
-  }, [activeClass, isPremiumMode]);
+  }, [activeClass]);
 
   const availableAdminYears = useMemo(() => {
     if (classCourses.length === 0) return [];
@@ -381,17 +359,16 @@ export function LibraryBuilder({
   }, [classCourses, adminYearFilter, availableAdminYears]);
 
   const activeCourse: TFreeLibraryCourse | null = useMemo(() => {
-    if (isPremiumMode || classCourses.length === 0) return null;
+    if (classCourses.length === 0) return null;
     const pool = filteredClassCourses.length > 0 ? filteredClassCourses : classCourses;
     return pool.find((c) => c.id === selectedCourseId) || pool[0] || null;
-  }, [isPremiumMode, classCourses, filteredClassCourses, selectedCourseId]);
+  }, [classCourses, filteredClassCourses, selectedCourseId]);
 
-  const activeCourseId = isPremiumMode ? undefined : activeCourse?.id;
+  const activeCourseId = activeCourse?.id;
   const displayedSubjects: TFreeLibrarySubject[] = useMemo(() => {
     if (!activeClass) return [];
-    if (isPremiumMode) return activeClass.subjects;
     return activeCourse?.subjects || activeClass.subjects;
-  }, [activeClass, isPremiumMode, activeCourse]);
+  }, [activeClass, activeCourse]);
 
   const activeClassIndex = useMemo(
     () => (activeClass ? library.findIndex((c) => c.id === activeClass.id) : -1),
@@ -446,6 +423,11 @@ export function LibraryBuilder({
     return parseYouTubeUrl(topicUrl.trim());
   }, [topicUrl]);
 
+  const courseIntroYtPreview = useMemo(() => {
+    if (!courseIntroVideoUrlInput || courseIntroVideoUrlInput.trim().length < 6) return null;
+    return parseYouTubeUrl(courseIntroVideoUrlInput.trim());
+  }, [courseIntroVideoUrlInput]);
+
   const openNameModal = (cfg: NonNullable<NameModalState>) => {
     setNameInput(cfg.initialValue);
     setOrderInput(cfg.initialOrder !== undefined ? String(cfg.initialOrder) : '1');
@@ -456,9 +438,11 @@ export function LibraryBuilder({
     setBadgeLabelInput(cfg.initialBadgeLabel || '');
     setCourseDescriptionInput(cfg.initialDescription || '');
     setCourseThumbnailInput(cfg.initialThumbnailUrl || '');
-    const defaultPrice = cfg.kind === 'course' ? '0' : '1999';
-    const defaultOrig = cfg.kind === 'course' ? '0' : '3999';
-    const defaultValidity = cfg.kind === 'course' ? '' : '1 Year Full Access';
+    setCourseIntroVideoUrlInput(cfg.initialIntroVideoUrl || '');
+    setCourseIntroVideoTitleInput(cfg.initialIntroVideoTitle || '');
+    const defaultPrice = cfg.kind === 'course' && isPremiumMode ? '1999' : '0';
+    const defaultOrig = cfg.kind === 'course' && isPremiumMode ? '3999' : '0';
+    const defaultValidity = cfg.kind === 'course' && isPremiumMode ? '1 Year Full Access' : '';
     setPriceInput(cfg.initialPrice !== undefined ? String(cfg.initialPrice) : defaultPrice);
     setOriginalPriceInput(
       cfg.initialOriginalPrice !== undefined ? String(cfg.initialOriginalPrice) : defaultOrig
@@ -468,13 +452,72 @@ export function LibraryBuilder({
     setNameModal(cfg);
   };
 
+  const openEditCourseModal = (clsId: string, course: TFreeLibraryCourse, title?: string) => {
+    openNameModal({
+      kind: 'course',
+      mode: 'rename',
+      title: title || 'Edit Course Details & Card Info',
+      placeholder: 'Enter course name',
+      initialValue: course.name,
+      initialAcademicYear: course.academicYear,
+      initialMedium: normalizeCourseMedium(course.medium),
+      initialStream: course.stream || '',
+      initialBadgeLabel: course.badgeLabel || '',
+      initialDescription: course.description || '',
+      initialThumbnailUrl: course.thumbnailUrl || '',
+      initialIntroVideoUrl: course.introVideoUrl || '',
+      initialIntroVideoTitle: course.introVideoTitle || '',
+      initialValidity: course.validity || '',
+      initialPrice: course.price ?? 0,
+      initialOriginalPrice: course.originalPrice ?? 0,
+      initialOrder: course.order,
+      classId: clsId,
+      courseId: course.id,
+    });
+  };
+
+  const openCreateCourseModal = (clsId: string, nextOrder = 1) => {
+    openNameModal({
+      kind: 'course',
+      mode: 'add',
+      title: 'Create New Course',
+      placeholder: 'Enter course name',
+      initialValue: '',
+      initialAcademicYear:
+        adminYearFilter !== 'ALL' ? adminYearFilter : DEFAULT_ACADEMIC_YEAR,
+      initialMedium: 'English',
+      initialStream: '',
+      initialBadgeLabel: '',
+      initialDescription: '',
+      initialThumbnailUrl: '',
+      initialIntroVideoUrl: '',
+      initialIntroVideoTitle: '',
+      initialValidity: isPremiumMode ? '1 Year Full Access' : '',
+      initialPrice: isPremiumMode ? 1999 : 0,
+      initialOriginalPrice: isPremiumMode ? 3999 : 0,
+      initialOrder: nextOrder,
+      classId: clsId,
+    });
+  };
+
+  const handleCourseIntroUrlChange = async (val: string) => {
+    setCourseIntroVideoUrlInput(val);
+    const parsed = parseYouTubeUrl(val);
+    if (parsed.isValid && !courseIntroVideoTitleInput.trim()) {
+      const res = await lookupYouTubeTitle(val);
+      if (res.success && res.title) {
+        setCourseIntroVideoTitleInput((prev) => (prev.trim() ? prev : res.title!));
+      }
+    }
+  };
+
   const handleCourseCoverUpload = async (file?: File | null) => {
     if (!file) return;
     setUploadingCourseThumb(true);
     try {
       const fd = new FormData();
       fd.append('file', file);
-      const res = await uploadLibraryCourseCoverImage(fd);
+      const res = await ops.uploadCourseCover(fd);
       if (res.success && (res.previewUrl || res.url)) {
         setCourseThumbnailInput(res.previewUrl || res.url || '');
         toast({ title: 'Uploaded', description: 'Course cover image ready.' });
@@ -537,7 +580,7 @@ export function LibraryBuilder({
       const parsedOriginalPrice = Math.max(0, Number(originalPriceInput) || 0);
       res =
         nameModal.mode === 'add'
-          ? await createLibraryCourse(targetClassId, {
+          ? await ops.createCourse(targetClassId, {
               name: nameInput,
               academicYear: academicYearInput,
               medium: courseMediumInput,
@@ -545,12 +588,14 @@ export function LibraryBuilder({
               badgeLabel: badgeLabelInput,
               description: courseDescriptionInput,
               thumbnailUrl: courseThumbnailInput,
+              introVideoUrl: courseIntroVideoUrlInput,
+              introVideoTitle: courseIntroVideoTitleInput,
               validity: validityInput,
               price: parsedPrice,
               originalPrice: parsedOriginalPrice,
               order: validOrder,
             })
-          : await updateLibraryCourse(nameModal.classId, nameModal.courseId!, {
+          : await ops.updateCourse(nameModal.classId, nameModal.courseId!, {
               name: nameInput,
               academicYear: academicYearInput,
               medium: courseMediumInput,
@@ -558,6 +603,8 @@ export function LibraryBuilder({
               badgeLabel: badgeLabelInput,
               description: courseDescriptionInput,
               thumbnailUrl: courseThumbnailInput,
+              introVideoUrl: courseIntroVideoUrlInput,
+              introVideoTitle: courseIntroVideoTitleInput,
               validity: validityInput,
               price: parsedPrice,
               originalPrice: parsedOriginalPrice,
@@ -663,7 +710,7 @@ export function LibraryBuilder({
     const res = await ops.upsertTopic(
       {
         classId: topicModal.classId,
-        ...(isPremiumMode ? {} : { courseId: topicModal.courseId ?? activeCourseId }),
+        courseId: topicModal.courseId ?? activeCourseId,
         subjectId: topicModal.subjectId,
         partId: topicModal.partId,
         chapterId: topicModal.chapterId,
@@ -706,7 +753,7 @@ export function LibraryBuilder({
     if (confirmDelete.kind === 'class') {
       res = await ops.deleteClass(confirmDelete.classId);
     } else if (confirmDelete.kind === 'course' && confirmDelete.courseId) {
-      res = await deleteLibraryCourse(confirmDelete.classId, confirmDelete.courseId);
+      res = await ops.deleteCourse(confirmDelete.classId, confirmDelete.courseId);
       if (res.success) handleSelectCourse('');
     } else if (confirmDelete.kind === 'subject' && confirmDelete.subjectId) {
       res = await ops.deleteSubject(confirmDelete.classId, confirmDelete.subjectId, scopedCourseId);
@@ -756,15 +803,12 @@ export function LibraryBuilder({
     itemId: string,
     direction: 'up' | 'down'
   ) => {
-    const res =
-      kind === 'course'
-        ? await reorderLibraryNode('course', { classId: path.classId }, itemId, direction)
-        : await ops.reorderNode(
-            kind,
-            isPremiumMode ? path : { ...path, courseId: path.courseId ?? activeCourseId },
-            itemId,
-            direction
-          );
+    const res = await ops.reorderNode(
+      kind,
+      { ...path, courseId: path.courseId ?? activeCourseId },
+      itemId,
+      direction
+    );
     if (res.success) {
       await onRefresh();
     } else {
@@ -893,6 +937,7 @@ export function LibraryBuilder({
                   placeholder: 'Chapter name',
                   initialValue: chapter.name,
                   classId: cls.id,
+                  courseId: activeCourseId,
                   subjectId: subj.id,
                   partId,
                   chapterId: chapter.id,
@@ -911,6 +956,7 @@ export function LibraryBuilder({
                   kind: 'chapter',
                   label: chapter.name,
                   classId: cls.id,
+                  courseId: activeCourseId,
                   subjectId: subj.id,
                   partId,
                   chapterId: chapter.id,
@@ -983,7 +1029,8 @@ export function LibraryBuilder({
                                 subj.id,
                                 partId,
                                 chapter.id,
-                                topic.id
+                                topic.id,
+                                activeCourseId
                               );
                               if (r.success) {
                                 toast({
@@ -1069,6 +1116,7 @@ export function LibraryBuilder({
                           mode: 'edit',
                           breadcrumb,
                           classId: cls.id,
+                          courseId: activeCourseId,
                           subjectId: subj.id,
                           partId,
                           chapterId: chapter.id,
@@ -1087,6 +1135,7 @@ export function LibraryBuilder({
                           kind: 'topic',
                           label: topic.name,
                           classId: cls.id,
+                          courseId: activeCourseId,
                           subjectId: subj.id,
                           partId,
                           chapterId: chapter.id,
@@ -1142,7 +1191,7 @@ export function LibraryBuilder({
                       isSelected ? 'bg-white/20 text-white' : 'bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
                     )}
                   >
-                    {isPremiumMode ? cls.subjects.length : getClassCourseList(cls).length}
+                    {getClassCourseList(cls).length}
                   </span>
                 </button>
               );
@@ -1220,74 +1269,28 @@ export function LibraryBuilder({
               <h2 className="text-base font-extrabold text-[#0B1F4B] dark:text-white truncate">
                 {activeClass.name}
               </h2>
-              {isPremiumMode ? (
-                <Badge variant="secondary" className="text-[11px] font-bold">
-                  {activeClass.subjects.length} {activeClass.subjects.length === 1 ? 'Subject' : 'Subjects'}
-                </Badge>
-              ) : (
-                <Badge variant="secondary" className="text-[11px] font-bold">
-                  {classCourses.length} {classCourses.length === 1 ? 'Course' : 'Courses'}
-                </Badge>
-              )}
+              <Badge variant="secondary" className="text-[11px] font-bold">
+                {classCourses.length} {classCourses.length === 1 ? 'Course' : 'Courses'}
+              </Badge>
             </div>
 
             <div className="flex items-center gap-1 flex-wrap">
-              {isPremiumMode ? (
-                <Button
-                  size="sm"
-                  onClick={() =>
-                    openNameModal({
-                      kind: 'subject',
-                      mode: 'add',
-                      title: `Add Subject to ${activeClass.name}`,
-                      placeholder: 'e.g. Mathematics',
-                      initialValue: '',
-                      initialOrder:
-                        activeClass.subjects.reduce(
-                          (max, s) => Math.max(max, typeof s.order === 'number' ? s.order : 0),
-                          0
-                        ) + 1,
-                      classId: activeClass.id,
-                    })
-                  }
-                  className="h-8 px-3 text-xs font-bold bg-[#155EEF] hover:bg-[#1049C4] text-white mr-1"
-                >
-                  <Plus className="w-3.5 h-3.5 mr-1" /> Add Subject
-                </Button>
-              ) : (
-                <Button
-                  size="sm"
-                  data-admin-add-course="true"
-                  onClick={() =>
-                    openNameModal({
-                      kind: 'course',
-                      mode: 'add',
-                      title: 'Create New Course',
-                      placeholder: 'Enter course name',
-                      initialValue: '',
-                      initialAcademicYear:
-                        adminYearFilter !== 'ALL' ? adminYearFilter : DEFAULT_ACADEMIC_YEAR,
-                      initialMedium: 'English',
-                      initialStream: '',
-                      initialBadgeLabel: '',
-                      initialDescription: '',
-                      initialThumbnailUrl: '',
-                      initialValidity: '',
-                      initialPrice: 0,
-                      initialOriginalPrice: 0,
-                      initialOrder:
-                        classCourses.reduce(
-                          (max, c) => Math.max(max, typeof c.order === 'number' ? c.order : 0),
-                          0
-                        ) + 1,
-                      classId: activeClass.id,
-                    })
-                  }
-                  className="h-8 px-3 text-xs font-bold bg-[#155EEF] hover:bg-[#1049C4] text-white mr-1"
-                >
-                  <Plus className="w-3.5 h-3.5 mr-1" /> Launch Course
-                </Button>
-              )}
+              <Button
+                size="sm"
+                data-admin-add-course="true"
+                onClick={() =>
+                  openCreateCourseModal(
+                    activeClass.id,
+                    classCourses.reduce(
+                      (max, c) => Math.max(max, typeof c.order === 'number' ? c.order : 0),
+                      0
+                    ) + 1
+                  )
+                }
+                className="h-8 px-3 text-xs font-bold bg-[#155EEF] hover:bg-[#1049C4] text-white mr-1"
+              >
+                <Plus className="w-3.5 h-3.5 mr-1" /> Launch Course
+              </Button>
               <Button
                 size="icon"
                 variant="ghost"
@@ -1344,8 +1347,8 @@ export function LibraryBuilder({
             </div>
           </div>
 
-          {/* Courses & Academic Year Strip (Free Courses Multi-Batch Organizer) */}
-          {!isPremiumMode && activeCourse && (
+          {/* Courses & Academic Year Strip (Multi-Batch Organizer) */}
+          {activeCourse && (
             <div
               data-admin-courses-panel="true"
               className="px-4 py-3 bg-blue-50/25 dark:bg-slate-900/60 border-b border-slate-100 dark:border-slate-800 space-y-2.5"
@@ -1464,6 +1467,20 @@ export function LibraryBuilder({
                           {course.badgeLabel}
                         </span>
                       )}
+                      {isPremiumMode && (
+                        <span
+                          className={cn(
+                            'text-[10px] px-1.5 py-0.5 rounded font-bold tabular-nums',
+                            isActiveCourseTab
+                              ? 'bg-amber-400/20 text-amber-200'
+                              : 'bg-amber-50 text-amber-800'
+                          )}
+                        >
+                          {(course.price ?? 0) > 0
+                            ? `₹${Number(course.price).toLocaleString('en-IN')}`
+                            : 'Free'}
+                        </span>
+                      )}
                       <span
                         className={cn(
                           'text-[10px] px-1.5 py-0.5 rounded-full font-bold tabular-nums',
@@ -1485,6 +1502,16 @@ export function LibraryBuilder({
                   <span className="font-bold text-[#0B1F4B] dark:text-white truncate">
                     Editing: {activeCourse.name}
                   </span>
+                  {isPremiumMode && (
+                    <>
+                      <span className="text-slate-400">·</span>
+                      <span className="font-bold text-amber-700 dark:text-amber-300 tabular-nums">
+                        {(activeCourse.price ?? 0) > 0
+                          ? `₹${Number(activeCourse.price).toLocaleString('en-IN')}`
+                          : 'Free'}
+                      </span>
+                    </>
+                  )}
                   {activeCourse.stream && (
                     <>
                       <span className="text-slate-400">·</span>
@@ -1502,6 +1529,11 @@ export function LibraryBuilder({
                       Cover Set
                     </Badge>
                   )}
+                  {activeCourse.introVideoUrl && (
+                    <Badge variant="outline" className="text-[10px] text-emerald-700 border-emerald-200 bg-emerald-50/70">
+                      Intro Video
+                    </Badge>
+                  )}
                   {activeCourse.status === 'hide' && (
                     <Badge variant="outline" className="text-[10px] text-amber-600 border-amber-300">
                       Hidden on Website
@@ -1515,25 +1547,11 @@ export function LibraryBuilder({
                     variant="outline"
                     className="h-7 px-2 text-[10.5px] font-bold mr-1"
                     onClick={() =>
-                      openNameModal({
-                        kind: 'course',
-                        mode: 'rename',
-                        title: 'Edit Course Details, Cover Photo & Description',
-                        placeholder: 'Enter course name',
-                        initialValue: activeCourse.name,
-                        initialAcademicYear: activeCourse.academicYear,
-                        initialMedium: normalizeCourseMedium(activeCourse.medium),
-                        initialStream: activeCourse.stream || '',
-                        initialBadgeLabel: activeCourse.badgeLabel || '',
-                        initialDescription: activeCourse.description || '',
-                        initialThumbnailUrl: activeCourse.thumbnailUrl || '',
-                        initialValidity: activeCourse.validity || '',
-                        initialPrice: activeCourse.price ?? 0,
-                        initialOriginalPrice: activeCourse.originalPrice ?? 0,
-                        initialOrder: activeCourse.order,
-                        classId: activeClass.id,
-                        courseId: activeCourse.id,
-                      })
+                      openEditCourseModal(
+                        activeClass.id,
+                        activeCourse,
+                        'Edit Course Details, Cover Photo & Description'
+                      )
                     }
                     title="Upload or change course cover image"
                   >
@@ -1546,7 +1564,7 @@ export function LibraryBuilder({
                     className="h-7 w-7"
                     title={activeCourse.status === 'hide' ? 'Show course on website' : 'Hide course from website'}
                     onClick={async () => {
-                      const r = await toggleLibraryCourseStatus(activeClass.id, activeCourse.id);
+                      const r = await ops.toggleCourseStatus(activeClass.id, activeCourse.id);
                       if (r.success) await onRefresh();
                     }}
                   >
@@ -1583,27 +1601,7 @@ export function LibraryBuilder({
                     size="icon"
                     variant="ghost"
                     className="h-7 w-7"
-                    onClick={() =>
-                      openNameModal({
-                        kind: 'course',
-                        mode: 'rename',
-                        title: 'Edit Course Details & Card Info',
-                        placeholder: 'Enter course name',
-                        initialValue: activeCourse.name,
-                        initialAcademicYear: activeCourse.academicYear,
-                        initialMedium: normalizeCourseMedium(activeCourse.medium),
-                        initialStream: activeCourse.stream || '',
-                        initialBadgeLabel: activeCourse.badgeLabel || '',
-                        initialDescription: activeCourse.description || '',
-                        initialThumbnailUrl: activeCourse.thumbnailUrl || '',
-                        initialValidity: activeCourse.validity || '',
-                        initialPrice: activeCourse.price ?? 0,
-                        initialOriginalPrice: activeCourse.originalPrice ?? 0,
-                        initialOrder: activeCourse.order,
-                        classId: activeClass.id,
-                        courseId: activeCourse.id,
-                      })
-                    }
+                    onClick={() => openEditCourseModal(activeClass.id, activeCourse)}
                     title="Edit Course & Year"
                   >
                     <Edit className="w-3.5 h-3.5" />
@@ -1631,7 +1629,7 @@ export function LibraryBuilder({
 
           {/* Subjects Grouped Under Selected Class / Course */}
           <div className="p-3.5 sm:p-4 space-y-3">
-            {!isPremiumMode && !activeCourse ? (
+            {!activeCourse ? (
               <div
                 data-admin-empty-class-courses="true"
                 className="text-center py-8 px-4 text-xs text-muted-foreground border border-dashed rounded-xl space-y-3"
@@ -1642,27 +1640,7 @@ export function LibraryBuilder({
                 <Button
                   size="sm"
                   data-admin-empty-add-course="true"
-                  onClick={() =>
-                    openNameModal({
-                      kind: 'course',
-                      mode: 'add',
-                      title: 'Create New Course',
-                      placeholder: 'Enter course name',
-                      initialValue: '',
-                      initialAcademicYear:
-                        adminYearFilter !== 'ALL' ? adminYearFilter : DEFAULT_ACADEMIC_YEAR,
-                      initialMedium: 'English',
-                      initialStream: '',
-                      initialBadgeLabel: '',
-                      initialDescription: '',
-                      initialThumbnailUrl: '',
-                      initialValidity: '',
-                      initialPrice: 0,
-                      initialOriginalPrice: 0,
-                      initialOrder: 1,
-                      classId: activeClass.id,
-                    })
-                  }
+                  onClick={() => openCreateCourseModal(activeClass.id, 1)}
                   className="h-8 px-3 text-xs font-bold bg-[#155EEF] hover:bg-[#1049C4] text-white"
                 >
                   <Plus className="w-3.5 h-3.5 mr-1" /> Create Course in {activeClass.name}
@@ -1708,12 +1686,12 @@ export function LibraryBuilder({
                         <span className="text-sm font-bold text-[#0B1F4B] dark:text-white truncate">
                           {subj.name}
                         </span>
-                        {isPremiumMode && (
+                        {isPremiumMode && (subj.price ?? 0) > 0 && (
                           <Badge
                             variant="outline"
                             className="text-[10.5px] font-extrabold bg-amber-50 text-amber-800 border-amber-200 px-2 py-0 shrink-0 tabular-nums"
                           >
-                            {(subj.price ?? 0) > 0 ? `₹${Number(subj.price).toLocaleString('en-IN')}` : 'Free'}
+                            ₹{Number(subj.price).toLocaleString('en-IN')}
                           </Badge>
                         )}
                         <span className="text-[11px] font-semibold text-slate-500">
@@ -1803,12 +1781,13 @@ export function LibraryBuilder({
                               placeholder: 'Subject name',
                               initialValue: subj.name,
                               initialOrder: typeof subj.order === 'number' ? subj.order : sIdx + 1,
-                              initialPrice: typeof subj.price === 'number' ? subj.price : 1999,
+                              initialPrice: typeof subj.price === 'number' ? subj.price : 0,
                               initialOriginalPrice:
-                                typeof subj.originalPrice === 'number' ? subj.originalPrice : 3999,
-                              initialValidity: subj.validity || '1 Year Full Access',
-                              initialBatchName: subj.batchName || 'Academic Session 2026–27',
+                                typeof subj.originalPrice === 'number' ? subj.originalPrice : 0,
+                              initialValidity: subj.validity || activeCourse?.validity || '1 Year Full Access',
+                              initialBatchName: subj.batchName || activeCourse?.name || 'Academic Session 2026–27',
                               classId: activeClass.id,
+                              courseId: activeCourseId,
                               subjectId: subj.id,
                             })
                           }
@@ -1824,6 +1803,7 @@ export function LibraryBuilder({
                               kind: 'subject',
                               label: `${activeClass.name} › ${subj.name}`,
                               classId: activeClass.id,
+                              courseId: activeCourseId,
                               subjectId: subj.id,
                             })
                           }
@@ -1899,6 +1879,7 @@ export function LibraryBuilder({
                                         placeholder: `e.g. Chapter ${part.chapters.length + 1}`,
                                         initialValue: '',
                                         classId: activeClass.id,
+                                        courseId: activeCourseId,
                                         subjectId: subj.id,
                                         partId: part.id,
                                       })
@@ -1951,6 +1932,7 @@ export function LibraryBuilder({
                                         placeholder: 'Part name',
                                         initialValue: part.name,
                                         classId: activeClass.id,
+                                        courseId: activeCourseId,
                                         subjectId: subj.id,
                                         partId: part.id,
                                       })
@@ -1967,6 +1949,7 @@ export function LibraryBuilder({
                                         kind: 'part',
                                         label: `${subj.name} › ${part.name}`,
                                         classId: activeClass.id,
+                                        courseId: activeCourseId,
                                         subjectId: subj.id,
                                         partId: part.id,
                                       })
@@ -2167,6 +2150,82 @@ export function LibraryBuilder({
                   )}
                 </div>
 
+                <div className="space-y-2 rounded-lg border border-emerald-200/80 bg-emerald-50/45 p-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <Label htmlFor="course-intro-video-input" className="text-[11px] font-bold uppercase tracking-wider text-emerald-900 flex items-center gap-1.5">
+                      <Play className="w-3.5 h-3.5 text-emerald-600" />
+                      <span>Course Intro / Free Sample Video (Optional)</span>
+                    </Label>
+                    {courseIntroVideoUrlInput && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCourseIntroVideoUrlInput('');
+                          setCourseIntroVideoTitleInput('');
+                        }}
+                        className="text-[10px] font-semibold text-slate-500 hover:text-destructive cursor-pointer shrink-0"
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
+                  <Input
+                    id="course-intro-video-input"
+                    data-admin-course-intro-url-input="true"
+                    value={courseIntroVideoUrlInput}
+                    onChange={(e) => handleCourseIntroUrlChange(e.target.value)}
+                    placeholder="Paste YouTube Intro / Demo Video URL (students can watch before buying)"
+                    className="h-9 bg-white text-xs font-mono"
+                  />
+                  {courseIntroVideoUrlInput.trim() && (
+                    <Input
+                      id="course-intro-title-input"
+                      data-admin-course-intro-title-input="true"
+                      value={courseIntroVideoTitleInput}
+                      onChange={(e) => setCourseIntroVideoTitleInput(e.target.value)}
+                      placeholder="Sample / Intro video title (auto-filled or custom)"
+                      className="h-8.5 bg-white text-xs font-semibold"
+                    />
+                  )}
+                  {courseIntroYtPreview && (
+                    <div className="rounded-md border border-slate-200 bg-white p-2 flex items-center gap-2.5">
+                      {courseIntroYtPreview.isValid ? (
+                        <>
+                          {courseIntroYtPreview.thumbnailUrl ? (
+                            <div className="relative w-20 aspect-video rounded overflow-hidden bg-slate-900 shrink-0">
+                              <Image
+                                src={courseIntroYtPreview.thumbnailUrl}
+                                alt="Intro video thumbnail"
+                                fill
+                                unoptimized
+                                className="object-cover"
+                              />
+                            </div>
+                          ) : (
+                            <div className="w-20 aspect-video rounded bg-slate-900 flex items-center justify-center shrink-0">
+                              <ListVideo className="w-4 h-4 text-white" />
+                            </div>
+                          )}
+                          <div className="min-w-0">
+                            <p className="text-[11px] font-bold text-emerald-700 flex items-center gap-1">
+                              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                              <span>Valid YouTube Demo Link</span>
+                            </p>
+                            <p className="text-[10.5px] text-slate-500 truncate">
+                              Plays in popup Demo Modal without opening full locked workspace.
+                            </p>
+                          </div>
+                        </>
+                      ) : (
+                        <p className="text-[11px] font-semibold text-destructive flex items-center gap-1">
+                          <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                          <span>{courseIntroYtPreview.error || 'Please enter a valid YouTube link.'}</span>
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
+
                 <div className="space-y-1.5">
                   <Label className="text-[11px] font-bold uppercase tracking-wider">
                     Course Language *
@@ -2298,7 +2357,7 @@ export function LibraryBuilder({
                   <div className="rounded-lg border border-amber-200/80 bg-amber-50/45 p-3 space-y-3">
                     <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-amber-800">
                       <Crown className="w-3.5 h-3.5 text-amber-600" />
-                      <span>Subject Pricing & Batch Access</span>
+                      <span>Subject Pricing Override (0 = Course Price)</span>
                     </div>
                     <div className="grid grid-cols-2 gap-2.5">
                       <div className="space-y-1">
@@ -2311,7 +2370,7 @@ export function LibraryBuilder({
                           min={0}
                           value={priceInput}
                           onChange={(e) => setPriceInput(e.target.value)}
-                          placeholder="1999"
+                          placeholder="0 (Use Course Price)"
                           className="h-9 bg-white text-xs font-semibold"
                         />
                       </div>
@@ -2325,7 +2384,7 @@ export function LibraryBuilder({
                           min={0}
                           value={originalPriceInput}
                           onChange={(e) => setOriginalPriceInput(e.target.value)}
-                          placeholder="3999"
+                          placeholder="0"
                           className="h-9 bg-white text-xs"
                         />
                       </div>

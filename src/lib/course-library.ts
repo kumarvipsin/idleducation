@@ -93,11 +93,25 @@ export interface CourseLibraryGroup {
   badgeLabel?: string;
   description?: string;
   thumbnailUrl?: string;
+  introVideoUrl?: string;
+  introVideoTitle?: string;
   validity?: string;
   price: number;
   originalPrice: number;
+  isPurchased?: boolean;
   subjects: SubjectLibraryGroup[];
   totalVideos: number;
+}
+
+export interface CourseSampleVideo {
+  id: string;
+  title: string;
+  youtubeUrl: string;
+  isPlaylist: boolean;
+  thumbnailUrl?: string;
+  badgeLabel: string;
+  contextLabel: string;
+  isIntro: boolean;
 }
 
 export function makeNodeId(prefix: string): string {
@@ -263,6 +277,8 @@ export function normalizeCourseNode(c: any, cIdx: number): TFreeLibraryCourse {
   const thumbnailUrl = cleanThumbnailUrl(
     typeof c?.thumbnailUrl === 'string' ? c.thumbnailUrl : undefined
   );
+  const introVideoUrl = typeof c?.introVideoUrl === 'string' ? c.introVideoUrl.trim() : '';
+  const introVideoTitle = normalizeLibraryText(String(c?.introVideoTitle || ''));
   const validity = normalizeLibraryText(String(c?.validity || ''));
   const parsedPrice =
     typeof c?.price === 'number' && Number.isFinite(c.price) && c.price >= 0 ? c.price : 0;
@@ -285,11 +301,14 @@ export function normalizeCourseNode(c: any, cIdx: number): TFreeLibraryCourse {
   if (badge) node.badgeLabel = badge;
   if (description) node.description = description;
   if (thumbnailUrl) node.thumbnailUrl = thumbnailUrl;
+  if (introVideoUrl) node.introVideoUrl = introVideoUrl;
+  if (introVideoTitle) node.introVideoTitle = introVideoTitle;
   if (validity) node.validity = validity;
   if (parsedPrice > 0 || typeof c?.price === 'number') node.price = parsedPrice;
   if (parsedOriginalPrice > 0 || typeof c?.originalPrice === 'number') {
     node.originalPrice = parsedOriginalPrice;
   }
+  if (typeof c?.isPurchased === 'boolean') node.isPurchased = c.isPurchased;
   return node;
 }
 
@@ -331,13 +350,21 @@ export function getClassCourseList(cls: TFreeLibraryClass): TFreeLibraryCourse[]
     return cls.courses;
   }
   if (Array.isArray(cls.subjects) && cls.subjects.length > 0) {
+    const pricedSubj = cls.subjects.find((s) => typeof s.price === 'number' && s.price > 0) || cls.subjects[0];
+    const derivedPrice = typeof pricedSubj?.price === 'number' ? pricedSubj.price : 0;
+    const derivedOrig = typeof pricedSubj?.originalPrice === 'number' ? pricedSubj.originalPrice : 0;
+    const allUnlocked = cls.subjects.every((s) => Boolean(s.isPurchased) || (s.price ?? 0) <= 0);
     return [
       {
         id: DEFAULT_COURSE_ID,
-        name: DEFAULT_COURSE_NAME,
+        name: pricedSubj?.batchName || DEFAULT_COURSE_NAME,
         academicYear: DEFAULT_ACADEMIC_YEAR,
-        medium: DEFAULT_COURSE_MEDIUM,
+        medium: normalizeCourseMedium(pricedSubj?.medium),
         badgeLabel: 'Full Syllabus',
+        validity: pricedSubj?.validity,
+        price: derivedPrice,
+        originalPrice: derivedOrig,
+        isPurchased: cls.subjects.some((s) => Boolean(s.isPurchased)) && allUnlocked,
         order: 0,
         status: 'show',
         subjects: cls.subjects,
@@ -675,9 +702,12 @@ export function filterLibraryClassCourses(
         badgeLabel: course.badgeLabel,
         description: courseDescription || undefined,
         thumbnailUrl: cleanThumbnailUrl(course.thumbnailUrl),
+        introVideoUrl: course.introVideoUrl?.trim() || undefined,
+        introVideoTitle: course.introVideoTitle?.trim() || undefined,
         validity: courseValidity || undefined,
         price: coursePrice,
         originalPrice: courseOriginalPrice,
+        ...(typeof course.isPurchased === 'boolean' ? { isPurchased: course.isPurchased } : {}),
         subjects,
         totalVideos,
       });
@@ -685,4 +715,110 @@ export function filterLibraryClassCourses(
   });
 
   return results;
+}
+
+/** Collects playable Course Intro and Free Sample preview videos without exposing locked lessons. */
+export function getCourseSampleVideos(
+  course?: Pick<
+    CourseLibraryGroup,
+    'id' | 'name' | 'introVideoUrl' | 'introVideoTitle' | 'thumbnailUrl' | 'subjects'
+  > | null
+): CourseSampleVideo[] {
+  if (!course) return [];
+  const items: CourseSampleVideo[] = [];
+  const seenKeys = new Set<string>();
+
+  const registerKey = (url: string) => {
+    const parsed = parseYouTubeUrl(url);
+    const key = parsed.videoId
+      ? `v:${parsed.videoId}`
+      : parsed.playlistId
+        ? `p:${parsed.playlistId}`
+        : `u:${url.trim().toLowerCase()}`;
+    if (seenKeys.has(key)) return false;
+    seenKeys.add(key);
+    return true;
+  };
+
+  const rawIntroUrl = course.introVideoUrl?.trim();
+  if (rawIntroUrl) {
+    const parsed = parseYouTubeUrl(rawIntroUrl);
+    if (parsed.isValid && registerKey(rawIntroUrl)) {
+      items.push({
+        id: `${course.id}::intro`,
+        title: course.introVideoTitle?.trim() || `${course.name} — Course Intro`,
+        youtubeUrl: parsed.normalizedUrl || rawIntroUrl,
+        isPlaylist: parsed.type === 'playlist',
+        thumbnailUrl: cleanThumbnailUrl(parsed.thumbnailUrl || course.thumbnailUrl),
+        badgeLabel: 'Course Intro',
+        contextLabel: course.name,
+        isIntro: true,
+      });
+    }
+  }
+
+  for (const subj of course.subjects || []) {
+    for (const part of subj.parts || []) {
+      for (const chap of part.chapters || []) {
+        for (const vid of chap.videos || []) {
+          if (!vid.isFreePreview || vid.isLocked || !vid.youtubeUrl?.trim()) continue;
+          if (!registerKey(vid.youtubeUrl)) continue;
+          items.push({
+            id: vid.id,
+            title: vid.title,
+            youtubeUrl: vid.youtubeUrl.trim(),
+            isPlaylist: vid.isPlaylist,
+            thumbnailUrl: cleanThumbnailUrl(vid.thumbnailUrl),
+            badgeLabel: 'Free Sample',
+            contextLabel: `${subj.name} · ${chap.name}`,
+            isIntro: false,
+          });
+        }
+      }
+    }
+  }
+
+  return items;
+}
+
+/** Resolves a single course detail record across structured library classes cleanly. */
+export function resolveCourseInLibrary(
+  classes: TFreeLibraryClass[],
+  rawCourseId?: string,
+  rawClass?: string
+): { classId: string; className: string; course: CourseLibraryGroup } | null {
+  const safeDecode = (val?: string): string => {
+    if (!val) return '';
+    try {
+      return decodeURIComponent(val).trim();
+    } catch {
+      return val.trim();
+    }
+  };
+  const courseId = safeDecode(rawCourseId);
+  if (!courseId || !Array.isArray(classes) || classes.length === 0) return null;
+
+  const preferredClass = safeDecode(rawClass).toLowerCase();
+  const searchClasses = preferredClass
+    ? [
+        ...classes.filter((c) => c.name.toLowerCase().trim() === preferredClass),
+        ...classes.filter((c) => c.name.toLowerCase().trim() !== preferredClass),
+      ]
+    : classes;
+
+  const targetLower = courseId.toLowerCase();
+  for (const cls of searchClasses) {
+    const courses = filterLibraryClassCourses(cls, '');
+    const matched = courses.find(
+      (c) =>
+        c.id === courseId ||
+        c.id.toLowerCase() === targetLower ||
+        slugifyLibraryNode(c.name) === targetLower
+    );
+    if (matched) {
+      return { classId: cls.id, className: cls.name, course: matched };
+    }
+  }
+
+  return null;
 }

@@ -1,7 +1,9 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import Script from 'next/script';
 import {
   ArrowLeft,
   ArrowRight,
@@ -11,10 +13,12 @@ import {
   BookText,
   Calculator,
   Calendar,
+  CheckCircle2,
   ChevronDown,
   ChevronRight,
   ChevronsDownUp,
   ChevronsUpDown,
+  Crown,
   FileText,
   FlaskConical,
   Globe,
@@ -22,13 +26,27 @@ import {
   Landmark,
   Languages,
   Layers,
+  Loader2,
+  Lock,
+  Play,
   Sparkles,
   TrendingUp,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/context/auth-context';
+import { useToast } from '@/hooks/use-toast';
+import { syncServerSessionFromProfile } from '@/app/actions/auth';
+import { getPublicPremiumCourseLibrary } from '@/app/actions/premium-courses';
+import { startPremiumCourseCheckout } from '@/lib/premium-course-checkout';
 import type { CourseLibraryGroup, SubjectLibraryGroup } from '@/lib/course-library';
-import { getCourseCoverThumbnail, splitChapterLabel } from '@/lib/course-library';
+import {
+  getCourseCoverThumbnail,
+  getCourseSampleVideos,
+  resolveCourseInLibrary,
+  splitChapterLabel,
+} from '@/lib/course-library';
 import { CourseCardCoverMedia } from './course-cover-media';
+import { CourseSampleModal } from './course-sample-modal';
 
 const LEGACY_GENERIC_DESCRIPTION_PATTERN =
   /^Master\b.*\bconcepts with easy-to-understand explanations\./i;
@@ -145,38 +163,88 @@ function buildCourseOverviewParagraphs(
 }
 
 interface CourseDetailViewProps {
+  mode?: 'free' | 'premium';
+  classId?: string;
   className: string;
   course: CourseLibraryGroup;
 }
 
-export function CourseDetailView({ className, course }: CourseDetailViewProps) {
+export function CourseDetailView({
+  mode = 'free',
+  classId,
+  className,
+  course,
+}: CourseDetailViewProps) {
+  const isPremium = mode === 'premium';
+  const basePath = isPremium ? '/premium-courses' : '/free-courses';
+  const router = useRouter();
+  const { user } = useAuth();
+  const { toast } = useToast();
+
+  const [courseState, setCourseState] = useState<CourseLibraryGroup>(course);
+  const [buyingCourse, setBuyingCourse] = useState(false);
+  const [sampleModalOpen, setSampleModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'overview' | 'content'>('overview');
   const [expandedSubjectIds, setExpandedSubjectIds] = useState<string[]>(() =>
     course.subjects.slice(0, 2).map((s) => s.id)
   );
 
-  const coverThumbUrl = useMemo(() => getCourseCoverThumbnail(course), [course]);
-  const mainTitle = course.name;
-  const subTitleLabel = course.badgeLabel?.trim() || '';
+  useEffect(() => {
+    setCourseState(course);
+  }, [course]);
+
+  useEffect(() => {
+    if (!isPremium || !user?.uid) return;
+    let active = true;
+    (async () => {
+      try {
+        await syncServerSessionFromProfile({ uid: user.uid, email: user.email });
+        const res = await getPublicPremiumCourseLibrary();
+        if (!active || !res.success || !res.data) return;
+        const resolved = resolveCourseInLibrary(res.data, course.id, className);
+        if (resolved) {
+          setCourseState(resolved.course);
+        }
+      } catch {
+        // Keep initial SSR state cleanly
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [isPremium, user?.uid, user?.email, course.id, className]);
+
+  const coverThumbUrl = useMemo(() => getCourseCoverThumbnail(courseState), [courseState]);
+  const sampleVideos = useMemo(() => getCourseSampleVideos(courseState), [courseState]);
+  const mainTitle = courseState.name;
+  const subTitleLabel = courseState.badgeLabel?.trim() || '';
   const hasDistinctSubtitle =
     Boolean(subTitleLabel) && subTitleLabel.toLowerCase() !== mainTitle.trim().toLowerCase();
-  const validityText = course.validity?.trim() || '';
+  const validityText = courseState.validity?.trim() || '';
 
   const coursePrice =
-    typeof course.price === 'number' && Number.isFinite(course.price) && course.price >= 0
-      ? course.price
+    typeof courseState.price === 'number' &&
+    Number.isFinite(courseState.price) &&
+    courseState.price >= 0
+      ? courseState.price
       : 0;
   const courseOriginalPrice =
-    typeof course.originalPrice === 'number' &&
-    Number.isFinite(course.originalPrice) &&
-    course.originalPrice >= 0
-      ? course.originalPrice
+    typeof courseState.originalPrice === 'number' &&
+    Number.isFinite(courseState.originalPrice) &&
+    courseState.originalPrice >= 0
+      ? courseState.originalPrice
       : 0;
   const showOriginalStrike = courseOriginalPrice > coursePrice;
+  const isPurchased = Boolean(courseState.isPurchased);
+  const isUnlocked = !isPremium || isPurchased || coursePrice <= 0;
+  const discountPct =
+    isPremium && showOriginalStrike && coursePrice > 0
+      ? Math.round(((courseOriginalPrice - coursePrice) / courseOriginalPrice) * 100)
+      : 0;
 
   const { totalChapters, totalNotesPdf } = useMemo(
     () =>
-      course.subjects.reduce(
+      courseState.subjects.reduce(
         (acc, subj) => {
           const stats = countSubjectChaptersAndNotes(subj);
           return {
@@ -186,22 +254,24 @@ export function CourseDetailView({ className, course }: CourseDetailViewProps) {
         },
         { totalChapters: 0, totalNotesPdf: 0 }
       ),
-    [course.subjects]
+    [courseState.subjects]
   );
 
   const defaultStudySubject =
-    course.subjects.find((s) => s.totalVideos > 0)?.name || course.subjects[0]?.name || '';
+    courseState.subjects.find((s) => s.totalVideos > 0)?.name ||
+    courseState.subjects[0]?.name ||
+    '';
 
   const buildStudyUrl = (subjectName?: string) => {
     const params = new URLSearchParams();
     params.set('class', className);
-    params.set('course', course.id);
+    params.set('course', courseState.id);
     if (subjectName) params.set('subject', subjectName);
-    return `/free-courses?${params.toString()}`;
+    return `${basePath}?${params.toString()}`;
   };
 
   const exploreHref = buildStudyUrl(defaultStudySubject);
-  const classBrowseHref = `/free-courses?class=${encodeURIComponent(className)}`;
+  const classBrowseHref = `${basePath}?class=${encodeURIComponent(className)}`;
 
   const dispatchToOpenerOrFallback = (
     e: React.MouseEvent<HTMLAnchorElement>,
@@ -216,7 +286,7 @@ export function CourseDetailView({ className, course }: CourseDetailViewProps) {
     e.preventDefault();
     try {
       const sameOrigin = openerWin.location.origin === window.location.origin;
-      if (sameOrigin && openerWin.location.pathname === '/free-courses') {
+      if (sameOrigin && openerWin.location.pathname === basePath) {
         openerWin.postMessage(payload, window.location.origin);
       } else {
         openerWin.location.href = targetUrl;
@@ -241,7 +311,7 @@ export function CourseDetailView({ className, course }: CourseDetailViewProps) {
     dispatchToOpenerOrFallback(e, buildStudyUrl(targetSubject), {
       type: 'IDL_OPEN_COURSE_STUDY',
       className,
-      courseId: course.id,
+      courseId: courseState.id,
       subjectName: targetSubject,
     });
   };
@@ -251,32 +321,66 @@ export function CourseDetailView({ className, course }: CourseDetailViewProps) {
     targetClass: string
   ) => {
     const targetUrl =
-      targetClass.toUpperCase() === 'ALL' ? '/free-courses?class=ALL' : classBrowseHref;
+      targetClass.toUpperCase() === 'ALL' ? `${basePath}?class=ALL` : classBrowseHref;
     dispatchToOpenerOrFallback(e, targetUrl, {
       type: 'IDL_SELECT_CLASS_BROWSE',
       targetClass,
     });
   };
 
-  const structureSummary = `${formatCount(course.subjects.length, 'Subject', 'Subjects')} · ${formatCount(
+  const handleBuyCourse = async () => {
+    if (!isPremium || buyingCourse) return;
+    const primarySubj = courseState.subjects[0];
+    const targetClassId = classId || className.toLowerCase().replace(/\s+/g, '-');
+    setBuyingCourse(true);
+    await startPremiumCourseCheckout({
+      user: user ? { uid: user.uid, email: user.email, name: user.name } : null,
+      classId: targetClassId,
+      className,
+      batchCourseId: courseState.id,
+      subjectId: primarySubj?.id || courseState.id,
+      subjectName: primarySubj?.name || courseState.name,
+      price: coursePrice,
+      validity: validityText || '1 Year Full Access',
+      batchName: courseState.name,
+      medium: courseState.medium,
+      toast,
+      onLoginRequired: () => {
+        setBuyingCourse(false);
+        const callbackUrl = `${basePath}/course/${encodeURIComponent(courseState.id)}?class=${encodeURIComponent(className)}`;
+        router.push(`/login?callbackUrl=${encodeURIComponent(callbackUrl)}`);
+      },
+      onSuccess: () => {
+        setCourseState((prev) => ({
+          ...prev,
+          isPurchased: true,
+          subjects: prev.subjects.map((s) => ({ ...s, isPurchased: true })),
+        }));
+        router.refresh();
+      },
+      onFinally: () => setBuyingCourse(false),
+    });
+  };
+
+  const structureSummary = `${formatCount(courseState.subjects.length, 'Subject', 'Subjects')} · ${formatCount(
     totalChapters,
     'Chapter',
     'Chapters'
-  )} · ${formatCount(course.totalVideos, 'Video', 'Videos')}`;
+  )} · ${formatCount(courseState.totalVideos, 'Video', 'Videos')}`;
 
   const aboutParagraphs = useMemo(
     () =>
       buildCourseOverviewParagraphs(
-        course.description,
+        courseState.description,
         mainTitle,
         className,
         coursePrice === 0
       ),
-    [course.description, mainTitle, className, coursePrice]
+    [courseState.description, mainTitle, className, coursePrice]
   );
 
   const allExpanded =
-    course.subjects.length > 0 && expandedSubjectIds.length === course.subjects.length;
+    courseState.subjects.length > 0 && expandedSubjectIds.length === courseState.subjects.length;
 
   const toggleSubjectExpand = (subjId: string) => {
     setExpandedSubjectIds((prev) =>
@@ -285,7 +389,7 @@ export function CourseDetailView({ className, course }: CourseDetailViewProps) {
   };
 
   const toggleExpandAllSubjects = () => {
-    setExpandedSubjectIds(allExpanded ? [] : course.subjects.map((s) => s.id));
+    setExpandedSubjectIds(allExpanded ? [] : courseState.subjects.map((s) => s.id));
   };
 
   const renderPriceInline = (size: 'hero' | 'card') => (
@@ -305,20 +409,29 @@ export function CourseDetailView({ className, course }: CourseDetailViewProps) {
           </span>
         )}
       </div>
-      {coursePrice === 0 && (
+      {coursePrice === 0 ? (
         <span className="inline-flex shrink-0 items-center px-1.5 py-[3px] rounded-md bg-emerald-50 dark:bg-emerald-950/45 border border-emerald-200/70 dark:border-emerald-800/50 text-emerald-700 dark:text-emerald-300 text-[9.5px] font-extrabold uppercase tracking-wider leading-none">
           FREE
         </span>
-      )}
+      ) : isPremium && isPurchased ? (
+        <span className="inline-flex shrink-0 items-center gap-1 px-2 py-[3px] rounded-md bg-emerald-50 dark:bg-emerald-950/45 border border-emerald-200/70 dark:border-emerald-800/50 text-emerald-700 dark:text-emerald-300 text-[9.5px] font-extrabold uppercase tracking-wider leading-none">
+          <CheckCircle2 className="w-3 h-3 shrink-0" />
+          <span>Enrolled</span>
+        </span>
+      ) : discountPct > 0 ? (
+        <span className="inline-flex shrink-0 items-center px-1.5 py-[3px] rounded-md bg-amber-50 dark:bg-amber-950/45 border border-amber-200/80 dark:border-amber-800/50 text-amber-700 dark:text-amber-300 text-[9.5px] font-extrabold uppercase tracking-wider leading-none">
+          {discountPct}% OFF
+        </span>
+      ) : null}
     </div>
   );
 
   const renderCourseMetaRows = () => (
     <div className="space-y-1.5 text-[12px] font-medium text-slate-500 dark:text-slate-400">
-      {course.stream && (
+      {courseState.stream && (
         <div className="flex items-center gap-1.5 min-w-0">
           <GraduationCap className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-          <span className="truncate">Stream: {course.stream}</span>
+          <span className="truncate">Stream: {courseState.stream}</span>
         </div>
       )}
       {validityText && (
@@ -334,11 +447,104 @@ export function CourseDetailView({ className, course }: CourseDetailViewProps) {
     </div>
   );
 
+  const handleOpenSyllabus = () => {
+    setActiveTab('content');
+    if (typeof document !== 'undefined') {
+      requestAnimationFrame(() => {
+        const tabsEl = document.querySelector('[data-course-detail-tabs="true"]');
+        tabsEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+  };
+
+  const renderDetailCtas = (layout: 'stacked' | 'inline') => {
+    const showBuy = isPremium && !isUnlocked && coursePrice > 0;
+    return (
+      <div
+        className={cn(
+          layout === 'stacked' ? 'space-y-2' : 'flex items-center gap-2.5 shrink-0'
+        )}
+      >
+        {showBuy ? (
+          <>
+            <button
+              type="button"
+              disabled={buyingCourse}
+              onClick={handleBuyCourse}
+              data-course-detail-buy="true"
+              className={cn(
+                'h-[48px] lg:h-[50px] rounded-[5px] bg-gradient-to-b from-amber-300 to-amber-400 hover:from-amber-200 hover:to-amber-300 text-[#0B1F4B] text-[13px] font-extrabold inline-flex items-center justify-center gap-1.5 shadow-[0_1px_2px_rgba(11,31,75,0.12)] transition-colors cursor-pointer disabled:opacity-60',
+                layout === 'stacked' ? 'w-full px-4' : 'px-5 shrink-0'
+              )}
+            >
+              {buyingCourse ? (
+                <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+              ) : (
+                <Crown className="w-4 h-4 shrink-0" />
+              )}
+              <span>
+                {buyingCourse ? 'Processing...' : `Buy Now · ₹${coursePrice.toLocaleString('en-IN')}`}
+              </span>
+            </button>
+
+            {sampleVideos.length > 0 ? (
+              <button
+                type="button"
+                onClick={() => setSampleModalOpen(true)}
+                data-course-detail-sample-btn="true"
+                className={cn(
+                  'h-[44px] lg:h-[46px] rounded-[5px] border border-[#DCE3ED] dark:border-slate-700 bg-white dark:bg-slate-800/90 hover:bg-[#F8FAFF] hover:border-[#155EEF]/45 text-[#0B1F4B] dark:text-slate-100 hover:text-[#155EEF] text-[12.5px] font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer',
+                  layout === 'stacked' ? 'w-full px-4' : 'px-5 shrink-0'
+                )}
+              >
+                <Play className="w-3.5 h-3.5 fill-current text-[#155EEF] shrink-0" />
+                <span>
+                  {sampleVideos[0]?.isIntro && sampleVideos.length === 1
+                    ? 'Watch Course Intro'
+                    : `Watch Free Sample${sampleVideos.length > 1 ? ` (${sampleVideos.length})` : ''}`}
+                </span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleOpenSyllabus}
+                data-course-detail-syllabus-btn="true"
+                className={cn(
+                  'h-[44px] lg:h-[46px] rounded-[5px] border border-[#DCE3ED] dark:border-slate-700 bg-white dark:bg-slate-800/90 hover:bg-[#F8FAFF] hover:border-[#155EEF]/45 text-[#0B1F4B] dark:text-slate-100 hover:text-[#155EEF] text-[12.5px] font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer',
+                  layout === 'stacked' ? 'w-full px-4' : 'px-5 shrink-0'
+                )}
+              >
+                <BookOpen className="w-3.5 h-3.5 text-[#155EEF] shrink-0" />
+                <span>View Syllabus</span>
+              </button>
+            )}
+          </>
+        ) : (
+          <Link
+            href={exploreHref}
+            onClick={(e) => handleOpenCourseInPreviousTab(e)}
+            data-course-detail-explore="true"
+            className={cn(
+              EXPLORE_CTA_BASE_CLASS,
+              layout === 'stacked' ? 'w-full px-4' : 'px-5 shrink-0'
+            )}
+          >
+            <span>Explore Course</span>
+            <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover/cta:translate-x-0.5 shrink-0" />
+          </Link>
+        )}
+      </div>
+    );
+  };
+
   return (
     <div
       data-course-detail-page="true"
       className="bg-[#F6F8FC] dark:bg-slate-950 text-[#0B1F4B] dark:text-slate-100 min-h-[calc(100vh-80px)] pb-10 sm:pb-12 overflow-x-clip"
     >
+      {isPremium && (
+        <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
+      )}
       <div className="max-w-[1160px] mx-auto px-3.5 sm:px-6 pt-3.5 sm:pt-5">
         {/* ── 1. COMPACT BREADCRUMB NAVIGATION ── */}
         <nav
@@ -348,7 +554,7 @@ export function CourseDetailView({ className, course }: CourseDetailViewProps) {
           <ol className="flex items-center flex-wrap gap-1.5 text-[12px] sm:text-[13px] font-medium text-slate-500 dark:text-slate-400 min-w-0">
             <li className="shrink-0">
               <Link
-                href="/free-courses?class=ALL"
+                href={`${basePath}?class=ALL`}
                 onClick={(e) => handleBackToBrowseInPreviousTab(e, 'ALL')}
                 data-course-detail-back-all="true"
                 className="hover:text-[#155EEF] transition-colors inline-flex items-center gap-1"
@@ -387,20 +593,47 @@ export function CourseDetailView({ className, course }: CourseDetailViewProps) {
             className="order-1 lg:order-2 lg:sticky lg:top-20 w-full"
           >
             <div className="group/card rounded-2xl border border-[#DCE4F0] dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-[0_10px_28px_-14px_rgba(11,31,75,0.12)]">
-              <Link
-                href={exploreHref}
-                onClick={(e) => handleOpenCourseInPreviousTab(e)}
-                aria-label={`Explore ${mainTitle}`}
-                className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155EEF]"
-              >
-                <CourseCardCoverMedia
-                  thumbnailUrl={coverThumbUrl}
-                  classNameLabel={className}
-                  courseTitle={subTitleLabel}
-                  courseName={mainTitle}
-                  heightClass="h-[154px] sm:h-[168px] lg:h-[154px]"
-                />
-              </Link>
+              {isPremium && !isUnlocked ? (
+                <div className="relative">
+                  <CourseCardCoverMedia
+                    thumbnailUrl={coverThumbUrl}
+                    classNameLabel={className}
+                    courseTitle={subTitleLabel}
+                    courseName={mainTitle}
+                    heightClass="h-[154px] sm:h-[168px] lg:h-[154px]"
+                  />
+                  {sampleVideos.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setSampleModalOpen(true)}
+                      data-course-detail-cover-sample-btn="true"
+                      className="absolute bottom-2.5 right-2.5 z-10 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#06112C]/88 hover:bg-[#0B1F4B] backdrop-blur-md border border-amber-300/50 text-amber-200 text-[11px] font-extrabold shadow-lg transition-all cursor-pointer"
+                    >
+                      <Play className="w-3 h-3 fill-current shrink-0" />
+                      <span>
+                        {sampleVideos[0]?.isIntro && sampleVideos.length === 1
+                          ? 'Watch Intro'
+                          : `Free Demo (${sampleVideos.length})`}
+                      </span>
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <Link
+                  href={exploreHref}
+                  onClick={(e) => handleOpenCourseInPreviousTab(e)}
+                  aria-label={`Explore ${mainTitle}`}
+                  className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155EEF]"
+                >
+                  <CourseCardCoverMedia
+                    thumbnailUrl={coverThumbUrl}
+                    classNameLabel={className}
+                    courseTitle={subTitleLabel}
+                    courseName={mainTitle}
+                    heightClass="h-[154px] sm:h-[168px] lg:h-[154px]"
+                  />
+                </Link>
+              )}
 
               <div className="p-3.5 sm:p-4 space-y-2.5">
                 <div className="space-y-1">
@@ -409,10 +642,10 @@ export function CourseDetailView({ className, course }: CourseDetailViewProps) {
                       {className}
                     </span>
                     <span
-                      data-course-detail-medium={course.medium}
+                      data-course-detail-medium={courseState.medium}
                       className="shrink-0 inline-flex items-center px-2 py-[3px] rounded-md bg-slate-100/85 dark:bg-slate-800/85 border border-slate-200/80 dark:border-slate-700 text-[#0B1F4B] dark:text-slate-200 text-[10px] font-semibold tracking-wide leading-none"
                     >
-                      {course.medium}
+                      {courseState.medium}
                     </span>
                   </div>
 
@@ -420,12 +653,12 @@ export function CourseDetailView({ className, course }: CourseDetailViewProps) {
                     <h2 className="font-bold text-[15.5px] sm:text-[16px] text-[#0B1F4B] dark:text-white leading-snug min-w-0 truncate">
                       {mainTitle}
                     </h2>
-                    {course.academicYear && (
+                    {courseState.academicYear && (
                       <span
-                        data-course-detail-session={course.academicYear}
+                        data-course-detail-session={courseState.academicYear}
                         className="shrink-0 text-[10.5px] font-medium text-slate-400 dark:text-slate-400 leading-none whitespace-nowrap tabular-nums"
                       >
-                        Session: {course.academicYear}
+                        Session: {courseState.academicYear}
                       </span>
                     )}
                   </div>
@@ -440,21 +673,13 @@ export function CourseDetailView({ className, course }: CourseDetailViewProps) {
 
                 {renderCourseMetaRows()}
 
-                {/* Price + Explore Course CTA */}
+                {/* Price + Explore / Buy Course CTA */}
                 <div className="pt-2.5 border-t border-[#EDF2F7] dark:border-slate-800 space-y-2.5">
                   <div className="flex items-center justify-between gap-2 min-w-0">
                     {renderPriceInline('card')}
                   </div>
 
-                  <Link
-                    href={exploreHref}
-                    onClick={(e) => handleOpenCourseInPreviousTab(e)}
-                    data-course-detail-explore="true"
-                    className={cn(EXPLORE_CTA_BASE_CLASS, 'w-full px-4')}
-                  >
-                    <span>Explore Course</span>
-                    <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover/cta:translate-x-0.5 shrink-0" />
-                  </Link>
+                  {renderDetailCtas('stacked')}
                 </div>
               </div>
             </div>
@@ -473,7 +698,7 @@ export function CourseDetailView({ className, course }: CourseDetailViewProps) {
                     {className}
                   </span>
                   <span className="shrink-0 inline-flex items-center px-2 py-[3px] rounded-md bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 text-[#0B1F4B] dark:text-slate-200 text-[10.5px] font-semibold tracking-wide leading-none">
-                    {course.medium}
+                    {courseState.medium}
                   </span>
                 </div>
 
@@ -481,9 +706,9 @@ export function CourseDetailView({ className, course }: CourseDetailViewProps) {
                   <h1 className="text-[21px] xl:text-[24px] font-extrabold text-[#0B1F4B] dark:text-white tracking-tight leading-snug min-w-0">
                     {mainTitle}
                   </h1>
-                  {course.academicYear && (
+                  {courseState.academicYear && (
                     <span className="shrink-0 text-[11px] font-medium text-slate-500 dark:text-slate-400 leading-none whitespace-nowrap tabular-nums">
-                      Session: {course.academicYear}
+                      Session: {courseState.academicYear}
                     </span>
                   )}
                 </div>
@@ -501,15 +726,7 @@ export function CourseDetailView({ className, course }: CourseDetailViewProps) {
               <div className="pt-3 border-t border-[#DCE4F0]/80 dark:border-slate-800 flex items-center justify-between flex-wrap gap-3">
                 {renderPriceInline('hero')}
 
-                <Link
-                  href={exploreHref}
-                  onClick={(e) => handleOpenCourseInPreviousTab(e)}
-                  data-course-detail-explore="true"
-                  className={cn(EXPLORE_CTA_BASE_CLASS, 'px-5 shrink-0')}
-                >
-                  <span>Explore Course</span>
-                  <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover/cta:translate-x-0.5 shrink-0" />
-                </Link>
+                {renderDetailCtas('inline')}
               </div>
             </section>
 
@@ -558,7 +775,7 @@ export function CourseDetailView({ className, course }: CourseDetailViewProps) {
                 >
                   <span>Content</span>
                   <span className="px-1.5 py-0.5 rounded bg-white/90 dark:bg-slate-900 border border-[#DCE4F0] dark:border-slate-700 text-[10px] font-bold text-[#0B1F4B] dark:text-slate-200 tabular-nums leading-none">
-                    {course.subjects.length}
+                    {courseState.subjects.length}
                   </span>
                   {activeTab === 'content' && (
                     <span
@@ -609,12 +826,12 @@ export function CourseDetailView({ className, course }: CourseDetailViewProps) {
                       <h3 className="text-[14px] sm:text-[15px] font-bold text-[#0B1F4B] dark:text-white flex items-center gap-2">
                         <span>Subjects Included</span>
                         <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[#EFF6FF] dark:bg-blue-950/50 border border-[#DBEAFE] dark:border-blue-800/50 text-[#155EEF] dark:text-blue-400 text-[11px] font-bold tabular-nums leading-none">
-                          {course.subjects.length}
+                          {courseState.subjects.length}
                         </span>
                       </h3>
                     </div>
 
-                    {course.subjects.length === 0 ? (
+                    {courseState.subjects.length === 0 ? (
                       <div className="rounded-xl border border-[#E2E8F0] dark:border-slate-800 bg-[#FAFBFD] dark:bg-slate-800/30 px-3.5 py-3 text-[12.5px] text-slate-500 dark:text-slate-400">
                         Subjects will appear here once added for this course.
                       </div>
@@ -623,12 +840,12 @@ export function CourseDetailView({ className, course }: CourseDetailViewProps) {
                         data-course-detail-subjects="true"
                         className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
                       >
-                        {course.subjects.map((subj) => {
+                        {courseState.subjects.map((subj) => {
                           const { chapters: subjChapters } = countSubjectChaptersAndNotes(subj);
                           return (
                             <div
                               key={subj.id}
-                              data-course-detail-subject-item={`${course.name}::${subj.name}`}
+                              data-course-detail-subject-item={`${courseState.name}::${subj.name}`}
                               className="px-3 py-2.5 sm:px-3.5 rounded-xl border border-[#E2E8F0] dark:border-slate-800 bg-[#FAFBFD] hover:bg-white dark:bg-slate-800/45 dark:hover:bg-slate-800/75 hover:border-[#BFDBFE] dark:hover:border-blue-800/70 shadow-[0_1px_2px_rgba(11,31,75,0.03)] hover:shadow-[0_4px_12px_-6px_rgba(21,94,239,0.16)] flex items-center gap-3 min-w-0 transition-all duration-150"
                             >
                               <span
@@ -663,13 +880,13 @@ export function CourseDetailView({ className, course }: CourseDetailViewProps) {
                         Chapter-wise Notes
                       </h3>
                       <p className="text-[11.5px] sm:text-[12px] font-medium text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
-                        {formatCount(course.subjects.length, 'Subject', 'Subjects')} ·{' '}
+                        {formatCount(courseState.subjects.length, 'Subject', 'Subjects')} ·{' '}
                         {formatCount(totalChapters, 'Chapter', 'Chapters')}
                         {totalNotesPdf > 0 && ` · ${formatCount(totalNotesPdf, 'Notes PDF', 'Notes PDFs')}`}
                       </p>
                     </div>
 
-                    {course.subjects.length > 1 && (
+                    {courseState.subjects.length > 1 && (
                       <button
                         type="button"
                         onClick={toggleExpandAllSubjects}
@@ -685,7 +902,7 @@ export function CourseDetailView({ className, course }: CourseDetailViewProps) {
                     )}
                   </div>
 
-                  {course.subjects.length === 0 ? (
+                  {courseState.subjects.length === 0 ? (
                     <div className="rounded-xl border border-[#DCE4F0] dark:border-slate-800 bg-[#FAFBFD] dark:bg-slate-800/30 px-4 py-4 text-center space-y-1">
                       <p className="text-[13px] font-semibold text-[#0B1F4B] dark:text-white">
                         Chapter-wise notes coming soon
@@ -696,7 +913,7 @@ export function CourseDetailView({ className, course }: CourseDetailViewProps) {
                     </div>
                   ) : (
                     <div className="space-y-2.5">
-                      {course.subjects.map((subj) => {
+                      {courseState.subjects.map((subj) => {
                         const { chapters: subjChapters, notes: subjNotesPdf } =
                           countSubjectChaptersAndNotes(subj);
                         const isExpanded = expandedSubjectIds.includes(subj.id);
@@ -789,27 +1006,35 @@ export function CourseDetailView({ className, course }: CourseDetailViewProps) {
                                                 </div>
 
                                                 <div className="pl-[34px] sm:pl-0 shrink-0">
-                                                  {chap.notesPdfUrl ? (
-                                                    <a
-                                                      href={chap.notesPdfUrl}
-                                                      target="_blank"
-                                                      rel="noopener noreferrer"
-                                                      data-chapter-notes-pdf="true"
-                                                      className="h-7 px-2.5 rounded-lg bg-[#EFF6FF] hover:bg-[#155EEF] text-[#155EEF] hover:text-white border border-[#DBEAFE] hover:border-[#155EEF] dark:bg-blue-950/50 dark:border-blue-800/60 dark:text-blue-400 dark:hover:bg-blue-600 dark:hover:text-white text-[11.5px] font-semibold inline-flex items-center gap-1.5 w-fit transition-colors"
-                                                    >
-                                                      <FileText className="w-3.5 h-3.5 shrink-0" />
-                                                      <span>{chap.notesPdfTitle || 'View PDF'}</span>
-                                                      <ArrowUpRight className="w-3 h-3 shrink-0" />
-                                                    </a>
-                                                  ) : (
-                                                    <span
-                                                      data-chapter-notes-optional="true"
-                                                      className="inline-flex items-center gap-1.5 text-[11px] sm:text-[11.5px] font-medium text-slate-400 dark:text-slate-500"
-                                                    >
-                                                      <FileText className="w-3 h-3 text-slate-300 dark:text-slate-600 shrink-0" />
-                                                      <span>Notes not available</span>
-                                                    </span>
-                                                  )}
+                                                    {chap.notesPdfUrl ? (
+                                                      <a
+                                                        href={chap.notesPdfUrl}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        data-chapter-notes-pdf="true"
+                                                        className="h-7 px-2.5 rounded-lg bg-[#EFF6FF] hover:bg-[#155EEF] text-[#155EEF] hover:text-white border border-[#DBEAFE] hover:border-[#155EEF] dark:bg-blue-950/50 dark:border-blue-800/60 dark:text-blue-400 dark:hover:bg-blue-600 dark:hover:text-white text-[11.5px] font-semibold inline-flex items-center gap-1.5 w-fit transition-colors"
+                                                      >
+                                                        <FileText className="w-3.5 h-3.5 shrink-0" />
+                                                        <span>{chap.notesPdfTitle || 'View PDF'}</span>
+                                                        <ArrowUpRight className="w-3 h-3 shrink-0" />
+                                                      </a>
+                                                    ) : isPremium && !isUnlocked ? (
+                                                      <span
+                                                        data-chapter-notes-locked="true"
+                                                        className="inline-flex items-center gap-1.5 text-[11px] sm:text-[11.5px] font-medium text-amber-700/85 dark:text-amber-300/85"
+                                                      >
+                                                        <Lock className="w-3 h-3 shrink-0" />
+                                                        <span>Unlock course for PDFs</span>
+                                                      </span>
+                                                    ) : (
+                                                      <span
+                                                        data-chapter-notes-optional="true"
+                                                        className="inline-flex items-center gap-1.5 text-[11px] sm:text-[11.5px] font-medium text-slate-400 dark:text-slate-500"
+                                                      >
+                                                        <FileText className="w-3 h-3 text-slate-300 dark:text-slate-600 shrink-0" />
+                                                        <span>Notes not available</span>
+                                                      </span>
+                                                    )}
                                                 </div>
                                               </div>
                                             );
@@ -832,6 +1057,22 @@ export function CourseDetailView({ className, course }: CourseDetailViewProps) {
           </div>
         </div>
       </div>
+
+      <CourseSampleModal
+        open={sampleModalOpen}
+        onOpenChange={setSampleModalOpen}
+        className={className}
+        course={courseState}
+        sampleVideos={sampleVideos}
+        isPremium={isPremium}
+        isUnlocked={isUnlocked}
+        processingBuy={buyingCourse}
+        onBuyCourse={() => {
+          setSampleModalOpen(false);
+          handleBuyCourse();
+        }}
+        onOpenFullCourse={() => router.push(exploreHref)}
+      />
     </div>
   );
 }

@@ -6,29 +6,41 @@ import crypto from 'node:crypto';
 import { db } from '@/lib/firebase';
 import { addDoc, collection, getDocs, query, serverTimestamp, where } from 'firebase/firestore';
 import { getServerSessionUser } from '@/app/actions/auth';
-import {
-  getSubjectChapterList,
-  makePremiumPurchaseKey,
-} from '@/lib/course-library';
+import { makePremiumPurchaseKey } from '@/lib/course-library';
 import {
   createLibraryChapterDoc,
   createLibraryClassDoc,
+  createLibraryCourseDoc,
   createLibraryPartDoc,
   createLibrarySubjectDoc,
   deleteLibraryChapterDoc,
   deleteLibraryClassDoc,
+  deleteLibraryCourseDoc,
+  deleteLibraryPartDoc,
+  deleteLibrarySubjectDoc,
+  deleteLibraryTopicDoc,
   listLibraryClasses,
   mutateCourseLibraryClass,
+  renameLibraryChapterDoc,
+  renameLibraryPartDoc,
   reorderLibraryNodeDoc,
   revalidateLibraryRoutes,
+  toggleLibraryChapterStatusDoc,
+  toggleLibraryCourseStatusDoc,
+  toggleLibraryTopicFreePreviewDoc,
+  updateLibraryCourseDoc,
   updateLibrarySubjectDoc,
+  uploadLibraryCoverImage,
   upsertLibraryTopicDoc,
+  type LibraryCoursePayload,
   type LibrarySubjectMetaPayload,
   type LibraryTopicPayload,
 } from '@/lib/course-library-firestore';
 import type {
   TPremiumLibraryChapter,
   TPremiumLibraryClass,
+  TPremiumLibraryCourse,
+  TPremiumLibrarySubject,
 } from '@/app/actions/types';
 
 const PREMIUM_COLLECTION = 'premiumCourseLibrary' as const;
@@ -39,8 +51,15 @@ export async function getPremiumCourseLibrary() {
 }
 
 /**
- * Fetches public Premium Course Library with per-subject purchase access checks.
- * Never leaks locked topic YouTube links, IDs, or thumbnails to unpurchased users.
+ * Uploads a cover image for a structured premium course batch to Google Cloud Storage.
+ */
+export async function uploadPremiumLibraryCourseCoverImage(formData: FormData) {
+  return uploadLibraryCoverImage('premium-courses', formData);
+}
+
+/**
+ * Fetches public Premium Course Library with per-course and legacy per-subject purchase gating.
+ * Never leaks locked topic YouTube links, IDs, thumbnails, or paid chapter PDFs to unpurchased users.
  */
 export async function getPublicPremiumCourseLibrary(): Promise<{
   success: boolean;
@@ -72,57 +91,133 @@ export async function getPublicPremiumCourseLibrary(): Promise<{
     ): TPremiumLibraryChapter[] =>
       chapters
         .filter((ch) => ch.status !== 'hide')
-        .map((ch) => ({
-          ...ch,
-          topics: ch.topics
-            .filter((tp) => tp.status !== 'hide' && Boolean(tp.youtubeUrl))
-            .map((tp) => {
-              const isFreeDemo = Boolean(tp.isFreePreview);
-              const unlocked = subjectUnlocked || isFreeDemo;
-              if (unlocked) {
+        .map((ch) => {
+          const baseChapter: TPremiumLibraryChapter = {
+            ...ch,
+            topics: ch.topics
+              .filter((tp) => tp.status !== 'hide' && Boolean(tp.youtubeUrl))
+              .map((tp) => {
+                const isFreeDemo = Boolean(tp.isFreePreview);
+                const unlocked = subjectUnlocked || isFreeDemo;
+                if (unlocked) {
+                  return {
+                    ...tp,
+                    isFreePreview: isFreeDemo,
+                    isLocked: false,
+                  };
+                }
+                // Strip private playback URL/IDs on the server for locked premium lessons
                 return {
                   ...tp,
-                  isFreePreview: isFreeDemo,
-                  isLocked: false,
+                  isFreePreview: false,
+                  isLocked: true,
+                  youtubeUrl: '',
+                  youtubeVideoId: '',
+                  youtubePlaylistId: '',
+                  thumbnailUrl: '',
                 };
-              }
-              // Strip private playback URL/IDs on the server for locked premium lessons
-              return {
-                ...tp,
-                isFreePreview: false,
-                isLocked: true,
-                youtubeUrl: '',
-                youtubeVideoId: '',
-                youtubePlaylistId: '',
-                thumbnailUrl: '',
-              };
-            }),
-        }));
+              }),
+          };
+          if (!subjectUnlocked && baseChapter.notesPdfUrl) {
+            delete baseChapter.notesPdfUrl;
+          }
+          return baseChapter;
+        });
+
+    const sanitizeSubject = (
+      clsId: string,
+      subj: TPremiumLibrarySubject,
+      coursePurchased = false,
+      fallbackCoursePrice = 0,
+      fallbackCourseOrigPrice = 0
+    ): TPremiumLibrarySubject => {
+      const subjectPrice =
+        typeof subj.price === 'number' && subj.price > 0 ? subj.price : fallbackCoursePrice;
+      const subjectOriginalPrice =
+        typeof subj.originalPrice === 'number' && subj.originalPrice > 0
+          ? subj.originalPrice
+          : fallbackCourseOrigPrice;
+      const purchaseKey = makePremiumPurchaseKey(clsId, subj.id);
+      const isPurchased =
+        coursePurchased || purchasedSet.has(purchaseKey) || purchasedSet.has(subj.id);
+      const subjectUnlocked = isPurchased || subjectPrice <= 0;
+
+      return {
+        ...subj,
+        price: subjectPrice,
+        originalPrice: subjectOriginalPrice,
+        isPurchased,
+        parts: subj.parts.map((part) => ({
+          ...part,
+          chapters: sanitizeChapters(part.chapters, subjectUnlocked),
+        })),
+        chapters: sanitizeChapters(subj.chapters || [], subjectUnlocked),
+      };
+    };
 
     const publicClasses: TPremiumLibraryClass[] = (
       libRes.success && libRes.data ? libRes.data : []
-    ).map((cls) => ({
-      ...cls,
-      subjects: cls.subjects.map((subj) => {
-        const subjectPrice = typeof subj.price === 'number' ? subj.price : 0;
-        const purchaseKey = makePremiumPurchaseKey(cls.id, subj.id);
-        const isPurchased = purchasedSet.has(purchaseKey) || purchasedSet.has(subj.id);
-        const subjectUnlocked = isPurchased || subjectPrice <= 0;
+    ).map((cls) => {
+      const sanitizedCourses: TPremiumLibraryCourse[] | undefined =
+        Array.isArray(cls.courses) && cls.courses.length > 0
+          ? cls.courses
+              .filter((course) => course.status !== 'hide')
+              .map((course) => {
+                const coursePurchaseKey = makePremiumPurchaseKey(cls.id, course.id);
+                const isCoursePurchased =
+                  purchasedSet.has(coursePurchaseKey) || purchasedSet.has(course.id);
+                const explicitPrice =
+                  typeof course.price === 'number' && Number.isFinite(course.price)
+                    ? course.price
+                    : 0;
+                const legacySubjPrice =
+                  course.subjects.find((s) => typeof s.price === 'number' && s.price > 0)?.price ??
+                  0;
+                const effectiveCoursePrice = explicitPrice > 0 ? explicitPrice : legacySubjPrice;
+                const explicitOrigPrice =
+                  typeof course.originalPrice === 'number' && Number.isFinite(course.originalPrice)
+                    ? course.originalPrice
+                    : 0;
+                const legacySubjOrigPrice =
+                  course.subjects.find(
+                    (s) => typeof s.originalPrice === 'number' && s.originalPrice > 0
+                  )?.originalPrice ?? 0;
+                const effectiveCourseOrigPrice =
+                  explicitOrigPrice > 0 ? explicitOrigPrice : legacySubjOrigPrice;
 
-        return {
-          ...subj,
-          price: subjectPrice,
-          originalPrice:
-            typeof subj.originalPrice === 'number' ? subj.originalPrice : 0,
-          isPurchased,
-          parts: subj.parts.map((part) => ({
-            ...part,
-            chapters: sanitizeChapters(part.chapters, subjectUnlocked),
-          })),
-          chapters: sanitizeChapters(subj.chapters || [], subjectUnlocked),
-        };
-      }),
-    }));
+                const sanitizedSubjects = course.subjects.map((subj) =>
+                  sanitizeSubject(
+                    cls.id,
+                    subj,
+                    isCoursePurchased,
+                    effectiveCoursePrice,
+                    effectiveCourseOrigPrice
+                  )
+                );
+
+                const allSubjsPurchased =
+                  sanitizedSubjects.length > 0 &&
+                  sanitizedSubjects.every((s) => Boolean(s.isPurchased));
+
+                return {
+                  ...course,
+                  price: effectiveCoursePrice,
+                  originalPrice: effectiveCourseOrigPrice,
+                  isPurchased:
+                    isCoursePurchased || (effectiveCoursePrice > 0 && allSubjsPurchased),
+                  subjects: sanitizedSubjects,
+                };
+              })
+          : undefined;
+
+      return {
+        ...cls,
+        ...(sanitizedCourses ? { courses: sanitizedCourses } : {}),
+        subjects: sanitizedCourses
+          ? sanitizedCourses[0]?.subjects || []
+          : cls.subjects.map((subj) => sanitizeSubject(cls.id, subj)),
+      };
+    });
 
     return { success: true, data: publicClasses, purchasedKeys };
   } catch (error) {
@@ -147,13 +242,42 @@ export async function deletePremiumLibraryClass(classId: string) {
   return deleteLibraryClassDoc(PREMIUM_COLLECTION, PREMIUM_ROUTES, classId);
 }
 
+export async function createPremiumLibraryCourse(classId: string, payload: LibraryCoursePayload) {
+  return createLibraryCourseDoc(PREMIUM_COLLECTION, PREMIUM_ROUTES, classId, payload);
+}
+
+export async function updatePremiumLibraryCourse(
+  classId: string,
+  courseId: string,
+  payload: LibraryCoursePayload
+) {
+  return updateLibraryCourseDoc(PREMIUM_COLLECTION, PREMIUM_ROUTES, classId, courseId, payload);
+}
+
+export async function togglePremiumLibraryCourseStatus(classId: string, courseId: string) {
+  return toggleLibraryCourseStatusDoc(PREMIUM_COLLECTION, PREMIUM_ROUTES, classId, courseId);
+}
+
+export async function deletePremiumLibraryCourse(classId: string, courseId: string) {
+  return deleteLibraryCourseDoc(PREMIUM_COLLECTION, PREMIUM_ROUTES, classId, courseId);
+}
+
 export async function createPremiumLibrarySubject(
   classId: string,
   rawName: string,
   rawOrder?: number,
-  meta?: LibrarySubjectMetaPayload
+  meta?: LibrarySubjectMetaPayload,
+  courseId?: string | null
 ) {
-  return createLibrarySubjectDoc(PREMIUM_COLLECTION, PREMIUM_ROUTES, classId, rawName, rawOrder, meta);
+  return createLibrarySubjectDoc(
+    PREMIUM_COLLECTION,
+    PREMIUM_ROUTES,
+    classId,
+    rawName,
+    rawOrder,
+    meta,
+    courseId
+  );
 }
 
 export async function updatePremiumLibrarySubject(
@@ -161,7 +285,8 @@ export async function updatePremiumLibrarySubject(
   subjectId: string,
   rawName: string,
   rawOrder?: number,
-  meta?: LibrarySubjectMetaPayload
+  meta?: LibrarySubjectMetaPayload,
+  courseId?: string | null
 ) {
   return updateLibrarySubjectDoc(
     PREMIUM_COLLECTION,
@@ -170,56 +295,81 @@ export async function updatePremiumLibrarySubject(
     subjectId,
     rawName,
     rawOrder,
-    meta
+    meta,
+    courseId
   );
 }
 
-export async function deletePremiumLibrarySubject(classId: string, subjectId: string) {
-  return mutateCourseLibraryClass(PREMIUM_COLLECTION, PREMIUM_ROUTES, classId, (cls) => {
-    cls.subjects = cls.subjects.filter((s) => s.id !== subjectId);
-  });
+export async function deletePremiumLibrarySubject(
+  classId: string,
+  subjectId: string,
+  courseId?: string | null
+) {
+  return deleteLibrarySubjectDoc(
+    PREMIUM_COLLECTION,
+    PREMIUM_ROUTES,
+    classId,
+    subjectId,
+    courseId
+  );
 }
 
 export async function createPremiumLibraryPart(
   classId: string,
   subjectId: string,
-  rawName: string
+  rawName: string,
+  courseId?: string | null
 ) {
-  return createLibraryPartDoc(PREMIUM_COLLECTION, PREMIUM_ROUTES, classId, subjectId, rawName);
+  return createLibraryPartDoc(
+    PREMIUM_COLLECTION,
+    PREMIUM_ROUTES,
+    classId,
+    subjectId,
+    rawName,
+    courseId
+  );
 }
 
 export async function renamePremiumLibraryPart(
   classId: string,
   subjectId: string,
   partId: string,
-  rawName: string
+  rawName: string,
+  courseId?: string | null
 ) {
-  const name = rawName.trim().replace(/\s+/g, ' ');
-  if (!name) return { success: false, message: 'Part name is required.' };
-  return mutateCourseLibraryClass(PREMIUM_COLLECTION, PREMIUM_ROUTES, classId, (cls) => {
-    const part = cls.subjects.find((s) => s.id === subjectId)?.parts.find((p) => p.id === partId);
-    if (!part) return 'Part not found.';
-    part.name = name;
-  });
+  return renameLibraryPartDoc(
+    PREMIUM_COLLECTION,
+    PREMIUM_ROUTES,
+    classId,
+    subjectId,
+    partId,
+    rawName,
+    courseId
+  );
 }
 
 export async function deletePremiumLibraryPart(
   classId: string,
   subjectId: string,
-  partId: string
+  partId: string,
+  courseId?: string | null
 ) {
-  return mutateCourseLibraryClass(PREMIUM_COLLECTION, PREMIUM_ROUTES, classId, (cls) => {
-    const subj = cls.subjects.find((s) => s.id === subjectId);
-    if (!subj) return 'Subject not found.';
-    subj.parts = subj.parts.filter((p) => p.id !== partId).map((p, i) => ({ ...p, order: i }));
-  });
+  return deleteLibraryPartDoc(
+    PREMIUM_COLLECTION,
+    PREMIUM_ROUTES,
+    classId,
+    subjectId,
+    partId,
+    courseId
+  );
 }
 
 export async function createPremiumLibraryChapter(
   classId: string,
   subjectId: string,
   partId: string | null,
-  rawName: string
+  rawName: string,
+  courseId?: string | null
 ) {
   return createLibraryChapterDoc(
     PREMIUM_COLLECTION,
@@ -227,7 +377,8 @@ export async function createPremiumLibraryChapter(
     classId,
     subjectId,
     partId,
-    rawName
+    rawName,
+    courseId
   );
 }
 
@@ -236,39 +387,45 @@ export async function renamePremiumLibraryChapter(
   subjectId: string,
   partId: string | null,
   chapterId: string,
-  rawName: string
+  rawName: string,
+  courseId?: string | null
 ) {
-  const name = rawName.trim().replace(/\s+/g, ' ');
-  if (!name) return { success: false, message: 'Chapter name is required.' };
-  return mutateCourseLibraryClass(PREMIUM_COLLECTION, PREMIUM_ROUTES, classId, (cls) => {
-    const { container, error } = getSubjectChapterList(cls, subjectId, partId);
-    if (error || !container) return error || 'Chapter not found.';
-    const ch = container.chapters.find((c) => c.id === chapterId);
-    if (!ch) return 'Chapter not found.';
-    ch.name = name;
-  });
+  return renameLibraryChapterDoc(
+    PREMIUM_COLLECTION,
+    PREMIUM_ROUTES,
+    classId,
+    subjectId,
+    partId,
+    chapterId,
+    rawName,
+    courseId
+  );
 }
 
 export async function togglePremiumLibraryChapterStatus(
   classId: string,
   subjectId: string,
   partId: string | null,
-  chapterId: string
+  chapterId: string,
+  courseId?: string | null
 ) {
-  return mutateCourseLibraryClass(PREMIUM_COLLECTION, PREMIUM_ROUTES, classId, (cls) => {
-    const { container, error } = getSubjectChapterList(cls, subjectId, partId);
-    if (error || !container) return error || 'Chapter not found.';
-    const ch = container.chapters.find((c) => c.id === chapterId);
-    if (!ch) return 'Chapter not found.';
-    ch.status = ch.status === 'hide' ? 'show' : 'hide';
-  });
+  return toggleLibraryChapterStatusDoc(
+    PREMIUM_COLLECTION,
+    PREMIUM_ROUTES,
+    classId,
+    subjectId,
+    partId,
+    chapterId,
+    courseId
+  );
 }
 
 export async function deletePremiumLibraryChapter(
   classId: string,
   subjectId: string,
   partId: string | null,
-  chapterId: string
+  chapterId: string,
+  courseId?: string | null
 ) {
   return deleteLibraryChapterDoc(
     PREMIUM_COLLECTION,
@@ -276,12 +433,20 @@ export async function deletePremiumLibraryChapter(
     classId,
     subjectId,
     partId,
-    chapterId
+    chapterId,
+    courseId
   );
 }
 
 export async function upsertPremiumLibraryTopic(
-  path: { classId: string; subjectId: string; partId?: string | null; chapterId: string; topicId?: string },
+  path: {
+    classId: string;
+    courseId?: string | null;
+    subjectId: string;
+    partId?: string | null;
+    chapterId: string;
+    topicId?: string;
+  },
   payload: LibraryTopicPayload
 ) {
   return upsertLibraryTopicDoc(PREMIUM_COLLECTION, PREMIUM_ROUTES, path, {
@@ -295,17 +460,19 @@ export async function togglePremiumTopicFreePreview(
   subjectId: string,
   partId: string | null,
   chapterId: string,
-  topicId: string
+  topicId: string,
+  courseId?: string | null
 ) {
-  return mutateCourseLibraryClass(PREMIUM_COLLECTION, PREMIUM_ROUTES, classId, (cls) => {
-    const { container, error } = getSubjectChapterList(cls, subjectId, partId);
-    if (error || !container) return error || 'Chapter not found.';
-    const ch = container.chapters.find((c) => c.id === chapterId);
-    if (!ch) return 'Chapter not found.';
-    const tp = ch.topics.find((t) => t.id === topicId);
-    if (!tp) return 'Topic not found.';
-    tp.isFreePreview = !tp.isFreePreview;
-  });
+  return toggleLibraryTopicFreePreviewDoc(
+    PREMIUM_COLLECTION,
+    PREMIUM_ROUTES,
+    classId,
+    subjectId,
+    partId,
+    chapterId,
+    topicId,
+    courseId
+  );
 }
 
 export async function deletePremiumLibraryTopic(
@@ -313,20 +480,30 @@ export async function deletePremiumLibraryTopic(
   subjectId: string,
   partId: string | null,
   chapterId: string,
-  topicId: string
+  topicId: string,
+  courseId?: string | null
 ) {
-  return mutateCourseLibraryClass(PREMIUM_COLLECTION, PREMIUM_ROUTES, classId, (cls) => {
-    const { container, error } = getSubjectChapterList(cls, subjectId, partId);
-    if (error || !container) return error || 'Chapter not found.';
-    const ch = container.chapters.find((c) => c.id === chapterId);
-    if (!ch) return 'Chapter not found.';
-    ch.topics = ch.topics.filter((t) => t.id !== topicId).map((t, i) => ({ ...t, order: i }));
-  });
+  return deleteLibraryTopicDoc(
+    PREMIUM_COLLECTION,
+    PREMIUM_ROUTES,
+    classId,
+    subjectId,
+    partId,
+    chapterId,
+    topicId,
+    courseId
+  );
 }
 
 export async function reorderPremiumLibraryNode(
-  kind: 'class' | 'subject' | 'part' | 'chapter' | 'topic',
-  path: { classId: string; subjectId?: string; partId?: string | null; chapterId?: string },
+  kind: 'class' | 'course' | 'subject' | 'part' | 'chapter' | 'topic',
+  path: {
+    classId: string;
+    courseId?: string | null;
+    subjectId?: string;
+    partId?: string | null;
+    chapterId?: string;
+  },
   itemId: string,
   direction: 'up' | 'down'
 ) {
@@ -341,7 +518,7 @@ export async function reorderPremiumLibraryNode(
 }
 
 /**
- * Records a verified Razorpay enrollment for a Premium Course Library subject.
+ * Records a verified Razorpay enrollment for a Premium Course Library batch (or legacy subject).
  */
 export async function recordPremiumCoursePurchase(params: {
   paymentId: string;
@@ -349,6 +526,7 @@ export async function recordPremiumCoursePurchase(params: {
   razorpaySignature?: string;
   classId: string;
   className: string;
+  batchCourseId?: string;
   subjectId: string;
   subjectName: string;
   price: number;
@@ -374,7 +552,9 @@ export async function recordPremiumCoursePurchase(params: {
       }
     }
 
-    const courseId = makePremiumPurchaseKey(params.classId, params.subjectId);
+    const targetNodeId = params.batchCourseId || params.subjectId;
+    const courseId = makePremiumPurchaseKey(params.classId, targetNodeId);
+    const displayLabel = params.batchName || params.subjectName;
     const existingQ = query(
       collection(db, 'coursePurchases'),
       where('userId', '==', userId),
@@ -388,13 +568,14 @@ export async function recordPremiumCoursePurchase(params: {
         courseId,
         classId: params.classId,
         className: params.className,
+        batchCourseId: params.batchCourseId || '',
         subjectId: params.subjectId,
         subjectName: params.subjectName,
-        title: `${params.className} — ${params.subjectName}`,
+        title: `${params.className} — ${displayLabel}`,
         price: Number(params.price || 0),
         validity: params.validity || '1 Year Full Access',
         batchName: params.batchName || 'Premium Batch',
-        medium: params.medium || 'Hindi / English',
+        medium: params.medium || 'English',
         paymentId: params.paymentId,
         orderId: params.razorpayOrderId || '',
         purchasedAt: serverTimestamp(),
@@ -405,7 +586,7 @@ export async function recordPremiumCoursePurchase(params: {
     return {
       success: true,
       purchaseKey: courseId,
-      message: `${params.className} · ${params.subjectName} unlocked successfully!`,
+      message: `${params.className} · ${displayLabel} unlocked successfully!`,
     };
   } catch (error: any) {
     console.error('Error recording premium purchase:', error);
