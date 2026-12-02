@@ -98,24 +98,9 @@ export function CourseSampleModal({
         className="w-[calc(100%-0.75rem)] sm:w-full sm:max-w-3xl max-h-[92vh] p-0 gap-0 overflow-hidden bg-white dark:bg-slate-900 border border-[#DCE4F0] dark:border-slate-800 rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-col"
       >
         {/* Header */}
-        <div className="px-4 py-3 pr-12 border-b border-[#E5ECF6] dark:border-slate-800 bg-[#F8FAFF] dark:bg-slate-900/90 shrink-0">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold uppercase tracking-wider leading-none">
-              <Sparkles className="w-3 h-3 shrink-0" />
-              <span>
-                {sampleVideos.length === 1
-                  ? activeSample.badgeLabel
-                  : `${sampleVideos.length} Free Samples`}
-              </span>
-            </span>
-            {className && (
-              <span className="text-[11px] font-bold text-[#E05600] dark:text-orange-400">
-                {className}
-              </span>
-            )}
-          </div>
-          <DialogTitle className="text-[14.5px] sm:text-[16px] font-extrabold text-[#0B1F4B] dark:text-white leading-snug mt-1 truncate">
-            {course.name} — Free Sample Preview
+        <div className="px-4 py-3.5 pr-12 border-b border-[#E5ECF6] dark:border-slate-800 bg-[#F8FAFF] dark:bg-slate-900/90 shrink-0">
+          <DialogTitle className="text-[14.5px] sm:text-[16px] font-extrabold text-[#0B1F4B] dark:text-white leading-snug truncate">
+            {course.name}
           </DialogTitle>
           <DialogDescription className="sr-only">
             Watch course intro and free demo videos before unlocking {course.name}.
@@ -154,8 +139,9 @@ export function CourseSampleModal({
                   {activeSample.contextLabel}
                 </p>
               </div>
-              <span className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/40 border border-blue-200/80 dark:border-blue-800/50 text-[#155EEF] dark:text-blue-400 text-[10px] font-bold uppercase tracking-wide">
-                {activeSample.badgeLabel}
+              <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold uppercase tracking-wider leading-none">
+                <Sparkles className="w-3 h-3 shrink-0" />
+                <span>{activeSample.badgeLabel}</span>
               </span>
             </div>
           </div>
@@ -232,7 +218,7 @@ export function CourseSampleModal({
           <div className="px-4 py-3 border-t border-[#E5ECF6] dark:border-slate-800 bg-[#FAFBFD] dark:bg-slate-900 flex items-center justify-between gap-2.5 flex-wrap shrink-0">
             {showBuyFooter ? (
               <>
-                <div className="flex items-center gap-2 min-w-0">
+                <div className="flex items-baseline gap-2 min-w-0">
                   <div className="flex items-baseline gap-1.5 tabular-nums">
                     <span className="text-[17px] sm:text-[18px] font-extrabold text-[#0B1F4B] dark:text-white">
                       ₹{coursePrice.toLocaleString('en-IN')}
@@ -244,7 +230,7 @@ export function CourseSampleModal({
                     )}
                   </div>
                   {discountPct > 0 && (
-                    <span className="inline-flex px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200/80 text-amber-700 text-[10px] font-extrabold">
+                    <span className="text-[17px] sm:text-[18px] font-extrabold text-emerald-600 dark:text-emerald-400 uppercase leading-none tabular-nums">
                       {discountPct}% OFF
                     </span>
                   )}

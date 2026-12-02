@@ -50,6 +50,7 @@ export interface LibraryCoursePayload {
   validity?: string;
   price?: number;
   originalPrice?: number;
+  isFreeAccess?: boolean;
   order?: number;
   status?: 'show' | 'hide';
   targetClassId?: string;
@@ -338,6 +339,7 @@ export async function createLibraryCourseDoc(
         medium,
         price: parsedPrice,
         originalPrice: parsedOriginalPrice,
+        isFreeAccess: Boolean(payload.isFreeAccess),
         order: nextOrder,
         status: payload.status === 'hide' ? 'hide' : 'show',
         subjects: [],
@@ -433,6 +435,9 @@ export async function updateLibraryCourseDoc(
     if (typeof payload.order === 'number' && Number.isFinite(payload.order)) {
       target.order = payload.order;
     }
+    if (typeof payload.isFreeAccess === 'boolean') {
+      target.isFreeAccess = payload.isFreeAccess;
+    }
     if (payload.status === 'show' || payload.status === 'hide') {
       target.status = payload.status;
     }
@@ -502,6 +507,21 @@ export async function toggleLibraryCourseStatusDoc(
     const target = courses.find((c) => c.id === courseId);
     if (!target) return 'Course not found.';
     target.status = target.status === 'hide' ? 'show' : 'hide';
+  });
+}
+
+/** Toggles whether all lessons in a course batch are unlocked free without purchase or require payment. */
+export async function toggleLibraryCourseAccessDoc(
+  collectionName: LibraryCollectionName,
+  routesToRevalidate: string[],
+  classId: string,
+  courseId: string
+) {
+  return mutateCourseLibraryClass(collectionName, routesToRevalidate, classId, (cls) => {
+    const courses = ensureClassCoursesArray(cls);
+    const target = courses.find((c) => c.id === courseId);
+    if (!target) return 'Course not found.';
+    target.isFreeAccess = !Boolean(target.isFreeAccess);
   });
 }
 

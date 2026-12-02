@@ -21,16 +21,15 @@ import {
   Clock,
   Calendar,
   ArrowUpRight,
-  ArrowLeft,
   ArrowRight,
   Layers,
   Languages,
+  Sparkles,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { HandDrawnUnderline } from '@/components/ui/hand-drawn-underline';
 import { cn } from '@/lib/utils';
 import { CourseCardCoverMedia } from './course-cover-media';
-import { CourseSampleModal } from './course-sample-modal';
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
 import { getPublicPremiumCourseLibrary } from '@/app/actions/premium-courses';
@@ -43,7 +42,6 @@ import {
   filterLibraryClassCourses,
   filterLibraryClassSubjects,
   getCourseCoverThumbnail,
-  getCourseSampleVideos,
   getHeroHighlightLabel,
   splitChapterLabel,
   type CourseLibraryGroup,
@@ -305,7 +303,6 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
   >(null);
   const [dropdownLeft, setDropdownLeft] = useState<number>(0);
   const [processingSubjectId, setProcessingSubjectId] = useState<string | null>(null);
-  const [sampleModalCourse, setSampleModalCourse] = useState<BrowseCourseItem | null>(null);
 
   const filterBarRef = useRef<HTMLDivElement>(null);
   const workspaceCardRef = useRef<HTMLDivElement>(null);
@@ -983,11 +980,18 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
         ? course.originalPrice
         : 0;
     const cardDiscountPct =
-      isPremium && courseOriginalPrice > coursePrice && coursePrice > 0
+      isPremium && !course.isFreeAccess && courseOriginalPrice > coursePrice && coursePrice > 0
         ? Math.round(((courseOriginalPrice - coursePrice) / courseOriginalPrice) * 100)
         : 0;
-    const isCardUnlocked = !isPremium || Boolean(course.isPurchased) || coursePrice <= 0;
-    const sampleVideos = isPremium && !isCardUnlocked ? getCourseSampleVideos(course) : [];
+    const isCourseFreeAccess = Boolean(course.isFreeAccess);
+    const isCardUnlocked =
+      !isPremium || Boolean(course.isPurchased) || isCourseFreeAccess || coursePrice <= 0;
+    const effectiveCardPrice = isCourseFreeAccess ? 0 : coursePrice;
+    const effectiveCardMrp = isCourseFreeAccess
+      ? courseOriginalPrice > 0
+        ? courseOriginalPrice
+        : coursePrice
+      : courseOriginalPrice;
     const detailsHref =
       cardClassLabel && cardClassLabel !== fallbackClassLabel
         ? `${detailBasePath}/course/${encodeURIComponent(course.id)}?class=${encodeURIComponent(cardClassLabel)}`
@@ -1043,24 +1047,6 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                   isActive={isActiveCourse}
                   heightClass="h-[140px] sm:h-[146px]"
                 />
-              </button>
-            )}
-
-            {sampleVideos.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setSampleModalCourse(course)}
-                data-course-card-sample-btn={course.name}
-                className="absolute bottom-2 right-2 z-10 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#06112C]/88 hover:bg-[#0B1F4B] backdrop-blur-md border border-amber-300/50 text-amber-200 text-[10.5px] font-extrabold shadow-md transition-all cursor-pointer"
-              >
-                <Play className="w-2.5 h-2.5 fill-current shrink-0" />
-                <span>
-                  {sampleVideos[0]?.isIntro && sampleVideos.length === 1
-                    ? 'Watch Intro'
-                    : sampleVideos.length > 1
-                      ? `${sampleVideos.length} Free Demos`
-                      : 'Free Demo'}
-                </span>
               </button>
             )}
           </div>
@@ -1182,19 +1168,19 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                     data-course-price-selling="true"
                     className="text-[15.5px] sm:text-[16px] font-bold tracking-tight text-[#0B1F4B] dark:text-white tabular-nums"
                   >
-                    ₹{coursePrice.toFixed(2)}
+                    ₹{effectiveCardPrice.toFixed(2)}
                   </span>
-                  {(courseOriginalPrice > coursePrice || !isPremium) && (
+                  {(effectiveCardMrp > effectiveCardPrice || !isPremium) && (
                     <span
                       data-course-price-mrp="true"
                       className="text-[11.5px] text-slate-400 dark:text-slate-500 line-through font-normal tabular-nums"
                     >
-                      ₹{courseOriginalPrice.toFixed(2)}
+                      ₹{effectiveCardMrp.toFixed(2)}
                     </span>
                   )}
                 </div>
-                {coursePrice === 0 ? (
-                  <span className="self-center inline-flex shrink-0 items-center px-1.5 py-[3px] rounded-md bg-emerald-50/75 dark:bg-emerald-950/35 border border-emerald-200/65 dark:border-emerald-800/40 text-emerald-700 dark:text-emerald-300 text-[9.5px] font-semibold uppercase tracking-wider leading-none">
+                {effectiveCardPrice === 0 ? (
+                  <span className="shrink-0 text-[15.5px] sm:text-[16px] font-bold tracking-tight text-emerald-600 dark:text-emerald-400 uppercase leading-none">
                     FREE
                   </span>
                 ) : isPremium && course.isPurchased ? (
@@ -1202,7 +1188,7 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                     ENROLLED
                   </span>
                 ) : cardDiscountPct > 0 ? (
-                  <span className="self-center inline-flex shrink-0 items-center px-1.5 py-[3px] rounded-md bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/50 text-amber-700 dark:text-amber-300 text-[9.5px] font-bold uppercase tracking-wider leading-none">
+                  <span className="shrink-0 text-[15.5px] sm:text-[16px] font-bold tracking-tight text-emerald-600 dark:text-emerald-400 uppercase leading-none tabular-nums">
                     {cardDiscountPct}% OFF
                   </span>
                 ) : null}
@@ -1458,6 +1444,7 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
     !isPremium ||
     Boolean(activeSubjectGroup?.isPurchased) ||
     Boolean(activeCourseGroup?.isPurchased) ||
+    Boolean(activeCourseGroup?.isFreeAccess) ||
     activeDisplayPrice <= 0;
 
   const discountPct =
@@ -1467,102 +1454,162 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
         )
       : 0;
 
-  /** Renders the dark-blue 16:9 empty video player placeholder shared across empty-chapter and empty-course Explore states. */
+  /** Renders the dark-blue 16:9 empty video player frame matched cleanly to the active video player card. */
   const renderEmptyVideoPanel = (
     kickerText: string,
     titleText: string,
     subtitleText: string,
     sampleAction?: React.ReactNode
   ) => (
-    <div
-      data-empty-video-panel="true"
-      className="relative w-full aspect-video rounded-xl overflow-hidden bg-gradient-to-br from-[#06112C] via-[#0B1E4B] to-[#132F6E] border border-[#1E3A8A]/50 flex flex-col items-center justify-center text-center px-3.5 py-2.5 sm:px-6 sm:py-5 select-none"
-    >
+    <div className="rounded-xl overflow-hidden border border-[#DCE4F0] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-900 shadow-[0_6px_18px_-8px_rgba(11,31,75,0.14)]">
       <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-[radial-gradient(circle,_rgba(147,197,253,0.09)_1px,_transparent_1px)] [background-size:18px_18px] opacity-30 pointer-events-none"
-      />
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(59,130,246,0.12)_0%,_rgba(11,30,75,0.06)_45%,_transparent_75%)] pointer-events-none"
-      />
-
-      <div className="relative z-10 w-full max-w-[290px] sm:max-w-[380px] rounded-xl sm:rounded-2xl bg-white/[0.045] backdrop-blur-md border border-white/[0.11] shadow-[0_18px_40px_-14px_rgba(0,0,0,0.55)] px-3.5 py-2.5 sm:px-6 sm:py-5 flex flex-col items-center">
+        data-empty-video-panel="true"
+        className="relative w-full aspect-video overflow-hidden bg-gradient-to-br from-[#06112C] via-[#0B1E4B] to-[#132F6E] flex flex-col items-center justify-center text-center px-3.5 py-2.5 sm:px-6 sm:py-5 select-none"
+      >
         <div
-          className={cn(
-            'w-7 h-7 sm:w-10 sm:h-10 rounded-full flex items-center justify-center mb-1.5 sm:mb-2.5 border',
-            isPremium
-              ? 'bg-amber-400/15 border-amber-300/35 text-amber-300 shadow-[0_0_20px_rgba(251,191,36,0.20)]'
-              : 'bg-blue-400/15 border-blue-300/35 text-blue-300 shadow-[0_0_20px_rgba(96,165,250,0.22)]'
-          )}
-        >
-          <Play className="w-3.5 h-3.5 sm:w-[17px] sm:h-[17px] fill-current ml-[1px]" />
+          aria-hidden="true"
+          className="absolute inset-0 bg-[radial-gradient(circle,_rgba(147,197,253,0.09)_1px,_transparent_1px)] [background-size:18px_18px] opacity-30 pointer-events-none"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(59,130,246,0.12)_0%,_rgba(11,30,75,0.06)_45%,_transparent_75%)] pointer-events-none"
+        />
+
+        <div className="relative z-10 w-full max-w-[290px] sm:max-w-[380px] rounded-xl sm:rounded-2xl bg-white/[0.045] backdrop-blur-md border border-white/[0.11] shadow-[0_18px_40px_-14px_rgba(0,0,0,0.55)] px-3.5 py-2.5 sm:px-6 sm:py-5 flex flex-col items-center">
+          <div
+            className={cn(
+              'w-7 h-7 sm:w-10 sm:h-10 rounded-full flex items-center justify-center mb-1.5 sm:mb-2.5 border',
+              isPremium
+                ? 'bg-amber-400/15 border-amber-300/35 text-amber-300 shadow-[0_0_20px_rgba(251,191,36,0.20)]'
+                : 'bg-blue-400/15 border-blue-300/35 text-blue-300 shadow-[0_0_20px_rgba(96,165,250,0.22)]'
+            )}
+          >
+            <Play className="w-3.5 h-3.5 sm:w-[17px] sm:h-[17px] fill-current ml-[1px]" />
+          </div>
+
+          <span
+            className={cn(
+              'text-[9px] sm:text-[10px] font-semibold tracking-[0.08em] uppercase max-w-full truncate',
+              isPremium ? 'text-amber-300/90' : 'text-blue-200/90'
+            )}
+          >
+            {kickerText}
+          </span>
+
+          <h2 className="text-[12.5px] sm:text-[16px] font-bold tracking-[-0.01em] text-white leading-snug mt-0.5 sm:mt-1 max-w-full">
+            {titleText}
+          </h2>
+
+          <p className="hidden sm:block text-[11.5px] text-slate-300/85 mt-1 leading-relaxed max-w-xs">
+            {subtitleText}
+          </p>
+
+          {sampleAction}
         </div>
-
-        <span
-          className={cn(
-            'text-[9px] sm:text-[10px] font-semibold tracking-[0.08em] uppercase max-w-full truncate',
-            isPremium ? 'text-amber-300/90' : 'text-blue-200/90'
-          )}
-        >
-          {kickerText}
+      </div>
+      <div
+        data-empty-status="true"
+        className="px-3 py-2 sm:px-3.5 sm:py-2.5 bg-[#F8FAFC] dark:bg-slate-900/95 border-t border-[#DCE4F0]/90 dark:border-slate-800 flex items-center min-w-0"
+      >
+        <span className="inline-flex items-center gap-1.5 text-[10px] sm:text-[10.5px] font-extrabold uppercase tracking-[0.07em] text-slate-500 dark:text-slate-400 shrink-0 leading-none">
+          <span className="h-2 w-2 rounded-full bg-slate-400 dark:bg-slate-500 shrink-0" aria-hidden="true" />
+          <span>Coming Soon</span>
         </span>
-
-        <h2 className="text-[12.5px] sm:text-[16px] font-bold tracking-[-0.01em] text-white leading-snug mt-0.5 sm:mt-1 max-w-full">
-          {titleText}
-        </h2>
-
-        <p className="hidden sm:block text-[11.5px] text-slate-300/85 mt-1 leading-relaxed max-w-xs">
-          {subtitleText}
-        </p>
-
-        {sampleAction}
       </div>
     </div>
   );
 
-  /** Renders 1-tap subject selector pills inside Study Mode when multiple subjects exist. */
-  const renderStudySubjectTabs = () => {
-    if (!activeCourseGroup || subjectGroups.length <= 1) return null;
-    return (
-      <div
-        data-study-subject-tabs="true"
-        role="tablist"
-        aria-label="Course subjects"
-        className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2 sm:py-2.5"
-      >
-        {subjectGroups.map((subj) => {
-          const isSelected = subj.name.toLowerCase() === activeSubjectGroup?.name.toLowerCase();
-          const subjChapters = subj.parts.reduce((acc, part) => acc + part.chapters.length, 0);
-          return (
-            <button
-              key={subj.id}
-              type="button"
-              role="tab"
-              aria-selected={isSelected}
-              onClick={() => handleSelectSubject(subj.name)}
-              className={cn(
-                'inline-flex items-center gap-1.5 h-8 px-3 rounded-[5px] border text-[12px] font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150',
-                isSelected
-                  ? 'bg-[#0B1F4B] border-[#0B1F4B] text-white dark:bg-blue-600 dark:border-blue-600 shadow-[0_1px_2px_rgba(11,31,75,0.12)]'
-                  : 'bg-[#F8FAFC] dark:bg-slate-800/70 border-[#E2E8F0] dark:border-slate-700 text-[#0B1F4B] dark:text-slate-200 hover:bg-[#EFF6FF] hover:border-[#BFDBFE] hover:text-[#155EEF]'
-              )}
-            >
-              <span>{subj.name}</span>
-              <span
-                className={cn(
-                  'text-[10.5px] font-medium tabular-nums',
-                  isSelected ? 'text-blue-200 dark:text-blue-100' : 'text-slate-400 dark:text-slate-400'
-                )}
-              >
-                ({subjChapters})
-              </span>
-            </button>
-          );
-        })}
+  /** Shared Two-Column Study Workspace card for empty subjects/parts and empty courses so dimensions match active lessons identically. */
+  const renderEmptyStudyWorkspaceCard = ({
+    headerDesktopTitle,
+    videoKicker,
+    videoTitle,
+    videoSubtitle,
+    curriculumTitle,
+    curriculumSubtitle,
+    workspaceAttr,
+    sampleAction,
+  }: {
+    headerDesktopTitle: string;
+    videoKicker: string;
+    videoTitle: string;
+    videoSubtitle: string;
+    curriculumTitle: string;
+    curriculumSubtitle: string;
+    workspaceAttr?: 'empty-course' | 'empty-subject';
+    sampleAction?: React.ReactNode;
+  }) => (
+    <div
+      ref={workspaceCardRef}
+      data-workspace-card="true"
+      data-empty-course-workspace={workspaceAttr === 'empty-course' ? 'true' : undefined}
+      data-empty-subject-workspace={workspaceAttr === 'empty-subject' ? 'true' : undefined}
+      className="bg-white dark:bg-slate-900 border border-[#DCE4F0] dark:border-slate-800 rounded-2xl p-2.5 sm:p-3.5 shadow-[0_14px_36px_-14px_rgba(11,31,75,0.10),0_2px_6px_-1px_rgba(11,31,75,0.04)]"
+    >
+      {renderWorkspaceHeader({
+        desktopTitle: headerDesktopTitle,
+      })}
+
+      {/* Two-Column Split: Empty Video Player (Left) + Empty Curriculum Sidebar (Right) */}
+      <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_344px] gap-0 lg:gap-3.5 items-stretch">
+        <div
+          ref={videoColumnRef}
+          data-video-column="true"
+          className="min-w-0 free-courses-mobile-sticky z-20 -mx-2.5 mt-0 px-2.5 pt-2.5 pb-2.5 sm:-mx-3.5 sm:mt-0 sm:px-3.5 sm:pt-3.5 sm:pb-3.5 bg-white dark:bg-slate-900 border-b border-[#E8EEF5] dark:border-slate-800 shadow-[0_3px_10px_-8px_rgba(11,31,75,0.12)] lg:static lg:m-0 lg:p-0 lg:w-full lg:bg-transparent lg:border-b-0 lg:rounded-none lg:shadow-none rounded-t-none"
+        >
+          {renderEmptyVideoPanel(videoKicker, videoTitle, videoSubtitle, sampleAction)}
+        </div>
+
+        <div className="w-full lg:relative lg:min-h-0">
+          <div className="lg:hidden flex items-center justify-between px-0.5 pt-3 pb-2">
+            <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#64748B] dark:text-slate-400">
+              Course Curriculum
+            </span>
+            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+              0 Chapters
+            </span>
+          </div>
+
+          <div
+            data-desktop-chapters="true"
+            className="w-full rounded-xl bg-[#F8FAFC] dark:bg-slate-800/35 border border-[#E2E8F0]/90 dark:border-slate-800/80 lg:overflow-x-hidden lg:overflow-y-auto lg:absolute lg:inset-x-0 lg:top-0 lg:h-full no-scrollbar flex flex-col items-center justify-center text-center px-5 py-8 lg:py-6"
+          >
+            <div className="w-10 h-10 rounded-xl bg-[#EFF6FF] dark:bg-blue-950/50 border border-[#DBEAFE] dark:border-blue-800/50 text-[#155EEF] dark:text-blue-400 flex items-center justify-center mb-2.5">
+              <BookOpen className="w-5 h-5" />
+            </div>
+            <p className="text-[13px] sm:text-[13.5px] font-bold text-[#0B1F4B] dark:text-white leading-snug">
+              {curriculumTitle}
+            </p>
+            <p className="text-[11.5px] text-slate-500 dark:text-slate-400 mt-1 max-w-[240px] leading-relaxed">
+              {curriculumSubtitle}
+            </p>
+          </div>
+        </div>
       </div>
-    );
-  };
+    </div>
+  );
+
+  const renderHeaderPriceSummary = () => (
+    <div className="flex items-baseline gap-1 sm:gap-1.5 tabular-nums">
+      <span className="text-[13.5px] sm:text-[15px] font-extrabold text-[#0B1F4B] dark:text-white">
+        ₹{activeDisplayPrice.toLocaleString('en-IN')}
+      </span>
+      {(activeDisplayOrigPrice > activeDisplayPrice || !isPremium) && (
+        <span className="text-[10.5px] sm:text-[11px] line-through text-slate-400">
+          ₹{activeDisplayOrigPrice.toLocaleString('en-IN')}
+        </span>
+      )}
+      {activeDisplayPrice === 0 ? (
+        <span className="hidden sm:inline text-[13.5px] sm:text-[15px] font-extrabold text-emerald-600 dark:text-emerald-400 uppercase leading-none">
+          FREE
+        </span>
+      ) : discountPct > 0 ? (
+        <span className="hidden sm:inline text-[13.5px] sm:text-[15px] font-extrabold text-emerald-600 dark:text-emerald-400 uppercase leading-none">
+          {discountPct}% OFF
+        </span>
+      ) : null}
+    </div>
+  );
 
   /** Right-hand enrollment status or Buy CTA for Premium Study Workspace headers. */
   const renderPremiumStatusSlot = () => {
@@ -1587,21 +1634,7 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
     const isProcessing = Boolean(activeBuyKey) && processingSubjectId === activeBuyKey;
     return (
       <>
-        <div className="flex items-baseline gap-1 sm:gap-1.5 tabular-nums">
-          <span className="text-[13.5px] sm:text-[15px] font-extrabold text-[#0B1F4B] dark:text-white">
-            ₹{activeDisplayPrice.toLocaleString('en-IN')}
-          </span>
-          {activeDisplayOrigPrice > activeDisplayPrice && (
-            <span className="text-[10.5px] sm:text-[11px] line-through text-slate-400">
-              ₹{activeDisplayOrigPrice.toLocaleString('en-IN')}
-            </span>
-          )}
-          {discountPct > 0 && (
-            <span className="hidden sm:inline-flex px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200/80 text-amber-700 text-[10px] font-bold">
-              {discountPct}% OFF
-            </span>
-          )}
-        </div>
+        {renderHeaderPriceSummary()}
         <button
           type="button"
           data-buy-course-btn="true"
@@ -1614,7 +1647,7 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
           ) : (
             <Crown className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-300 shrink-0" />
           )}
-          <span>{isProcessing ? 'Processing...' : 'Buy Course'}</span>
+          <span>{isProcessing ? 'Processing...' : 'Premium'}</span>
         </button>
       </>
     );
@@ -1623,34 +1656,17 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
   /** Unified header bar shared across populated, empty-subject, and empty-course Study Workspace cards. */
   const renderWorkspaceHeader = ({
     desktopTitle,
-    chapterCountText,
     rightSlot,
   }: {
     desktopTitle: string;
-    chapterCountText?: string;
     rightSlot?: React.ReactNode;
-  }) => {
-    const hasSubjectTabs = Boolean(activeCourseGroup) && subjectGroups.length > 1;
-    return (
-      <div
-        data-workspace-header="true"
-        data-premium-purchase-bar={isPremium ? 'true' : undefined}
-        className={cn(
-          'flex items-center justify-between gap-2 pb-2.5 sm:pb-3 border-b border-[#EDF1F7] dark:border-slate-800',
-          hasSubjectTabs ? 'mb-0' : 'mb-0 lg:mb-3.5'
-        )}
-      >
+  }) => (
+    <div
+      data-workspace-header="true"
+      data-premium-purchase-bar={isPremium ? 'true' : undefined}
+      className="flex items-center justify-between gap-2 pb-2.5 sm:pb-3 mb-0 lg:mb-3.5 border-b border-[#EDF1F7] dark:border-slate-800"
+    >
         <div className="flex items-center gap-2 min-w-0">
-          <button
-            type="button"
-            data-back-to-courses="true"
-            onClick={handleBackToCourses}
-            aria-label="Back to courses"
-            className="inline-flex items-center gap-1 h-7 px-2.5 rounded-[5px] border border-[#DCE4F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/80 hover:bg-[#EFF6FF] hover:border-[#BFDBFE] hover:text-[#155EEF] text-[#0B1F4B] dark:text-slate-200 text-[11.5px] font-semibold transition-colors cursor-pointer shrink-0"
-          >
-            <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
-            <span>Courses</span>
-          </button>
           <span className="text-[12.5px] sm:text-[14px] font-bold text-[#0B1F4B] dark:text-white truncate">
             {activeCourseGroup ? (
               <>
@@ -1677,24 +1693,19 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
               renderPremiumStatusSlot()
             ) : (
               <>
-                {chapterCountText && (
-                  <span className="hidden sm:inline text-[11.5px] font-medium text-slate-500 dark:text-slate-400 tabular-nums">
-                    {chapterCountText}
-                  </span>
-                )}
+                {renderHeaderPriceSummary()}
                 <span
                   data-free-badge="true"
-                  className="inline-flex items-center gap-1.5 h-7 sm:h-8 px-2.5 sm:px-3.5 rounded-[5px] bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 text-[11px] sm:text-[12px] font-bold"
+                  className="h-7 sm:h-8 px-2.5 sm:px-3.5 rounded-[5px] bg-emerald-600 text-white text-[11px] sm:text-[12px] font-bold inline-flex items-center gap-1.5 shadow-xs"
                 >
-                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                  <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-200 shrink-0" />
                   <span>Free Course</span>
                 </span>
               </>
             ))}
         </div>
       </div>
-    );
-  };
+  );
 
   /** Renders a course list as a horizontal swipe carousel on mobile (when >1 course) and 2/3-col grid on md+/lg+. */
   const renderResponsiveCourseStrip = (
@@ -2684,11 +2695,7 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                 >
                   {renderWorkspaceHeader({
                     desktopTitle: `${activeClassTab} · ${activeSubjectGroup.name}`,
-                    chapterCountText: `${activePartGroup.chapters.length} ${
-                      activePartGroup.chapters.length === 1 ? 'Chapter' : 'Chapters'
-                    }`,
                   })}
-                  {renderStudySubjectTabs()}
 
                   {/* Two-Column Split: Video Player (Sticky Mobile) + Chapter Playlist */}
                   <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_344px] gap-0 lg:gap-3.5 items-stretch">
@@ -2773,31 +2780,27 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                             </div>
                           </div>
                         ) : (
-                          <>
+                          <div className="rounded-xl overflow-hidden border border-[#DCE4F0] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-900 shadow-[0_6px_18px_-8px_rgba(11,31,75,0.14)]">
                             <InlineVideoPlayer
                               video={activeVideo}
                               isMountedViewport={true}
                               shouldAutoplay={shouldAutoplay}
                               onStartPlay={() => setShouldAutoplay(true)}
+                              integrated
                             />
                             <div
                               data-now-playing="true"
-                              className="mt-2 px-0.5 flex items-center justify-between gap-2 text-[11.5px] sm:text-[12px] min-w-0"
+                              className="px-3 py-2 sm:px-3.5 sm:py-2.5 bg-[#F8FAFC] dark:bg-slate-900/95 border-t border-[#DCE4F0]/90 dark:border-slate-800 flex items-center min-w-0"
                             >
-                              <div className="flex items-center gap-1.5 min-w-0">
-                                <span className="inline-flex items-center gap-1 px-1.5 py-[2px] rounded bg-[#EFF6FF] dark:bg-blue-950/50 text-[#155EEF] dark:text-blue-400 text-[10px] font-bold uppercase tracking-wider shrink-0">
-                                  <Play className="w-2.5 h-2.5 fill-current" />
-                                  <span>Playing</span>
+                              <span className="inline-flex items-center gap-1.5 text-[10px] sm:text-[10.5px] font-extrabold uppercase tracking-[0.07em] text-[#155EEF] dark:text-blue-400 shrink-0 leading-none">
+                                <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+                                  <span className="absolute inline-flex h-full w-full rounded-full bg-[#155EEF] opacity-35" />
+                                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[#155EEF] dark:bg-blue-400" />
                                 </span>
-                                <span className="font-semibold text-[#0B1F4B] dark:text-slate-100 truncate">
-                                  {activeVideo.title}
-                                </span>
-                              </div>
-                              <span className="hidden sm:inline text-[11px] font-medium text-slate-400 dark:text-slate-500 shrink-0 truncate max-w-[180px]">
-                                {splitChapterLabel(activeChapterGroup.name).prefix || activeChapterGroup.name}
+                                <span>Now Playing</span>
                               </span>
                             </div>
-                          </>
+                          </div>
                         )
                       ) : (
                         renderEmptyVideoPanel(
@@ -3066,88 +3069,52 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
                   </div>
                 </div>
               ) : (
-                <div
-                  ref={workspaceCardRef}
-                  data-workspace-card="true"
-                  className="bg-white dark:bg-slate-900 border border-[#DCE4F0] dark:border-slate-800 rounded-2xl p-2.5 sm:p-3.5 shadow-[0_14px_36px_-14px_rgba(11,31,75,0.10),0_2px_6px_-1px_rgba(11,31,75,0.04)]"
-                >
-                  {renderWorkspaceHeader({
-                    desktopTitle: `${activeClassTab} · ${activeSubjectGroup.name}`,
-                    chapterCountText: '0 Chapters',
-                  })}
-                  {renderStudySubjectTabs()}
-                  <div className="py-8 text-center space-y-3">
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                      {activeSubjectGroup.hasParts && activePartGroup
-                        ? `No chapters added to ${activePartGroup.name} yet.`
-                        : `No chapters added to ${activeSubjectGroup.name} yet.`}
-                    </p>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={handleBackToCourses}
-                      className="text-xs font-bold rounded-[5px]"
-                    >
-                      ← Back to All Courses
-                    </Button>
-                  </div>
-                </div>
+                renderEmptyStudyWorkspaceCard({
+                  headerDesktopTitle: `${activeClassTab} · ${activeSubjectGroup.name}`,
+                  videoKicker: `${
+                    activeSubjectGroup.hasParts && activePartGroup
+                      ? `${activeSubjectGroup.name} · ${activePartGroup.name}`
+                      : activeSubjectGroup.name
+                  } · Coming Soon`,
+                  videoTitle: 'Video Lessons Coming Soon',
+                  videoSubtitle: `Chapters and lessons for ${activeSubjectGroup.name} will appear here soon.`,
+                  curriculumTitle: 'No chapters added yet',
+                  curriculumSubtitle:
+                    activeSubjectGroup.hasParts && activePartGroup
+                      ? `Chapters for ${activePartGroup.name} will appear here once added.`
+                      : `Chapters for ${activeSubjectGroup.name} will appear here once added.`,
+                  workspaceAttr: 'empty-subject',
+                  sampleAction:
+                    isPremium && firstFreeSample ? (
+                      <div className="mt-2 sm:mt-3.5">
+                        <button
+                          type="button"
+                          data-watch-free-sample-btn="true"
+                          onClick={() => {
+                            if (firstFreeSample.partName && activeSubjectGroup.hasParts) {
+                              setSelectedPart(firstFreeSample.partName);
+                            }
+                            handleSelectVideo(firstFreeSample.video);
+                          }}
+                          className="h-7 sm:h-8 px-3 sm:px-3.5 rounded-lg bg-white/[0.08] hover:bg-white/[0.15] text-white border border-white/15 text-[10.5px] sm:text-[11.5px] font-semibold inline-flex items-center gap-1.5 backdrop-blur-xs transition-all cursor-pointer shrink-0"
+                        >
+                          <Play className="w-2.5 h-2.5 sm:w-3 sm:h-3 fill-current" />
+                          <span>Watch Sample</span>
+                        </button>
+                      </div>
+                    ) : undefined,
+                })
               )
             ) : activeCourseGroup && !searchQuery ? (
-              <div
-                ref={workspaceCardRef}
-                data-workspace-card="true"
-                data-empty-course-workspace="true"
-                className="bg-white dark:bg-slate-900 border border-[#DCE4F0] dark:border-slate-800 rounded-2xl p-2.5 sm:p-3.5 shadow-[0_14px_36px_-14px_rgba(11,31,75,0.10),0_2px_6px_-1px_rgba(11,31,75,0.04)]"
-              >
-                {renderWorkspaceHeader({
-                  desktopTitle: `${activeClassTab} · ${activeCourseGroup.name}`,
-                  chapterCountText: '0 Chapters',
-                })}
-
-                {/* Two-Column Split: Empty Video Player (Left) + Empty Curriculum Sidebar (Right) */}
-                <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_344px] gap-0 lg:gap-3.5 items-stretch">
-                  <div
-                    ref={videoColumnRef}
-                    data-video-column="true"
-                    className="min-w-0 free-courses-mobile-sticky z-20 -mx-2.5 mt-0 px-2.5 pt-2.5 pb-2.5 sm:-mx-3.5 sm:mt-0 sm:px-3.5 sm:pt-3.5 sm:pb-3.5 bg-white dark:bg-slate-900 border-b border-[#E8EEF5] dark:border-slate-800 shadow-[0_3px_10px_-8px_rgba(11,31,75,0.12)] lg:static lg:m-0 lg:p-0 lg:w-full lg:bg-transparent lg:border-b-0 lg:rounded-none lg:shadow-none rounded-t-none"
-                  >
-                    {renderEmptyVideoPanel(
-                      `${activeCourseGroup.name} · Coming Soon`,
-                      'Video Lessons Coming Soon',
-                      'Video lessons will appear here once subjects and chapters are added.'
-                    )}
-                  </div>
-
-                  <div className="w-full lg:relative lg:min-h-0">
-                    {/* Mobile-only curriculum section framing */}
-                    <div className="lg:hidden flex items-center justify-between px-0.5 pt-3 pb-2">
-                      <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#64748B] dark:text-slate-400">
-                        Course Curriculum
-                      </span>
-                      <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
-                        0 Chapters
-                      </span>
-                    </div>
-
-                    <div
-                      data-desktop-chapters="true"
-                      className="w-full rounded-xl bg-[#F8FAFC] dark:bg-slate-800/35 border border-[#E2E8F0]/90 dark:border-slate-800/80 lg:overflow-x-hidden lg:overflow-y-auto lg:absolute lg:inset-x-0 lg:top-0 lg:h-full no-scrollbar flex flex-col items-center justify-center text-center px-5 py-8 lg:py-6"
-                    >
-                      <div className="w-10 h-10 rounded-xl bg-[#EFF6FF] dark:bg-blue-950/50 border border-[#DBEAFE] dark:border-blue-800/50 text-[#155EEF] dark:text-blue-400 flex items-center justify-center mb-2.5">
-                        <BookOpen className="w-5 h-5" />
-                      </div>
-                      <p className="text-[13px] sm:text-[13.5px] font-bold text-[#0B1F4B] dark:text-white leading-snug">
-                        No subjects or chapters yet
-                      </p>
-                      <p className="text-[11.5px] text-slate-500 dark:text-slate-400 mt-1 max-w-[240px] leading-relaxed">
-                        Subjects and chapters for {activeCourseGroup.name} will appear here once added.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              renderEmptyStudyWorkspaceCard({
+                headerDesktopTitle: `${activeClassTab} · ${activeCourseGroup.name}`,
+                videoKicker: `${activeCourseGroup.name} · Coming Soon`,
+                videoTitle: 'Video Lessons Coming Soon',
+                videoSubtitle: 'Video lessons will appear here once subjects and chapters are added.',
+                curriculumTitle: 'No subjects or chapters yet',
+                curriculumSubtitle: `Subjects and chapters for ${activeCourseGroup.name} will appear here once added.`,
+                workspaceAttr: 'empty-course',
+              })
             ) : (
               <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl py-10 px-6 text-center max-w-md mx-auto">
                 <div className="w-11 h-11 rounded-xl bg-blue-50 text-[#155EEF] flex items-center justify-center mx-auto mb-3">
@@ -3244,47 +3211,6 @@ export function CourseLibraryWorkspace({ mode, library }: CourseLibraryWorkspace
           </>
         )}
       </div>
-
-      <CourseSampleModal
-        open={Boolean(sampleModalCourse)}
-        onOpenChange={(open) => {
-          if (!open) setSampleModalCourse(null);
-        }}
-        className={sampleModalCourse?.className || activeClassTab}
-        course={sampleModalCourse}
-        sampleVideos={getCourseSampleVideos(sampleModalCourse)}
-        isPremium={isPremium}
-        isUnlocked={
-          !isPremium ||
-          Boolean(sampleModalCourse?.isPurchased) ||
-          (sampleModalCourse?.price ?? 0) <= 0
-        }
-        processingBuy={
-          Boolean(sampleModalCourse?.id) && processingSubjectId === sampleModalCourse?.id
-        }
-        detailsHref={
-          sampleModalCourse
-            ? sampleModalCourse.className &&
-              sampleModalCourse.className !== (isPremium ? 'Premium Course' : 'Free Course')
-              ? `${isPremium ? '/premium-courses' : '/free-courses'}/course/${encodeURIComponent(
-                  sampleModalCourse.id
-                )}?class=${encodeURIComponent(sampleModalCourse.className)}`
-              : `${isPremium ? '/premium-courses' : '/free-courses'}/course/${encodeURIComponent(
-                  sampleModalCourse.id
-                )}`
-            : undefined
-        }
-        onBuyCourse={() => {
-          if (!sampleModalCourse) return;
-          const target = sampleModalCourse;
-          setSampleModalCourse(null);
-          handleBuyBrowseCourse(target);
-        }}
-        onOpenFullCourse={() => {
-          if (!sampleModalCourse) return;
-          handleSelectCourseAndSubject(sampleModalCourse);
-        }}
-      />
     </div>
   );
 }

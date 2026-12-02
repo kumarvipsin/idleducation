@@ -152,6 +152,14 @@ const DEFAULT_COURSE_CATEGORIES: CourseCategory[] = [
         status: "active",
         subItems: [
             {
+                id: "premium_all_classes",
+                label: "All Classes",
+                slug: "all-classes",
+                href: "/premium-courses?class=ALL",
+                order: 0,
+                status: "active",
+            },
+            {
                 id: "premium_class_9",
                 label: "Class 9",
                 classNumber: 9,

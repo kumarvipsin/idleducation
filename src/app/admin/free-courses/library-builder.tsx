@@ -113,6 +113,7 @@ import {
   createPremiumLibraryCourse,
   updatePremiumLibraryCourse,
   togglePremiumLibraryCourseStatus,
+  togglePremiumLibraryCourseAccess,
   deletePremiumLibraryCourse,
   createPremiumLibrarySubject,
   updatePremiumLibrarySubject,
@@ -157,6 +158,7 @@ type NameModalState = {
   initialIntroVideoTitle?: string;
   initialPrice?: number;
   initialOriginalPrice?: number;
+  initialIsFreeAccess?: boolean;
   initialValidity?: string;
   initialBatchName?: string;
   classId?: string;
@@ -230,6 +232,7 @@ export function LibraryBuilder({
         createCourse: createPremiumLibraryCourse,
         updateCourse: updatePremiumLibraryCourse,
         toggleCourseStatus: togglePremiumLibraryCourseStatus,
+        toggleCourseAccess: togglePremiumLibraryCourseAccess,
         deleteCourse: deletePremiumLibraryCourse,
         createSubject: (
           classId: string,
@@ -268,6 +271,7 @@ export function LibraryBuilder({
       createCourse: createLibraryCourse,
       updateCourse: updateLibraryCourse,
       toggleCourseStatus: toggleLibraryCourseStatus,
+      toggleCourseAccess: null,
       deleteCourse: deleteLibraryCourse,
       createSubject: (
         classId: string,
@@ -319,6 +323,8 @@ export function LibraryBuilder({
   const [courseIntroVideoUrlInput, setCourseIntroVideoUrlInput] = useState('');
   const [courseIntroVideoTitleInput, setCourseIntroVideoTitleInput] = useState('');
   const [uploadingCourseThumb, setUploadingCourseThumb] = useState(false);
+  const [courseFreeAccessInput, setCourseFreeAccessInput] = useState(false);
+  const [togglingCourseAccess, setTogglingCourseAccess] = useState(false);
   const [priceInput, setPriceInput] = useState('1999');
   const [originalPriceInput, setOriginalPriceInput] = useState('3999');
   const [validityInput, setValidityInput] = useState('1 Year Full Access');
@@ -447,6 +453,7 @@ export function LibraryBuilder({
     setOriginalPriceInput(
       cfg.initialOriginalPrice !== undefined ? String(cfg.initialOriginalPrice) : defaultOrig
     );
+    setCourseFreeAccessInput(Boolean(cfg.initialIsFreeAccess));
     setValidityInput(cfg.initialValidity || defaultValidity);
     setBatchNameInput(cfg.initialBatchName || 'Academic Session 2026–27');
     setNameModal(cfg);
@@ -470,6 +477,7 @@ export function LibraryBuilder({
       initialValidity: course.validity || '',
       initialPrice: course.price ?? 0,
       initialOriginalPrice: course.originalPrice ?? 0,
+      initialIsFreeAccess: Boolean(course.isFreeAccess),
       initialOrder: course.order,
       classId: clsId,
       courseId: course.id,
@@ -495,6 +503,7 @@ export function LibraryBuilder({
       initialValidity: isPremiumMode ? '1 Year Full Access' : '',
       initialPrice: isPremiumMode ? 1999 : 0,
       initialOriginalPrice: isPremiumMode ? 3999 : 0,
+      initialIsFreeAccess: false,
       initialOrder: nextOrder,
       classId: clsId,
     });
@@ -593,6 +602,7 @@ export function LibraryBuilder({
               validity: validityInput,
               price: parsedPrice,
               originalPrice: parsedOriginalPrice,
+              ...(isPremiumMode ? { isFreeAccess: courseFreeAccessInput } : {}),
               order: validOrder,
             })
           : await ops.updateCourse(nameModal.classId, nameModal.courseId!, {
@@ -608,6 +618,7 @@ export function LibraryBuilder({
               validity: validityInput,
               price: parsedPrice,
               originalPrice: parsedOriginalPrice,
+              ...(isPremiumMode ? { isFreeAccess: courseFreeAccessInput } : {}),
               order: validOrder,
               targetClassId: targetClassId !== nameModal.classId ? targetClassId : undefined,
             });
@@ -1470,15 +1481,26 @@ export function LibraryBuilder({
                       {isPremiumMode && (
                         <span
                           className={cn(
-                            'text-[10px] px-1.5 py-0.5 rounded font-bold tabular-nums',
-                            isActiveCourseTab
-                              ? 'bg-amber-400/20 text-amber-200'
-                              : 'bg-amber-50 text-amber-800'
+                            'text-[10px] px-1.5 py-0.5 rounded font-bold tabular-nums inline-flex items-center gap-1',
+                            course.isFreeAccess
+                              ? isActiveCourseTab
+                                ? 'bg-emerald-400/25 text-emerald-100'
+                                : 'bg-emerald-50 text-emerald-700'
+                              : isActiveCourseTab
+                                ? 'bg-amber-400/20 text-amber-200'
+                                : 'bg-amber-50 text-amber-800'
                           )}
                         >
-                          {(course.price ?? 0) > 0
-                            ? `₹${Number(course.price).toLocaleString('en-IN')}`
-                            : 'Free'}
+                          {course.isFreeAccess ? (
+                            <>
+                              <Unlock className="w-2.5 h-2.5 shrink-0" />
+                              <span>Unlocked</span>
+                            </>
+                          ) : (course.price ?? 0) > 0 ? (
+                            `₹${Number(course.price).toLocaleString('en-IN')}`
+                          ) : (
+                            'Free'
+                          )}
                         </span>
                       )}
                       <span
@@ -1506,9 +1528,11 @@ export function LibraryBuilder({
                     <>
                       <span className="text-slate-400">·</span>
                       <span className="font-bold text-amber-700 dark:text-amber-300 tabular-nums">
-                        {(activeCourse.price ?? 0) > 0
-                          ? `₹${Number(activeCourse.price).toLocaleString('en-IN')}`
-                          : 'Free'}
+                        {activeCourse.isFreeAccess
+                          ? 'Unlocked Free'
+                          : (activeCourse.price ?? 0) > 0
+                            ? `₹${Number(activeCourse.price).toLocaleString('en-IN')}`
+                            : 'Free'}
                       </span>
                     </>
                   )}
@@ -1524,6 +1548,19 @@ export function LibraryBuilder({
                   <span className="font-semibold text-emerald-700 dark:text-emerald-400">
                     {normalizeCourseMedium(activeCourse.medium)}
                   </span>
+                  {isPremiumMode && (
+                    <Badge
+                      variant="outline"
+                      className={cn(
+                        'text-[10px] font-bold',
+                        activeCourse.isFreeAccess
+                          ? 'text-emerald-700 border-emerald-200 bg-emerald-50/80'
+                          : 'text-amber-700 border-amber-200 bg-amber-50/70'
+                      )}
+                    >
+                      {activeCourse.isFreeAccess ? 'Free Unlocked' : 'Locked (Paid)'}
+                    </Badge>
+                  )}
                   {activeCourse.thumbnailUrl && (
                     <Badge variant="outline" className="text-[10px] text-blue-700 border-blue-200 bg-blue-50/70">
                       Cover Set
@@ -1542,6 +1579,54 @@ export function LibraryBuilder({
                 </div>
 
                 <div className="flex items-center gap-1">
+                  {isPremiumMode && ops.toggleCourseAccess && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={togglingCourseAccess}
+                      data-admin-course-access-toggle="true"
+                      className={cn(
+                        'h-7 px-2.5 text-[10.5px] font-bold mr-1 transition-colors',
+                        activeCourse.isFreeAccess
+                          ? 'border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                          : 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100'
+                      )}
+                      title={
+                        activeCourse.isFreeAccess
+                          ? 'Batch is UNLOCKED (Students watch all videos free without buying). Click to LOCK.'
+                          : 'Batch is LOCKED (Purchase required). Click to UNLOCK for free student access.'
+                      }
+                      onClick={async () => {
+                        if (!ops.toggleCourseAccess) return;
+                        setTogglingCourseAccess(true);
+                        const wasUnlocked = Boolean(activeCourse.isFreeAccess);
+                        const r = await ops.toggleCourseAccess(activeClass.id, activeCourse.id);
+                        setTogglingCourseAccess(false);
+                        if (r.success) {
+                          await onRefresh();
+                          toast({
+                            title: wasUnlocked
+                              ? 'Batch Locked (Paid Access)'
+                              : 'Batch Unlocked (Free Access)',
+                            description: wasUnlocked
+                              ? `${activeCourse.name} now requires course purchase to watch videos.`
+                              : `${activeCourse.name} is now unlocked — students can watch all videos free without buying.`,
+                          });
+                        } else {
+                          toast({ variant: 'destructive', title: 'Error', description: r.message });
+                        }
+                      }}
+                    >
+                      {togglingCourseAccess ? (
+                        <Loader2 className="w-3 h-3 mr-1 animate-spin" />
+                      ) : activeCourse.isFreeAccess ? (
+                        <Unlock className="w-3 h-3 mr-1" />
+                      ) : (
+                        <Lock className="w-3 h-3 mr-1" />
+                      )}
+                      <span>{activeCourse.isFreeAccess ? 'Unlocked (Free)' : 'Locked (Paid)'}</span>
+                    </Button>
+                  )}
                   <Button
                     size="sm"
                     variant="outline"
@@ -2301,6 +2386,50 @@ export function LibraryBuilder({
                     />
                   </div>
                 </div>
+
+                {isPremiumMode && (
+                  <div className="space-y-1.5 rounded-lg border border-amber-200/80 bg-amber-50/45 p-2.5">
+                    <Label className="text-[11px] font-bold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
+                      <Crown className="w-3.5 h-3.5 text-amber-600" />
+                      <span>Batch Student Access</span>
+                    </Label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        data-admin-course-lock-opt="locked"
+                        onClick={() => setCourseFreeAccessInput(false)}
+                        className={cn(
+                          'h-9 px-2.5 rounded-lg border text-[11px] font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors',
+                          !courseFreeAccessInput
+                            ? 'bg-[#0B1F4B] text-white border-[#0B1F4B] shadow-2xs'
+                            : 'bg-white text-slate-700 border-slate-200 hover:border-amber-400'
+                        )}
+                      >
+                        <Lock className="w-3.5 h-3.5 shrink-0" />
+                        <span>Locked (Buy Required)</span>
+                      </button>
+                      <button
+                        type="button"
+                        data-admin-course-lock-opt="unlocked"
+                        onClick={() => setCourseFreeAccessInput(true)}
+                        className={cn(
+                          'h-9 px-2.5 rounded-lg border text-[11px] font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors',
+                          courseFreeAccessInput
+                            ? 'bg-emerald-600 text-white border-emerald-600 shadow-2xs'
+                            : 'bg-white text-slate-700 border-slate-200 hover:border-emerald-400'
+                        )}
+                      >
+                        <Unlock className="w-3.5 h-3.5 shrink-0" />
+                        <span>Unlocked (Free Access)</span>
+                      </button>
+                    </div>
+                    <p className="text-[10.5px] text-slate-600">
+                      {courseFreeAccessInput
+                        ? 'Students can watch all videos and open PDFs in this batch free without buying.'
+                        : 'Students must buy this batch to watch paid lessons (demo videos still stay free).'}
+                    </p>
+                  </div>
+                )}
 
                 <div className="grid grid-cols-2 gap-2.5">
                   <div className="space-y-1">

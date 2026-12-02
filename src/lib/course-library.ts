@@ -98,6 +98,7 @@ export interface CourseLibraryGroup {
   validity?: string;
   price: number;
   originalPrice: number;
+  isFreeAccess?: boolean;
   isPurchased?: boolean;
   subjects: SubjectLibraryGroup[];
   totalVideos: number;
@@ -308,6 +309,7 @@ export function normalizeCourseNode(c: any, cIdx: number): TFreeLibraryCourse {
   if (parsedOriginalPrice > 0 || typeof c?.originalPrice === 'number') {
     node.originalPrice = parsedOriginalPrice;
   }
+  if (typeof c?.isFreeAccess === 'boolean') node.isFreeAccess = c.isFreeAccess;
   if (typeof c?.isPurchased === 'boolean') node.isPurchased = c.isPurchased;
   return node;
 }
@@ -707,6 +709,7 @@ export function filterLibraryClassCourses(
         validity: courseValidity || undefined,
         price: coursePrice,
         originalPrice: courseOriginalPrice,
+        ...(typeof course.isFreeAccess === 'boolean' ? { isFreeAccess: course.isFreeAccess } : {}),
         ...(typeof course.isPurchased === 'boolean' ? { isPurchased: course.isPurchased } : {}),
         subjects,
         totalVideos,

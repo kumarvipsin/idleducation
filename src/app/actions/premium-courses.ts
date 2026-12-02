@@ -26,6 +26,7 @@ import {
   reorderLibraryNodeDoc,
   revalidateLibraryRoutes,
   toggleLibraryChapterStatusDoc,
+  toggleLibraryCourseAccessDoc,
   toggleLibraryCourseStatusDoc,
   toggleLibraryTopicFreePreviewDoc,
   updateLibraryCourseDoc,
@@ -129,7 +130,8 @@ export async function getPublicPremiumCourseLibrary(): Promise<{
       subj: TPremiumLibrarySubject,
       coursePurchased = false,
       fallbackCoursePrice = 0,
-      fallbackCourseOrigPrice = 0
+      fallbackCourseOrigPrice = 0,
+      courseFreeAccess = false
     ): TPremiumLibrarySubject => {
       const subjectPrice =
         typeof subj.price === 'number' && subj.price > 0 ? subj.price : fallbackCoursePrice;
@@ -140,7 +142,7 @@ export async function getPublicPremiumCourseLibrary(): Promise<{
       const purchaseKey = makePremiumPurchaseKey(clsId, subj.id);
       const isPurchased =
         coursePurchased || purchasedSet.has(purchaseKey) || purchasedSet.has(subj.id);
-      const subjectUnlocked = isPurchased || subjectPrice <= 0;
+      const subjectUnlocked = isPurchased || courseFreeAccess || subjectPrice <= 0;
 
       return {
         ...subj,
@@ -166,6 +168,7 @@ export async function getPublicPremiumCourseLibrary(): Promise<{
                 const coursePurchaseKey = makePremiumPurchaseKey(cls.id, course.id);
                 const isCoursePurchased =
                   purchasedSet.has(coursePurchaseKey) || purchasedSet.has(course.id);
+                const isCourseFreeAccess = Boolean(course.isFreeAccess);
                 const explicitPrice =
                   typeof course.price === 'number' && Number.isFinite(course.price)
                     ? course.price
@@ -191,7 +194,8 @@ export async function getPublicPremiumCourseLibrary(): Promise<{
                     subj,
                     isCoursePurchased,
                     effectiveCoursePrice,
-                    effectiveCourseOrigPrice
+                    effectiveCourseOrigPrice,
+                    isCourseFreeAccess
                   )
                 );
 
@@ -203,6 +207,7 @@ export async function getPublicPremiumCourseLibrary(): Promise<{
                   ...course,
                   price: effectiveCoursePrice,
                   originalPrice: effectiveCourseOrigPrice,
+                  isFreeAccess: isCourseFreeAccess,
                   isPurchased:
                     isCoursePurchased || (effectiveCoursePrice > 0 && allSubjsPurchased),
                   subjects: sanitizedSubjects,
@@ -256,6 +261,10 @@ export async function updatePremiumLibraryCourse(
 
 export async function togglePremiumLibraryCourseStatus(classId: string, courseId: string) {
   return toggleLibraryCourseStatusDoc(PREMIUM_COLLECTION, PREMIUM_ROUTES, classId, courseId);
+}
+
+export async function togglePremiumLibraryCourseAccess(classId: string, courseId: string) {
+  return toggleLibraryCourseAccessDoc(PREMIUM_COLLECTION, PREMIUM_ROUTES, classId, courseId);
 }
 
 export async function deletePremiumLibraryCourse(classId: string, courseId: string) {

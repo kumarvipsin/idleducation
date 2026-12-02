@@ -234,12 +234,19 @@ export function CourseDetailView({
     courseState.originalPrice >= 0
       ? courseState.originalPrice
       : 0;
-  const showOriginalStrike = courseOriginalPrice > coursePrice;
+  const isCourseFreeAccess = Boolean(courseState.isFreeAccess);
+  const effectivePrice = isCourseFreeAccess ? 0 : coursePrice;
+  const effectiveOriginalPrice = isCourseFreeAccess
+    ? courseOriginalPrice > 0
+      ? courseOriginalPrice
+      : coursePrice
+    : courseOriginalPrice;
+  const showOriginalStrike = effectiveOriginalPrice > effectivePrice;
   const isPurchased = Boolean(courseState.isPurchased);
-  const isUnlocked = !isPremium || isPurchased || coursePrice <= 0;
+  const isUnlocked = !isPremium || isPurchased || isCourseFreeAccess || effectivePrice <= 0;
   const discountPct =
-    isPremium && showOriginalStrike && coursePrice > 0
-      ? Math.round(((courseOriginalPrice - coursePrice) / courseOriginalPrice) * 100)
+    isPremium && !isCourseFreeAccess && showOriginalStrike && effectivePrice > 0
+      ? Math.round(((effectiveOriginalPrice - effectivePrice) / effectiveOriginalPrice) * 100)
       : 0;
 
   const { totalChapters, totalNotesPdf } = useMemo(
@@ -374,9 +381,9 @@ export function CourseDetailView({
         courseState.description,
         mainTitle,
         className,
-        coursePrice === 0
+        effectivePrice === 0
       ),
-    [courseState.description, mainTitle, className, coursePrice]
+    [courseState.description, mainTitle, className, effectivePrice]
   );
 
   const allExpanded =
@@ -392,39 +399,57 @@ export function CourseDetailView({
     setExpandedSubjectIds(allExpanded ? [] : courseState.subjects.map((s) => s.id));
   };
 
-  const renderPriceInline = (size: 'hero' | 'card') => (
-    <div className="flex items-center gap-2 min-w-0 leading-none">
-      <div className="flex items-baseline gap-1.5 min-w-0">
-        <span
-          className={cn(
-            'font-black text-[#0B1F4B] dark:text-white tabular-nums',
-            size === 'hero' ? 'text-[20px]' : 'text-[17px] sm:text-[18px]'
-          )}
-        >
-          ₹{coursePrice.toFixed(2)}
-        </span>
-        {showOriginalStrike && (
-          <span className="text-[12px] text-slate-400 dark:text-slate-500 line-through font-medium tabular-nums">
-            ₹{courseOriginalPrice.toFixed(2)}
-          </span>
+  const renderPriceInline = (size: 'hero' | 'card') => {
+    const priceSizeClass = size === 'hero' ? 'text-[20px]' : 'text-[17px] sm:text-[18px]';
+    return (
+      <div
+        className={cn(
+          'flex items-baseline gap-2.5 min-w-0 leading-none',
+          size === 'card' && 'w-full justify-between'
         )}
+      >
+        <div className="flex items-baseline gap-1.5 min-w-0">
+          <span
+            className={cn(
+              'font-black text-[#0B1F4B] dark:text-white tabular-nums',
+              priceSizeClass
+            )}
+          >
+            ₹{effectivePrice.toFixed(2)}
+          </span>
+          {showOriginalStrike && (
+            <span className="text-[12px] text-slate-400 dark:text-slate-500 line-through font-medium tabular-nums">
+              ₹{effectiveOriginalPrice.toFixed(2)}
+            </span>
+          )}
+        </div>
+        {effectivePrice === 0 ? (
+          <span
+            className={cn(
+              'shrink-0 font-extrabold text-emerald-600 dark:text-emerald-400 uppercase leading-none',
+              priceSizeClass
+            )}
+          >
+            FREE
+          </span>
+        ) : isPremium && isPurchased ? (
+          <span className="self-center inline-flex shrink-0 items-center gap-1 px-2 py-[3px] rounded-md bg-emerald-50 dark:bg-emerald-950/45 border border-emerald-200/70 dark:border-emerald-800/50 text-emerald-700 dark:text-emerald-300 text-[9.5px] font-extrabold uppercase tracking-wider leading-none">
+            <CheckCircle2 className="w-3 h-3 shrink-0" />
+            <span>Enrolled</span>
+          </span>
+        ) : discountPct > 0 ? (
+          <span
+            className={cn(
+              'shrink-0 font-extrabold text-emerald-600 dark:text-emerald-400 uppercase leading-none tabular-nums',
+              priceSizeClass
+            )}
+          >
+            {discountPct}% OFF
+          </span>
+        ) : null}
       </div>
-      {coursePrice === 0 ? (
-        <span className="inline-flex shrink-0 items-center px-1.5 py-[3px] rounded-md bg-emerald-50 dark:bg-emerald-950/45 border border-emerald-200/70 dark:border-emerald-800/50 text-emerald-700 dark:text-emerald-300 text-[9.5px] font-extrabold uppercase tracking-wider leading-none">
-          FREE
-        </span>
-      ) : isPremium && isPurchased ? (
-        <span className="inline-flex shrink-0 items-center gap-1 px-2 py-[3px] rounded-md bg-emerald-50 dark:bg-emerald-950/45 border border-emerald-200/70 dark:border-emerald-800/50 text-emerald-700 dark:text-emerald-300 text-[9.5px] font-extrabold uppercase tracking-wider leading-none">
-          <CheckCircle2 className="w-3 h-3 shrink-0" />
-          <span>Enrolled</span>
-        </span>
-      ) : discountPct > 0 ? (
-        <span className="inline-flex shrink-0 items-center px-1.5 py-[3px] rounded-md bg-amber-50 dark:bg-amber-950/45 border border-amber-200/80 dark:border-amber-800/50 text-amber-700 dark:text-amber-300 text-[9.5px] font-extrabold uppercase tracking-wider leading-none">
-          {discountPct}% OFF
-        </span>
-      ) : null}
-    </div>
-  );
+    );
+  };
 
   const renderCourseMetaRows = () => (
     <div className="space-y-1.5 text-[12px] font-medium text-slate-500 dark:text-slate-400">
@@ -594,30 +619,13 @@ export function CourseDetailView({
           >
             <div className="group/card rounded-2xl border border-[#DCE4F0] dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-[0_10px_28px_-14px_rgba(11,31,75,0.12)]">
               {isPremium && !isUnlocked ? (
-                <div className="relative">
-                  <CourseCardCoverMedia
-                    thumbnailUrl={coverThumbUrl}
-                    classNameLabel={className}
-                    courseTitle={subTitleLabel}
-                    courseName={mainTitle}
-                    heightClass="h-[154px] sm:h-[168px] lg:h-[154px]"
-                  />
-                  {sampleVideos.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setSampleModalOpen(true)}
-                      data-course-detail-cover-sample-btn="true"
-                      className="absolute bottom-2.5 right-2.5 z-10 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#06112C]/88 hover:bg-[#0B1F4B] backdrop-blur-md border border-amber-300/50 text-amber-200 text-[11px] font-extrabold shadow-lg transition-all cursor-pointer"
-                    >
-                      <Play className="w-3 h-3 fill-current shrink-0" />
-                      <span>
-                        {sampleVideos[0]?.isIntro && sampleVideos.length === 1
-                          ? 'Watch Intro'
-                          : `Free Demo (${sampleVideos.length})`}
-                      </span>
-                    </button>
-                  )}
-                </div>
+                <CourseCardCoverMedia
+                  thumbnailUrl={coverThumbUrl}
+                  classNameLabel={className}
+                  courseTitle={subTitleLabel}
+                  courseName={mainTitle}
+                  heightClass="h-[154px] sm:h-[168px] lg:h-[154px]"
+                />
               ) : (
                 <Link
                   href={exploreHref}

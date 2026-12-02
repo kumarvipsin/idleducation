@@ -9,11 +9,13 @@ export function InlineVideoPlayer({
   isMountedViewport,
   shouldAutoplay,
   onStartPlay,
+  integrated = false,
 }: {
   video: PlayableLibraryVideo;
   isMountedViewport: boolean;
   shouldAutoplay: boolean;
   onStartPlay: () => void;
+  integrated?: boolean;
 }) {
   const embedSrc = getYouTubeEmbedUrl(video.youtubeUrl, shouldAutoplay);
 
@@ -22,7 +24,11 @@ export function InlineVideoPlayer({
       <button
         type="button"
         onClick={onStartPlay}
-        className="relative w-full aspect-video rounded-xl overflow-hidden bg-slate-900 border border-slate-200/70 dark:border-slate-800 block cursor-pointer group"
+        className={
+          integrated
+            ? 'relative w-full aspect-video overflow-hidden bg-slate-900 block cursor-pointer group'
+            : 'relative w-full aspect-video rounded-xl overflow-hidden bg-slate-900 border border-slate-200/70 dark:border-slate-800 block cursor-pointer group'
+        }
         aria-label={`Play ${video.title}`}
       >
         {video.thumbnailUrl && (
@@ -44,7 +50,11 @@ export function InlineVideoPlayer({
   return (
     <div
       data-inline-player="true"
-      className="relative w-full aspect-video rounded-xl overflow-hidden bg-[#070B14] border border-slate-900/10 dark:border-slate-800 shadow-[0_6px_18px_-6px_rgba(11,31,75,0.18)] [transform:translate3d(0,0,0)] [backface-visibility:hidden]"
+      className={
+        integrated
+          ? 'relative w-full aspect-video overflow-hidden bg-[#070B14] [transform:translate3d(0,0,0)] [backface-visibility:hidden]'
+          : 'relative w-full aspect-video rounded-xl overflow-hidden bg-[#070B14] border border-slate-900/10 dark:border-slate-800 shadow-[0_6px_18px_-6px_rgba(11,31,75,0.18)] [transform:translate3d(0,0,0)] [backface-visibility:hidden]'
+      }
     >
       <iframe
         key={`${video.id}-${shouldAutoplay ? 'play' : 'idle'}`}

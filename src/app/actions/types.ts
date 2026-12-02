@@ -464,6 +464,7 @@ export interface TFreeLibraryCourse {
   validity?: string;
   price?: number;
   originalPrice?: number;
+  isFreeAccess?: boolean;
   isPurchased?: boolean;
   order: number;
   status: 'show' | 'hide';
