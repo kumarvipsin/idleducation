@@ -1,8 +1,5 @@
 'use client';
 
-import html2canvas from 'html2canvas';
-import jsPDF from 'jspdf';
-
 /** Builds a safe localStorage draft persistence helper for multi-step form previews. */
 export function createDraftStorage<T extends { values: unknown }>(storageKey: string) {
   return {
@@ -44,6 +41,11 @@ export async function downloadElementAsA4Pdf(
   sheetSelector = '[data-a4-preview="true"]'
 ): Promise<boolean> {
   if (!contentToCapture) return false;
+
+  const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([
+    import('html2canvas'),
+    import('jspdf'),
+  ]);
 
   const canvas = await html2canvas(contentToCapture, {
     scale: 2.5,

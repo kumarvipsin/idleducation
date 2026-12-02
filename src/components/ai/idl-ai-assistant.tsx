@@ -1,12 +1,15 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
-import { ChatPanel } from './chat-panel';
 import { cn } from '@/lib/utils';
+
+const ChatPanel = dynamic(() => import('./chat-panel').then((m) => m.ChatPanel), { ssr: false });
 
 export function IdlAiAssistant() {
   const [isOpen, setIsOpen] = useState(false);
+  const [hasOpenedChat, setHasOpenedChat] = useState(false);
   const [isActivating, setIsActivating] = useState(false);
   const pathname = usePathname();
   const currentPath = pathname || (typeof window !== 'undefined' ? window.location.pathname : '/');
@@ -37,6 +40,7 @@ export function IdlAiAssistant() {
 
   const handleToggle = () => {
     if (!isOpen) {
+      setHasOpenedChat(true);
       setIsActivating(true);
       setTimeout(() => setIsActivating(false), 450);
       setIsOpen(true);
@@ -160,7 +164,7 @@ export function IdlAiAssistant() {
       )}
 
       {/* Chat Panel */}
-      <ChatPanel isOpen={isOpen} onClose={() => setIsOpen(false)} />
+      {hasOpenedChat && <ChatPanel isOpen={isOpen} onClose={() => setIsOpen(false)} />}
     </>
   );
 }

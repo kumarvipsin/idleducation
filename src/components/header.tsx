@@ -1,11 +1,11 @@
 'use client';
 import Link from "next/link";
 import {
-    BookOpen, Menu, Phone, Mail, GraduationCap, FileText,
+    BookOpen, Menu, Phone, GraduationCap, FileText,
     ImageIcon, User, LayoutDashboard, LogOut, X, AlignJustify,
-    ShoppingCart, MessageSquare, Info, ChevronDown, Heart, HelpCircle,
+    ShoppingCart, MessageSquare, Info, ChevronDown, HelpCircle,
     FileType, UserPlus, IndianRupee, Landmark, ClipboardList,
-    UserCircle, Building, Users, HandHeart, Banknote,
+    UserCircle, Building, Users, Banknote,
     Edit, Headset, CheckCircle2, MapPin, Search,
     Sparkles, PlayCircle, ShieldCheck, ChevronRight, Award, Bell,
     Atom, Stethoscope, Presentation, MessageSquareText, CircleHelp, Target,
@@ -17,31 +17,20 @@ import { normalizeBranchId } from "@/lib/branch-utils";
 import { useRouter, usePathname } from "next/navigation";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { useEffect, useState, useCallback, useRef } from "react";
-import { createRazorpayOrder, recordDonation, getUpdates } from "@/app/actions";
+import dynamic from "next/dynamic";
 import Image from "next/image";
-import {
-    Dialog, DialogContent, DialogDescription, DialogHeader,
-    DialogTitle, DialogTrigger
-} from "./ui/dialog";
-import { useToast } from "@/hooks/use-toast";
-import { Input } from "./ui/input";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./ui/collapsible";
 import { cn } from "@/lib/utils";
 import { GcsImage } from "./gcs-image";
-import { ScrollArea } from "./ui/scroll-area";
-import { ContactForm } from "./contact-form";
-import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
-import { Label } from "./ui/label";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "./ui/sheet";
-import { Separator } from "./ui/separator";
 import { Skeleton } from "./ui/skeleton";
-import { formatDistanceToNow } from 'date-fns';
-import { AuthModal } from "./auth-modal";
-import { AdmissionModal } from "./admission-modal";
-import { FeedbackModal } from "./feedback-modal";
-import { ContactModal } from "./contact-modal";
-import { RecentUpdatesModal } from "./recent-updates-modal";
 import { getAllCoursesCategories, type CourseCategory } from "@/app/actions/course-categories";
+
+const AuthModal = dynamic(() => import("./auth-modal").then((m) => m.AuthModal), { ssr: false });
+const AdmissionModal = dynamic(() => import("./admission-modal").then((m) => m.AdmissionModal), { ssr: false });
+const FeedbackModal = dynamic(() => import("./feedback-modal").then((m) => m.FeedbackModal), { ssr: false });
+const ContactModal = dynamic(() => import("./contact-modal").then((m) => m.ContactModal), { ssr: false });
+const RecentUpdatesModal = dynamic(() => import("./recent-updates-modal").then((m) => m.RecentUpdatesModal), { ssr: false });
 
 const megaMenuBg = "bg-white shadow-2xl";
 
@@ -439,12 +428,21 @@ function DesktopMenuRow({
     );
 }
 
+function useHasOpened(isOpen: boolean): boolean {
+    const [hasOpened, setHasOpened] = useState(isOpen);
+    useEffect(() => {
+        if (isOpen) {
+            setHasOpened(true);
+        }
+    }, [isOpen]);
+    return hasOpened;
+}
+
 export function Header() {
     const { user, loading, logout } = useAuth();
     const router = useRouter();
     const pathname = usePathname();
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-    const { toast } = useToast();
     const [isClient, setIsClient] = useState(false);
     const [isScrolled, setIsScrolled] = useState(false);
 
@@ -534,6 +532,12 @@ export function Header() {
     const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
     const [isUpdatesOpen, setIsUpdatesOpen] = useState(false);
 
+    const hasOpenedAuth = useHasOpened(isAuthOpen);
+    const hasOpenedAdmission = useHasOpened(isAdmissionOpen);
+    const hasOpenedFeedback = useHasOpened(isFeedbackOpen);
+    const hasOpenedContact = useHasOpened(isContactOpen);
+    const hasOpenedUpdates = useHasOpened(isUpdatesOpen);
+
     // Auto-open updates modal if redirected from /updates or ?updates=open
     useEffect(() => {
         if (typeof window !== 'undefined') {
@@ -557,15 +561,6 @@ export function Header() {
             window.removeEventListener('open-contact-modal', handleOpenContact);
         };
     }, []);
-
-    const [isDonateDialogOpen, setIsDonateDialogOpen] = useState(false);
-    const [donationCategory, setDonationCategory] = useState<string>("");
-    const [donationStep, setDonationStep] = useState(1);
-    const [donorDetails, setDonorDetails] = useState({ name: '', contact: '', email: '', place: '' });
-    const [donationAmount, setDonationAmount] = useState('');
-
-    const [updates, setUpdates] = useState<any[]>([]);
-    const [hasNewUpdates, setHasNewUpdates] = useState(false);
 
     useEffect(() => {
         setIsClient(true);
@@ -631,61 +626,6 @@ export function Header() {
         setHoveredCourseCategory(null);
         setHoveredSubItem(null);
     };
-
-    const handleDonateClick = () => setDonationStep(2);
-
-    const handleDetailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setDonorDetails({ ...donorDetails, [e.target.name]: e.target.value });
-    }
-
-    const handlePayment = async () => {
-        const amount = parseInt(donationAmount);
-        if (isNaN(amount) || amount <= 0) {
-            toast({ variant: 'destructive', title: 'Invalid Amount', description: 'Please enter a valid donation amount.' });
-            return;
-        }
-
-        const result = await createRazorpayOrder({ amount: amount * 100, currency: 'INR' });
-        if (!result.success || !result.order) {
-            toast({ variant: 'destructive', title: 'Payment Error', description: 'Could not create payment order.' });
-            return;
-        }
-        const order = result.order;
-        const options = {
-            key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
-            amount: order.amount,
-            currency: order.currency,
-            name: 'IDL Education',
-            description: `Donation for ${donationCategory}`,
-            order_id: order.id,
-            handler: async function (response: any) {
-                const donationData = {
-                    ...donorDetails,
-                    amount: amount,
-                    category: donationCategory,
-                    paymentId: response.razorpay_payment_id,
-                };
-                await recordDonation(donationData);
-                toast({ title: 'Payment Successful', description: `Thank you for your donation of ₹${amount}!` });
-                setDonationStep(1);
-                setDonationCategory('');
-                setDonationAmount('');
-                setDonorDetails({ name: '', contact: '', email: '', place: '' });
-                setIsDonateDialogOpen(false);
-            },
-            prefill: {
-                name: donorDetails.name,
-                email: donorDetails.email,
-                contact: donorDetails.contact,
-            },
-            theme: {
-                color: '#0d47a1',
-            },
-        };
-        // @ts-ignore
-        const rzp = new window.Razorpay(options);
-        rzp.open();
-    }
 
     const moreMenuGroups = [
         {
@@ -968,8 +908,6 @@ export function Header() {
 
                     <div className="flex-1 min-w-0 justify-start items-center ml-2 lg:ml-3 xl:ml-5 hidden md:flex h-full">
                         <nav aria-label="Main Navigation" suppressHydrationWarning className="items-center flex gap-x-0.5 lg:gap-x-0.5 xl:gap-x-0.5 h-full">
-                            {!pathname.startsWith('/idl-foundation') ? (
-                                <>
                                     <div 
                                         onMouseEnter={() => handleMouseEnter('explore')} 
                                         onMouseLeave={handleMouseLeave}
@@ -1351,14 +1289,6 @@ export function Header() {
                                             </Link>
                                         </Button>
                                     </div>
-                                </>
-                            ) : (
-                                <div className="flex items-center gap-x-4 text-[10px] font-extrabold tracking-tight">
-                                    <a href="tel:8860040010" className="flex items-center gap-1 hover:text-primary"><Phone className="h-3 w-3" /> 8860040010</a>
-                                    <Separator orientation="vertical" className="h-4 bg-foreground/20" />
-                                    <a href="mailto:info@idleducation.in" className="flex items-center gap-1 hover:text-primary"><Mail className="h-3 w-3" /> info@idleducation.in</a>
-                                </div>
-                            )}
                         </nav>
                     </div>
                     <div className="flex h-full items-center gap-2.5 sm:gap-3.5 md:gap-3 lg:gap-3.5 xl:gap-4 shrink-0">
@@ -1961,31 +1891,41 @@ export function Header() {
             {/* Fixed Header Layout Spacer so content begins right below header */}
             <div className="h-[75px] w-full shrink-0 pointer-events-none select-none" aria-hidden="true" />
 
-            <AuthModal 
-                isOpen={isAuthOpen} 
-                onOpenChange={setIsAuthOpen} 
-                defaultMode={authDefaultMode} 
-            />
+            {hasOpenedAuth && (
+                <AuthModal
+                    isOpen={isAuthOpen}
+                    onOpenChange={setIsAuthOpen}
+                    defaultMode={authDefaultMode}
+                />
+            )}
 
-            <AdmissionModal
-                isOpen={isAdmissionOpen}
-                onOpenChange={setIsAdmissionOpen}
-            />
+            {hasOpenedAdmission && (
+                <AdmissionModal
+                    isOpen={isAdmissionOpen}
+                    onOpenChange={setIsAdmissionOpen}
+                />
+            )}
 
-            <FeedbackModal
-                isOpen={isFeedbackOpen}
-                onOpenChange={setIsFeedbackOpen}
-            />
+            {hasOpenedFeedback && (
+                <FeedbackModal
+                    isOpen={isFeedbackOpen}
+                    onOpenChange={setIsFeedbackOpen}
+                />
+            )}
 
-            <ContactModal
-                isOpen={isContactOpen}
-                onOpenChange={setIsContactOpen}
-            />
+            {hasOpenedContact && (
+                <ContactModal
+                    isOpen={isContactOpen}
+                    onOpenChange={setIsContactOpen}
+                />
+            )}
 
-            <RecentUpdatesModal
-                isOpen={isUpdatesOpen}
-                onOpenChange={setIsUpdatesOpen}
-            />
+            {hasOpenedUpdates && (
+                <RecentUpdatesModal
+                    isOpen={isUpdatesOpen}
+                    onOpenChange={setIsUpdatesOpen}
+                />
+            )}
         </>
     );
 }

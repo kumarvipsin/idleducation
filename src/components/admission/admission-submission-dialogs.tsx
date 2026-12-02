@@ -2,7 +2,6 @@
 
 import React, { useRef, useState } from 'react';
 import Link from 'next/link';
-import jsPDF from 'jspdf';
 import {
   CheckCircle2,
   CreditCard,
@@ -350,7 +349,10 @@ export function AdmissionSubmissionDialogs({
                   if (!idCardRef.current) return;
                   setIsDownloadingCard(true);
                   try {
-                    const { default: html2canvasLib } = await import('html2canvas');
+                    const [{ default: html2canvasLib }, { default: jsPDF }] = await Promise.all([
+                      import('html2canvas'),
+                      import('jspdf'),
+                    ]);
                     const canvas = await html2canvasLib(idCardRef.current, {
                       scale: 3,
                       useCORS: true,

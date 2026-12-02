@@ -22,7 +22,6 @@ export function AppContent({
   const specialLayoutPages = [
     '/book-demo',
     '/student-enquiry',
-    '/volunteer',
     '/admission',
     '/admission/preview',
     '/login'
@@ -33,8 +32,6 @@ export function AppContent({
     '/notifications',
     '/store',
   ];
-  
-  const isIdlFoundationPage = pathname === '/idl-foundation';
 
   // 1. Protected routes with their own layouts
   if (isAdminPage || isStudentPage || isTeacherPage) {
@@ -63,7 +60,7 @@ export function AppContent({
   }
 
   // 3. Pages that should NOT have a header or footer
-  if (noHeaderFooterPages.some(path => pathname.startsWith(path)) || isIdlFoundationPage) {
+  if (noHeaderFooterPages.some(path => pathname.startsWith(path))) {
     return (
         <>
             <main className="flex-grow w-full max-w-full overflow-x-clip bg-white dark:bg-background">

@@ -18,7 +18,7 @@ import {
   SidebarTrigger,
   SidebarMenuBadge,
 } from '@/components/ui/sidebar';
-import { BookOpen, LayoutDashboard, User, LogOut, Users, Shield, Settings, Database, SlidersHorizontal, ShoppingCart, Settings2, File, CreditCard, GraduationCap, Briefcase, MessageSquare, Mail, Presentation, Bell, FileText, MessageCircle as FeedbackIcon, Award, LifeBuoy, Video, Star, Image as ImageIcon, Tags, ChevronDown, BookCheck, UserCircle, HandHeart, IndianRupee, Menu, Home, Layers, Heart, DollarSign, Activity, ClipboardList, CalendarDays, BookMarked, Clock, AlertTriangle, PhoneCall, Share2, Bot, Building2, Radio, CalendarCheck, BarChart3, History, Crown } from 'lucide-react';
+import { BookOpen, LayoutDashboard, User, LogOut, Users, Shield, Settings, Database, SlidersHorizontal, ShoppingCart, Settings2, File, CreditCard, GraduationCap, Briefcase, MessageSquare, Mail, Presentation, Bell, FileText, MessageCircle as FeedbackIcon, Award, LifeBuoy, Video, Star, Image as ImageIcon, Tags, ChevronDown, BookCheck, UserCircle, IndianRupee, Menu, Home, Layers, DollarSign, Activity, ClipboardList, CalendarDays, BookMarked, Clock, AlertTriangle, PhoneCall, Share2, Bot, Building2, Radio, CalendarCheck, BarChart3, History, Crown } from 'lucide-react';
 import { useAuth } from '@/context/auth-context';
 import withAuth from '@/components/with-auth';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -154,10 +154,6 @@ function AdminLayout({
     pathname?.startsWith('/admin/store-customers') ||
     pathname?.startsWith('/admin/store-orders')
   );
-  const isSuperFoundationActive = Boolean(
-    pathname?.startsWith('/admin/volunteer-applications') ||
-    pathname?.startsWith('/admin/donations')
-  );
   const [accordionValue, setAccordionValue] = React.useState<string>(
     isFeesPage
       ? 'fee-management'
@@ -173,9 +169,7 @@ function AdminLayout({
                 ? 'site-management'
                 : isSuperStoreMgmtActive
                   ? 'store-management'
-                  : isSuperFoundationActive
-                    ? 'idl-foundation'
-                    : ''
+                  : ''
   );
   const [openBranchGroup, setOpenBranchGroup] = React.useState<
     'attendance' | 'users' | 'records' | 'updates-blog' | null
@@ -207,8 +201,6 @@ function AdminLayout({
       setAccordionValue('site-management');
     } else if (isSuperStoreMgmtActive) {
       setAccordionValue('store-management');
-    } else if (isSuperFoundationActive) {
-      setAccordionValue('idl-foundation');
     }
 
     if (isBranchUsersPage) {
@@ -226,7 +218,6 @@ function AdminLayout({
     isSuperCourseContentActive,
     isSuperSiteMgmtActive,
     isSuperStoreMgmtActive,
-    isSuperFoundationActive,
     isBranchUsersPage,
     isBranchRecordsPage,
     isBranchUpdatesBlogPage,
@@ -889,30 +880,6 @@ function AdminLayout({
                         <Link href="/admin/store-orders">
                           <ShoppingCart />
                           <span>Orders</span>
-                        </Link>
-                      </SidebarMenuButton>
-                    </SidebarMenuSubItem>
-                  </SidebarMenuSub>
-                  <SidebarMenuSub value="idl-foundation">
-                    <SidebarMenuSubButton
-                      isActive={isSuperFoundationActive && accordionValue !== 'idl-foundation'}
-                      className={superNavLinkClass}
-                    >
-                      <Heart />
-                      <span>IDL Foundation</span>
-                      <ChevronDown className={`ml-auto h-4 w-4 shrink-0 transition-transform duration-200 ${accordionValue === 'idl-foundation' ? 'rotate-180' : ''}`} />
-                    </SidebarMenuSubButton>
-                    <SidebarMenuSubItem>
-                      <SidebarMenuButton asChild isActive={pathname.startsWith('/admin/volunteer-applications')} className={superSubNavLinkClass}>
-                        <Link href="/admin/volunteer-applications">
-                          <HandHeart />
-                          <span>Volunteer</span>
-                        </Link>
-                      </SidebarMenuButton>
-                      <SidebarMenuButton asChild isActive={pathname.startsWith('/admin/donations')} className={superSubNavLinkClass}>
-                        <Link href="/admin/donations">
-                          <IndianRupee />
-                          <span>Donations</span>
                         </Link>
                       </SidebarMenuButton>
                     </SidebarMenuSubItem>

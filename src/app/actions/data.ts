@@ -159,30 +159,6 @@ export async function getAdmissions(narrowBranchId?: string) {
   }
 }
 
-export async function getVolunteerApplications() {
-  try {
-    const applicationsQuery = query(collection(db, "volunteerApplications"), orderBy("createdAt", "desc"));
-    const querySnapshot = await getDocs(applicationsQuery);
-    const applications = querySnapshot.docs.map(doc => ({ id: doc.id, ...serializeFirestoreData(doc.data()) }));
-    return { success: true, data: applications };
-  } catch (error) {
-    console.error("Error fetching volunteer applications:", error);
-    return { success: false, message: "Failed to fetch volunteer applications." };
-  }
-}
-
-export async function getDonations() {
-  try {
-    const donationsQuery = query(collection(db, "donations"), orderBy("createdAt", "desc"));
-    const querySnapshot = await getDocs(donationsQuery);
-    const donations = querySnapshot.docs.map(doc => ({ id: doc.id, ...serializeFirestoreData(doc.data()) }));
-    return { success: true, data: donations };
-  } catch (error) {
-    console.error("Error fetching donations:", error);
-    return { success: false, message: "Failed to fetch donations." };
-  }
-}
-
 async function signTestimonialPhoto(testimonial: any) {
     const avatar = testimonial.avatarUrl || testimonial.photoUrl || testimonial.image || testimonial.photo;
     if (avatar && typeof avatar === "string" && (avatar.includes("storage.googleapis.com") || avatar.startsWith("testimonials/")) && !avatar.includes("X-Goog-Signature=") && !avatar.includes("Signature=")) {
