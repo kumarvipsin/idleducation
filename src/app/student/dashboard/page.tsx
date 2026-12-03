@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, BookOpen, Crown, PlayCircle } from 'lucide-react';
+import { ArrowRight, BookOpen, Building2, Crown, PlayCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/context/auth-context';
@@ -140,7 +140,7 @@ export default function StudentDashboard() {
               My Courses
             </h2>
             <p className="text-xs text-[#64748B] mt-0.5">
-              Choose between your Premium Courses and Free Courses.
+              Choose between your Premium Courses, Free Courses, and Offline Courses.
             </p>
           </div>
           <Link
@@ -213,6 +213,36 @@ export default function StudentDashboard() {
             >
               Browse Free Courses
               <ArrowRight className="w-3.5 h-3.5 ml-1.5 text-emerald-700" />
+            </Button>
+          </Link>
+        </div>
+
+        {/* 3rd Option: Offline Courses */}
+        <div className="px-6 py-5 sm:px-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3.5 min-w-0">
+            <div className="h-9 w-9 rounded-lg border border-[#E8EDF3] bg-[#F8FAFC] text-[#EA580C] flex items-center justify-center shrink-0 mt-0.5">
+              <Building2 className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <h3 className="text-sm font-semibold text-[#0B1B43]">
+                3. Offline Courses
+              </h3>
+              <p className="text-xs text-[#64748B] mt-0.5">
+                {user?.branchName
+                  ? `Explore classroom batches at ${user.branchName} and other IDL offline centres.`
+                  : 'Explore classroom batches across IDL offline centres in Delhi.'}
+              </p>
+            </div>
+          </div>
+
+          <Link href="/student/courses?tab=offline" className="shrink-0">
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-9 px-4 rounded-md border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#0B1B43] text-xs font-medium shadow-none cursor-pointer"
+            >
+              Browse Offline Courses
+              <ArrowRight className="w-3.5 h-3.5 ml-1.5 text-[#EA580C]" />
             </Button>
           </Link>
         </div>

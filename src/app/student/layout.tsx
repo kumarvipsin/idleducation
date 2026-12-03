@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ClipboardList, GraduationCap, Library, NotebookPen, SlidersHorizontal } from 'lucide-react';
+import { CalendarCheck, ClipboardList, FileCheck2, GraduationCap, Library, NotebookPen, SlidersHorizontal } from 'lucide-react';
 import {
   Sidebar,
   SidebarContent,
@@ -37,10 +37,12 @@ const studentNavLinkClass =
 
 const STUDENT_NAV_ITEMS = [
   { href: '/student/dashboard', label: 'Dashboard', mobileLabel: 'Dashboard', icon: SlidersHorizontal, exact: true },
+  { href: '/student/tests', label: 'My Test', mobileLabel: 'Tests', icon: FileCheck2, exact: false },
   { href: '/student/courses', label: 'My Courses', mobileLabel: 'Courses', icon: GraduationCap, exact: false },
   { href: '/student/library', label: 'My Library', mobileLabel: 'Library', icon: Library, exact: false },
-  { href: '/student/study-plan', label: 'My Studyplan', mobileLabel: 'Studyplan', icon: ClipboardList, exact: false },
-  { href: '/student/homework', label: 'My Homework', mobileLabel: 'Homework', icon: NotebookPen, exact: false },
+  { href: '/student/attendance', label: 'My Attendance', mobileLabel: 'Attendance', icon: CalendarCheck, exact: false },
+  { href: '/student/study-plan', label: 'My Studyplan', mobileLabel: null, icon: ClipboardList, exact: false },
+  { href: '/student/homework', label: 'My Homework', mobileLabel: null, icon: NotebookPen, exact: false },
 ];
 
 function StudentPortalSidebar({
@@ -283,7 +285,9 @@ function StudentLayout({
     );
   }
 
-  const mobileNavLinks = STUDENT_NAV_ITEMS.map(({ href, mobileLabel, icon: Icon }) => ({
+  const mobileNavLinks = STUDENT_NAV_ITEMS.filter(
+    (item): item is typeof item & { mobileLabel: string } => Boolean(item.mobileLabel)
+  ).map(({ href, mobileLabel, icon: Icon }) => ({
     href,
     label: mobileLabel,
     icon: <Icon className="w-5 h-5" />,
