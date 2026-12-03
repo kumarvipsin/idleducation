@@ -15,7 +15,7 @@ import { collection, addDoc, serverTimestamp, setDoc, doc, getDoc, updateDoc } f
 import { uploadFileToGCS } from '@/lib/gcs';
 
 import { serializeFirestoreData } from './utils';
-import { getBranchDisplayName, normalizeBranchId } from '@/lib/branch-utils';
+import { extractRecordBranchIds, formatBranchSummary, getBranchDisplayName, normalizeBranchId } from '@/lib/branch-utils';
 import {
   clearServerUserSessionCookie,
   getServerAdminContext,
@@ -115,20 +115,29 @@ export async function loginUser(data: LoginValues) {
         if (userDoc.exists()) {
             console.log('[actions.ts] loginUser: Found user document in Firestore.');
             const userData = userDoc.data();
+            const roleLower = String(userData.role || 'student').trim().toLowerCase();
+            let effectiveStatus = userData.status || 'approved';
 
-            if (userData.status === 'pending') {
+            // Students do not require admin approval; promote any legacy pending student record automatically.
+            if (effectiveStatus === 'pending' && roleLower === 'student') {
+                effectiveStatus = 'approved';
+                await updateDoc(userDocRef, { status: 'approved' }).catch(() => {});
+            }
+
+            if (effectiveStatus === 'pending') {
                 console.warn('[actions.ts] loginUser: Account is pending approval.');
                 await signOut(auth);
                 return { success: false, message: "Your account is pending approval. Please wait for an admin to approve it." };
             }
-            if (userData.status === 'inactive') {
+            if (effectiveStatus === 'inactive') {
                 console.warn('[actions.ts] loginUser: Account is inactive.');
                 await signOut(auth);
                 return { success: false, message: "Your account is currently inactive. Please contact support." };
             }
 
-            const rawBranchId = normalizeBranchId(userData.branchId || userData.branchName || userData.branch);
-            const isAdminRole = String(userData.role || '').toLowerCase() === 'admin';
+            const extractedBranchIds = extractRecordBranchIds(userData);
+            const rawBranchId = extractedBranchIds[0] || normalizeBranchId(userData.branchId || userData.branchName || userData.branch);
+            const isAdminRole = roleLower === 'admin';
             const branchId = rawBranchId || (isAdminRole ? 'all' : null);
             const branchName = userData.branchName || (branchId ? getBranchDisplayName(branchId, true) : null);
 
@@ -139,8 +148,9 @@ export async function loginUser(data: LoginValues) {
                 name: userData.name,
                 role: isAdminRole ? 'admin' : userData.role,
                 branchId: branchId,
+                branchIds: isAdminRole ? (branchId ? [branchId] : []) : extractedBranchIds,
                 branchName: branchName,
-                status: userData.status || 'approved',
+                status: effectiveStatus,
                 ...securityMeta,
             };
             console.log('[actions.ts] loginUser: User profile created.', userProfile);
@@ -193,7 +203,11 @@ const signupSchema = z.object({
   password: z.string().min(6, { message: "Password must be at least 6 characters." }),
   role: z.enum(['student', 'teacher', 'admin']),
   branchId: z.string().optional(),
+  branchIds: z.array(z.string()).optional(),
   branchName: z.string().optional(),
+  studentClass: z.string().trim().optional(),
+  selectedCourse: z.string().trim().optional(),
+  selectedStream: z.string().trim().optional(),
   designation: z.string().optional(),
   experience: z.string().optional(),
   biography: z.string().optional(),
@@ -240,14 +254,26 @@ export async function signUpUser(data: SignupValues, photoFile?: File | null) {
       photoURL = await uploadFileToGCS(photoFile, destination);
     }
 
+    const normalizedBranchIds: string[] = callerAdminCtx?.isBranchAdmin
+      ? [callerAdminCtx.branchId]
+      : extractRecordBranchIds({
+          branchIds: extraData.branchIds,
+          branchId: extraData.branchId,
+          branchName: extraData.branchName,
+        });
     const resolvedBranchId = callerAdminCtx?.isBranchAdmin
       ? callerAdminCtx.branchId
-      : normalizeBranchId(extraData.branchId || extraData.branchName);
+      : normalizedBranchIds[0] || normalizeBranchId(extraData.branchId || extraData.branchName);
     const resolvedBranchName = callerAdminCtx?.isBranchAdmin
       ? callerAdminCtx.branchName
-      : (extraData.branchName || (resolvedBranchId ? getBranchDisplayName(resolvedBranchId, true) : undefined));
+      : normalizedBranchIds.length > 1
+        ? formatBranchSummary(normalizedBranchIds)
+        : (extraData.branchName || (resolvedBranchId ? getBranchDisplayName(resolvedBranchId, true) : undefined));
 
-    const isAutoApproved = role === 'admin' || (role === 'teacher' && Boolean(callerAdminCtx));
+    const isAutoApproved =
+      role === 'student' ||
+      role === 'admin' ||
+      (role === 'teacher' && Boolean(callerAdminCtx));
 
     const userDocData: any = {
       name: name,
@@ -257,7 +283,9 @@ export async function signUpUser(data: SignupValues, photoFile?: File | null) {
       status: isAutoApproved ? 'approved' : 'pending',
       photoURL: photoURL,
       ...extraData,
+      ...(extraData.selectedCourse ? { courseSelectedAt: serverTimestamp() } : {}),
       ...(resolvedBranchId ? { branchId: resolvedBranchId } : {}),
+      ...(normalizedBranchIds.length > 0 ? { branchIds: normalizedBranchIds } : {}),
       ...(resolvedBranchName ? { branchName: resolvedBranchName } : {}),
     };
 
@@ -273,7 +301,7 @@ export async function signUpUser(data: SignupValues, photoFile?: File | null) {
         ? "Admin account created successfully!"
         : role === 'teacher'
           ? "Teacher account created successfully! They can now sign in with their email and password."
-          : "Account created successfully! Please wait for an admin to approve your account before you can log in.";
+          : "Account created successfully! You can now sign in to your student dashboard.";
 
     return { success: true, message, uid: user.uid };
   } catch (error: any) {
@@ -515,8 +543,9 @@ export async function syncServerSessionFromProfile(params: {
       return { success: false, user: null };
     }
     const data = userSnap.data() || {};
+    const roleLower = String(data.role || 'student').trim().toLowerCase();
     const statusLower = String(data.status || 'approved').trim().toLowerCase();
-    if (statusLower === 'pending' || statusLower === 'inactive' || statusLower === 'denied') {
+    if ((statusLower === 'pending' && roleLower !== 'student') || statusLower === 'inactive' || statusLower === 'denied') {
       return { success: false, user: null };
     }
 

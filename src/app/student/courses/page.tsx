@@ -1,118 +1,397 @@
-
 'use client';
 
-import { useEffect, useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { BookOpen, PlayCircle, GraduationCap, BookMarked } from "lucide-react";
-import { useAuth } from "@/context/auth-context";
-import { getStudentEnrolledCourses } from "@/app/actions";
-import { Skeleton } from "@/components/ui/skeleton";
-import { GcsImage } from "@/components/gcs-image";
-import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
+import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import {
+  ArrowRight,
+  Crown,
+  PlayCircle,
+  type LucideIcon,
+} from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { useAuth } from '@/context/auth-context';
+import { getPublicFreeCourseLibrary, getStudentEnrolledCourses } from '@/app/actions';
+import {
+  filterLibraryClassCourses,
+  getCourseCoverThumbnail,
+} from '@/lib/course-library';
+import type { TFreeLibraryClass } from '@/app/actions/types';
+import { CourseCard } from '@/components/course-card';
+import { Skeleton } from '@/components/ui/skeleton';
 
-export default function MyCoursesPage() {
-  const { user } = useAuth();
-  const [courses, setCourses] = useState<any[]>([]);
+type CourseTab = 'premium' | 'free';
+
+interface EnrolledPremiumCourseItem {
+  id: string;
+  title: string;
+  class?: string;
+  subject?: string;
+  medium?: string;
+  batchName?: string;
+  validity?: string;
+  price?: number;
+  originalPrice?: number;
+  coverImageUrl?: string;
+  courseHref?: string;
+}
+
+interface FreeCourseCardItem {
+  id: string;
+  title: string;
+  className: string;
+  medium: string;
+  subjectSummary: string;
+  thumbnailUrl?: string;
+  courseHref: string;
+}
+
+const COURSE_TABS = [
+  {
+    id: 'premium' as const,
+    label: 'Premium Courses',
+    sectionTitle: 'Enrolled Batches',
+    description: 'Access your enrolled batches, live programs, and structured study packs.',
+    emptyTitle: 'No Premium Courses Yet',
+    emptyDescription: 'Your purchased premium courses will appear here once enrolled.',
+    icon: Crown,
+    activeTabClass: 'border-[#1D4ED8] text-[#102A68]',
+    activeIconClass: 'text-[#1D4ED8]',
+    countBadgeClass: 'bg-[#EEF4FF] border-[#DBEAFE] text-[#1D4ED8]',
+    emptyIconWrapClass: 'bg-[#EEF4FF] border-[#DBEAFE] text-[#1D4ED8]',
+    emptyCtaHref: undefined,
+    emptyCtaLabel: undefined,
+  },
+  {
+    id: 'free' as const,
+    label: 'Free Courses',
+    sectionTitle: 'Available Free Courses',
+    description: 'Learn with free recorded courses and chapter playlists at your own pace.',
+    emptyTitle: 'No Free Courses Yet',
+    emptyDescription: 'Explore our free learning resources and start learning at your own pace.',
+    icon: PlayCircle,
+    activeTabClass: 'border-[#059669] text-[#065F46]',
+    activeIconClass: 'text-[#059669]',
+    countBadgeClass: 'bg-emerald-50 border-emerald-200/80 text-[#059669]',
+    emptyIconWrapClass: 'bg-emerald-50 border-emerald-200/70 text-[#059669]',
+    emptyCtaHref: '/free-courses',
+    emptyCtaLabel: 'Explore Free Courses',
+  },
+] as const;
+
+function CoursesEmptyState({
+  icon: Icon,
+  iconWrapClass,
+  title,
+  description,
+  ctaHref,
+  ctaLabel,
+}: {
+  icon: LucideIcon;
+  iconWrapClass: string;
+  title: string;
+  description: string;
+  ctaHref?: string;
+  ctaLabel?: string;
+}) {
+  return (
+    <div className="min-h-[260px] sm:min-h-[290px] rounded-lg border border-[#E8EDF3] bg-[#F8FAFC]/55 px-6 py-10 flex flex-col items-center justify-center text-center">
+      <div
+        className={cn(
+          'w-11 h-11 rounded-xl border flex items-center justify-center mb-3.5',
+          iconWrapClass
+        )}
+      >
+        <Icon className="w-5 h-5" />
+      </div>
+      <h2 className="text-[15px] sm:text-base font-semibold text-[#0B1B43]">
+        {title}
+      </h2>
+      <p className="text-[13px] text-[#64748B] mt-1 max-w-md leading-relaxed">
+        {description}
+      </p>
+      {ctaHref && ctaLabel && (
+        <Link
+          href={ctaHref}
+          className="mt-4 h-9 px-4 rounded-lg border border-emerald-200 bg-emerald-50/80 hover:bg-emerald-100/70 text-[#059669] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+        >
+          <span>{ctaLabel}</span>
+          <ArrowRight className="w-3.5 h-3.5" />
+        </Link>
+      )}
+    </div>
+  );
+}
+
+export default function StudentCoursesPage() {
+  const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
+  const [activeTab, setActiveTab] = useState<CourseTab>('premium');
+  const [premiumCourses, setPremiumCourses] = useState<EnrolledPremiumCourseItem[]>([]);
+  const [freeLibrary, setFreeLibrary] = useState<TFreeLibraryClass[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (user) {
-      const fetchCourses = async () => {
-        setLoading(true);
-        const result = await getStudentEnrolledCourses(user.uid);
-        if (result.success) {
-          setCourses(result.data || []);
-        }
-        setLoading(false);
-      };
-      fetchCourses();
+    const tabParam = new URLSearchParams(window.location.search).get('tab');
+    if (tabParam === 'free' || tabParam === 'premium') {
+      setActiveTab(tabParam);
     }
-  }, [user]);
+  }, []);
+
+  useEffect(() => {
+    let isMounted = true;
+    if (authLoading) return;
+
+    const loadCourses = async () => {
+      setLoading(true);
+      try {
+        const [enrolledRes, freeRes] = await Promise.all([
+          user?.uid
+            ? getStudentEnrolledCourses(user.uid)
+            : Promise.resolve({ success: true, data: [] }),
+          getPublicFreeCourseLibrary(),
+        ]);
+
+        if (!isMounted) return;
+
+        if (enrolledRes?.success && Array.isArray(enrolledRes.data)) {
+          setPremiumCourses(enrolledRes.data as EnrolledPremiumCourseItem[]);
+        } else {
+          setPremiumCourses([]);
+        }
+
+        if (freeRes?.success && Array.isArray(freeRes.data)) {
+          setFreeLibrary(freeRes.data);
+        } else {
+          setFreeLibrary([]);
+        }
+      } catch (err) {
+        console.error('Error loading student courses:', err);
+        if (isMounted) {
+          setPremiumCourses([]);
+          setFreeLibrary([]);
+        }
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    };
+
+    void loadCourses();
+    return () => {
+      isMounted = false;
+    };
+  }, [user?.uid, authLoading]);
+
+  const handleTabChange = (tab: CourseTab) => {
+    setActiveTab(tab);
+    const url = new URL(window.location.href);
+    url.searchParams.set('tab', tab);
+    window.history.replaceState(null, '', url.toString());
+  };
+
+  const freeCourses = useMemo<FreeCourseCardItem[]>(() => {
+    const studentClassKey = (user?.studentClass || '').trim().toLowerCase();
+    const flattened: Array<FreeCourseCardItem & { priority: number }> = [];
+
+    for (const cls of freeLibrary) {
+      const classLabel = cls.name || 'Class 9';
+      const matchesStudentClass =
+        Boolean(studentClassKey) && classLabel.trim().toLowerCase() === studentClassKey;
+
+      const courseGroups = filterLibraryClassCourses(cls, '');
+      for (const course of courseGroups) {
+        const subjectCount = course.subjects.length;
+        const thumbUrl = getCourseCoverThumbnail(course);
+
+        flattened.push({
+          id: `${cls.id}::${course.id}`,
+          title: course.name || 'Free Course',
+          className: classLabel,
+          medium: course.medium || 'English',
+          subjectSummary:
+            subjectCount > 0
+              ? `${subjectCount} ${subjectCount === 1 ? 'Subject' : 'Subjects'}`
+              : 'All Chapters Included',
+          thumbnailUrl: thumbUrl,
+          courseHref: `/free-courses/course/${encodeURIComponent(course.id)}?class=${encodeURIComponent(classLabel)}`,
+          priority: matchesStudentClass ? 0 : 1,
+        });
+      }
+    }
+
+    return flattened.sort((a, b) => a.priority - b.priority);
+  }, [freeLibrary, user?.studentClass]);
+
+  const currentTab =
+    COURSE_TABS.find((tab) => tab.id === activeTab) ?? COURSE_TABS[0];
+  const activeCount =
+    activeTab === 'premium' ? premiumCourses.length : freeCourses.length;
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto">
-      <Card className="border-none shadow-none bg-transparent">
-        <CardHeader className="px-0">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="bg-primary/10 p-2 rounded-lg">
-                <GraduationCap className="w-6 h-6 text-primary" />
-            </div>
-            <div>
-                <CardTitle className="text-2xl md:text-3xl font-extrabold text-primary tracking-tight">My Premium Courses</CardTitle>
-                <CardDescription className="text-sm font-medium">Access and manage your enrolled structured learning programs.</CardDescription>
+    <div className="w-full max-w-6xl mx-auto antialiased">
+      <div className="bg-white border border-[#E8EDF3] rounded-xl shadow-[0_1px_2px_rgba(11,27,67,0.03)] overflow-hidden">
+        {/* 1. Unified Horizontal Tab Bar (Premium Courses & Free Courses together) */}
+        <div className="px-4 sm:px-7 border-b border-[#E8EDF3] flex items-center bg-white">
+          <div
+            role="tablist"
+            aria-label="Course Categories"
+            className="flex items-center gap-5 sm:gap-7 h-12 sm:h-[52px]"
+          >
+            {COURSE_TABS.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = tab.id === activeTab;
+
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => handleTabChange(tab.id)}
+                  className={cn(
+                    'h-full inline-flex items-center gap-2 text-[13.5px] sm:text-[14px] font-semibold border-b-2 whitespace-nowrap transition-colors cursor-pointer focus:outline-none',
+                    isActive
+                      ? tab.activeTabClass
+                      : 'border-transparent text-[#64748B] hover:text-[#0B1B43]'
+                  )}
+                >
+                  <Icon
+                    className={cn(
+                      'w-4 h-4 shrink-0',
+                      isActive ? tab.activeIconClass : 'text-[#94A3B8]'
+                    )}
+                  />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* 2. Single Active Tab Panel */}
+        <section
+          role="tabpanel"
+          aria-label={currentTab.label}
+          className="p-5 sm:p-7 space-y-5"
+        >
+          {/* Compact Section Header */}
+          <div className="pb-4 border-b border-[#F1F5F9]">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2.5">
+                <h1 className="text-[15.5px] sm:text-base font-semibold tracking-tight text-[#0B1B43]">
+                  {currentTab.sectionTitle}
+                </h1>
+                {!loading && activeCount > 0 && (
+                  <span
+                    className={cn(
+                      'inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-semibold border',
+                      currentTab.countBadgeClass
+                    )}
+                  >
+                    {activeCount} {activeCount === 1 ? 'Course' : 'Courses'}
+                  </span>
+                )}
+              </div>
+              <p className="text-[13px] text-[#64748B] mt-0.5 leading-snug">
+                {currentTab.description}
+              </p>
             </div>
           </div>
-        </CardHeader>
-        <CardContent className="px-0">
+
+          {/* 3. Courses Grid OR Balanced Empty State */}
           {loading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[...Array(3)].map((_, i) => (
-                <Skeleton key={i} className="h-64 w-full rounded-2xl" />
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
+              {[...Array(3)].map((_, idx) => (
+                <div
+                  key={idx}
+                  className="rounded-[14px] border border-[#E8EDF3] bg-white overflow-hidden"
+                >
+                  <Skeleton className="aspect-video w-full rounded-none" />
+                  <div className="p-4 space-y-2.5">
+                    <Skeleton className="h-3.5 w-24" />
+                    <Skeleton className="h-5 w-4/5" />
+                    <Skeleton className="h-9 w-full mt-2" />
+                  </div>
+                </div>
               ))}
             </div>
-          ) : courses.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {courses.map((course) => (
-                <Card key={course.id} className="overflow-hidden hover:shadow-lg transition-all duration-300 flex flex-col group border-muted-foreground/10">
-                  <div className="relative aspect-video w-full overflow-hidden bg-muted">
-                    {course.coverImageUrl ? (
-                      <GcsImage
-                        filePath={course.coverImageUrl}
-                        alt={course.title}
-                        fill
-                        className="object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-primary/5">
-                        <BookOpen className="w-12 h-12 text-primary/20" />
-                      </div>
-                    )}
-                    <div className="absolute top-3 left-3">
-                        <Badge className="bg-primary/90 text-white border-none font-bold text-[10px] uppercase px-2 py-0.5 shadow-sm">ENROLLED</Badge>
-                    </div>
-                  </div>
-                  <CardContent className="p-5 flex flex-col flex-grow">
-                    <h3 className="font-bold text-lg leading-tight line-clamp-2 mb-2 group-hover:text-primary transition-colors">{course.title}</h3>
-                    
-                    <div className="flex items-center gap-2 mb-4">
-                        <Badge variant="secondary" className="text-[9px] font-bold uppercase tracking-widest bg-muted/50">{course.subject}</Badge>
-                        <Badge variant="outline" className="text-[9px] font-bold uppercase tracking-widest">{course.medium}</Badge>
-                    </div>
+          ) : activeTab === 'premium' ? (
+            premiumCourses.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
+                {premiumCourses.map((course) => {
+                  const targetHref = course.courseHref || '/premium-courses';
+                  const validThumb =
+                    course.coverImageUrl &&
+                    (course.coverImageUrl.startsWith('http') ||
+                      course.coverImageUrl.startsWith('/'))
+                      ? course.coverImageUrl
+                      : undefined;
 
-                    <div className="mt-auto pt-4 border-t border-muted-foreground/5 space-y-3">
-                        <div className="flex items-center justify-between text-[10px] font-bold text-muted-foreground uppercase tracking-tighter">
-                            <span>Batch: {course.batchName}</span>
-                            <span>Validity: {course.validity}</span>
-                        </div>
-                        <Button asChild className="w-full font-bold rounded-xl shadow-lg shadow-primary/10 group/btn h-10">
-                            <Link href={course.courseHref || "/premium-courses"}>
-                                <PlayCircle className="w-4 h-4 mr-2 transition-transform group-hover/btn:scale-110" />
-                                CONTINUE STUDYING
-                            </Link>
-                        </Button>
-                    </div>
-                  </CardContent>
-                </Card>
+                  return (
+                    <CourseCard
+                      key={course.id}
+                      id={course.id}
+                      type="premium"
+                      isPurchased={true}
+                      thumbnailUrl={validThumb}
+                      courseClass={course.class || 'Premium Batch'}
+                      medium={course.medium || 'English'}
+                      subject={course.subject || course.batchName}
+                      title={course.title}
+                      audience={course.batchName || course.class}
+                      price={typeof course.price === 'number' ? course.price : 0}
+                      originalPrice={
+                        typeof course.originalPrice === 'number' ? course.originalPrice : 0
+                      }
+                      onThumbnailClick={() => router.push(targetHref)}
+                      onTitleClick={() => router.push(targetHref)}
+                      renderExploreTrigger={(btn) => (
+                        <Link href={targetHref} className="inline-flex">
+                          {btn}
+                        </Link>
+                      )}
+                    />
+                  );
+                })}
+              </div>
+            ) : (
+              <CoursesEmptyState
+                icon={currentTab.icon}
+                iconWrapClass={currentTab.emptyIconWrapClass}
+                title={currentTab.emptyTitle}
+                description={currentTab.emptyDescription}
+              />
+            )
+          ) : freeCourses.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
+              {freeCourses.map((course) => (
+                <CourseCard
+                  key={course.id}
+                  id={course.id}
+                  type="free"
+                  thumbnailUrl={course.thumbnailUrl}
+                  courseClass={course.className}
+                  medium={course.medium}
+                  subject={course.subjectSummary}
+                  title={course.title}
+                  audience={`${course.className} • ${course.subjectSummary}`}
+                  onThumbnailClick={() => router.push(course.courseHref)}
+                  onTitleClick={() => router.push(course.courseHref)}
+                />
               ))}
             </div>
           ) : (
-            <Card className="border-dashed py-20 flex flex-col items-center justify-center text-center bg-muted/5 rounded-2xl">
-              <div className="bg-primary/5 p-6 rounded-full mb-4">
-                <BookMarked className="w-12 h-12 text-primary/30" />
-              </div>
-              <h3 className="text-xl font-extrabold text-foreground">No Enrolled Courses</h3>
-              <p className="text-muted-foreground max-w-xs mx-auto mt-2 mb-6">
-                You haven't enrolled in any premium courses yet. Start your journey today!
-              </p>
-              <Button asChild size="lg" className="rounded-full px-8 font-bold shadow-lg shadow-primary/20">
-                <Link href="/premium-courses">Explore Premium Courses</Link>
-              </Button>
-            </Card>
+            <CoursesEmptyState
+              icon={currentTab.icon}
+              iconWrapClass={currentTab.emptyIconWrapClass}
+              title={currentTab.emptyTitle}
+              description={currentTab.emptyDescription}
+              ctaHref={currentTab.emptyCtaHref}
+              ctaLabel={currentTab.emptyCtaLabel}
+            />
           )}
-        </CardContent>
-      </Card>
+        </section>
+      </div>
     </div>
   );
 }

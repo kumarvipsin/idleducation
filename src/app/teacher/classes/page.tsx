@@ -19,9 +19,11 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { TeacherBranchSwitcher, useTeacherBranch } from "@/context/teacher-branch-context";
 
 export default function TeacherClassesPage() {
   const { toast } = useToast();
+  const { activeBranchName, activeBranchAdminLabel } = useTeacherBranch();
   const [searchQuery, setSearchQuery] = useState("");
   const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
 
@@ -104,7 +106,10 @@ export default function TeacherClassesPage() {
     };
 
     setClassesList([newClass, ...classesList]);
-    toast({ title: "Class Scheduled", description: `"${classTitle}" has been scheduled for ${batchName}.` });
+    toast({
+      title: "Class Scheduled",
+      description: `"${classTitle}" has been scheduled for ${batchName} (${activeBranchName}).`,
+    });
     setClassTitle("");
     setClassTime("");
     setIsScheduleModalOpen(false);
@@ -123,19 +128,22 @@ export default function TeacherClassesPage() {
         <div>
           <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
             <BookOpen className="w-5 h-5 text-primary" />
-            <span>Class & Live Lecture Schedules</span>
+            <span>Class &amp; Live Lecture Schedules</span>
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Create, schedule, and launch live lecture rooms for your student batches.
+            Create, schedule, and launch live lecture rooms for {activeBranchAdminLabel}.
           </p>
         </div>
 
-        <Button 
-          onClick={() => setIsScheduleModalOpen(true)}
-          className="h-9 text-xs font-bold bg-primary hover:bg-primary/95 text-white rounded-lg shadow-none cursor-pointer"
-        >
-          <Plus className="w-4 h-4 mr-1.5" /> Schedule New Class
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <TeacherBranchSwitcher />
+          <Button 
+            onClick={() => setIsScheduleModalOpen(true)}
+            className="h-9 text-xs font-bold bg-primary hover:bg-primary/95 text-white rounded-lg shadow-none cursor-pointer"
+          >
+            <Plus className="w-4 h-4 mr-1.5" /> Schedule New Class
+          </Button>
+        </div>
       </div>
 
       {/* Filter / Search Bar */}

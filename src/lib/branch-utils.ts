@@ -88,25 +88,82 @@ export function getBranchDisplayName(value?: string | null, withBranchSuffix = f
 }
 
 /**
- * Extracts the primary canonical branch ID from a Firestore or JSON record.
+ * Extracts all unique canonical branch IDs from a Firestore or JSON record.
+ * Supports multi-branch `branchIds` arrays as well as legacy single-branch fields.
  */
-export function extractRecordBranchId(record: Record<string, any> | null | undefined): string | null {
-  if (!record || typeof record !== 'object') return null;
+export function extractRecordBranchIds(record: Record<string, any> | null | undefined): string[] {
+  if (!record || typeof record !== 'object') return [];
 
-  const primary = record.branchId ?? record.branchSlug;
-  if (typeof primary === 'string' && primary.trim()) {
-    return normalizeBranchId(primary);
-  }
+  const result: string[] = [];
+  const pushNormalized = (raw?: string | null) => {
+    if (typeof raw !== 'string' || !raw.trim()) return;
+    const norm = normalizeBranchId(raw);
+    if (norm && !result.includes(norm)) {
+      result.push(norm);
+    }
+  };
 
-  const secondaryCandidates = [record.branchName, record.branch, record.nearestBranch];
-  for (const candidate of secondaryCandidates) {
-    if (typeof candidate === 'string' && candidate.trim()) {
-      const normalized = normalizeBranchId(candidate);
-      if (normalized) return normalized;
+  if (Array.isArray(record.branchIds)) {
+    for (const entry of record.branchIds) {
+      pushNormalized(entry);
     }
   }
 
-  return null;
+  pushNormalized(record.branchId ?? record.branchSlug);
+
+  if (result.length === 0) {
+    const secondaryCandidates = [record.branchName, record.branch, record.nearestBranch];
+    for (const candidate of secondaryCandidates) {
+      if (typeof candidate === 'string' && candidate.trim()) {
+        for (const part of candidate.split(',')) {
+          pushNormalized(part);
+        }
+        if (result.length > 0) break;
+      }
+    }
+  }
+
+  const concrete = result.filter((id) => id !== 'all');
+  return concrete.length > 0 ? concrete : result;
+}
+
+/**
+ * Extracts the primary canonical branch ID from a Firestore or JSON record.
+ */
+export function extractRecordBranchId(record: Record<string, any> | null | undefined): string | null {
+  const ids = extractRecordBranchIds(record);
+  return ids.length > 0 ? ids[0] : null;
+}
+
+/**
+ * Formats one or more branch IDs into a clean display label for tables and headers.
+ */
+export function formatBranchSummary(
+  branchIds?: string[] | null,
+  fallbackBranchId?: string | null,
+  fallbackBranchName?: string | null
+): string {
+  const normalized: string[] = [];
+  if (Array.isArray(branchIds)) {
+    for (const raw of branchIds) {
+      const id = normalizeBranchId(raw);
+      if (id && id !== 'all' && !normalized.includes(id)) {
+        normalized.push(id);
+      }
+    }
+  }
+  if (normalized.length === 0 && fallbackBranchId) {
+    const fallback = normalizeBranchId(fallbackBranchId);
+    if (fallback === 'all') return 'All Branches';
+    if (fallback) normalized.push(fallback);
+  }
+  if (normalized.length === 0) {
+    return fallbackBranchName || 'Unassigned';
+  }
+  if (normalized.length === 1) {
+    return getBranchDisplayName(normalized[0], false);
+  }
+  return normalized.map((id) => getBranchDisplayName(id, false)).join(', ');
 }
 
 /**
@@ -126,15 +183,25 @@ export function recordMatchesBranch(
     return true;
   }
 
-  const explicitId = record.branchId ?? record.branchSlug;
-  if (typeof explicitId === 'string' && explicitId.trim()) {
-    return normalizeBranchId(explicitId) === target;
+  if (Array.isArray(record.branchIds) && record.branchIds.length > 0) {
+    const normalizedIds = extractRecordBranchIds({ branchIds: record.branchIds });
+    if (normalizedIds.includes(target)) {
+      return true;
+    }
+    return record.role === 'teacher' && normalizedIds.includes('all');
   }
 
-  const textBranch = extractRecordBranchId(record);
-  if (!textBranch || textBranch === 'all') {
+  const explicitId = record.branchId ?? record.branchSlug;
+  if (typeof explicitId === 'string' && explicitId.trim()) {
+    const norm = normalizeBranchId(explicitId);
+    if (norm === target) return true;
+    return record.role === 'teacher' && norm === 'all';
+  }
+
+  const textBranches = extractRecordBranchIds(record);
+  if (textBranches.length === 0) {
     return false;
   }
-  return textBranch === target;
+  return textBranches.includes(target) || (record.role === 'teacher' && textBranches.includes('all'));
 }
 

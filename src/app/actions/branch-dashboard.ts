@@ -174,11 +174,15 @@ export async function getBranchDashboardData(narrowBranchId?: string): Promise<{
     const totalStudents = branchUsers.filter(({ raw }) => raw.role === 'student').length;
     const totalTeachers = branchUsers.filter(({ raw }) => raw.role === 'teacher').length;
     const approvedStudents = branchUsers.filter(
-      ({ raw }) => raw.role === 'student' && raw.status === 'approved'
+      ({ raw }) => raw.role === 'student' && raw.status !== 'inactive' && raw.status !== 'denied'
     ).length;
-    const activeUsers = branchUsers.filter(({ raw }) => raw.status === 'approved').length;
+    const activeUsers = branchUsers.filter(
+      ({ raw }) => raw.status === 'approved' || (raw.role === 'student' && raw.status === 'pending')
+    ).length;
     const monthlyActiveUsers = branchUsers.filter(
-      ({ raw }) => raw.status === 'approved' && isInCurrentMonth(raw.createdAt)
+      ({ raw }) =>
+        (raw.status === 'approved' || (raw.role === 'student' && raw.status === 'pending')) &&
+        isInCurrentMonth(raw.createdAt)
     ).length;
     const inactiveUsers = branchUsers.filter(({ raw }) => raw.status === 'inactive').length;
 
@@ -388,16 +392,21 @@ export async function getSuperAdminDashboardData(): Promise<{
     ).length;
     const approvedStudents = allUsers.filter(({ raw }) => {
       const role = String(raw.role || '').trim().toLowerCase();
-      const status = String(raw.status || '').trim().toLowerCase();
-      return role === 'student' && (status === 'approved' || status === 'approve');
+      const status = String(raw.status || 'approved').trim().toLowerCase();
+      return role === 'student' && status !== 'inactive' && status !== 'denied';
     }).length;
     const activeUsers = allUsers.filter(({ raw }) => {
-      const status = String(raw.status || '').trim().toLowerCase();
-      return status === 'approved' || status === 'approve';
+      const role = String(raw.role || '').trim().toLowerCase();
+      const status = String(raw.status || 'approved').trim().toLowerCase();
+      return status === 'approved' || status === 'approve' || (role === 'student' && status === 'pending');
     }).length;
     const monthlyActiveUsers = allUsers.filter(({ raw }) => {
-      const status = String(raw.status || '').trim().toLowerCase();
-      return (status === 'approved' || status === 'approve') && isInCurrentMonth(raw.createdAt);
+      const role = String(raw.role || '').trim().toLowerCase();
+      const status = String(raw.status || 'approved').trim().toLowerCase();
+      return (
+        (status === 'approved' || status === 'approve' || (role === 'student' && status === 'pending')) &&
+        isInCurrentMonth(raw.createdAt)
+      );
     }).length;
     const inactiveUsers = allUsers.filter(
       ({ raw }) => String(raw.status || '').trim().toLowerCase() === 'inactive'

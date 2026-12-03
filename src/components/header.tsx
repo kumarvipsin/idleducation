@@ -25,6 +25,7 @@ import { GcsImage } from "./gcs-image";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "./ui/sheet";
 import { Skeleton } from "./ui/skeleton";
 import { getAllCoursesCategories, type CourseCategory } from "@/app/actions/course-categories";
+import { formatStudentCourseLabel } from "./student/select-course-flow";
 
 const AuthModal = dynamic(() => import("./auth-modal").then((m) => m.AuthModal), { ssr: false });
 const AdmissionModal = dynamic(() => import("./admission-modal").then((m) => m.AdmissionModal), { ssr: false });
@@ -538,13 +539,29 @@ export function Header() {
     const hasOpenedContact = useHasOpened(isContactOpen);
     const hasOpenedUpdates = useHasOpened(isUpdatesOpen);
 
-    // Auto-open updates modal if redirected from /updates or ?updates=open
+    // Auto-open updates or auth popup when redirected from /updates, /login, or /signup
     useEffect(() => {
-        if (typeof window !== 'undefined') {
-            const params = new URLSearchParams(window.location.search);
-            if (params.get('updates') === 'open') {
-                setIsUpdatesOpen(true);
+        if (typeof window === 'undefined') return;
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('updates') === 'open') {
+            setIsUpdatesOpen(true);
+        }
+
+        const authParam = params.get('auth');
+        if (authParam === 'login' || authParam === 'signup') {
+            const redirectTarget = params.get('redirect') || params.get('callbackUrl');
+            if (redirectTarget && redirectTarget.startsWith('/') && !redirectTarget.startsWith('//')) {
+                sessionStorage.setItem('idl_auth_redirect', redirectTarget);
             }
+            setAuthDefaultMode(authParam);
+            setIsAuthOpen(true);
+
+            params.delete('auth');
+            params.delete('redirect');
+            params.delete('callbackUrl');
+            const remaining = params.toString();
+            const nextUrl = remaining ? `${window.location.pathname}?${remaining}` : window.location.pathname;
+            window.history.replaceState(null, '', nextUrl);
         }
     }, [pathname]);
 
@@ -675,6 +692,8 @@ export function Header() {
         if (user) {
             const normalizedBranch = normalizeBranchId(user.branchId);
             const isBranchAdmin = user.role === 'admin' && Boolean(normalizedBranch && normalizedBranch !== 'all');
+            const selectedStudentCourse =
+                user.role === 'student' ? formatStudentCourseLabel(user) : '';
             const roleLabel =
                 user.role === 'admin'
                     ? isBranchAdmin
@@ -683,7 +702,7 @@ export function Header() {
                     : user.role === 'teacher'
                       ? 'Teacher'
                       : user.role === 'student'
-                        ? 'Student'
+                        ? selectedStudentCourse || 'Student'
                         : 'Member';
             const displayName = (user.name || user.email?.split('@')[0] || 'User').trim();
             const dashboardHref = getDashboardPath(user);

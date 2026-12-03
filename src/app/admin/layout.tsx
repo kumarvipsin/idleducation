@@ -18,7 +18,7 @@ import {
   SidebarTrigger,
   SidebarMenuBadge,
 } from '@/components/ui/sidebar';
-import { BookOpen, LayoutDashboard, User, LogOut, Users, Shield, Settings, Database, SlidersHorizontal, ShoppingCart, Settings2, File, CreditCard, GraduationCap, Briefcase, MessageSquare, Mail, Presentation, Bell, FileText, MessageCircle as FeedbackIcon, Award, LifeBuoy, Video, Star, Image as ImageIcon, Tags, ChevronDown, BookCheck, UserCircle, IndianRupee, Menu, Home, Layers, DollarSign, Activity, ClipboardList, CalendarDays, BookMarked, Clock, AlertTriangle, PhoneCall, Share2, Bot, Building2, Radio, CalendarCheck, BarChart3, History, Crown } from 'lucide-react';
+import { BookOpen, LayoutDashboard, User, UserCog, LogOut, Users, Shield, Settings, Database, SlidersHorizontal, ShoppingCart, Settings2, File, CreditCard, GraduationCap, Briefcase, MessageSquare, Mail, Presentation, Bell, FileText, MessageCircle as FeedbackIcon, Award, LifeBuoy, Video, Star, Image as ImageIcon, Tags, ChevronDown, BookCheck, UserCircle, IndianRupee, Menu, Home, Layers, DollarSign, ClipboardList, CalendarDays, BookMarked, Clock, AlertTriangle, PhoneCall, Share2, Bot, Building2, Radio, CalendarCheck, BarChart3, History, Crown } from 'lucide-react';
 import { useAuth } from '@/context/auth-context';
 import withAuth from '@/components/with-auth';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -101,6 +101,11 @@ function AdminLayout({
 
   const isFeesPage = Boolean(pathname?.startsWith('/admin/fees'));
   const isAttendancePage = Boolean(pathname?.startsWith('/admin/attendance'));
+  const isUsersPage = Boolean(
+    pathname?.startsWith('/admin/users') ||
+    pathname?.startsWith('/admin/teachers') ||
+    pathname?.startsWith('/admin/admins')
+  );
   const isProfileActive = Boolean(pathname?.startsWith('/admin/profile'));
   const isBranchUsersPage = Boolean(
     pathname?.startsWith('/admin/teachers') || pathname?.startsWith('/admin/users')
@@ -118,8 +123,7 @@ function AdminLayout({
   const isSuperUserMgmtActive = Boolean(
     pathname?.startsWith('/admin/admins') ||
     pathname?.startsWith('/admin/users') ||
-    pathname?.startsWith('/admin/teachers') ||
-    pathname?.startsWith('/admin/access-logs')
+    pathname?.startsWith('/admin/teachers')
   );
   const isSuperSubmissionsActive = Boolean(
     pathname?.startsWith('/admin/enrollments') ||
@@ -155,44 +159,36 @@ function AdminLayout({
     pathname?.startsWith('/admin/store-orders')
   );
   const [accordionValue, setAccordionValue] = React.useState<string>(
-    isFeesPage
-      ? 'fee-management'
-      : isAttendancePage
-        ? 'attendance'
-        : isSuperUserMgmtActive
-          ? 'user-management'
-          : isSuperSubmissionsActive
-            ? 'submissions'
-            : isSuperCourseContentActive
-              ? 'course-content'
-              : isSuperSiteMgmtActive
-                ? 'site-management'
-                : isSuperStoreMgmtActive
-                  ? 'store-management'
-                  : ''
+    isAttendancePage
+      ? 'attendance'
+      : isSuperSubmissionsActive
+        ? 'submissions'
+        : isSuperCourseContentActive
+          ? 'course-content'
+          : isSuperSiteMgmtActive
+            ? 'site-management'
+            : isSuperStoreMgmtActive
+              ? 'store-management'
+              : ''
   );
   const [openBranchGroup, setOpenBranchGroup] = React.useState<
-    'attendance' | 'users' | 'records' | 'updates-blog' | null
+    'attendance' | 'records' | 'updates-blog' | null
   >(
     isAttendancePage
       ? 'attendance'
-      : isBranchUsersPage
-        ? 'users'
-        : isBranchRecordsPage
-          ? 'records'
-          : isBranchUpdatesBlogPage
-            ? 'updates-blog'
-            : null
+      : isBranchRecordsPage
+        ? 'records'
+        : isBranchUpdatesBlogPage
+          ? 'updates-blog'
+          : null
   );
 
   React.useEffect(() => {
-    if (isFeesPage) {
-      setAccordionValue('fee-management');
+    if (isFeesPage || isSuperUserMgmtActive) {
+      setAccordionValue('');
     } else if (isAttendancePage) {
       setAccordionValue('attendance');
       setOpenBranchGroup('attendance');
-    } else if (isSuperUserMgmtActive) {
-      setAccordionValue('user-management');
     } else if (isSuperSubmissionsActive) {
       setAccordionValue('submissions');
     } else if (isSuperCourseContentActive) {
@@ -203,8 +199,8 @@ function AdminLayout({
       setAccordionValue('store-management');
     }
 
-    if (isBranchUsersPage) {
-      setOpenBranchGroup('users');
+    if (isBranchUsersPage || isFeesPage) {
+      setOpenBranchGroup(null);
     } else if (isBranchRecordsPage) {
       setOpenBranchGroup('records');
     } else if (isBranchUpdatesBlogPage) {
@@ -340,11 +336,6 @@ function AdminLayout({
                     { href: '/admin/attendance/settings', label: 'Settings & Demo Data', icon: Settings, active: pathname.startsWith('/admin/attendance/settings') },
                   ];
 
-                  const userManagementSubItems = [
-                    { href: '/admin/teachers', label: 'Teachers', icon: Briefcase, active: pathname.startsWith('/admin/teachers') },
-                    { href: '/admin/users', label: 'Students', icon: Users, active: pathname.startsWith('/admin/users') },
-                  ];
-
                   const branchRecordsSubItems = [
                     { href: '/admin/enrollments', label: 'Enroll Students', icon: GraduationCap, active: pathname.startsWith('/admin/enrollments') },
                     { href: '/admin/admissions', label: 'Admissions', icon: FileText, active: pathname.startsWith('/admin/admissions') },
@@ -375,7 +366,7 @@ function AdminLayout({
                   );
 
                   const renderBranchDropdown = (config: {
-                    groupKey: 'attendance' | 'users' | 'records' | 'updates-blog';
+                    groupKey: 'attendance' | 'records' | 'updates-blog';
                     label: string;
                     icon: any;
                     isSectionActive: boolean;
@@ -479,26 +470,29 @@ function AdminLayout({
                               items: attendanceSubItems,
                             })}
 
-                            {/* Fee Management */}
+                            {/* Manage Users */}
                             <SidebarMenuItem>
-                              <SidebarMenuButton asChild isActive={pathname.startsWith('/admin/fees')} className={branchNavLinkClass}>
-                                <Link href="/admin/fees" className="flex items-center justify-between w-full">
+                              <SidebarMenuButton asChild isActive={isBranchUsersPage} className={branchNavLinkClass}>
+                                <Link href="/admin/users" className="flex items-center justify-between w-full">
                                   <span className="flex items-center gap-2.5 min-w-0">
-                                    <IndianRupee className="h-4 w-4 shrink-0" />
-                                    <span className="truncate">Fee Management</span>
+                                    <UserCog className="h-4 w-4 shrink-0" />
+                                    <span className="truncate">Manage Users</span>
                                   </span>
                                 </Link>
                               </SidebarMenuButton>
                             </SidebarMenuItem>
 
-                            {/* User Management Dropdown (Teachers & Students) */}
-                            {renderBranchDropdown({
-                              groupKey: 'users',
-                              label: 'User Management',
-                              icon: Users,
-                              isSectionActive: isBranchUsersPage,
-                              items: userManagementSubItems,
-                            })}
+                            {/* Manage Fees */}
+                            <SidebarMenuItem>
+                              <SidebarMenuButton asChild isActive={pathname.startsWith('/admin/fees')} className={branchNavLinkClass}>
+                                <Link href="/admin/fees" className="flex items-center justify-between w-full">
+                                  <span className="flex items-center gap-2.5 min-w-0">
+                                    <IndianRupee className="h-4 w-4 shrink-0" />
+                                    <span className="truncate">Manage Fees</span>
+                                  </span>
+                                </Link>
+                              </SidebarMenuButton>
+                            </SidebarMenuItem>
 
                             {/* Submissions Dropdown */}
                             {renderBranchDropdown({
@@ -535,47 +529,27 @@ function AdminLayout({
                         </Link>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton asChild isActive={isSuperUserMgmtActive} className={superNavLinkClass}>
+                        <Link href="/admin/users">
+                          <UserCog />
+                          <span>Manage Users</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton asChild isActive={isFeesPage} className={superNavLinkClass}>
+                        <Link href="/admin/fees">
+                          <IndianRupee />
+                          <span>Manage Fees</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
                   </div>
                 )}
               </SidebarMenu>
               {!isBranchAdmin && (
                 <SidebarMenuAccordion value={accordionValue} onValueChange={setAccordionValue} className="mt-1 gap-1">
-                  <SidebarMenuSub value="user-management">
-                    <SidebarMenuSubButton
-                      isActive={isSuperUserMgmtActive && accordionValue !== 'user-management'}
-                      className={superNavLinkClass}
-                    >
-                      <Users />
-                      <span>User Management</span>
-                      <ChevronDown className={`ml-auto h-4 w-4 shrink-0 transition-transform duration-200 ${accordionValue === 'user-management' ? 'rotate-180' : ''}`} />
-                    </SidebarMenuSubButton>
-                    <SidebarMenuSubItem>
-                      <SidebarMenuButton asChild isActive={pathname.startsWith('/admin/admins')} className={superSubNavLinkClass}>
-                        <Link href="/admin/admins">
-                          <Shield />
-                          <span>Admins</span>
-                        </Link>
-                      </SidebarMenuButton>
-                      <SidebarMenuButton asChild isActive={pathname.startsWith('/admin/users')} className={superSubNavLinkClass}>
-                        <Link href="/admin/users">
-                          <GraduationCap />
-                          <span>Students</span>
-                        </Link>
-                      </SidebarMenuButton>
-                      <SidebarMenuButton asChild isActive={pathname.startsWith('/admin/teachers')} className={superSubNavLinkClass}>
-                        <Link href="/admin/teachers">
-                          <Briefcase />
-                          <span>Teachers</span>
-                        </Link>
-                      </SidebarMenuButton>
-                      <SidebarMenuButton asChild isActive={pathname.startsWith('/admin/access-logs')} className={superSubNavLinkClass}>
-                        <Link href="/admin/access-logs">
-                          <Activity />
-                          <span>Access Hub</span>
-                        </Link>
-                      </SidebarMenuButton>
-                    </SidebarMenuSubItem>
-                  </SidebarMenuSub>
                   <SidebarMenuSub value="attendance">
                     <SidebarMenuSubButton
                       isActive={isAttendancePage && accordionValue !== 'attendance'}
@@ -651,24 +625,6 @@ function AdminLayout({
                         <Link href="/admin/attendance/settings">
                           <Settings />
                           <span>Settings & Demo Data</span>
-                        </Link>
-                      </SidebarMenuButton>
-                    </SidebarMenuSubItem>
-                  </SidebarMenuSub>
-                  <SidebarMenuSub value="fee-management">
-                    <SidebarMenuSubButton
-                      isActive={isFeesPage && accordionValue !== 'fee-management'}
-                      className={superNavLinkClass}
-                    >
-                      <IndianRupee />
-                      <span>Fee Management</span>
-                      <ChevronDown className={`ml-auto h-4 w-4 shrink-0 transition-transform duration-200 ${accordionValue === 'fee-management' ? 'rotate-180' : ''}`} />
-                    </SidebarMenuSubButton>
-                    <SidebarMenuSubItem>
-                      <SidebarMenuButton asChild isActive={isFeesPage} className={superSubNavLinkClass}>
-                        <Link href="/admin/fees">
-                          <SlidersHorizontal />
-                          <span>Fee Dashboard</span>
                         </Link>
                       </SidebarMenuButton>
                     </SidebarMenuSubItem>
@@ -936,7 +892,7 @@ function AdminLayout({
             </header>
             <main
               className={
-                isFeesPage || isAttendancePage
+                isFeesPage || isAttendancePage || isUsersPage
                   ? "flex-1 min-w-0 bg-slate-50/60 dark:bg-slate-950"
                   : isProfileActive
                     ? "flex-1 min-w-0 px-4 pt-4 pb-8 md:px-8 md:pt-6 md:pb-10 bg-white"

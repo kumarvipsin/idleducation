@@ -20,3 +20,4 @@ export * from './actions/reference-books';
 export * from './actions/blog';
 export * from './actions/access';
 export * from './actions/enrollment';
+export * from './actions/course-selection';

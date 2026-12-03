@@ -52,15 +52,20 @@ const sheetVariants = cva(
 
 interface SheetContentProps
   extends React.ComponentPropsWithoutRef<typeof SheetPrimitive.Content>,
-    VariantProps<typeof sheetVariants> {}
+    VariantProps<typeof sheetVariants> {
+  overlayClassName?: string
+  overlayStyle?: React.CSSProperties
+  hideOverlay?: boolean
+  customBackdrop?: React.ReactNode
+}
 
 const SheetContent = React.forwardRef<
   React.ElementRef<typeof SheetPrimitive.Content>,
   SheetContentProps
->(({ side = "right", className, children, style, ...props }, ref) => {
+>(({ side = "right", className, children, style, overlayClassName, overlayStyle, hideOverlay = false, customBackdrop, ...props }, ref) => {
   return (
     <SheetPortal>
-      <SheetOverlay />
+      {customBackdrop ?? (!hideOverlay ? <SheetOverlay className={overlayClassName} style={overlayStyle} /> : null)}
       <SheetPrimitive.Content
         ref={ref}
         className={cn(sheetVariants({ side }), className)}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { 
   FileText, CheckCircle2, Award, Search, Filter, 
   Send, Eye, Download, Star, Sparkles, User, AlertCircle 
@@ -11,7 +11,10 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { useAuth } from "@/context/auth-context";
 import { useToast } from "@/hooks/use-toast";
+import { getProgressReportsForTeacher, getStudents } from "@/app/actions";
+import { TeacherBranchSwitcher, useTeacherBranch } from "@/context/teacher-branch-context";
 import {
   Dialog,
   DialogContent,
@@ -22,11 +25,39 @@ import {
 } from "@/components/ui/dialog";
 
 export default function TeacherReportsPage() {
+  const { user } = useAuth();
   const { toast } = useToast();
+  const { activeBranchId, activeBranchName, activeBranchAdminLabel } = useTeacherBranch();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedBatch, setSelectedBatch] = useState("All");
   const [isGradeModalOpen, setIsGradeModalOpen] = useState(false);
   const [activeSubmission, setActiveSubmission] = useState<any>(null);
+  const [branchReports, setBranchReports] = useState<any[]>([]);
+  const [branchStudentNames, setBranchStudentNames] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    let active = true;
+    if (!user?.uid) return;
+    const load = async () => {
+      const [repRes, stuRes] = await Promise.all([
+        getProgressReportsForTeacher(user.uid, activeBranchId || undefined),
+        getStudents(user.uid, activeBranchId || undefined),
+      ]);
+      if (!active) return;
+      const nameMap: Record<string, string> = {};
+      if (stuRes?.success && Array.isArray(stuRes.data)) {
+        for (const s of stuRes.data as any[]) {
+          if (s.id) nameMap[s.id] = s.name || s.email || 'Student';
+        }
+      }
+      setBranchStudentNames(nameMap);
+      setBranchReports(repRes?.success && Array.isArray(repRes.data) ? repRes.data : []);
+    };
+    void load();
+    return () => {
+      active = false;
+    };
+  }, [user?.uid, activeBranchId]);
 
   // Grade form
   const [score, setScore] = useState("");
@@ -125,22 +156,48 @@ export default function TeacherReportsPage() {
         <div>
           <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
             <Award className="w-5 h-5 text-primary" />
-            <span>Student Evaluations & Progress Reports</span>
+            <span>Student Evaluations &amp; Progress Reports</span>
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Evaluate test answer copies, assign marks, and write constructive feedback for your students.
+            Managing evaluations and saved student reports for {activeBranchAdminLabel}.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Badge variant="outline" className="text-xs font-bold text-amber-700 bg-amber-50 border-amber-200 py-1.5 px-3">
-            2 Pending Review
-          </Badge>
-          <Badge variant="outline" className="text-xs font-bold text-emerald-700 bg-emerald-50 border-emerald-200 py-1.5 px-3">
-            2 Evaluated
+        <div className="flex flex-wrap items-center gap-2">
+          <TeacherBranchSwitcher />
+          <Badge variant="outline" className="text-xs font-bold text-[#1D4ED8] bg-[#EEF4FF] border-[#C7DBFC] py-1 px-3">
+            {branchReports.length} Reports in {activeBranchName}
           </Badge>
         </div>
       </div>
+
+      {/* Live Saved Progress Reports for Active Branch */}
+      {branchReports.length > 0 && (
+        <Card className="border border-slate-200/80 bg-white rounded-2xl shadow-none overflow-hidden">
+          <CardHeader className="py-3.5 px-5 border-b border-slate-100">
+            <CardTitle className="text-sm font-bold text-slate-900">
+              Saved Student Reports — {activeBranchAdminLabel} ({branchReports.length})
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-0 divide-y divide-slate-100">
+            {branchReports.map((rep) => (
+              <div key={rep.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-sm font-bold text-slate-900">
+                      {branchStudentNames[rep.studentId] || 'Student'}
+                    </span>
+                    <Badge variant="outline" className="text-[10px] font-semibold bg-blue-50 text-[#1D4ED8] border-blue-200">
+                      {rep.month}
+                    </Badge>
+                  </div>
+                  <p className="text-xs text-slate-600 mt-1">{rep.report}</p>
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
 
       {/* Filter / Search Bar */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">

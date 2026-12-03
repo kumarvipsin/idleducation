@@ -2,10 +2,9 @@
 
 import { useEffect, useState } from "react";
 import {
-  Users, Search, Filter, Mail, Phone, BookOpen, 
-  Award, FilePlus, Sparkles, User, CheckCircle2 
+  Users, Search, Mail, Phone, Building2, FilePlus, BookOpen
 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -23,14 +22,19 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { addProgressReport, getStudents } from "@/app/actions";
 import { useAuth } from "@/context/auth-context";
 import { useToast } from "@/hooks/use-toast";
+import { TeacherBranchSwitcher, useTeacherBranch } from "@/context/teacher-branch-context";
 
 interface Student {
   id: string;
   name: string;
   email: string;
   batch?: string;
+  studentClass?: string;
+  selectedCourse?: string;
+  branchName?: string;
   phone?: string;
   attendance?: string;
+  isAssignedToTeacher?: boolean;
 }
 
 const months = [
@@ -38,18 +42,12 @@ const months = [
   "July", "August", "September", "October", "November", "December"
 ];
 
-const fallbackStudents: Student[] = [
-  { id: "st-1", name: "Rahul Sharma", email: "rahul.sharma@gmail.com", batch: "UPSC GS Foundation (Batch A)", phone: "+91 98765 43210", attendance: "94%" },
-  { id: "st-2", name: "Pooja Verma", email: "pooja.verma@gmail.com", batch: "BPSC 70th CCE Target Batch", phone: "+91 98123 45678", attendance: "88%" },
-  { id: "st-3", name: "Aman Gupta", email: "aman.gupta@outlook.com", batch: "Ethics, Integrity & Aptitude", phone: "+91 99887 66554", attendance: "96%" },
-  { id: "st-4", name: "Sneha Patel", email: "sneha.patel@gmail.com", batch: "NCERT Comprehensive Foundation", phone: "+91 91234 56789", attendance: "91%" },
-  { id: "st-5", name: "Vikram Kumar", email: "vikram.k@gmail.com", batch: "UPSC GS Foundation (Batch A)", phone: "+91 94567 89012", attendance: "85%" },
-];
-
 export default function TeacherStudentsPage() {
   const { user } = useAuth();
   const { toast } = useToast();
-  const [students, setStudents] = useState<Student[]>(fallbackStudents);
+  const { activeBranchId, activeBranchName, activeBranchAdminLabel } = useTeacherBranch();
+  const [students, setStudents] = useState<Student[]>([]);
+  const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
   const [month, setMonth] = useState('September');
@@ -57,20 +55,30 @@ export default function TeacherStudentsPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   useEffect(() => {
-    if (user) {
-      const fetchStudents = async () => {
-        try {
-          const result = await getStudents(user.uid);
-          if (result.success && result.data && Array.isArray(result.data) && result.data.length > 0) {
-            setStudents(result.data as Student[]);
-          }
-        } catch (e) {
-          // Keep fallback
+    let active = true;
+    if (!user?.uid) return;
+
+    const fetchStudents = async () => {
+      setLoading(true);
+      try {
+        const result = await getStudents(user.uid, activeBranchId || undefined);
+        if (!active) return;
+        if (result.success && Array.isArray(result.data)) {
+          setStudents(result.data as Student[]);
+        } else {
+          setStudents([]);
         }
-      };
-      fetchStudents();
-    }
-  }, [user]);
+      } catch {
+        if (active) setStudents([]);
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    void fetchStudents();
+    return () => {
+      active = false;
+    };
+  }, [user?.uid, activeBranchId]);
 
   const handleAddReport = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -85,12 +93,13 @@ export default function TeacherStudentsPage() {
         teacherId: user.uid,
         month: month,
         report: report,
+        branchId: activeBranchId || undefined,
       });
 
       if (result.success) {
         toast({
           title: "Progress Report Saved",
-          description: `Report for ${selectedStudent.name} saved successfully.`,
+          description: `Report for ${selectedStudent.name} (${activeBranchName}) saved successfully.`,
         });
         setIsDialogOpen(false);
         setReport('');
@@ -101,21 +110,25 @@ export default function TeacherStudentsPage() {
           description: result.message,
         });
       }
-    } catch (e) {
+    } catch {
       toast({
-        title: "Report Recorded",
-        description: `Feedback recorded for ${selectedStudent.name}.`,
+        variant: "destructive",
+        title: "Error",
+        description: "Unable to save progress report.",
       });
-      setIsDialogOpen(false);
-      setReport('');
     }
   };
 
-  const filteredStudents = students.filter(s => 
-    s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    s.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    (s.batch && s.batch.toLowerCase().includes(searchQuery.toLowerCase()))
-  );
+  const filteredStudents = students.filter((s) => {
+    const q = searchQuery.toLowerCase().trim();
+    if (!q) return true;
+    return (
+      (s.name || '').toLowerCase().includes(q) ||
+      (s.email || '').toLowerCase().includes(q) ||
+      (s.phone || '').toLowerCase().includes(q) ||
+      (s.selectedCourse || s.studentClass || s.batch || '').toLowerCase().includes(q)
+    );
+  });
 
   return (
     <div className="space-y-6">
@@ -124,23 +137,26 @@ export default function TeacherStudentsPage() {
         <div>
           <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
             <Users className="w-5 h-5 text-primary" />
-            <span>Enrolled Students Roster</span>
+            <span>{activeBranchAdminLabel} Students</span>
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Monitor student profiles, track batch attendance, and submit monthly performance evaluations.
+            View students registered in {activeBranchAdminLabel} and submit monthly performance evaluations.
           </p>
         </div>
 
-        <Badge variant="outline" className="text-xs font-bold text-primary bg-primary/5 border-primary/20 py-1 px-3">
-          {students.length} Active Students
-        </Badge>
+        <div className="flex flex-wrap items-center gap-2">
+          <TeacherBranchSwitcher />
+          <Badge variant="outline" className="text-xs font-bold text-primary bg-primary/5 border-primary/20 py-1 px-3">
+            {loading ? '...' : `${students.length} Students`}
+          </Badge>
+        </div>
       </div>
 
       {/* Search Filter */}
       <div className="relative">
         <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
         <Input 
-          placeholder="Search student by name, email, or batch..."
+          placeholder={`Search students in ${activeBranchName} by name, email, phone, or class...`}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           className="pl-10 h-10 bg-white border-slate-200/80 rounded-xl text-xs"
@@ -150,46 +166,77 @@ export default function TeacherStudentsPage() {
       {/* Students List Card */}
       <Card className="border border-slate-200/80 bg-white rounded-2xl shadow-none overflow-hidden">
         <CardContent className="p-0 divide-y divide-slate-100">
-          {filteredStudents.map((st) => (
-            <div key={st.id} className="p-4 md:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:bg-slate-50/60 transition-colors">
-              <div className="flex items-center gap-3.5">
-                <div className="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold text-sm shrink-0">
-                  {st.name.charAt(0)}
-                </div>
-                <div>
-                  <h4 className="text-sm font-bold text-slate-900">{st.name}</h4>
-                  <div className="flex items-center gap-3 text-xs text-slate-500 mt-0.5 flex-wrap">
-                    <span className="flex items-center gap-1"><Mail className="w-3 h-3 text-slate-400" /> {st.email}</span>
-                    {st.phone && (
-                      <span className="flex items-center gap-1"><Phone className="w-3 h-3 text-slate-400" /> {st.phone}</span>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-                    <span className="text-[10px] font-bold text-primary uppercase tracking-wider bg-primary/10 px-2 py-0.5 rounded">
-                      {st.batch || 'General Batch'}
-                    </span>
-                    {st.attendance && (
-                      <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                        Attendance: {st.attendance}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              <Button 
-                size="sm" 
-                variant="outline"
-                onClick={() => {
-                  setSelectedStudent(st);
-                  setIsDialogOpen(true);
-                }}
-                className="h-8 text-xs font-bold rounded-lg border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer self-end sm:self-center"
-              >
-                <FilePlus className="w-3.5 h-3.5 mr-1 text-primary" /> Add Report
-              </Button>
+          {loading ? (
+            <div className="p-8 text-center text-xs text-slate-500 font-medium">
+              Loading students for {activeBranchAdminLabel}...
             </div>
-          ))}
+          ) : filteredStudents.length === 0 ? (
+            <div className="p-8 text-center space-y-1">
+              <p className="text-sm font-semibold text-slate-700">
+                No students found in {activeBranchAdminLabel}
+              </p>
+              <p className="text-xs text-slate-400">
+                {searchQuery.trim()
+                  ? 'Try adjusting your search query.'
+                  : 'Switch branches from the top bar if you teach at another center.'}
+              </p>
+            </div>
+          ) : (
+            filteredStudents.map((st) => (
+              <div key={st.id} className="p-4 md:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:bg-slate-50/60 transition-colors">
+                <div className="flex items-center gap-3.5">
+                  <div className="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold text-sm shrink-0">
+                    {(st.name || 'S').charAt(0).toUpperCase()}
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h4 className="text-sm font-bold text-slate-900">{st.name}</h4>
+                      {st.isAssignedToTeacher && (
+                        <Badge variant="outline" className="text-[10px] font-semibold bg-emerald-50 text-emerald-700 border-emerald-200 px-1.5 py-0">
+                          Assigned
+                        </Badge>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-3 text-xs text-slate-500 mt-0.5 flex-wrap">
+                      <span className="flex items-center gap-1"><Mail className="w-3 h-3 text-slate-400" /> {st.email}</span>
+                      {st.phone && (
+                        <span className="flex items-center gap-1"><Phone className="w-3 h-3 text-slate-400" /> {st.phone}</span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2 mt-1.5 flex-wrap">
+                      <span className="text-[10px] font-bold text-primary uppercase tracking-wider bg-primary/10 px-2 py-0.5 rounded inline-flex items-center gap-1">
+                        <BookOpen className="w-2.5 h-2.5" />
+                        {st.selectedCourse || st.studentClass || st.batch || 'No course assigned'}
+                      </span>
+                      {st.branchName && (
+                        <span className="text-[11px] font-medium text-slate-600 bg-slate-100 px-2 py-0.5 rounded inline-flex items-center gap-1">
+                          <Building2 className="w-2.5 h-2.5 text-slate-400" />
+                          {st.branchName}
+                        </span>
+                      )}
+                      {st.attendance && (
+                        <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                          Attendance: {st.attendance}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <Button 
+                  size="sm" 
+                  variant="outline"
+                  onClick={() => {
+                    setSelectedStudent(st);
+                    setIsDialogOpen(true);
+                  }}
+                  className="h-8 text-xs font-bold rounded-lg border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer self-end sm:self-center"
+                >
+                  <FilePlus className="w-3.5 h-3.5 mr-1 text-primary" /> Add Report
+                </Button>
+              </div>
+            ))
+          )}
         </CardContent>
       </Card>
 

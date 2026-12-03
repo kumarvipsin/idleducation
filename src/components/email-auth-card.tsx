@@ -5,7 +5,18 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { z } from 'zod';
-import { ArrowRight, Eye, EyeOff, Loader2, Lock, Mail, User, type LucideIcon } from 'lucide-react';
+import {
+  ArrowRight,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Loader2,
+  Lock,
+  Mail,
+  ShieldCheck,
+  User,
+  type LucideIcon,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
@@ -63,19 +74,19 @@ function AuthField({
     <div>
       <div
         className={cn(
-          'relative flex items-center h-12 rounded-xl border transition-all group',
+          'relative flex items-center h-[42px] rounded-xl border transition-colors duration-150 group',
           error
-            ? 'bg-rose-50/40 dark:bg-rose-950/20 border-rose-400 dark:border-rose-500/80 focus-within:border-rose-500 focus-within:ring-2 focus-within:ring-rose-500/15'
-            : 'bg-slate-50/85 dark:bg-slate-900/60 border-slate-200/90 dark:border-slate-800 focus-within:bg-white dark:focus-within:bg-slate-950 focus-within:border-[#102A68] dark:focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-[#102A68]/12'
+            ? 'bg-rose-50/45 dark:bg-rose-950/20 border-rose-300 dark:border-rose-500/80 focus-within:border-rose-500 focus-within:ring-2 focus-within:ring-rose-500/12'
+            : 'bg-[#F8FAFC]/90 hover:bg-[#F8FAFC] dark:bg-slate-900/60 border-[#DCE4F0] hover:border-[#BFD0EA] dark:border-slate-800 dark:hover:border-slate-700 focus-within:bg-white dark:focus-within:bg-slate-950 focus-within:border-[#1D4ED8] dark:focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-[#1D4ED8]/10'
         )}
       >
-        <div className="pl-3.5 pr-1.5 pointer-events-none shrink-0">
+        <div className="pl-3.5 pr-1 flex items-center justify-center pointer-events-none shrink-0">
           <Icon
             className={cn(
-              'h-4 w-4 transition-colors',
+              'h-4 w-4 transition-colors duration-150',
               error
                 ? 'text-rose-400'
-                : 'text-slate-400 group-focus-within:text-[#102A68] dark:group-focus-within:text-blue-400'
+                : 'text-[#8494AA] group-hover:text-[#5B6E8D] group-focus-within:text-[#1D4ED8] dark:group-focus-within:text-blue-400'
             )}
           />
         </div>
@@ -90,15 +101,141 @@ function AuthField({
           aria-invalid={Boolean(error)}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={onKeyDown}
-          className="h-full flex-1 min-w-0 bg-transparent border-0 rounded-none font-semibold text-[13px] text-slate-900 dark:text-white px-2 focus-visible:ring-0 focus-visible:ring-offset-0 placeholder:text-slate-400 placeholder:font-medium"
+          className="h-full flex-1 min-w-0 bg-transparent border-0 rounded-none font-medium text-[13px] leading-none text-[#0B1B43] dark:text-white px-2 focus-visible:ring-0 focus-visible:ring-offset-0 placeholder:text-[#8A99B0] placeholder:font-normal"
         />
         {rightAdornment}
       </div>
       {error && (
-        <p role="alert" className="text-[11.5px] font-medium text-rose-500 mt-1.5 px-1">
+        <p role="alert" className="text-[11px] font-medium text-rose-500 mt-1 px-1">
           {error}
         </p>
       )}
+    </div>
+  );
+}
+
+function buildScallopedSealPath(baseR: number, amp: number, lobes: number): string {
+  const cx = 70;
+  const cy = 70;
+  const steps = 240;
+  const points: string[] = [];
+
+  for (let i = 0; i < steps; i++) {
+    const a = (i / steps) * Math.PI * 2 - Math.PI / 2;
+    const r = baseR + amp * Math.cos(lobes * (a + Math.PI / 2));
+    const x = (cx + r * Math.cos(a)).toFixed(2);
+    const y = (cy + r * Math.sin(a)).toFixed(2);
+    points.push(`${i === 0 ? 'M' : 'L'}${x} ${y}`);
+  }
+
+  return `${points.join(' ')} Z`;
+}
+
+const AUTH_OUTER_SEAL_PATH = buildScallopedSealPath(61, 2.8, 12);
+const AUTH_INNER_SEAL_PATH = buildScallopedSealPath(55.5, 2.8, 12);
+
+/**
+ * Centered IDL Education mobile-frame emblem inside a smooth symmetrical 12-lobe scalloped seal,
+ * locked in the same top position across Login, Signup, and Select Class steps.
+ */
+function AuthBrandEmblem() {
+  const sealGradId = React.useId();
+
+  return (
+    <div className="relative mx-auto w-[90px] h-[90px] flex items-center justify-center select-none">
+      <svg
+        viewBox="0 0 140 140"
+        fill="none"
+        aria-hidden="true"
+        className="w-full h-full drop-shadow-[0_4px_10px_rgba(16,42,104,0.10)]"
+      >
+        <defs>
+          <linearGradient id={sealGradId} x1="20" y1="20" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#FFFDF2" />
+            <stop offset="60%" stopColor="#FEF9C3" />
+            <stop offset="100%" stopColor="#FEF08A" />
+          </linearGradient>
+        </defs>
+
+        {/* Subtle soft warm outer aura */}
+        <path
+          d={AUTH_OUTER_SEAL_PATH}
+          fill="#FEF9C3"
+          fillOpacity="0.45"
+        />
+
+        {/* Smooth symmetrical 12-lobe scalloped seal */}
+        <path
+          d={AUTH_INNER_SEAL_PATH}
+          fill={`url(#${sealGradId})`}
+          stroke="#102A68"
+          strokeWidth="2.1"
+          strokeLinejoin="round"
+        />
+
+        {/* Crisp modern mobile frame centered cleanly inside seal */}
+        <rect
+          x="46"
+          y="29"
+          width="48"
+          height="82"
+          rx="9"
+          fill="#FFFFFF"
+          stroke="#102A68"
+          strokeWidth="2.2"
+        />
+        {/* Top speaker notch */}
+        <rect x="61.5" y="35.5" width="17" height="4" rx="2" fill="#102A68" />
+        {/* Center circular badge for IDL logo */}
+        <circle
+          cx="70"
+          cy="60"
+          r="15.5"
+          fill="#FFFFFF"
+          stroke="#102A68"
+          strokeWidth="1.4"
+        />
+        {/* Two warm golden accent bars */}
+        <rect x="54.5" y="82" width="31" height="5.5" rx="2.75" fill="#FACC15" />
+        <rect x="54.5" y="91" width="31" height="5.5" rx="2.75" fill="#F59E0B" />
+      </svg>
+
+      {/* Crisp IDL Education logo centered inside phone screen circle */}
+      <div className="pointer-events-none absolute left-1/2 top-[42.86%] -translate-x-1/2 -translate-y-1/2 w-[17px] h-[17px] flex items-center justify-center">
+        <Image
+          src="/idllogo.png"
+          alt="IDL Education Logo"
+          width={32}
+          height={32}
+          className="w-full h-full object-contain"
+          priority
+        />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Shared security & terms footer anchored at bottom of Login/Signup card.
+ */
+function AuthTrustFooter() {
+  return (
+    <div className="mt-auto shrink-0">
+      <div className="border-t border-[#E8EDF3] bg-[#F8FAFD] px-4 py-2 flex items-center justify-center gap-1.5 text-center">
+        <ShieldCheck className="w-3.5 h-3.5 text-[#1D4ED8] shrink-0" />
+        <span className="text-[11px] font-medium text-[#3B4E6B] leading-tight">
+          Never share your login details on unauthorised apps or websites
+        </span>
+      </div>
+      <div className="border-t border-[#EFF3F8] bg-white px-4 py-2 text-center text-[11px] text-[#5B6E8D]">
+        <span>By continuing you agree to our </span>
+        <Link
+          href="/terms-conditions"
+          className="font-semibold text-[#102A68] hover:text-[#1D4ED8] underline underline-offset-2 transition-colors"
+        >
+          Terms of use &amp; Privacy Policy
+        </Link>
+      </div>
     </div>
   );
 }
@@ -109,10 +246,21 @@ export interface EmailAuthCardProps {
   onSuccess?: (profile: UserProfile) => void;
   getRedirectTarget?: (profile: UserProfile | null) => string;
   signupHref?: string;
+  signinHref?: string;
+  reserveCloseSpace?: boolean;
   className?: string;
 }
 
 const getDefaultRedirectTarget = (profile: UserProfile | null) => {
+  if (typeof window !== 'undefined') {
+    const pendingRedirect = sessionStorage.getItem('idl_auth_redirect');
+    if (pendingRedirect) {
+      sessionStorage.removeItem('idl_auth_redirect');
+      if (pendingRedirect.startsWith('/') && !pendingRedirect.startsWith('//')) {
+        return pendingRedirect;
+      }
+    }
+  }
   if (profile?.role === 'admin') {
     return '/admin/dashboard';
   }
@@ -120,10 +268,10 @@ const getDefaultRedirectTarget = (profile: UserProfile | null) => {
 };
 
 const FOOTER_LINK_CLASS =
-  'inline-flex items-center justify-center gap-1 text-[11px] uppercase tracking-wider text-slate-500 hover:text-[#102A68] dark:text-slate-400 dark:hover:text-blue-400 font-bold transition-colors cursor-pointer';
+  'inline-flex items-center justify-center gap-1.5 text-[12px] text-[#5B6E8D] hover:text-[#102A68] dark:text-slate-400 dark:hover:text-blue-400 font-medium transition-colors cursor-pointer';
 
 /**
- * Shared IDL Education email login/signup card body used by both AuthModal and /login.
+ * Shared IDL Education email login/signup card body used by AuthModal, /login, and /signup.
  */
 export function EmailAuthCard({
   defaultMode = 'login',
@@ -131,6 +279,7 @@ export function EmailAuthCard({
   onSuccess,
   getRedirectTarget,
   signupHref,
+  signinHref,
   className,
 }: EmailAuthCardProps) {
   const router = useRouter();
@@ -144,12 +293,14 @@ export function EmailAuthCard({
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<AuthFieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
+  const [formSuccess, setFormSuccess] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     setEmailMode(defaultMode);
     setErrors({});
     setFormError(null);
+    setFormSuccess(null);
     setShowPassword(false);
   }, [defaultMode, resetKey]);
 
@@ -162,9 +313,70 @@ export function EmailAuthCard({
     }
   };
 
+  const handleCompleteSignup = async () => {
+    if (isSubmitting) return;
+    const parsed = signupSchema.safeParse({ name, email, password });
+    if (!parsed.success) {
+      const fieldErrors = parsed.error.flatten().fieldErrors;
+      setErrors({
+        name: fieldErrors.name?.[0],
+        email: fieldErrors.email?.[0],
+        password: fieldErrors.password?.[0],
+      });
+      return;
+    }
+
+    setErrors({});
+    setFormError(null);
+    setFormSuccess(null);
+    setIsSubmitting(true);
+    try {
+      const result = await signUpUser({
+        ...parsed.data,
+        role: 'student',
+      });
+
+      if (result.success) {
+        const successMessage = result.message || 'Please sign in with your credentials.';
+        toast({
+          title: 'Account Created',
+          description: successMessage,
+        });
+        setFormSuccess(successMessage);
+        setName('');
+        setPassword('');
+        setShowPassword(false);
+        if (signinHref) {
+          router.push(signinHref);
+        } else {
+          setEmailMode('login');
+        }
+      } else {
+        const errorMessage = result.message || 'Unable to create account.';
+        setFormError(errorMessage);
+        toast({
+          variant: 'destructive',
+          title: 'Signup Failed',
+          description: errorMessage,
+        });
+      }
+    } catch {
+      const fallbackError = 'Unable to create account right now. Please try again.';
+      setFormError(fallbackError);
+      toast({
+        variant: 'destructive',
+        title: 'Signup Failed',
+        description: fallbackError,
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const submitForm = async () => {
     if (isSubmitting) return;
     setFormError(null);
+    setFormSuccess(null);
 
     if (emailMode === 'login') {
       const parsed = loginSchema.safeParse({ email, password });
@@ -220,51 +432,7 @@ export function EmailAuthCard({
       return;
     }
 
-    const parsed = signupSchema.safeParse({ name, email, password });
-    if (!parsed.success) {
-      const fieldErrors = parsed.error.flatten().fieldErrors;
-      setErrors({
-        name: fieldErrors.name?.[0],
-        email: fieldErrors.email?.[0],
-        password: fieldErrors.password?.[0],
-      });
-      return;
-    }
-
-    setErrors({});
-    setIsSubmitting(true);
-    try {
-      const result = await signUpUser({ ...parsed.data, role: 'student' });
-
-      if (result.success) {
-        toast({
-          title: 'Account Created',
-          description: result.message || 'Please sign in with your credentials.',
-        });
-        setName('');
-        setPassword('');
-        setShowPassword(false);
-        setEmailMode('login');
-      } else {
-        const errorMessage = result.message || 'Unable to create account.';
-        setFormError(errorMessage);
-        toast({
-          variant: 'destructive',
-          title: 'Signup Failed',
-          description: errorMessage,
-        });
-      }
-    } catch {
-      const fallbackError = 'Unable to create account right now. Please try again.';
-      setFormError(fallbackError);
-      toast({
-        variant: 'destructive',
-        title: 'Signup Failed',
-        description: fallbackError,
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
+    await handleCompleteSignup();
   };
 
   const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -280,22 +448,14 @@ export function EmailAuthCard({
   };
 
   return (
-    <div className={cn('w-full bg-white dark:bg-slate-950', className)}>
-      {/* Top IDL Logo */}
-      <div className="pt-6 pb-4 px-6 text-center border-b border-slate-100 dark:border-slate-800/80">
-        <Image
-          src="/idllogo.png"
-          alt="IDL Education Logo"
-          width={160}
-          height={48}
-          className="h-11 sm:h-12 w-auto object-contain mx-auto select-none"
-          priority
-        />
+    <div className={cn('w-full bg-white dark:bg-slate-950 flex flex-col flex-1 min-h-0 overflow-hidden', className)}>
+      {/* Fixed Top Emblem Header — stays locked in the exact same position across Login and Signup */}
+      <div className="relative shrink-0 pt-4 pb-1 px-5 flex items-center justify-center">
+        <AuthBrandEmblem />
       </div>
 
-      {/* Email Authentication Form */}
-      <div className="px-5 py-5 sm:px-6 sm:py-6 flex flex-col">
-        <form noValidate onSubmit={handleFormSubmit} className="space-y-3.5">
+      <div className="flex-1 min-h-0 overflow-y-auto px-5 pt-2 pb-3 sm:px-7 sm:pb-4">
+        <form noValidate onSubmit={handleFormSubmit} className="space-y-2.5">
           {emailMode === 'signup' && (
             <AuthField
               icon={User}
@@ -352,12 +512,22 @@ export function EmailAuthCard({
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="pr-3.5 pl-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors cursor-pointer shrink-0"
+                className="flex items-center justify-center pr-3.5 pl-1.5 text-[#8494AA] hover:text-[#102A68] dark:hover:text-slate-300 transition-colors cursor-pointer shrink-0"
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             }
           />
+
+          {formSuccess && (
+            <div
+              role="status"
+              className="flex items-start gap-2.5 rounded-xl border border-emerald-200/90 bg-emerald-50/90 px-3.5 py-2.5 text-[12px] font-medium text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-300"
+            >
+              <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400" />
+              <span>{formSuccess}</span>
+            </div>
+          )}
 
           {formError && (
             <div
@@ -371,7 +541,7 @@ export function EmailAuthCard({
           <Button
             type="submit"
             disabled={isSubmitting}
-            className="group/btn w-full h-12 mt-0.5 text-[12px] font-bold bg-[#102A68] hover:bg-[#0c2255] text-white rounded-xl shadow-sm shadow-[#102A68]/20 transition-all active:scale-[0.985] uppercase tracking-wider cursor-pointer flex items-center justify-center gap-2 disabled:opacity-75 disabled:cursor-not-allowed"
+            className="group/btn w-full h-[42px] mt-1 text-[12.5px] font-bold bg-[#102A68] hover:bg-[#143480] text-white rounded-xl shadow-[0_2px_8px_-2px_rgba(16,42,104,0.28)] hover:shadow-[0_4px_12px_-2px_rgba(16,42,104,0.34)] transition-all duration-150 active:scale-[0.99] uppercase tracking-[0.06em] cursor-pointer flex items-center justify-center gap-2 disabled:opacity-75 disabled:cursor-not-allowed"
           >
             <span>
               {isSubmitting
@@ -389,12 +559,12 @@ export function EmailAuthCard({
             )}
           </Button>
 
-          <div className="text-center pt-1">
+          <div className="text-center pt-1.5">
             {emailMode === 'login' ? (
               signupHref ? (
                 <Link href={signupHref} className={FOOTER_LINK_CLASS}>
                   <span>Don&apos;t have an account?</span>
-                  <span className="text-[#102A68] dark:text-blue-400 underline underline-offset-2">
+                  <span className="text-[#102A68] hover:text-[#1D4ED8] dark:text-blue-400 underline underline-offset-2 font-semibold transition-colors">
                     Signup
                   </span>
                 </Link>
@@ -405,15 +575,23 @@ export function EmailAuthCard({
                     setEmailMode('signup');
                     setErrors({});
                     setFormError(null);
+                    setFormSuccess(null);
                   }}
                   className={FOOTER_LINK_CLASS}
                 >
                   <span>Don&apos;t have an account?</span>
-                  <span className="text-[#102A68] dark:text-blue-400 underline underline-offset-2">
+                  <span className="text-[#102A68] hover:text-[#1D4ED8] dark:text-blue-400 underline underline-offset-2 font-semibold transition-colors">
                     Signup
                   </span>
                 </button>
               )
+            ) : signinHref ? (
+              <Link href={signinHref} className={FOOTER_LINK_CLASS}>
+                <span>Have an account?</span>
+                <span className="text-[#102A68] hover:text-[#1D4ED8] dark:text-blue-400 underline underline-offset-2 font-semibold transition-colors">
+                  Signin
+                </span>
+              </Link>
             ) : (
               <button
                 type="button"
@@ -421,11 +599,12 @@ export function EmailAuthCard({
                   setEmailMode('login');
                   setErrors({});
                   setFormError(null);
+                  setFormSuccess(null);
                 }}
                 className={FOOTER_LINK_CLASS}
               >
                 <span>Have an account?</span>
-                <span className="text-[#102A68] dark:text-blue-400 underline underline-offset-2">
+                <span className="text-[#102A68] hover:text-[#1D4ED8] dark:text-blue-400 underline underline-offset-2 font-semibold transition-colors">
                   Signin
                 </span>
               </button>
@@ -433,6 +612,9 @@ export function EmailAuthCard({
           </div>
         </form>
       </div>
+
+      {/* Bottom Trust & Legal Footer */}
+      <AuthTrustFooter />
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { cookies, headers } from 'next/headers';
 import { doc, getDoc } from 'firebase/firestore';
 import { db, firebaseConfig } from '@/lib/firebase';
 import {
+  extractRecordBranchIds,
   getBranchDisplayName,
   normalizeBranchId,
   recordMatchesBranch,
@@ -326,13 +327,15 @@ export async function getVerifiedSessionUserProfile(): Promise<Record<string, an
     }
 
     const userData = userSnap.data() || {};
+    const roleLower = String(userData.role || 'student').trim().toLowerCase();
     const statusLower = String(userData.status || 'approved').trim().toLowerCase();
-    if (statusLower === 'pending' || statusLower === 'inactive' || statusLower === 'denied') {
+    if ((statusLower === 'pending' && roleLower !== 'student') || statusLower === 'inactive' || statusLower === 'denied') {
       return null;
     }
 
-    const isAdmin = String(userData.role || '').trim().toLowerCase() === 'admin';
-    const rawBranch = normalizeBranchId(userData.branchId || userData.branchName || userData.branch);
+    const isAdmin = roleLower === 'admin';
+    const branchIds = extractRecordBranchIds(userData);
+    const rawBranch = branchIds[0] || normalizeBranchId(userData.branchId || userData.branchName || userData.branch);
     const branchId = isAdmin
       ? payload.email.toLowerCase() === superAdminEmail || !rawBranch || rawBranch === 'all'
         ? 'all'
@@ -351,6 +354,7 @@ export async function getVerifiedSessionUserProfile(): Promise<Record<string, an
       name: userData.name || 'User',
       role: String(userData.role || 'student').toLowerCase(),
       branchId,
+      branchIds: isAdmin ? (branchId ? [branchId] : []) : branchIds,
       branchName,
       status: userData.status || 'approved',
       ...(typeof payload.emailVerified === 'boolean' ? { emailVerified: payload.emailVerified } : {}),

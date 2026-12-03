@@ -70,6 +70,7 @@ export default function StudyPlanPage() {
     const [text, setText] = useState('');
     const [subject, setSubject] = useState('');
     const [dueDate, setDueDate] = useState<Date | undefined>();
+    const [isDateOpen, setIsDateOpen] = useState(false);
 
     const handleAddTask = () => {
         if (text.trim() === '' || subject.trim() === '') return;
@@ -96,14 +97,24 @@ export default function StudyPlanPage() {
                     {subjects.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
                 </SelectContent>
             </Select>
-            <Popover>
+            <Popover open={isDateOpen} onOpenChange={setIsDateOpen} modal>
                 <PopoverTrigger asChild>
                     <Button variant="outline" className={cn("justify-start text-left font-normal", !dueDate && "text-muted-foreground")}>
                         <CalendarIcon className="mr-2 h-4 w-4" />
                         {dueDate ? format(dueDate, 'PPP') : <span>Pick a due date</span>}
                     </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-auto p-0"><Calendar mode="single" selected={dueDate} onSelect={setDueDate} initialFocus /></PopoverContent>
+                <PopoverContent align="start" className="w-auto p-0 z-[200]">
+                  <Calendar
+                    mode="single"
+                    selected={dueDate}
+                    onSelect={(date) => {
+                      setDueDate(date);
+                      if (date) setIsDateOpen(false);
+                    }}
+                    initialFocus
+                  />
+                </PopoverContent>
             </Popover>
             <DialogFooter>
                 <Button onClick={handleAddTask}><Plus className="mr-2 h-4 w-4" /> Add Task</Button>

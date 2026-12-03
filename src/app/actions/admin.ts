@@ -7,8 +7,8 @@ import { collection, addDoc, serverTimestamp, setDoc, doc, getDoc, query, where,
 import { uploadFileToGCS } from '@/lib/gcs';
 import { serializeFirestoreData } from './utils';
 import { signUpUser } from './auth';
-import { getServerAdminContext, scopeRecordsToBranchAdmin, type ServerAdminContext } from '@/lib/server-admin-auth';
-import { getBranchDisplayName, normalizeBranchId, recordMatchesBranch } from '@/lib/branch-utils';
+import { getServerAdminContext, getVerifiedSessionUserProfile, scopeRecordsToBranchAdmin, type ServerAdminContext } from '@/lib/server-admin-auth';
+import { extractRecordBranchIds, formatBranchSummary, getBranchDisplayName, normalizeBranchId, recordMatchesBranch } from '@/lib/branch-utils';
 
 function assertRecordInAdminBranch(
   adminCtx: ServerAdminContext | null,
@@ -41,9 +41,11 @@ export async function getPendingUsers(narrowBranchId?: string) {
         const tB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
         return tB - tA;
       });
-    const scoped = scopeRecordsToBranchAdmin(users, adminCtx, { narrowBranchId }).filter((u: any) =>
-      adminCtx.isBranchAdmin ? String(u.role || '').toLowerCase() !== 'admin' : true
-    );
+    const scoped = scopeRecordsToBranchAdmin(users, adminCtx, { narrowBranchId }).filter((u: any) => {
+      const roleLower = String(u.role || '').toLowerCase();
+      if (roleLower === 'student') return false;
+      return adminCtx.isBranchAdmin ? roleLower !== 'admin' : true;
+    });
     return { success: true, data: scoped };
   } catch (error) {
     console.error("Error fetching pending users:", error);
@@ -179,6 +181,29 @@ export async function editTeacher(teacherId: string, formData: FormData) {
       if (!snap.exists()) return { success: false, message: "Teacher not found." };
       const err = assertRecordInAdminBranch(adminCtx, snap.data(), 'teacher');
       if (err) return { success: false, message: err };
+    } else if (Object.prototype.hasOwnProperty.call(rawData, 'branchIds')) {
+      let parsedIds: string[] = [];
+      const rawBranchIds = String(rawData.branchIds || '').trim();
+      if (rawBranchIds) {
+        try {
+          const decoded = JSON.parse(rawBranchIds);
+          if (Array.isArray(decoded)) {
+            parsedIds = decoded;
+          }
+        } catch {
+          parsedIds = rawBranchIds.split(',').map((s) => s.trim()).filter(Boolean);
+        }
+      }
+      const normalizedBranchIds = extractRecordBranchIds({ branchIds: parsedIds }).filter((id) => id !== 'all');
+      if (normalizedBranchIds.length === 0) {
+        return { success: false, message: "Please select at least one branch." };
+      }
+      teacherData.branchIds = normalizedBranchIds;
+      teacherData.branchId = normalizedBranchIds[0];
+      teacherData.branchName =
+        normalizedBranchIds.length === 1
+          ? getBranchDisplayName(normalizedBranchIds[0], true)
+          : formatBranchSummary(normalizedBranchIds);
     }
 
     if (photoFile && photoFile.size > 0) {
@@ -236,6 +261,93 @@ export async function addAdmin(data: z.infer<typeof addAdminSchema>) {
   return result;
 }
 
+export async function addStudent(formData: FormData) {
+  const adminCtx = await getServerAdminContext();
+  if (!adminCtx) {
+    return { success: false, message: "Unauthorized: Valid administrator session required." };
+  }
+
+  const rawData = Object.fromEntries(formData.entries());
+  const name = String(rawData.name || '').trim();
+  const email = String(rawData.email || '').trim();
+  const password = String(rawData.password || '');
+  const phone = String(rawData.phone || '').trim();
+  const address = String(rawData.address || '').trim();
+  const dob = String(rawData.dob || '').trim();
+  const bloodGroup = String(rawData.bloodGroup || '').trim();
+  const biography = String(rawData.biography || '').trim();
+  const studentClass = String(rawData.studentClass || '').trim();
+  const instagram = String(rawData.instagram || '').trim();
+  const facebook = String(rawData.facebook || '').trim();
+  const twitter = String(rawData.twitter || '').trim();
+  const photoFile = rawData.photo as File | null;
+
+  if (name.length < 2) {
+    return { success: false, message: "Name must be at least 2 characters." };
+  }
+  if (!email) {
+    return { success: false, message: "Email address is required." };
+  }
+  if (password.length < 6) {
+    return { success: false, message: "Password must be at least 6 characters." };
+  }
+
+  const requestedBranchId = normalizeBranchId(String(rawData.branchId || ''));
+  const resolvedBranchId = adminCtx.isBranchAdmin
+    ? adminCtx.branchId
+    : requestedBranchId && requestedBranchId !== 'all'
+      ? requestedBranchId
+      : undefined;
+  const resolvedBranchName = resolvedBranchId
+    ? getBranchDisplayName(resolvedBranchId, true)
+    : undefined;
+
+  try {
+    const result = await signUpUser({
+      name,
+      email,
+      password,
+      role: 'student',
+      ...(resolvedBranchId ? { branchId: resolvedBranchId, branchName: resolvedBranchName } : {}),
+      ...(studentClass ? { studentClass, selectedCourse: studentClass } : {}),
+      ...(biography ? { biography } : {}),
+      socialLinks: {
+        instagram,
+        facebook,
+        twitter,
+      },
+    });
+
+    if (!result.success || !result.uid) {
+      return result;
+    }
+
+    let photoURL = '';
+    if (photoFile && typeof photoFile === 'object' && 'size' in photoFile && photoFile.size > 0) {
+      const destination = `profile_photos/${result.uid}-${photoFile.name}`;
+      photoURL = await uploadFileToGCS(photoFile, destination);
+    }
+
+    await updateDoc(doc(db, "users", result.uid), {
+      status: 'approved',
+      ...(phone ? { phone } : {}),
+      ...(address ? { address } : {}),
+      ...(dob ? { dob } : {}),
+      ...(bloodGroup ? { bloodGroup } : {}),
+      ...(photoURL ? { photoURL } : {}),
+    });
+
+    return {
+      success: true,
+      message: "Student account created successfully!",
+      uid: result.uid,
+    };
+  } catch (error) {
+    console.error("Error adding student:", error);
+    return { success: false, message: "Failed to add student account." };
+  }
+}
+
 
 // Teacher-Student Assignment
 export async function assignTeachersToStudent(studentId: string, teacherIds: string[]) {
@@ -272,6 +384,7 @@ const progressReportSchema = z.object({
   teacherId: z.string(),
   month: z.string(),
   report: z.string().min(10, { message: "Report must be at least 10 characters." }),
+  branchId: z.string().optional(),
 });
 type ProgressReportValues = z.infer<typeof progressReportSchema>;
 
@@ -282,8 +395,40 @@ export async function addProgressReport(data: ProgressReportValues) {
   }
 
   try {
+    const adminCtx = await getServerAdminContext();
+    const sessionUser = adminCtx ? null : await getVerifiedSessionUserProfile();
+    if (!adminCtx && !sessionUser) {
+      return { success: false, message: "Unauthorized: Please sign in again." };
+    }
+    if (!adminCtx && sessionUser && (sessionUser.role !== 'teacher' || sessionUser.uid !== validation.data.teacherId)) {
+      return { success: false, message: "Forbidden: Invalid teacher session." };
+    }
+
+    const requestedBranch = normalizeBranchId(validation.data.branchId);
+    if (!adminCtx && sessionUser && requestedBranch && requestedBranch !== 'all') {
+      const allowedBranches = extractRecordBranchIds(sessionUser);
+      if (allowedBranches.length > 0 && !allowedBranches.includes('all') && !allowedBranches.includes(requestedBranch)) {
+        return { success: false, message: "Forbidden: You are not assigned to this branch." };
+      }
+    }
+
+    const resolvedBranchId = adminCtx?.isBranchAdmin
+      ? adminCtx.branchId
+      : requestedBranch && requestedBranch !== 'all'
+        ? requestedBranch
+        : undefined;
+
     await addDoc(collection(db, "progressReports"), {
-      ...validation.data,
+      studentId: validation.data.studentId,
+      teacherId: validation.data.teacherId,
+      month: validation.data.month,
+      report: validation.data.report,
+      ...(resolvedBranchId
+        ? {
+            branchId: resolvedBranchId,
+            branchName: getBranchDisplayName(resolvedBranchId, true),
+          }
+        : {}),
       createdAt: serverTimestamp(),
     });
     return { success: true, message: "Progress report added successfully!" };
@@ -759,6 +904,23 @@ export async function editStudentProfile(studentId: string, formData: FormData) 
       if (!snap.exists()) return { success: false, message: "Student not found." };
       const err = assertRecordInAdminBranch(adminCtx, snap.data(), 'student');
       if (err) return { success: false, message: err };
+    }
+
+    if (Object.prototype.hasOwnProperty.call(rawData, 'studentClass')) {
+      const nextClass = String(rawData.studentClass || '').trim();
+      studentData.studentClass = nextClass;
+      studentData.selectedCourse = nextClass;
+    }
+
+    if (!adminCtx.isBranchAdmin && Object.prototype.hasOwnProperty.call(rawData, 'branchId')) {
+      const nextBranch = normalizeBranchId(String(rawData.branchId || ''));
+      if (nextBranch && nextBranch !== 'all') {
+        studentData.branchId = nextBranch;
+        studentData.branchName = getBranchDisplayName(nextBranch, true);
+      } else {
+        studentData.branchId = deleteField();
+        studentData.branchName = deleteField();
+      }
     }
 
     if (photoFile && photoFile.size > 0) {

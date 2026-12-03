@@ -1,29 +1,174 @@
 'use client';
 
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
+import { ClipboardList, GraduationCap, Library, NotebookPen, SlidersHorizontal } from 'lucide-react';
 import {
-  SidebarProvider,
   Sidebar,
-  SidebarHeader,
   SidebarContent,
+  SidebarHeader,
   SidebarMenu,
-  SidebarMenuItem,
   SidebarMenuButton,
-  SidebarFooter,
+  SidebarMenuItem,
+  SidebarProvider,
   SidebarTrigger,
+  useSidebar,
 } from '@/components/ui/sidebar';
-import { 
-  BookOpen, LayoutDashboard, User, LogOut, ClipboardList, 
-  Video, FileText, Bell, Sparkles, ShoppingBag, Award, Newspaper 
-} from 'lucide-react';
-import { useAuth } from '@/context/auth-context';
+import { useAuth, type UserProfile } from '@/context/auth-context';
 import withAuth from '@/components/with-auth';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { GcsImage } from '@/components/gcs-image';
+import { Header } from '@/components/header';
 import { MobileBottomNav } from '@/components/mobile-bottom-nav';
-import Image from 'next/image';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { getBranchDisplayName, normalizeBranchId } from '@/lib/branch-utils';
+import { saveOwnCourseSelection } from '@/app/actions/course-selection';
+import {
+  SelectCourseFlow,
+  formatStudentCourseLabel,
+  type StudentCourseSelection,
+} from '@/components/student/select-course-flow';
+import { useToast } from '@/hooks/use-toast';
+
+const DEFAULT_MOBILE_NAVBAR_HEIGHT = 75;
+
+const studentNavLinkClass =
+  "relative h-auto gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13.5px] font-bold tracking-[0.005em] [word-spacing:0.03em] text-[#173568] transition-all duration-150 hover:bg-[#E8EEF7]/75 hover:text-[#0B224D] active:bg-[#DCE7F9] active:text-[#1D4ED8] data-[active=true]:bg-[#E8F0FE] data-[active=true]:text-[#1D4ED8] data-[active=true]:font-bold data-[active=true]:ring-1 data-[active=true]:ring-inset data-[active=true]:ring-[#C7DBFC] data-[active=true]:shadow-[0_1px_2px_rgba(23,53,104,0.06)] data-[active=true]:hover:bg-[#E1ECFE] data-[active=true]:hover:text-[#1D4ED8] data-[active=true]:[&_svg]:text-[#2864E8] data-[active=true]:before:content-[''] data-[active=true]:before:absolute data-[active=true]:before:left-0 data-[active=true]:before:top-1.5 data-[active=true]:before:bottom-1.5 data-[active=true]:before:w-[3px] data-[active=true]:before:rounded-r-full data-[active=true]:before:bg-[#2864E8]";
+
+const STUDENT_NAV_ITEMS = [
+  { href: '/student/dashboard', label: 'Dashboard', mobileLabel: 'Dashboard', icon: SlidersHorizontal, exact: true },
+  { href: '/student/courses', label: 'My Courses', mobileLabel: 'Courses', icon: GraduationCap, exact: false },
+  { href: '/student/library', label: 'My Library', mobileLabel: 'Library', icon: Library, exact: false },
+  { href: '/student/study-plan', label: 'My Studyplan', mobileLabel: 'Studyplan', icon: ClipboardList, exact: false },
+  { href: '/student/homework', label: 'My Homework', mobileLabel: 'Homework', icon: NotebookPen, exact: false },
+];
+
+function StudentPortalSidebar({
+  pathname,
+  navbarHeight,
+  onMeasureNavbar,
+  isProfileActive,
+  user,
+  displayName,
+  initial,
+  roleSubtitle,
+}: {
+  pathname: string | null;
+  navbarHeight: number;
+  onMeasureNavbar: () => void;
+  isProfileActive: boolean;
+  user: UserProfile | null;
+  displayName: string;
+  initial: string;
+  roleSubtitle: string;
+}) {
+  const { isMobile, openMobile, setOpenMobile } = useSidebar();
+
+  useEffect(() => {
+    setOpenMobile(false);
+  }, [pathname, setOpenMobile]);
+
+  useEffect(() => {
+    if (openMobile) {
+      onMeasureNavbar();
+    }
+  }, [openMobile, onMeasureNavbar]);
+
+  const handleMobileLinkClick = () => {
+    if (isMobile) {
+      setOpenMobile(false);
+    }
+  };
+
+  return (
+    <Sidebar
+      mobileTopOffset={navbarHeight}
+      className="md:top-[75px] md:h-[calc(100svh-75px)] antialiased"
+    >
+      <SidebarHeader className="pt-2.5 md:pt-2 px-2 pb-0 shrink-0">
+        <Link
+          href="/student/profile"
+          onClick={handleMobileLinkClick}
+          data-testid="student-sidebar-profile-card"
+          data-active={isProfileActive}
+          className={
+            isProfileActive
+              ? "relative overflow-hidden group flex items-center gap-2.5 rounded-lg bg-[#E8F0FE] p-2 text-left text-sm ring-1 ring-inset ring-[#C7DBFC] shadow-[0_1px_2px_rgba(23,53,104,0.06)] transition-all duration-150 hover:bg-[#E1ECFE] before:content-[''] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[3px] before:rounded-r-full before:bg-[#2864E8]"
+              : "group flex items-center gap-2.5 rounded-lg bg-transparent p-2 text-left text-sm transition-all duration-150 hover:bg-[#E8EEF7]/75"
+          }
+        >
+          <Avatar className="h-10 w-10 shrink-0 overflow-hidden">
+            {user?.photoURL ? (
+              <GcsImage
+                filePath={user.photoURL}
+                alt={displayName}
+                fill
+                className="object-cover"
+              />
+            ) : (
+              <AvatarFallback
+                className={
+                  isProfileActive
+                    ? "bg-white text-[#1D4ED8] font-extrabold ring-1 ring-[#C7DBFC]"
+                    : "bg-muted text-[#173568] font-extrabold"
+                }
+              >
+                {initial}
+              </AvatarFallback>
+            )}
+          </Avatar>
+          <div className="flex flex-col min-w-0">
+            <span
+              className={
+                isProfileActive
+                  ? "text-[14px] font-extrabold tracking-[-0.01em] leading-snug text-[#1D4ED8] truncate"
+                  : "text-[14px] font-extrabold tracking-[-0.01em] leading-snug text-[#0B224D] truncate"
+              }
+            >
+              {displayName}
+            </span>
+            <span
+              className={
+                isProfileActive
+                  ? "text-[11.5px] font-semibold tracking-[0.005em] leading-snug text-[#3B62A8] truncate"
+                  : "text-[11.5px] font-semibold tracking-[0.005em] leading-snug text-[#475E82] truncate"
+              }
+            >
+              {roleSubtitle}
+            </span>
+          </div>
+        </Link>
+        <div className="mt-1.5 border-b border-sidebar-border" />
+      </SidebarHeader>
+
+      <SidebarContent className="px-2 pt-2.5 pb-20 md:py-2 overflow-y-auto overflow-x-hidden overscroll-contain">
+        <SidebarMenu>
+          <div className="space-y-1">
+            <p className="px-2 pb-1 text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-[#475E82]/85">
+              Student Portal
+            </p>
+            {STUDENT_NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const isActive = item.exact
+                ? pathname === item.href
+                : Boolean(pathname?.startsWith(item.href));
+              return (
+                <SidebarMenuItem key={item.href}>
+                  <SidebarMenuButton asChild isActive={isActive} className={studentNavLinkClass}>
+                    <Link href={item.href} onClick={handleMobileLinkClick}>
+                      <Icon />
+                      <span>{item.label}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              );
+            })}
+          </div>
+        </SidebarMenu>
+      </SidebarContent>
+    </Sidebar>
+  );
+}
 
 function StudentLayout({
   children,
@@ -31,177 +176,165 @@ function StudentLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const { user, logout } = useAuth();
-  const router = useRouter();
+  const { user, loading: authLoading, login } = useAuth();
+  const { toast } = useToast();
+  const [isSavingCourse, setIsSavingCourse] = useState(false);
+  const [navbarHeight, setNavbarHeight] = useState(DEFAULT_MOBILE_NAVBAR_HEIGHT);
 
-  const handleLogout = async () => {
-    await logout();
-    router.push('/');
+  const measureNavbarHeight = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    const headerEl = document.querySelector<HTMLElement>('header[data-site-header="true"]');
+    if (!headerEl) return;
+
+    const rect = headerEl.getBoundingClientRect();
+    const measured = Math.round(rect.bottom > 0 ? rect.bottom : rect.height);
+    if (measured > 0) {
+      setNavbarHeight((prev) => (prev !== measured ? measured : prev));
+    }
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const headerEl = document.querySelector<HTMLElement>('header[data-site-header="true"]');
+    if (!headerEl) return;
+
+    measureNavbarHeight();
+
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measureNavbarHeight) : null;
+    resizeObserver?.observe(headerEl);
+    window.addEventListener('resize', measureNavbarHeight);
+    window.addEventListener('orientationchange', measureNavbarHeight);
+
+    return () => {
+      resizeObserver?.disconnect();
+      window.removeEventListener('resize', measureNavbarHeight);
+      window.removeEventListener('orientationchange', measureNavbarHeight);
+    };
+  }, [measureNavbarHeight]);
+
+  const isProfileActive = Boolean(pathname?.startsWith('/student/profile'));
+  const displayName = (user?.name || user?.email?.split('@')[0] || 'Student').trim();
+  const initial = displayName.charAt(0).toUpperCase() || 'S';
+
+  const normalizedBranchId = normalizeBranchId(user?.branchId);
+  const branchLabel = normalizedBranchId && normalizedBranchId !== 'all'
+    ? user?.branchName || getBranchDisplayName(normalizedBranchId, false)
+    : user?.branchName || '';
+  const selectedCourseLabel = formatStudentCourseLabel(user);
+  const roleSubtitle = selectedCourseLabel || (branchLabel ? `Student (${branchLabel})` : 'Student');
+
+  const needsCourseRegistration =
+    !authLoading &&
+    user?.role === 'student' &&
+    !user?.selectedCourse &&
+    !user?.studentClass;
+
+  const handleOnboardingSave = async (selection: StudentCourseSelection) => {
+    if (isSavingCourse) return;
+    setIsSavingCourse(true);
+    try {
+      const res = await saveOwnCourseSelection(selection);
+      if (res.success && res.user) {
+        login(res.user as UserProfile);
+        toast({
+          title: 'Registration Complete',
+          description: `Selected: ${formatStudentCourseLabel(selection)}`,
+        });
+      } else {
+        toast({
+          variant: 'destructive',
+          title: 'Unable to Save',
+          description: res.message || 'Please try selecting your course again.',
+        });
+      }
+    } finally {
+      setIsSavingCourse(false);
+    }
   };
 
-  const navLinks = [
-    { href: '/student/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { href: '/student/courses', label: 'My Courses', icon: BookOpen },
-    { href: '/student/study-plan', label: 'Study Plan', icon: ClipboardList },
-    { href: '/student/blog', label: 'IDL Blogs', icon: Newspaper },
-    { href: '/student/profile', label: 'My Profile', icon: User },
-  ];
+  if (needsCourseRegistration) {
+    return (
+      <>
+        <Header />
+        <div className="min-h-[calc(100svh-75px)] w-full bg-[#F8FAFC] flex items-center justify-center px-4 py-8 antialiased">
+          <div className="w-full max-w-[490px] sm:max-w-[500px] space-y-3">
+            <div className="text-center space-y-1">
+              <span className="inline-block rounded-full border border-[#C7DBFC] bg-[#EFF6FF] px-3 py-0.5 text-[11px] font-semibold text-[#155EEF]">
+                Quick Setup • Welcome, {displayName}
+              </span>
+              <p className="text-xs text-[#64748B]">
+                Select the class or exam you are preparing for to personalize your student portal.
+              </p>
+            </div>
 
-  const mobileNavLinks = [
-    { href: '/student/dashboard', label: 'Dashboard', icon: <LayoutDashboard className="w-5 h-5" /> },
-    { href: '/student/courses', label: 'Courses', icon: <BookOpen className="w-5 h-5" /> },
-    { href: '/student/study-plan', label: 'Study Plan', icon: <ClipboardList className="w-5 h-5" /> },
-    { href: '/student/blog', label: 'Blogs', icon: <Newspaper className="w-5 h-5" /> },
-    { href: '/student/profile', label: 'Profile', icon: <User className="w-5 h-5" /> },
-  ];
+            <div className="rounded-[18px] sm:rounded-[20px] border border-[#E8EDF3] bg-white min-h-[440px] flex flex-col overflow-hidden">
+              <SelectCourseFlow
+                headerTitle="Select Course"
+                headerSubtitle="Choose your class or target exam"
+                isSaving={isSavingCourse}
+                onSelectCourse={handleOnboardingSave}
+                className="flex-1"
+              />
+            </div>
+          </div>
+        </div>
+      </>
+    );
+  }
+
+  const mobileNavLinks = STUDENT_NAV_ITEMS.map(({ href, mobileLabel, icon: Icon }) => ({
+    href,
+    label: mobileLabel,
+    icon: <Icon className="w-5 h-5" />,
+  }));
 
   return (
-    <SidebarProvider>
-      <div className="flex min-h-screen w-full bg-slate-50/60 font-sans text-slate-800 antialiased">
-        {/* Desktop Sidebar */}
-        <Sidebar className="hidden md:flex border-r border-slate-200/80 bg-white">
-          <SidebarHeader className="p-4 border-b border-slate-100">
-            <Link href="/" className="flex items-center gap-2.5 px-2 py-1">
-              <Image 
-                src="/idllogo.png" 
-                alt="IDL Education" 
-                width={130} 
-                height={38} 
-                className="h-11 w-auto object-contain"
-                priority
-              />
-            </Link>
-          </SidebarHeader>
+    <>
+      <Header />
+      <SidebarProvider className="min-h-[calc(100svh-75px)] overflow-x-clip">
+        <div className="flex min-h-[calc(100svh-75px)] w-full min-w-0 bg-[#F8FAFC] dark:bg-slate-950">
+          <StudentPortalSidebar
+            pathname={pathname}
+            navbarHeight={navbarHeight}
+            onMeasureNavbar={measureNavbarHeight}
+            isProfileActive={isProfileActive}
+            user={user}
+            displayName={displayName}
+            initial={initial}
+            roleSubtitle={roleSubtitle}
+          />
 
-          <SidebarContent className="px-3 py-4 space-y-4">
-            {/* Student Mini Profile Card */}
-            <div className="p-3 bg-slate-50 border border-slate-200/70 rounded-xl flex items-center gap-3">
-              <Avatar className="h-10 w-10 border border-primary/20">
-                <AvatarImage src={user?.photoURL ?? ''} alt={user?.name ?? 'Student'} />
-                <AvatarFallback className="bg-primary/10 text-primary font-bold">
-                  {user?.name ? user.name.charAt(0).toUpperCase() : 'S'}
-                </AvatarFallback>
-              </Avatar>
-              <div className="flex flex-col min-w-0 flex-1">
-                <span className="font-extrabold text-[13.5px] tracking-[-0.01em] text-[#0B224D] truncate">{user?.name || 'Student'}</span>
-                <span className="text-[11px] text-[#3B62A8] font-semibold tracking-[0.005em] flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#2864E8]"></span>
-                  Active Aspirant
+          <div className="flex flex-col flex-1 min-w-0">
+            <header className="px-4 py-3 border-b border-[#E5EAF2] bg-white flex items-center justify-between md:hidden">
+              <div className="flex items-center gap-2 min-w-0 antialiased">
+                <GraduationCap className="h-4 w-4 text-[#2864E8] shrink-0" />
+                <span className="text-[14px] font-extrabold tracking-[-0.01em] [word-spacing:0.03em] text-[#173568] truncate">
+                  Student Portal
                 </span>
               </div>
-            </div>
-
-            {/* Navigation Menu */}
-            <div className="space-y-1">
-              <div className="px-3 py-1.5 text-[10.5px] font-extrabold text-[#475E82]/85 uppercase tracking-[0.08em]">
-                Student Suite
+              <div className="flex items-center gap-2 ml-auto">
+                {user && (
+                  <SidebarTrigger className="h-8 w-8 rounded-lg text-[#173568] hover:bg-[#E8EEF7]/75 hover:text-[#1D4ED8]" />
+                )}
               </div>
-              <SidebarMenu>
-                {navLinks.map((item) => {
-                  const Icon = item.icon;
-                  const isActive = item.href === '/student/dashboard' 
-                    ? pathname === item.href 
-                    : pathname.startsWith(item.href);
+            </header>
 
-                  return (
-                    <SidebarMenuItem key={item.href}>
-                      <SidebarMenuButton
-                        asChild
-                        isActive={isActive}
-                        className={`relative h-10 px-3 rounded-lg text-[13.5px] font-bold tracking-[0.005em] [word-spacing:0.03em] transition-all duration-150 ${
-                          isActive 
-                            ? "bg-[#E8F0FE] text-[#1D4ED8] ring-1 ring-inset ring-[#C7DBFC] shadow-[0_1px_2px_rgba(23,53,104,0.06)] hover:bg-[#E1ECFE] hover:text-[#1D4ED8] before:content-[''] before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-[3px] before:rounded-r-full before:bg-[#2864E8]" 
-                            : 'text-[#173568] hover:bg-[#E8EEF7]/75 hover:text-[#0B224D]'
-                        }`}
-                      >
-                        <Link href={item.href} className="flex items-center gap-2.5">
-                          <Icon className={`h-4 w-4 ${isActive ? 'text-[#2864E8]' : 'text-[#475E82]'}`} />
-                          <span>{item.label}</span>
-                        </Link>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  );
-                })}
-              </SidebarMenu>
-            </div>
-
-            {/* Quick Explore Section */}
-            <div className="pt-2 border-t border-slate-100 space-y-1">
-              <div className="px-3 py-1.5 text-[10.5px] font-extrabold text-[#475E82]/85 uppercase tracking-[0.08em]">
-                Explore More
-              </div>
-              <Link href="/paid-courses" className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-bold tracking-[0.005em] text-[#334E75] hover:bg-[#E8EEF7]/75 hover:text-[#0B224D] transition-colors">
-                <BookOpen className="h-4 w-4 text-[#475E82]" />
-                <span>All Courses</span>
-              </Link>
-              <Link href="/previous-year-questions" className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-bold tracking-[0.005em] text-[#334E75] hover:bg-[#E8EEF7]/75 hover:text-[#0B224D] transition-colors">
-                <FileText className="h-4 w-4 text-[#475E82]" />
-                <span>PYQ Library</span>
-              </Link>
-            </div>
-          </SidebarContent>
-
-          <SidebarFooter className="p-3 border-t border-slate-100">
-            <Button 
-              variant="ghost" 
-              onClick={handleLogout}
-              className="w-full justify-start text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-lg h-9 cursor-pointer"
+            <main
+              className={
+                isProfileActive
+                  ? "flex-1 min-w-0 px-4 pt-4 pb-20 md:px-8 md:pt-6 md:pb-10 bg-white"
+                  : "flex-1 min-w-0 px-4 pt-3 pb-20 md:px-6 md:pt-4 md:pb-6 bg-[#F8FAFC]"
+              }
             >
-              <LogOut className="h-4 w-4 mr-2" />
-              <span>Logout</span>
-            </Button>
-          </SidebarFooter>
-        </Sidebar>
-
-        {/* Main Workspace Area */}
-        <div className="flex-1 flex flex-col min-w-0 pb-20 md:pb-8">
-          {/* Top Navbar Header */}
-          <header className="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 md:px-8 py-3.5 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <SidebarTrigger className="text-slate-600 hover:text-primary cursor-pointer" />
-              <div>
-                <h1 className="text-[17px] md:text-[19px] font-extrabold text-[#173568] tracking-[-0.015em] [word-spacing:0.03em] flex items-center gap-2">
-                  <span>Student Workspace</span>
-                  <Badge variant="outline" className="hidden sm:inline-flex text-[10.5px] font-bold text-[#1D4ED8] border-[#C7DBFC] bg-[#E8F0FE]">
-                    Learning Portal
-                  </Badge>
-                </h1>
-                <p className="text-[12px] font-medium text-[#475E82] hidden md:block">
-                  Access your active curricula, live lectures, notes, and study plans.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 md:gap-3">
-              <Link href="/paid-courses">
-                <Button size="sm" variant="outline" className="h-8 md:h-9 text-xs font-bold border-slate-200 hover:bg-slate-50 text-slate-700 rounded-lg px-3 cursor-pointer">
-                  <BookOpen className="w-3.5 h-3.5 mr-1.5 text-primary" />
-                  <span className="hidden sm:inline">Explore Courses</span>
-                  <span className="sm:hidden">Courses</span>
-                </Button>
-              </Link>
-
-              <Link href="/student/profile" className="flex items-center gap-2 pl-2 border-l border-slate-200">
-                <Avatar className="h-8 w-8 border border-slate-200">
-                  <AvatarImage src={user?.photoURL ?? ''} alt={user?.name ?? 'Student'} />
-                  <AvatarFallback className="bg-primary/10 text-primary font-bold text-xs">
-                    {user?.name ? user.name.charAt(0).toUpperCase() : 'S'}
-                  </AvatarFallback>
-                </Avatar>
-              </Link>
-            </div>
-          </header>
-
-          {/* Body Content */}
-          <main className="flex-1 px-4 md:px-8 py-5 md:py-6 max-w-7xl w-full mx-auto">
-            {children}
-          </main>
+              {children}
+            </main>
+          </div>
         </div>
 
-        {/* Mobile Navigation Bar */}
         <MobileBottomNav links={mobileNavLinks} />
-      </div>
-    </SidebarProvider>
+      </SidebarProvider>
+    </>
   );
 }
 

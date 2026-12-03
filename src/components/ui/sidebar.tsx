@@ -163,6 +163,7 @@ const Sidebar = React.forwardRef<
     side?: "left" | "right"
     variant?: "sidebar" | "floating" | "inset"
     collapsible?: "offcanvas" | "icon" | "none"
+    mobileTopOffset?: number
   }
 >(
   (
@@ -170,6 +171,7 @@ const Sidebar = React.forwardRef<
       side = "left",
       variant = "sidebar",
       collapsible = "offcanvas",
+      mobileTopOffset,
       className,
       children,
       ...props
@@ -177,6 +179,21 @@ const Sidebar = React.forwardRef<
     ref
   ) => {
     const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
+    const hasMobileTopOffset = isMobile && typeof mobileTopOffset === "number"
+
+    React.useEffect(() => {
+      if (!hasMobileTopOffset || !openMobile) return
+
+      const prevBodyOverflow = document.body.style.overflow
+      const prevHtmlOverflow = document.documentElement.style.overflow
+      document.body.style.overflow = "hidden"
+      document.documentElement.style.overflow = "hidden"
+
+      return () => {
+        document.body.style.overflow = prevBodyOverflow
+        document.documentElement.style.overflow = prevHtmlOverflow
+      }
+    }, [hasMobileTopOffset, openMobile])
 
     if (collapsible === "none") {
       return (
@@ -194,6 +211,56 @@ const Sidebar = React.forwardRef<
     }
 
     if (isMobile) {
+      if (typeof mobileTopOffset === "number") {
+        const resolvedTopOffset = Math.max(0, mobileTopOffset)
+        const mobileBackdrop = (
+          <div
+            aria-hidden="true"
+            data-sidebar="mobile-backdrop"
+            data-state={openMobile ? "open" : "closed"}
+            onClick={() => setOpenMobile(false)}
+            style={{ top: `${resolvedTopOffset}px` }}
+            className="fixed inset-x-0 bottom-0 z-[54] bg-[#0B1F4B]/35 dark:bg-black/55 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=open]:duration-200 data-[state=closed]:duration-150"
+          />
+        )
+
+        return (
+          <Sheet open={openMobile} onOpenChange={setOpenMobile} modal={false} {...props}>
+            <SheetContent
+              data-sidebar="sidebar"
+              data-mobile="true"
+              data-below-navbar="true"
+              hideOverlay
+              customBackdrop={mobileBackdrop}
+              onPointerDownOutside={(event) => {
+                const target = event.target as HTMLElement | null
+                if (target?.closest('[data-sidebar="trigger"]')) {
+                  event.preventDefault()
+                }
+              }}
+              className="inset-y-auto bottom-0 left-0 z-[55] w-[--sidebar-width] max-w-[85vw] h-auto gap-0 border-r border-sidebar-border bg-sidebar p-0 text-sidebar-foreground shadow-[4px_0_24px_-8px_rgba(11,27,67,0.14)] overflow-hidden [&>button]:hidden data-[state=open]:duration-200 data-[state=closed]:duration-150"
+              style={
+                {
+                  "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
+                  top: `${resolvedTopOffset}px`,
+                  bottom: 0,
+                  height: `calc(100dvh - ${resolvedTopOffset}px)`,
+                  maxHeight: `calc(100dvh - ${resolvedTopOffset}px)`,
+                } as React.CSSProperties
+              }
+              side={side}
+            >
+              <SheetHeader className="sr-only">
+                <SheetTitle>Sidebar Menu</SheetTitle>
+              </SheetHeader>
+              <div className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-sidebar text-sidebar-foreground">
+                {children}
+              </div>
+            </SheetContent>
+          </Sheet>
+        )
+      }
+
       return (
         <Sheet open={openMobile} onOpenChange={setOpenMobile} {...props}>
           <SheetContent

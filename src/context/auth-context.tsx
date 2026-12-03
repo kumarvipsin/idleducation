@@ -7,14 +7,19 @@ import { auth, db } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
 import { doc, getDoc, Timestamp, setDoc, serverTimestamp } from 'firebase/firestore';
 import { getServerSessionUser, logoutUser, syncServerSessionFromIdToken, syncServerSessionFromProfile } from '@/app/actions/auth';
-import { getBranchDisplayName, normalizeBranchId } from '@/lib/branch-utils';
+import { extractRecordBranchIds, getBranchDisplayName, normalizeBranchId } from '@/lib/branch-utils';
 
 export interface UserProfile extends Partial<FirebaseUser> {
   uid: string;
   role: 'student' | 'teacher' | 'admin' | null;
   name: string | null;
   branchId?: string | null;
+  branchIds?: string[];
   branchName?: string | null;
+  studentClass?: string | null;
+  selectedCourse?: string | null;
+  selectedStream?: string | null;
+  courseSelectedAt?: string | null;
   phone?: string | null;
   address?: string | null;
   status?: string | null;
@@ -23,6 +28,13 @@ export interface UserProfile extends Partial<FirebaseUser> {
   lastSignInTime?: string | null;
   dob?: string | Date | null;
   bloodGroup?: string | null;
+  designation?: string | null;
+  qualification?: string | null;
+  experience?: string | null;
+  subjects?: string | null;
+  teachingClasses?: string | null;
+  teachingBatches?: string | null;
+  biography?: string | null;
   createdAt?: string | null;
 }
 
@@ -140,7 +152,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         if (userDoc.exists()) {
             const userData = userDoc.data();
             const isAdminRole = String(userData.role || '').toLowerCase() === 'admin';
-            const rawBranchId = normalizeBranchId(userData.branchId || userData.branchName || userData.branch);
+            const extractedBranchIds = extractRecordBranchIds(userData);
+            const rawBranchId = extractedBranchIds[0] || normalizeBranchId(userData.branchId || userData.branchName || userData.branch);
             const branchId = isAdminRole
               ? (firebaseUser.email === 'aksias.sos@outlook.com' ? 'all' : (rawBranchId || 'all'))
               : rawBranchId;
@@ -153,6 +166,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 name: userData.name,
                 role: isAdminRole ? 'admin' : userData.role,
                 branchId: branchId,
+                branchIds: isAdminRole ? (branchId ? [branchId] : []) : extractedBranchIds,
                 branchName: branchName,
                 status: userData.status || 'approved',
                 ...securityMeta,
@@ -245,7 +259,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const login = (profile: UserProfile) => {
     authMutationVersionRef.current += 1;
     const isAdminRole = String(profile?.role || '').toLowerCase() === 'admin';
-    const rawBranchId = normalizeBranchId(
+    const extractedBranchIds = extractRecordBranchIds(profile as Record<string, any>);
+    const rawBranchId = extractedBranchIds[0] || normalizeBranchId(
       profile?.branchId || profile?.branchName || (profile as any)?.branch
     );
     const branchId = isAdminRole
@@ -258,6 +273,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       ...profile,
       role: (isAdminRole ? 'admin' : profile.role) as UserProfile['role'],
       branchId,
+      branchIds: isAdminRole ? (branchId ? [branchId] : []) : extractedBranchIds,
       branchName,
     };
 
