@@ -72,8 +72,8 @@ export class IDLKnowledgeService {
    */
   static async getAdmissionKnowledge() {
     return {
-      rules: "Admissions are open for CBSE, ICSE, JEE, NEET. Register online or visit center.",
-      actionLink: "/admission"
+      rules: "Admissions are open for CBSE, ICSE, JEE, NEET. Submit a Student Enquiry online or visit your nearest center.",
+      actionLink: "/student-enquiry"
     };
   }
 

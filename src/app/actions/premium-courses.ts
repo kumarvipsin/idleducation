@@ -45,7 +45,7 @@ import type {
 } from '@/app/actions/types';
 
 const PREMIUM_COLLECTION = 'premiumCourseLibrary' as const;
-const PREMIUM_ROUTES = ['/premium-courses', '/admin/premium-courses', '/student/courses'];
+const PREMIUM_ROUTES = ['/premium-courses', '/admin/premium-courses', '/student/library'];
 
 export async function getPremiumCourseLibrary() {
   return listLibraryClasses(PREMIUM_COLLECTION);

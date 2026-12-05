@@ -209,7 +209,7 @@ const HeroSlideForm = ({
                 <Label htmlFor="buttonLink" className="text-xs font-bold text-foreground">
                   Button Link (Optional)
                 </Label>
-                <Input id="buttonLink" name="buttonLink" defaultValue={slide?.buttonLink} placeholder="/admission" className="h-9" />
+                <Input id="buttonLink" name="buttonLink" defaultValue={slide?.buttonLink} placeholder="/student-enquiry" className="h-9" />
               </div>
             </div>
 

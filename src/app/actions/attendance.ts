@@ -6,6 +6,15 @@ import {
   getDocs, query, orderBy, where, getDoc, writeBatch, Timestamp
 } from "firebase/firestore";
 import { serializeFirestoreData } from './utils';
+import { getServerAdminContext } from '@/lib/server-admin-auth';
+
+const ATTENDANCE_SUPER_ADMIN_ONLY_MSG =
+  'Forbidden: Attendance System is restricted to Super Admin only.';
+
+async function isBranchAdminAttendanceBlocked(): Promise<boolean> {
+  const adminCtx = await getServerAdminContext();
+  return Boolean(adminCtx?.isBranchAdmin);
+}
 
 // ============================================================
 // ACADEMIC YEAR
@@ -13,6 +22,9 @@ import { serializeFirestoreData } from './utils';
 
 export async function getAcademicYears() {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     const q = query(collection(db, "academicYears"), orderBy("startDate", "desc"));
     const snap = await getDocs(q);
     return { success: true, data: snap.docs.map(d => ({ id: d.id, ...serializeFirestoreData(d.data()) })) };
@@ -24,6 +36,9 @@ export async function getAcademicYears() {
 
 export async function addAcademicYear(data: { name: string; startDate: string; endDate: string }) {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     await addDoc(collection(db, "academicYears"), {
       ...data, status: 'active', createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
     });
@@ -35,6 +50,9 @@ export async function addAcademicYear(data: { name: string; startDate: string; e
 
 export async function updateAcademicYear(id: string, data: Partial<{ name: string; startDate: string; endDate: string; status: string }>) {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     await updateDoc(doc(db, "academicYears", id), { ...data, updatedAt: serverTimestamp() });
     return { success: true, message: "Academic year updated." };
   } catch (error: any) {
@@ -48,6 +66,9 @@ export async function updateAcademicYear(id: string, data: Partial<{ name: strin
 
 export async function getAttendanceClasses(academicYearId?: string) {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     let q;
     if (academicYearId) {
       q = query(collection(db, "attendanceClasses"), where("academicYearId", "==", academicYearId));
@@ -66,6 +87,9 @@ export async function getAttendanceClasses(academicYearId?: string) {
 
 export async function addAttendanceClass(data: { name: string; displayName?: string; academicYearId: string; order: number }) {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     await addDoc(collection(db, "attendanceClasses"), {
       ...data, status: 'active', createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
     });
@@ -77,6 +101,9 @@ export async function addAttendanceClass(data: { name: string; displayName?: str
 
 export async function updateAttendanceClass(id: string, data: Partial<{ name: string; displayName: string; status: string; order: number }>) {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     await updateDoc(doc(db, "attendanceClasses", id), { ...data, updatedAt: serverTimestamp() });
     return { success: true, message: "Class updated." };
   } catch (error: any) {
@@ -86,6 +113,9 @@ export async function updateAttendanceClass(id: string, data: Partial<{ name: st
 
 export async function deleteAttendanceClass(id: string) {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     await deleteDoc(doc(db, "attendanceClasses", id));
     return { success: true, message: "Class deleted." };
   } catch (error: any) {
@@ -95,6 +125,9 @@ export async function deleteAttendanceClass(id: string) {
 
 export async function deleteBatch(id: string) {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     await deleteDoc(doc(db, "batches", id));
     return { success: true, message: "Batch deleted." };
   } catch (error: any) {
@@ -108,6 +141,9 @@ export async function deleteBatch(id: string) {
 
 export async function getBatches(classId?: string, academicYearId?: string) {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     let q;
     if (classId) {
       q = query(collection(db, "batches"), where("classId", "==", classId));
@@ -128,6 +164,9 @@ export async function getBatches(classId?: string, academicYearId?: string) {
 
 export async function addBatch(data: { classId: string; academicYearId: string; name: string; startTime: string; endTime: string; daysOfWeek: string[] }) {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     await addDoc(collection(db, "batches"), {
       ...data, status: 'active', createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
     });
@@ -139,6 +178,9 @@ export async function addBatch(data: { classId: string; academicYearId: string; 
 
 export async function updateBatch(id: string, data: Partial<{ name: string; startTime: string; endTime: string; daysOfWeek: string[]; status: string }>) {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     await updateDoc(doc(db, "batches", id), { ...data, updatedAt: serverTimestamp() });
     return { success: true, message: "Batch updated." };
   } catch (error: any) {
@@ -152,6 +194,9 @@ export async function updateBatch(id: string, data: Partial<{ name: string; star
 
 export async function getSubjects() {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     const q = query(collection(db, "attendanceSubjects"), orderBy("name", "asc"));
     const snap = await getDocs(q);
     return { success: true, data: snap.docs.map(d => ({ id: d.id, ...serializeFirestoreData(d.data()) })) };
@@ -163,6 +208,9 @@ export async function getSubjects() {
 
 export async function addSubject(data: { name: string; shortName?: string }) {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     await addDoc(collection(db, "attendanceSubjects"), {
       ...data, status: 'active', createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
     });
@@ -174,6 +222,9 @@ export async function addSubject(data: { name: string; shortName?: string }) {
 
 export async function updateSubject(id: string, data: Partial<{ name: string; shortName: string; status: string }>) {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     await updateDoc(doc(db, "attendanceSubjects", id), { ...data, updatedAt: serverTimestamp() });
     return { success: true, message: "Subject updated." };
   } catch (error: any) {
@@ -187,6 +238,9 @@ export async function updateSubject(id: string, data: Partial<{ name: string; sh
 
 export async function getAttendanceStudents(classId?: string, batchId?: string) {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     let q;
     if (classId && batchId) {
       q = query(collection(db, "users"), where("role", "==", "student"), where("classId", "==", classId), where("batchId", "==", batchId));
@@ -219,6 +273,9 @@ export async function createAttendanceStudent(data: {
   academicYearId?: string;
 }) {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     let resolvedBatchId = data.batchId?.trim() || '';
     if (!resolvedBatchId && data.classId) {
       // Find a batch for this class if exists
@@ -262,6 +319,9 @@ export async function updateAttendanceStudent(id: string, data: Partial<{
   status: string;
 }>) {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     const cleanData: any = {};
     for (const [key, value] of Object.entries(data)) {
       if (value !== undefined) {
@@ -280,6 +340,9 @@ export async function updateAttendanceStudent(id: string, data: Partial<{
 
 export async function unenrollAttendanceStudent(studentId: string) {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     await updateDoc(doc(db, "users", studentId), {
       classId: null,
       batchId: null,
@@ -294,6 +357,9 @@ export async function unenrollAttendanceStudent(studentId: string) {
 
 export async function deleteAttendanceStudent(studentId: string) {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     await deleteDoc(doc(db, "users", studentId));
     return { success: true, message: "Student deleted successfully." };
   } catch (error: any) {
@@ -304,6 +370,9 @@ export async function deleteAttendanceStudent(studentId: string) {
 
 export async function getAllStudentsForEnrollment() {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     const q = query(collection(db, "users"), where("role", "==", "student"));
     const snap = await getDocs(q);
     const students = snap.docs.map(d => ({ id: d.id, ...serializeFirestoreData(d.data()) }));
@@ -316,6 +385,9 @@ export async function getAllStudentsForEnrollment() {
 
 export async function enrollExistingStudents(studentIds: string[], data: { classId: string; batchId: string; academicYearId: string }) {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     const batch = writeBatch(db);
     for (const id of studentIds) {
       batch.update(doc(db, "users", id), {
@@ -336,6 +408,9 @@ export async function enrollExistingStudents(studentIds: string[], data: { class
 
 export async function quickCreateBatch(classId: string, academicYearId: string, name = "Regular Batch") {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     const docRef = await addDoc(collection(db, "batches"), {
       classId,
       academicYearId,
@@ -355,6 +430,9 @@ export async function quickCreateBatch(classId: string, academicYearId: string, 
 
 export async function assignStudentToClass(studentId: string, data: { classId: string; batchId: string; academicYearId: string; studentCode?: string; parentPhone?: string }) {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     await updateDoc(doc(db, "users", studentId), { ...data, status: 'approved', updatedAt: serverTimestamp() });
     return { success: true, message: "Student assigned." };
   } catch (error: any) {
@@ -364,6 +442,9 @@ export async function assignStudentToClass(studentId: string, data: { classId: s
 
 export async function disableStudent(studentId: string, reason?: string) {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     await updateDoc(doc(db, "users", studentId), {
       status: 'inactive',
       disableReason: reason || '',
@@ -378,6 +459,9 @@ export async function disableStudent(studentId: string, reason?: string) {
 
 export async function reactivateStudent(studentId: string) {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     await updateDoc(doc(db, "users", studentId), {
       status: 'approved',
       updatedAt: serverTimestamp(),
@@ -394,6 +478,9 @@ export async function reactivateStudent(studentId: string) {
 
 export async function getSessions(filters?: { academicYearId?: string; classId?: string; batchId?: string; subjectId?: string; date?: string; status?: string }) {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     const constraints: any[] = [];
     if (filters?.academicYearId) constraints.push(where("academicYearId", "==", filters.academicYearId));
     if (filters?.classId) constraints.push(where("classId", "==", filters.classId));
@@ -419,6 +506,9 @@ export async function addSession(data: {
   className?: string; batchName?: string; subjectName?: string;
 }) {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     await addDoc(collection(db, "sessions"), {
       ...data, status: 'scheduled', createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
     });
@@ -430,6 +520,9 @@ export async function addSession(data: {
 
 export async function updateSession(id: string, data: Partial<{ sessionDate: string; startTime: string; endTime: string; status: string; notes: string; subjectId: string }>) {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     await updateDoc(doc(db, "sessions", id), { ...data, updatedAt: serverTimestamp() });
     return { success: true, message: "Session updated." };
   } catch (error: any) {
@@ -439,6 +532,9 @@ export async function updateSession(id: string, data: Partial<{ sessionDate: str
 
 export async function cancelSession(id: string) {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     await updateDoc(doc(db, "sessions", id), { status: 'cancelled', updatedAt: serverTimestamp() });
     return { success: true, message: "Session cancelled." };
   } catch (error: any) {
@@ -473,6 +569,9 @@ export async function markPeriodAttendance(data: {
   markedBy?: string;
 }) {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     const batch = writeBatch(db);
     const now = new Date().toISOString();
     const effectiveDate = data.sessionDate || data.date || now.slice(0, 10);
@@ -539,6 +638,9 @@ export async function markPeriodAttendance(data: {
 
 export async function getAttendanceForPeriod(classId: string, sessionDate: string, periodIndex: number) {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     const q = query(
       collection(db, "attendance"),
       where("classId", "==", classId),
@@ -556,6 +658,9 @@ export async function getAttendanceForPeriod(classId: string, sessionDate: strin
 
 export async function getClassWeeklyAttendance(classId: string, fromDate: string, toDate: string) {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     const q = query(
       collection(db, "attendance"),
       where("classId", "==", classId)
@@ -573,6 +678,9 @@ export async function getClassWeeklyAttendance(classId: string, fromDate: string
 
 export async function getClassMonthlyAttendance(classId: string, yearMonth: string) {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     const q = query(
       collection(db, "attendance"),
       where("classId", "==", classId)
@@ -598,6 +706,9 @@ export async function markAttendance(sessionId: string, records: Array<{
   academicYearId: string; classId: string; batchId: string; subjectId: string; sessionDate: string;
 }, markedBy: string) {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     const batch = writeBatch(db);
     const now = new Date().toISOString();
 
@@ -660,6 +771,9 @@ export async function markAttendance(sessionId: string, records: Array<{
 
 export async function getAttendanceBySession(sessionId: string) {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     const q = query(collection(db, "attendance"), where("sessionId", "==", sessionId));
     const snap = await getDocs(q);
     return { success: true, data: snap.docs.map(d => ({ id: d.id, ...serializeFirestoreData(d.data()) })) };
@@ -670,6 +784,9 @@ export async function getAttendanceBySession(sessionId: string) {
 
 export async function getAttendanceByStudent(studentId: string, filters?: { academicYearId?: string; classId?: string; subjectId?: string; fromDate?: string; toDate?: string }) {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     const constraints: any[] = [where("studentId", "==", studentId)];
     if (filters?.academicYearId) constraints.push(where("academicYearId", "==", filters.academicYearId));
     if (filters?.classId) constraints.push(where("classId", "==", filters.classId));
@@ -694,6 +811,9 @@ export async function getAttendanceByFilters(filters: {
   fromDate?: string; toDate?: string; status?: string;
 }) {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     const constraints: any[] = [];
     if (filters.academicYearId) constraints.push(where("academicYearId", "==", filters.academicYearId));
     if (filters.classId) constraints.push(where("classId", "==", filters.classId));
@@ -717,6 +837,9 @@ export async function getAttendanceByFilters(filters: {
 
 export async function editAttendanceRecord(id: string, data: { status: string; entryTime?: string; remark?: string; absenceReason?: string }, updatedBy: string) {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     await updateDoc(doc(db, "attendance", id), {
       ...data,
       updatedAt: new Date().toISOString(),
@@ -734,6 +857,9 @@ export async function editAttendanceRecord(id: string, data: { status: string; e
 
 export async function getLeaves(studentId?: string, status?: string) {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     const constraints: any[] = [];
     if (studentId) constraints.push(where("studentId", "==", studentId));
     if (status) constraints.push(where("status", "==", status));
@@ -748,6 +874,9 @@ export async function getLeaves(studentId?: string, status?: string) {
 
 export async function addLeave(data: { studentId: string; classId: string; batchId: string; academicYearId: string; fromDate: string; toDate: string; reason: string }) {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     await addDoc(collection(db, "leaves"), {
       ...data, status: 'pending', createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
     });
@@ -759,6 +888,9 @@ export async function addLeave(data: { studentId: string; classId: string; batch
 
 export async function updateLeaveStatus(id: string, status: 'approved' | 'cancelled') {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     await updateDoc(doc(db, "leaves", id), { status, updatedAt: serverTimestamp() });
     return { success: true, message: `Leave ${status}.` };
   } catch (error: any) {
@@ -772,6 +904,9 @@ export async function updateLeaveStatus(id: string, status: 'approved' | 'cancel
 
 export async function getFollowUps(filters?: { studentId?: string; status?: string }) {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     const constraints: any[] = [];
     if (filters?.studentId) constraints.push(where("studentId", "==", filters.studentId));
     if (filters?.status) constraints.push(where("status", "==", filters.status));
@@ -792,6 +927,9 @@ export async function addFollowUp(data: {
   messageStatus?: string; messageRemark?: string; parentResponse?: string;
 }) {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     await addDoc(collection(db, "followUps"), {
       ...data,
       status: 'OPEN',
@@ -813,6 +951,9 @@ export async function updateFollowUp(id: string, data: Partial<{
   priority: string; resolvedAt: string;
 }>) {
   try {
+    if (await isBranchAdminAttendanceBlocked()) {
+      return { success: false, message: ATTENDANCE_SUPER_ADMIN_ONLY_MSG };
+    }
     const updateData: any = { ...data, updatedAt: serverTimestamp() };
     if (data.status === 'RESOLVED') updateData.resolvedAt = new Date().toISOString();
     await updateDoc(doc(db, "followUps", id), updateData);

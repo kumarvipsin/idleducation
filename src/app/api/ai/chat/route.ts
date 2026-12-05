@@ -102,7 +102,7 @@ export async function POST(req: NextRequest) {
         const actions = isAcademic
           ? [{ id: 'act-resources', label: 'Explore Study Resources', type: 'navigation', href: '/study-resources', url: '/study-resources' }]
           : [
-              { id: 'act-adm', label: 'Admission 2026–27', type: 'navigation', href: '/admission', url: '/admission' },
+              { id: 'act-enq', label: 'Student Enquiry', type: 'navigation', href: '/student-enquiry', url: '/student-enquiry' },
               { id: 'act-courses', label: 'Explore Courses', type: 'navigation', href: '/study-resources', url: '/study-resources' }
             ];
 
@@ -122,7 +122,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({
         answer: "Welcome to IDL Education! To connect directly with our academic counselor, call or WhatsApp us at +91 88600 40010.",
         actions: [
-          { id: 'act-adm', label: 'Admission 2026–27', type: 'navigation', href: '/admission', url: '/admission' },
+          { id: 'act-enq', label: 'Student Enquiry', type: 'navigation', href: '/student-enquiry', url: '/student-enquiry' },
           { id: 'act-demo', label: 'Book Free Demo', type: 'navigation', href: '/demo', url: '/demo' }
         ],
         suggestedPrompts: [

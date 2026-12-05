@@ -382,7 +382,10 @@ export async function assignTeachersToStudent(studentId: string, teacherIds: str
 const progressReportSchema = z.object({
   studentId: z.string(),
   teacherId: z.string(),
+  reportType: z.enum(['weekly', 'monthly']).default('monthly'),
+  year: z.number().int().min(2020).max(2100).optional(),
   month: z.string(),
+  week: z.string().optional(),
   report: z.string().min(10, { message: "Report must be at least 10 characters." }),
   branchId: z.string().optional(),
 });
@@ -391,7 +394,14 @@ type ProgressReportValues = z.infer<typeof progressReportSchema>;
 export async function addProgressReport(data: ProgressReportValues) {
   const validation = progressReportSchema.safeParse(data);
   if (!validation.success) {
-    return { success: false, message: "Invalid data provided." };
+    return {
+      success: false,
+      message: validation.error.errors[0]?.message || "Invalid data provided.",
+    };
+  }
+
+  if (validation.data.reportType === 'weekly' && !String(validation.data.week || '').trim()) {
+    return { success: false, message: "Please select an evaluation week for weekly report." };
   }
 
   try {
@@ -418,10 +428,19 @@ export async function addProgressReport(data: ProgressReportValues) {
         ? requestedBranch
         : undefined;
 
+    const teacherName = String(sessionUser?.name || adminCtx?.name || '').trim();
+    const resolvedYear = validation.data.year ?? new Date().getFullYear();
+
     await addDoc(collection(db, "progressReports"), {
       studentId: validation.data.studentId,
       teacherId: validation.data.teacherId,
+      ...(teacherName ? { teacherName } : {}),
+      reportType: validation.data.reportType,
+      year: resolvedYear,
       month: validation.data.month,
+      ...(validation.data.reportType === 'weekly' && validation.data.week?.trim()
+        ? { week: validation.data.week.trim() }
+        : {}),
       report: validation.data.report,
       ...(resolvedBranchId
         ? {
@@ -431,7 +450,13 @@ export async function addProgressReport(data: ProgressReportValues) {
         : {}),
       createdAt: serverTimestamp(),
     });
-    return { success: true, message: "Progress report added successfully!" };
+    return {
+      success: true,
+      message:
+        validation.data.reportType === 'weekly'
+          ? "Weekly progress report added successfully!"
+          : "Monthly progress report added successfully!",
+    };
   } catch (error) {
     console.error("Error adding progress report:", error);
     return { success: false, message: "Failed to add report. Please check permissions." };

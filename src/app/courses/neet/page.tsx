@@ -62,8 +62,8 @@ const NEET_CONFIG: ProgramPageConfig = {
         '1-on-1 mentor check-ins after every test',
       ],
       modes: ['Offline', 'Online', 'Hybrid'],
-      ctaHref: '/admission',
-      ctaLabel: 'Apply Now',
+      ctaHref: '/student-enquiry',
+      ctaLabel: 'Enquire Now',
     },
   ],
   features: [

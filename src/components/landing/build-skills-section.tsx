@@ -7,7 +7,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import type { THeroSlide } from "@/app/actions/types";
 import { Zap, Phone, ArrowRight, Sparkles, ChevronLeft, ChevronRight } from "lucide-react";
-import { AdmissionModal } from "@/components/admission-modal";
 import { BookDemoModal } from "@/components/book-demo-modal";
 import { 
   EnrollNowModal, 
@@ -111,7 +110,6 @@ export function BuildSkillsSection({ slides: _initialSlides }: { slides?: THeroS
   const [progress, setProgress] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
   const [isEnrollOpen, setIsEnrollOpen] = useState(false);
-  const [isAdmissionOpen, setIsAdmissionOpen] = useState(false);
   const [isBookDemoOpen, setIsBookDemoOpen] = useState(false);
 
   // Section in-view detection: re-triggers motion every time user scrolls into this section
@@ -477,7 +475,6 @@ export function BuildSkillsSection({ slides: _initialSlides }: { slides?: THeroS
         defaultCourse={JEE_NEET_COURSES[0]}
         source="Main Hero - JEE / NEET Slide"
       />
-      <AdmissionModal isOpen={isAdmissionOpen} onOpenChange={setIsAdmissionOpen} />
       <BookDemoModal isOpen={isBookDemoOpen} onOpenChange={setIsBookDemoOpen} />
     </>
   );

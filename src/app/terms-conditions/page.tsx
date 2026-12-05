@@ -61,8 +61,8 @@ export default function TermsConditionsPage() {
         <div className="mt-8 pt-5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
           <span>Questions? Email info@idleducation.in or call +91 88600 40010.</span>
           <Button asChild variant="outline" size="sm" className="rounded-lg h-8 text-xs font-semibold">
-            <Link href="/admission">
-              <ArrowLeft className="w-3.5 h-3.5 mr-1.5" /> Back to Admission Form
+            <Link href="/">
+              <ArrowLeft className="w-3.5 h-3.5 mr-1.5" /> Back to Home
             </Link>
           </Button>
         </div>

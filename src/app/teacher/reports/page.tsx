@@ -34,6 +34,7 @@ export default function TeacherReportsPage() {
   const [activeSubmission, setActiveSubmission] = useState<any>(null);
   const [branchReports, setBranchReports] = useState<any[]>([]);
   const [branchStudentNames, setBranchStudentNames] = useState<Record<string, string>>({});
+  const [savedReportPeriodFilter, setSavedReportPeriodFilter] = useState<'all' | 'weekly' | 'monthly'>('all');
 
   useEffect(() => {
     let active = true;
@@ -47,7 +48,7 @@ export default function TeacherReportsPage() {
       const nameMap: Record<string, string> = {};
       if (stuRes?.success && Array.isArray(stuRes.data)) {
         for (const s of stuRes.data as any[]) {
-          if (s.id) nameMap[s.id] = s.name || s.email || 'Student';
+          if (s.id) nameMap[s.id] = s.name || 'Student';
         }
       }
       setBranchStudentNames(nameMap);
@@ -172,32 +173,107 @@ export default function TeacherReportsPage() {
       </div>
 
       {/* Live Saved Progress Reports for Active Branch */}
-      {branchReports.length > 0 && (
-        <Card className="border border-slate-200/80 bg-white rounded-2xl shadow-none overflow-hidden">
-          <CardHeader className="py-3.5 px-5 border-b border-slate-100">
-            <CardTitle className="text-sm font-bold text-slate-900">
-              Saved Student Reports — {activeBranchAdminLabel} ({branchReports.length})
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-0 divide-y divide-slate-100">
-            {branchReports.map((rep) => (
-              <div key={rep.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-sm font-bold text-slate-900">
-                      {branchStudentNames[rep.studentId] || 'Student'}
-                    </span>
-                    <Badge variant="outline" className="text-[10px] font-semibold bg-blue-50 text-[#1D4ED8] border-blue-200">
-                      {rep.month}
-                    </Badge>
-                  </div>
-                  <p className="text-xs text-slate-600 mt-1">{rep.report}</p>
-                </div>
+      {branchReports.length > 0 && (() => {
+        const weeklyCount = branchReports.filter((r) => (r.reportType === 'weekly' || Boolean(r.week))).length;
+        const monthlyCount = branchReports.length - weeklyCount;
+        const visibleReports = branchReports.filter((r) => {
+          const isWeekly = r.reportType === 'weekly' || Boolean(r.week);
+          if (savedReportPeriodFilter === 'weekly') return isWeekly;
+          if (savedReportPeriodFilter === 'monthly') return !isWeekly;
+          return true;
+        });
+
+        return (
+          <Card className="border border-slate-200/80 bg-white rounded-2xl shadow-none overflow-hidden">
+            <CardHeader className="py-3.5 px-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <CardTitle className="text-sm font-bold text-slate-900">
+                Saved Student Reports — {activeBranchAdminLabel} ({visibleReports.length})
+              </CardTitle>
+              <div className="inline-flex items-center gap-1 rounded-lg bg-slate-100 p-1 self-start sm:self-auto">
+                <button
+                  type="button"
+                  onClick={() => setSavedReportPeriodFilter('all')}
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
+                    savedReportPeriodFilter === 'all'
+                      ? 'bg-white text-[#2864E8] shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  All ({branchReports.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSavedReportPeriodFilter('weekly')}
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
+                    savedReportPeriodFilter === 'weekly'
+                      ? 'bg-white text-emerald-700 shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Weekly ({weeklyCount})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSavedReportPeriodFilter('monthly')}
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
+                    savedReportPeriodFilter === 'monthly'
+                      ? 'bg-white text-[#2864E8] shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Monthly ({monthlyCount})
+                </button>
               </div>
-            ))}
-          </CardContent>
-        </Card>
-      )}
+            </CardHeader>
+            <CardContent className="p-0 divide-y divide-slate-100">
+              {visibleReports.length === 0 ? (
+                <div className="p-6 text-center text-xs text-slate-500">
+                  No {savedReportPeriodFilter} reports found for {activeBranchAdminLabel}.
+                </div>
+              ) : (
+                visibleReports.map((rep) => {
+                  const isWeekly = rep.reportType === 'weekly' || Boolean(rep.week);
+                  return (
+                    <div key={rep.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-sm font-bold text-slate-900">
+                            {branchStudentNames[rep.studentId] || 'Student'}
+                          </span>
+                          <Badge
+                            variant="outline"
+                            className={`text-[9.5px] font-bold uppercase tracking-wider px-1.5 py-0 ${
+                              isWeekly
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                : 'bg-blue-50 text-[#1D4ED8] border-blue-200'
+                            }`}
+                          >
+                            {isWeekly ? 'WEEKLY' : 'MONTHLY'}
+                          </Badge>
+                          <Badge variant="outline" className="text-[10px] font-semibold bg-slate-50 text-slate-700 border-slate-200">
+                            {rep.month}{rep.year ? ` ${rep.year}` : ''}{isWeekly && rep.week ? ` • ${rep.week}` : ''}
+                          </Badge>
+                          {rep.teacherName && (
+                            <span className="text-[10.5px] text-slate-400">
+                              By {rep.teacherName}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-slate-600 mt-1 whitespace-pre-wrap">{rep.report}</p>
+                      </div>
+                      {rep.createdAt && (
+                        <span className="text-[11px] text-slate-400 shrink-0">
+                          {new Date(rep.createdAt).toLocaleDateString()}
+                        </span>
+                      )}
+                    </div>
+                  );
+                })
+              )}
+            </CardContent>
+          </Card>
+        );
+      })()}
 
       {/* Filter / Search Bar */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">

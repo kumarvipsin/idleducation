@@ -24,7 +24,6 @@ import { useToast } from '@/hooks/use-toast';
 import { BranchHeroDemoForm } from '@/components/branch-hero-demo-form';
 import type { BranchClassCatalogResult } from '@/lib/branch-courses';
 import { BookDemoModal } from '@/components/book-demo-modal';
-import { AdmissionModal } from '@/components/admission-modal';
 import { StudentEnquiryModal } from '@/components/student-enquiry-modal';
 import { 
   EnrollNowModal, 
@@ -325,7 +324,6 @@ export default function BudhviharBranchClient({ branch, initialCatalog }: Branch
 
   // Modals
   const [isBookDemoOpen, setIsBookDemoOpen] = useState(false);
-  const [isAdmissionOpen, setIsAdmissionOpen] = useState(false);
   const [isEnquiryOpen, setIsEnquiryOpen] = useState(false);
   const [isEnrollOpen, setIsEnrollOpen] = useState(false);
   const [enrollDefaultClass, setEnrollDefaultClass] = useState<string>('');
@@ -1824,7 +1822,6 @@ export default function BudhviharBranchClient({ branch, initialCatalog }: Branch
         onOpenChange={setIsBookDemoOpen}
         defaultBranch="Budh Vihar, Delhi-110086"
       />
-      <AdmissionModal isOpen={isAdmissionOpen} onOpenChange={setIsAdmissionOpen} />
       <StudentEnquiryModal
         isOpen={isEnquiryOpen}
         onOpenChange={setIsEnquiryOpen}

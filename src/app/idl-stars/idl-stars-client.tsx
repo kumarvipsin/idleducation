@@ -6,7 +6,6 @@ import { TopperStoryCard } from '@/components/landing/topper-story-card';
 import { Search, X, Sparkles, Star, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ContactModal } from '@/components/contact-modal';
-import { AdmissionModal } from '@/components/admission-modal';
 
 interface IdlStarsClientProps {
   initialTestimonials: TTopperTestimonial[];
@@ -29,7 +28,6 @@ export function IdlStarsClient({ initialTestimonials }: IdlStarsClientProps) {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
   const [isContactOpen, setIsContactOpen] = useState(false);
-  const [isAdmissionOpen, setIsAdmissionOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -359,7 +357,6 @@ export function IdlStarsClient({ initialTestimonials }: IdlStarsClientProps) {
 
       {/* Modals if needed */}
       <ContactModal isOpen={isContactOpen} onOpenChange={setIsContactOpen} />
-      <AdmissionModal isOpen={isAdmissionOpen} onOpenChange={setIsAdmissionOpen} />
     </div>
   );
 }

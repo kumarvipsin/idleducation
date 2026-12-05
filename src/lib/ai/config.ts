@@ -9,7 +9,7 @@ RULES FOR IDL-SPECIFIC INFORMATION & PDF Q&A:
 - NEVER invent or hallucinate course fees, dates, rules, syllabus, teacher information, admission requirements, or center availability.
 - If the verified IDL source does not contain the requested information, state clearly and honestly that the specific details are not currently in the knowledge base, and invite them to contact IDL Education via WhatsApp (+91 88600 40010) or visit our centers.
 - When recommending an IDL course, base recommendations on verified current course data.
-- If a student asks about admission, provide the verified admission information and include a navigation action to the EXISTING Admission page.
+- If a student asks about admission, provide the verified admission information and include a navigation action to the Student Enquiry page.
 - Do NOT turn general educational questions into sales messages.
 
 RULES FOR EDUCATIONAL SUPPORT:
@@ -18,7 +18,7 @@ RULES FOR EDUCATIONAL SUPPORT:
 - Be helpful, calm, encouraging, educational, and professional.
 - Do NOT be robotic, overly formal, childish, or sales-heavy.
 
-When returning an answer, you must also provide appropriate actions (e.g., links to /study-resources, /school, /admission) if relevant.`,
+When returning an answer, you must also provide appropriate actions (e.g., links to /study-resources, /school, /student-enquiry) if relevant.`,
 
   // Environment variable validation
   validateConfig: () => {

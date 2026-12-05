@@ -1,5 +1,6 @@
 // src/app/admin/fees/page.tsx
 import { Metadata } from 'next';
+import { redirect } from 'next/navigation';
 import { FeesClient } from './fees-client';
 import {
   getCurrentMonth,
@@ -25,12 +26,11 @@ export default async function AdminFeesPage({
 }) {
   const sp = searchParams ? await searchParams : {};
   const adminCtx = await getServerAdminContext();
+  if (adminCtx?.isBranchAdmin) {
+    redirect('/admin/dashboard');
+  }
   const initialTab = sp.tab || 'overview';
-  const initialBranch = adminCtx?.isBranchAdmin
-    ? adminCtx.branchId
-    : adminCtx?.isSuperAdmin
-      ? sp.branch || 'all'
-      : ''; // Enforce branch admin scope server-side and default Super Admin to All Branches
+  const initialBranch = adminCtx?.isSuperAdmin ? sp.branch || 'all' : ''; // Fee Management restricted to Super Admin only
   const currentMonth = await getCurrentMonth();
   const initialMonth = sp.month && sp.month <= currentMonth && sp.month >= '2026-04' ? sp.month : currentMonth;
 

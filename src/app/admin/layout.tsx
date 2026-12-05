@@ -56,8 +56,6 @@ function AdminLayout({
 
   const branchAllowedPrefixes = [
     '/admin/dashboard',
-    '/admin/attendance',
-    '/admin/fees',
     '/admin/enrollments',
     '/admin/admissions',
     '/admin/enquiries',
@@ -172,15 +170,13 @@ function AdminLayout({
               : ''
   );
   const [openBranchGroup, setOpenBranchGroup] = React.useState<
-    'attendance' | 'records' | 'updates-blog' | null
+    'records' | 'updates-blog' | null
   >(
-    isAttendancePage
-      ? 'attendance'
-      : isBranchRecordsPage
-        ? 'records'
-        : isBranchUpdatesBlogPage
-          ? 'updates-blog'
-          : null
+    isBranchRecordsPage
+      ? 'records'
+      : isBranchUpdatesBlogPage
+        ? 'updates-blog'
+        : null
   );
 
   React.useEffect(() => {
@@ -188,7 +184,6 @@ function AdminLayout({
       setAccordionValue('');
     } else if (isAttendancePage) {
       setAccordionValue('attendance');
-      setOpenBranchGroup('attendance');
     } else if (isSuperSubmissionsActive) {
       setAccordionValue('submissions');
     } else if (isSuperCourseContentActive) {
@@ -199,7 +194,7 @@ function AdminLayout({
       setAccordionValue('store-management');
     }
 
-    if (isBranchUsersPage || isFeesPage) {
+    if (isBranchUsersPage) {
       setOpenBranchGroup(null);
     } else if (isBranchRecordsPage) {
       setOpenBranchGroup('records');
@@ -311,31 +306,6 @@ function AdminLayout({
                     ? "relative h-7 rounded-lg px-2.5 text-[12px] font-semibold tracking-[0.005em] [word-spacing:0.02em] text-[#334E75] transition-all duration-150 hover:bg-[#E8EEF7]/75 hover:text-[#0B224D] active:bg-[#DCE7F9] active:text-[#1D4ED8] data-[active=true]:bg-[#E8F0FE] data-[active=true]:text-[#1D4ED8] data-[active=true]:font-bold data-[active=true]:ring-1 data-[active=true]:ring-inset data-[active=true]:ring-[#C7DBFC]/90 data-[active=true]:shadow-[0_1px_2px_rgba(23,53,104,0.04)] data-[active=true]:hover:bg-[#E1ECFE] data-[active=true]:hover:text-[#1D4ED8] data-[active=true]:[&_svg]:text-[#2864E8]"
                     : "h-7 rounded-md px-2 text-xs font-normal text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground data-[active=true]:bg-sidebar-primary data-[active=true]:font-medium data-[active=true]:text-sidebar-primary-foreground transition-colors";
 
-                  const attendanceSubItems = [
-                    {
-                      href: '/admin/attendance',
-                      label: 'Attendance Dashboard',
-                      icon: SlidersHorizontal,
-                      active:
-                        pathname === '/admin/attendance' ||
-                        pathname.startsWith('/admin/attendance/classes') ||
-                        pathname.startsWith('/admin/attendance/students') ||
-                        pathname.startsWith('/admin/attendance/student/') ||
-                        pathname.startsWith('/admin/attendance/live') ||
-                        pathname.startsWith('/admin/attendance/reports') ||
-                        pathname.startsWith('/admin/attendance/weekly') ||
-                        pathname.startsWith('/admin/attendance/monthly'),
-                    },
-                    { href: '/admin/attendance/schedule', label: 'Class Schedule', icon: CalendarDays, active: pathname.startsWith('/admin/attendance/schedule') },
-                    { href: '/admin/attendance/subjects', label: 'Subjects', icon: BookOpen, active: pathname.startsWith('/admin/attendance/subjects') },
-                    { href: '/admin/attendance/teachers', label: 'Teachers', icon: Briefcase, active: pathname.startsWith('/admin/attendance/teachers') },
-                    { href: '/admin/attendance/mark', label: 'Mark Attendance', icon: ClipboardList, active: pathname.startsWith('/admin/attendance/mark') },
-                    { href: '/admin/attendance/leave', label: 'Leave Management', icon: CalendarCheck, active: pathname.startsWith('/admin/attendance/leave') },
-                    { href: '/admin/attendance/holidays', label: 'Holidays / Class Off', icon: Building2, active: pathname.startsWith('/admin/attendance/holidays') },
-                    { href: '/admin/attendance/audit-log', label: 'Admin Audit Log', icon: History, active: pathname.startsWith('/admin/attendance/audit-log') },
-                    { href: '/admin/attendance/settings', label: 'Settings & Demo Data', icon: Settings, active: pathname.startsWith('/admin/attendance/settings') },
-                  ];
-
                   const branchRecordsSubItems = [
                     { href: '/admin/enrollments', label: 'Enroll Students', icon: GraduationCap, active: pathname.startsWith('/admin/enrollments') },
                     { href: '/admin/admissions', label: 'Admissions', icon: FileText, active: pathname.startsWith('/admin/admissions') },
@@ -366,7 +336,7 @@ function AdminLayout({
                   );
 
                   const renderBranchDropdown = (config: {
-                    groupKey: 'attendance' | 'records' | 'updates-blog';
+                    groupKey: 'records' | 'updates-blog';
                     label: string;
                     icon: any;
                     isSectionActive: boolean;
@@ -461,15 +431,6 @@ function AdminLayout({
                               </SidebarMenuButton>
                             </SidebarMenuItem>
 
-                            {/* Attendance System Dropdown */}
-                            {renderBranchDropdown({
-                              groupKey: 'attendance',
-                              label: 'Attendance System',
-                              icon: ClipboardList,
-                              isSectionActive: isAttendancePage,
-                              items: attendanceSubItems,
-                            })}
-
                             {/* Manage Users */}
                             <SidebarMenuItem>
                               <SidebarMenuButton asChild isActive={isBranchUsersPage} className={branchNavLinkClass}>
@@ -477,18 +438,6 @@ function AdminLayout({
                                   <span className="flex items-center gap-2.5 min-w-0">
                                     <UserCog className="h-4 w-4 shrink-0" />
                                     <span className="truncate">Manage Users</span>
-                                  </span>
-                                </Link>
-                              </SidebarMenuButton>
-                            </SidebarMenuItem>
-
-                            {/* Manage Fees */}
-                            <SidebarMenuItem>
-                              <SidebarMenuButton asChild isActive={pathname.startsWith('/admin/fees')} className={branchNavLinkClass}>
-                                <Link href="/admin/fees" className="flex items-center justify-between w-full">
-                                  <span className="flex items-center gap-2.5 min-w-0">
-                                    <IndianRupee className="h-4 w-4 shrink-0" />
-                                    <span className="truncate">Manage Fees</span>
                                   </span>
                                 </Link>
                               </SidebarMenuButton>

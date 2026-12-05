@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { CalendarCheck, ClipboardList, FileCheck2, GraduationCap, Library, NotebookPen, SlidersHorizontal } from 'lucide-react';
+import { CalendarCheck, ClipboardList, FileCheck2, GraduationCap, Layers, Library, NotebookPen, Radio, SlidersHorizontal } from 'lucide-react';
 import {
   Sidebar,
   SidebarContent,
@@ -24,6 +24,7 @@ import { MobileBottomNav } from '@/components/mobile-bottom-nav';
 import { getBranchDisplayName, normalizeBranchId } from '@/lib/branch-utils';
 import { saveOwnCourseSelection } from '@/app/actions/course-selection';
 import {
+  SelectCourseDialog,
   SelectCourseFlow,
   formatStudentCourseLabel,
   type StudentCourseSelection,
@@ -37,9 +38,10 @@ const studentNavLinkClass =
 
 const STUDENT_NAV_ITEMS = [
   { href: '/student/dashboard', label: 'Dashboard', mobileLabel: 'Dashboard', icon: SlidersHorizontal, exact: true },
-  { href: '/student/tests', label: 'My Test', mobileLabel: 'Tests', icon: FileCheck2, exact: false },
-  { href: '/student/courses', label: 'My Courses', mobileLabel: 'Courses', icon: GraduationCap, exact: false },
+  { href: '/student/live-classes', label: 'Live Classes', mobileLabel: null, icon: Radio, exact: false },
+  { href: '/student/our-courses', label: 'Our Courses', mobileLabel: null, icon: Layers, exact: false },
   { href: '/student/library', label: 'My Library', mobileLabel: 'Library', icon: Library, exact: false },
+  { href: '/student/tests', label: 'My Test', mobileLabel: 'Tests', icon: FileCheck2, exact: false },
   { href: '/student/attendance', label: 'My Attendance', mobileLabel: 'Attendance', icon: CalendarCheck, exact: false },
   { href: '/student/study-plan', label: 'My Studyplan', mobileLabel: null, icon: ClipboardList, exact: false },
   { href: '/student/homework', label: 'My Homework', mobileLabel: null, icon: NotebookPen, exact: false },
@@ -54,6 +56,7 @@ function StudentPortalSidebar({
   displayName,
   initial,
   roleSubtitle,
+  onOpenCoursePicker,
 }: {
   pathname: string | null;
   navbarHeight: number;
@@ -63,6 +66,7 @@ function StudentPortalSidebar({
   displayName: string;
   initial: string;
   roleSubtitle: string;
+  onOpenCoursePicker: () => void;
 }) {
   const { isMobile, openMobile, setOpenMobile } = useSidebar();
 
@@ -88,9 +92,7 @@ function StudentPortalSidebar({
       className="md:top-[75px] md:h-[calc(100svh-75px)] antialiased"
     >
       <SidebarHeader className="pt-2.5 md:pt-2 px-2 pb-0 shrink-0">
-        <Link
-          href="/student/profile"
-          onClick={handleMobileLinkClick}
+        <div
           data-testid="student-sidebar-profile-card"
           data-active={isProfileActive}
           className={
@@ -99,47 +101,68 @@ function StudentPortalSidebar({
               : "group flex items-center gap-2.5 rounded-lg bg-transparent p-2 text-left text-sm transition-all duration-150 hover:bg-[#E8EEF7]/75"
           }
         >
-          <Avatar className="h-10 w-10 shrink-0 overflow-hidden">
-            {user?.photoURL ? (
-              <GcsImage
-                filePath={user.photoURL}
-                alt={displayName}
-                fill
-                className="object-cover"
-              />
-            ) : (
-              <AvatarFallback
-                className={
-                  isProfileActive
-                    ? "bg-white text-[#1D4ED8] font-extrabold ring-1 ring-[#C7DBFC]"
-                    : "bg-muted text-[#173568] font-extrabold"
-                }
-              >
-                {initial}
-              </AvatarFallback>
-            )}
-          </Avatar>
-          <div className="flex flex-col min-w-0">
-            <span
+          <Link
+            href="/student/profile"
+            onClick={handleMobileLinkClick}
+            className="shrink-0 focus:outline-none"
+            aria-label="Open Student Profile"
+          >
+            <Avatar className="h-10 w-10 shrink-0 overflow-hidden">
+              {user?.photoURL ? (
+                <GcsImage
+                  filePath={user.photoURL}
+                  alt={displayName}
+                  fill
+                  className="object-cover"
+                />
+              ) : (
+                <AvatarFallback
+                  className={
+                    isProfileActive
+                      ? "bg-white text-[#1D4ED8] font-extrabold ring-1 ring-[#C7DBFC]"
+                      : "bg-muted text-[#173568] font-extrabold"
+                  }
+                >
+                  {initial}
+                </AvatarFallback>
+              )}
+            </Avatar>
+          </Link>
+          <div className="flex flex-col min-w-0 flex-1">
+            <Link
+              href="/student/profile"
+              onClick={handleMobileLinkClick}
               className={
                 isProfileActive
-                  ? "text-[14px] font-extrabold tracking-[-0.01em] leading-snug text-[#1D4ED8] truncate"
-                  : "text-[14px] font-extrabold tracking-[-0.01em] leading-snug text-[#0B224D] truncate"
+                  ? "text-[14px] font-extrabold tracking-[-0.01em] leading-snug text-[#1D4ED8] truncate hover:underline"
+                  : "text-[14px] font-extrabold tracking-[-0.01em] leading-snug text-[#0B224D] truncate hover:underline"
               }
             >
               {displayName}
-            </span>
-            <span
-              className={
-                isProfileActive
-                  ? "text-[11.5px] font-semibold tracking-[0.005em] leading-snug text-[#3B62A8] truncate"
-                  : "text-[11.5px] font-semibold tracking-[0.005em] leading-snug text-[#475E82] truncate"
-              }
-            >
-              {roleSubtitle}
-            </span>
+            </Link>
+            <div className="flex items-center gap-1.5 min-w-0 mt-0.5">
+              <span
+                className={
+                  isProfileActive
+                    ? "text-[11.5px] font-semibold tracking-[0.005em] leading-snug text-[#3B62A8] truncate"
+                    : "text-[11.5px] font-semibold tracking-[0.005em] leading-snug text-[#475E82] truncate"
+                }
+              >
+                {roleSubtitle}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  handleMobileLinkClick();
+                  onOpenCoursePicker();
+                }}
+                className="shrink-0 text-[11px] font-semibold text-[#1D4ED8] hover:text-[#102A68] underline underline-offset-2 cursor-pointer focus:outline-none"
+              >
+                Change
+              </button>
+            </div>
           </div>
-        </Link>
+        </div>
         <div className="mt-1.5 border-b border-sidebar-border" />
       </SidebarHeader>
 
@@ -181,6 +204,7 @@ function StudentLayout({
   const { user, loading: authLoading, login } = useAuth();
   const { toast } = useToast();
   const [isSavingCourse, setIsSavingCourse] = useState(false);
+  const [isCoursePickerOpen, setIsCoursePickerOpen] = useState(false);
   const [navbarHeight, setNavbarHeight] = useState(DEFAULT_MOBILE_NAVBAR_HEIGHT);
 
   const measureNavbarHeight = useCallback(() => {
@@ -307,6 +331,7 @@ function StudentLayout({
             displayName={displayName}
             initial={initial}
             roleSubtitle={roleSubtitle}
+            onOpenCoursePicker={() => setIsCoursePickerOpen(true)}
           />
 
           <div className="flex flex-col flex-1 min-w-0">
@@ -326,8 +351,12 @@ function StudentLayout({
 
             <main
               className={
-                isProfileActive
-                  ? "flex-1 min-w-0 px-4 pt-4 pb-20 md:px-8 md:pt-6 md:pb-10 bg-white"
+                isProfileActive ||
+                pathname === '/student/dashboard' ||
+                pathname?.startsWith('/student/live-classes') ||
+                pathname?.startsWith('/student/our-courses') ||
+                pathname?.startsWith('/student/library')
+                  ? "flex-1 min-w-0 px-4 pt-4 pb-20 md:px-7 md:pt-5 md:pb-10 bg-white"
                   : "flex-1 min-w-0 px-4 pt-3 pb-20 md:px-6 md:pt-4 md:pb-6 bg-[#F8FAFC]"
               }
             >
@@ -337,6 +366,11 @@ function StudentLayout({
         </div>
 
         <MobileBottomNav links={mobileNavLinks} />
+
+        <SelectCourseDialog
+          open={isCoursePickerOpen}
+          onOpenChange={setIsCoursePickerOpen}
+        />
       </SidebarProvider>
     </>
   );

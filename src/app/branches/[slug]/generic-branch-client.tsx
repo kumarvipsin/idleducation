@@ -30,7 +30,6 @@ import { Button } from '@/components/ui/button';
 import { BRANCHES_DATA, BranchInfo } from '@/data/branches-data';
 import { useToast } from '@/hooks/use-toast';
 import { BookDemoModal } from '@/components/book-demo-modal';
-import { AdmissionModal } from '@/components/admission-modal';
 import { StudentEnquiryModal } from '@/components/student-enquiry-modal';
 import { EnrollNowModal } from '@/components/enroll-now-modal';
 
@@ -42,7 +41,6 @@ export default function GenericBranchClient({ branch }: BranchDetailClientProps)
   const { toast } = useToast();
   const [isEnrollOpen, setIsEnrollOpen] = useState(false);
   const [isBookDemoOpen, setIsBookDemoOpen] = useState(false);
-  const [isAdmissionOpen, setIsAdmissionOpen] = useState(false);
   const [isEnquiryOpen, setIsEnquiryOpen] = useState(false);
 
   // Inline Quick Demo Form State
@@ -404,11 +402,11 @@ export default function GenericBranchClient({ branch }: BranchDetailClientProps)
                   Enroll Now at {branch.shortName}
                 </Button>
                 <Button
-                  onClick={() => setIsAdmissionOpen(true)}
+                  onClick={() => setIsEnquiryOpen(true)}
                   variant="outline"
                   className="h-11 px-5 rounded-[5px] font-bold text-sm text-[#102A68] border-[#102A68]/20 hover:bg-slate-50 cursor-pointer"
                 >
-                  Admission Form
+                  Student Enquiry
                 </Button>
               </div>
             </div>
@@ -769,7 +767,6 @@ export default function GenericBranchClient({ branch }: BranchDetailClientProps)
         source={`${branch.name} Page`}
       />
       <BookDemoModal isOpen={isBookDemoOpen} onOpenChange={setIsBookDemoOpen} />
-      <AdmissionModal isOpen={isAdmissionOpen} onOpenChange={setIsAdmissionOpen} />
       <StudentEnquiryModal isOpen={isEnquiryOpen} onOpenChange={setIsEnquiryOpen} />
     </div>
   );

@@ -3,6 +3,7 @@
 import React from 'react';
 import { usePathname } from 'next/navigation';
 import { AttendanceProvider, useAttendance } from '@/context/attendance-context';
+import { SuperAdminOnlyGuard } from '@/components/admin/super-admin-only-guard';
 import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
 
 function ToastContainer() {
@@ -75,8 +76,10 @@ function MainAttendanceShell({ children }: { children: React.ReactNode }) {
 
 export default function AttendanceLayout({ children }: { children: React.ReactNode }) {
   return (
-    <AttendanceProvider>
-      <MainAttendanceShell>{children}</MainAttendanceShell>
-    </AttendanceProvider>
+    <SuperAdminOnlyGuard moduleName="Attendance System">
+      <AttendanceProvider>
+        <MainAttendanceShell>{children}</MainAttendanceShell>
+      </AttendanceProvider>
+    </SuperAdminOnlyGuard>
   );
 }

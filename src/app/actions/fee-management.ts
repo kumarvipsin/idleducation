@@ -56,10 +56,18 @@ import {
   type BranchClassCatalogResult,
 } from '@/lib/branch-courses';
 
+const FEE_SUPER_ADMIN_ONLY_MSG =
+  'Forbidden: Fee Management is restricted to Super Admin only.';
+
+async function isBranchAdminFeeBlocked(): Promise<boolean> {
+  const adminCtx = await getServerAdminContext();
+  return Boolean(adminCtx?.isBranchAdmin);
+}
+
 async function resolveEffectiveFeeBranch(requestedBranchId?: string): Promise<string | undefined> {
   const adminCtx = await getServerAdminContext();
   if (adminCtx?.isBranchAdmin) {
-    return adminCtx.branchId;
+    return 'none';
   }
   if (!adminCtx && (!requestedBranchId || requestedBranchId === 'none')) {
     return 'none';
@@ -359,7 +367,6 @@ function revalidatePublicClassRoutes(): void {
     revalidatePath('/book-demo');
     revalidatePath('/student-enquiry');
     revalidatePath('/scholarship');
-    revalidatePath('/admission');
     revalidatePath('/branches/[slug]', 'page');
   } catch {
     // Non-fatal outside request lifecycle (e.g. CLI scripts)
@@ -657,10 +664,13 @@ export async function createFeeClass(data: {
 }): Promise<{ success: boolean; message: string; data?: FeeClass }> {
   try {
     const adminCtx = await getServerAdminContext();
+    if (adminCtx?.isBranchAdmin) {
+      return { success: false, message: FEE_SUPER_ADMIN_ONLY_MSG };
+    }
     const normalizedInputBranch = normalizeBranchId(data.branchId);
-    const resolvedBranchId = adminCtx?.isBranchAdmin
-      ? adminCtx.branchId
-      : ((normalizedInputBranch && normalizedInputBranch !== 'all' ? normalizedInputBranch : data.branchId) || 'mukherjee-nagar');
+    const resolvedBranchId =
+      (normalizedInputBranch && normalizedInputBranch !== 'all' ? normalizedInputBranch : data.branchId) ||
+      'mukherjee-nagar';
 
     const id = `cls-${Date.now()}`;
     const newClass: FeeClass = {
@@ -696,22 +706,19 @@ export async function updateFeeClass(
   data: Partial<FeeClass>
 ): Promise<{ success: boolean; message: string }> {
   try {
-    const adminCtx = await getServerAdminContext();
+    if (await isBranchAdminFeeBlocked()) {
+      return { success: false, message: FEE_SUPER_ADMIN_ONLY_MSG };
+    }
     const dbData = await loadDatabase({ forceFresh: true });
     const idx = dbData.classes.findIndex(c => c.id === id);
     if (idx === -1) return { success: false, message: 'Class not found.' };
-    if (adminCtx?.isBranchAdmin && !feeRecordMatchesBranch(dbData.classes[idx].branchId, adminCtx.branchId)) {
-      return { success: false, message: 'Forbidden: Class belongs to a different branch.' };
-    }
 
     dbData.classes[idx] = {
       ...dbData.classes[idx],
       ...data,
       name: data.name !== undefined ? data.name.trim() : dbData.classes[idx].name,
       code: data.code !== undefined ? data.code.trim().toUpperCase() : dbData.classes[idx].code,
-      branchId: adminCtx?.isBranchAdmin
-        ? dbData.classes[idx].branchId
-        : (data.branchId !== undefined ? data.branchId : dbData.classes[idx].branchId),
+      branchId: data.branchId !== undefined ? data.branchId : dbData.classes[idx].branchId,
       division: data.division !== undefined ? data.division.trim() : dbData.classes[idx].division,
       academicSession: data.academicSession !== undefined ? data.academicSession.trim() : dbData.classes[idx].academicSession,
       description: data.description !== undefined ? data.description.trim() : dbData.classes[idx].description,
@@ -728,12 +735,10 @@ export async function updateFeeClass(
 
 export async function deleteFeeClass(id: string): Promise<{ success: boolean; message: string }> {
   try {
-    const adminCtx = await getServerAdminContext();
-    const dbData = await loadDatabase({ forceFresh: true });
-    const target = dbData.classes.find(c => c.id === id);
-    if (adminCtx?.isBranchAdmin && (!target || !feeRecordMatchesBranch(target.branchId, adminCtx.branchId))) {
-      return { success: false, message: 'Forbidden: Class belongs to a different branch.' };
+    if (await isBranchAdminFeeBlocked()) {
+      return { success: false, message: FEE_SUPER_ADMIN_ONLY_MSG };
     }
+    const dbData = await loadDatabase({ forceFresh: true });
     const batchCount = dbData.batches.filter(b => b.classId === id).length;
     const studentCount = dbData.students.filter(s => s.classId === id).length;
 
@@ -809,6 +814,9 @@ export async function createFeeBatch(data: {
   createdAt?: string;
 }): Promise<{ success: boolean; message: string; data?: FeeBatch }> {
   try {
+    if (await isBranchAdminFeeBlocked()) {
+      return { success: false, message: FEE_SUPER_ADMIN_ONLY_MSG };
+    }
     const dbData = await loadDatabase({ forceFresh: true });
     const targetCls = dbData.classes.find(c => c.id === data.classId);
     const rawBranch = targetCls?.branchId || data.branchId || 'mukherjee-nagar';
@@ -855,6 +863,9 @@ export async function updateFeeBatch(
   data: Partial<FeeBatch>
 ): Promise<{ success: boolean; message: string }> {
   try {
+    if (await isBranchAdminFeeBlocked()) {
+      return { success: false, message: FEE_SUPER_ADMIN_ONLY_MSG };
+    }
     const dbData = await loadDatabase({ forceFresh: true });
     const idx = dbData.batches.findIndex(b => b.id === id);
     if (idx === -1) return { success: false, message: 'Batch not found.' };
@@ -1057,12 +1068,10 @@ export async function updateFeeBatch(
 
 export async function deleteFeeBatch(id: string): Promise<{ success: boolean; message: string }> {
   try {
-    const adminCtx = await getServerAdminContext();
-    const dbData = await loadDatabase({ forceFresh: true });
-    const targetBatch = dbData.batches.find(b => b.id === id);
-    if (adminCtx?.isBranchAdmin && (!targetBatch || !feeRecordMatchesBranch(targetBatch.branchId, adminCtx.branchId))) {
-      return { success: false, message: 'Forbidden: Batch belongs to a different branch.' };
+    if (await isBranchAdminFeeBlocked()) {
+      return { success: false, message: FEE_SUPER_ADMIN_ONLY_MSG };
     }
+    const dbData = await loadDatabase({ forceFresh: true });
     const studentCount = dbData.students.filter(s => s.batchId === id).length;
     if (studentCount > 0) {
       return {
@@ -1218,13 +1227,14 @@ export async function createFeeStudent(data: {
 }): Promise<{ success: boolean; message: string; data?: FeeStudent }> {
   try {
     const adminCtx = await getServerAdminContext();
+    if (adminCtx?.isBranchAdmin) {
+      return { success: false, message: FEE_SUPER_ADMIN_ONLY_MSG };
+    }
     const dbData = await loadDatabase({ forceFresh: true });
     const targetCls = dbData.classes.find(c => c.id === data.classId);
     const rawBranch = data.branchId || targetCls?.branchId || 'mukherjee-nagar';
     const normBranch = normalizeBranchId(rawBranch);
-    const resolvedBranchId = adminCtx?.isBranchAdmin
-      ? adminCtx.branchId
-      : (normBranch && normBranch !== 'all' ? normBranch : rawBranch);
+    const resolvedBranchId = normBranch && normBranch !== 'all' ? normBranch : rawBranch;
     const id = `stu-${Date.now()}`;
     const branchCode =
       IDL_BRANCHES.find(b => feeRecordMatchesBranch(b.id, resolvedBranchId))?.code.replace('IDL-', '') || 'DL';
@@ -1430,15 +1440,14 @@ export async function updateFeeStudent(
   data: Partial<FeeStudent>
 ): Promise<{ success: boolean; message: string; data?: FeeStudent }> {
   try {
-    const adminCtx = await getServerAdminContext();
+    if (await isBranchAdminFeeBlocked()) {
+      return { success: false, message: FEE_SUPER_ADMIN_ONLY_MSG };
+    }
     const dbData = await loadDatabase({ forceFresh: true });
     const idx = dbData.students.findIndex(s => s.id === id);
     if (idx === -1) return { success: false, message: 'Student not found.' };
 
     const current = dbData.students[idx];
-    if (adminCtx?.isBranchAdmin && !feeRecordMatchesBranch(current.branchId, adminCtx.branchId)) {
-      return { success: false, message: 'Forbidden: Student belongs to a different branch.' };
-    }
     const baseFee = data.baseFee !== undefined ? Math.max(0, Number(data.baseFee)) : current.baseFee;
     let scholarshipPercent =
       data.scholarshipPercent !== undefined
@@ -1607,15 +1616,14 @@ export async function addStudentAdditionalSubject(data: {
   effectiveMonth?: string;
 }): Promise<{ success: boolean; message: string; data?: FeeStudent }> {
   try {
-    const adminCtx = await getServerAdminContext();
+    if (await isBranchAdminFeeBlocked()) {
+      return { success: false, message: FEE_SUPER_ADMIN_ONLY_MSG };
+    }
     const dbData = await loadDatabase({ forceFresh: true });
     const idx = dbData.students.findIndex(s => s.id === data.studentId);
     if (idx === -1) return { success: false, message: 'Student not found.' };
 
     const student = dbData.students[idx];
-    if (adminCtx?.isBranchAdmin && !feeRecordMatchesBranch(student.branchId, adminCtx.branchId)) {
-      return { success: false, message: 'Forbidden: Student belongs to a different branch.' };
-    }
     const currentMonth = await getCurrentMonth();
     const effectiveMonth = data.effectiveMonth || currentMonth;
 
@@ -1677,15 +1685,14 @@ export async function removeStudentAdditionalSubject(data: {
   effectiveMonth?: string;
 }): Promise<{ success: boolean; message: string; data?: FeeStudent }> {
   try {
-    const adminCtx = await getServerAdminContext();
+    if (await isBranchAdminFeeBlocked()) {
+      return { success: false, message: FEE_SUPER_ADMIN_ONLY_MSG };
+    }
     const dbData = await loadDatabase({ forceFresh: true });
     const idx = dbData.students.findIndex(s => s.id === data.studentId);
     if (idx === -1) return { success: false, message: 'Student not found.' };
 
     const student = dbData.students[idx];
-    if (adminCtx?.isBranchAdmin && !feeRecordMatchesBranch(student.branchId, adminCtx.branchId)) {
-      return { success: false, message: 'Forbidden: Student belongs to a different branch.' };
-    }
     const currentMonth = await getCurrentMonth();
     const effectiveMonth = data.effectiveMonth || currentMonth;
 
@@ -1765,17 +1772,14 @@ export async function transferFeeStudent(data: {
   reason?: string;
 }): Promise<{ success: boolean; message: string; data?: FeeStudent }> {
   try {
-    const adminCtx = await getServerAdminContext();
+    if (await isBranchAdminFeeBlocked()) {
+      return { success: false, message: FEE_SUPER_ADMIN_ONLY_MSG };
+    }
     const dbData = await loadDatabase({ forceFresh: true });
     const idx = dbData.students.findIndex(s => s.id === data.studentId);
     if (idx === -1) return { success: false, message: 'Student not found.' };
 
     const student = dbData.students[idx];
-    if (adminCtx?.isBranchAdmin) {
-      if (!feeRecordMatchesBranch(student.branchId, adminCtx.branchId) || !feeRecordMatchesBranch(data.targetBranchId, adminCtx.branchId)) {
-        return { success: false, message: 'Forbidden: Cross-branch transfer requires Super Admin.' };
-      }
-    }
     const targetBatch = dbData.batches.find(b => b.id === data.targetBatchId);
     if (!targetBatch) return { success: false, message: 'Destination batch not found.' };
 
@@ -1911,6 +1915,9 @@ export async function collectYearlyPackagePayment(data: {
   receipt?: FeePayment;
 }> {
   try {
+    if (await isBranchAdminFeeBlocked()) {
+      return { success: false, message: FEE_SUPER_ADMIN_ONLY_MSG };
+    }
     const dbData = await loadDatabase({ forceFresh: true });
     const student = dbData.students.find(s => s.id === data.studentId);
     if (!student) return { success: false, message: 'Student not found.' };
@@ -2041,6 +2048,9 @@ export async function toggleStudentStatus(
   }
 ): Promise<{ success: boolean; message: string }> {
   try {
+    if (await isBranchAdminFeeBlocked()) {
+      return { success: false, message: FEE_SUPER_ADMIN_ONLY_MSG };
+    }
     const dbData = await loadDatabase({ forceFresh: true });
     const idx = dbData.students.findIndex(s => s.id === id);
     if (idx === -1) return { success: false, message: 'Student not found.' };
@@ -2141,13 +2151,12 @@ export async function deleteStudentFromMonth(
   month: string
 ): Promise<{ success: boolean; message: string }> {
   try {
-    const adminCtx = await getServerAdminContext();
+    if (await isBranchAdminFeeBlocked()) {
+      return { success: false, message: FEE_SUPER_ADMIN_ONLY_MSG };
+    }
     const dbData = await loadDatabase({ forceFresh: true });
     const student = dbData.students.find(s => s.id === studentId);
     if (!student) return { success: false, message: 'Student not found.' };
-    if (adminCtx?.isBranchAdmin && !feeRecordMatchesBranch(student.branchId, adminCtx.branchId)) {
-      return { success: false, message: 'Forbidden: Student belongs to a different branch.' };
-    }
 
     const monthLabel = await getMonthLabel(month);
 
@@ -2186,13 +2195,12 @@ export async function restoreStudentToMonth(
   month: string
 ): Promise<{ success: boolean; message: string }> {
   try {
-    const adminCtx = await getServerAdminContext();
+    if (await isBranchAdminFeeBlocked()) {
+      return { success: false, message: FEE_SUPER_ADMIN_ONLY_MSG };
+    }
     const dbData = await loadDatabase({ forceFresh: true });
     const student = dbData.students.find(s => s.id === studentId);
     if (!student) return { success: false, message: 'Student not found.' };
-    if (adminCtx?.isBranchAdmin && !feeRecordMatchesBranch(student.branchId, adminCtx.branchId)) {
-      return { success: false, message: 'Forbidden: Student belongs to a different branch.' };
-    }
 
     const monthLabel = await getMonthLabel(month);
 
@@ -2217,15 +2225,14 @@ export async function restoreStudentToMonth(
 // Option 2: Delete student completely from ALL months (permanently remove student, ledgers & receipts)
 export async function deleteFeeStudent(id: string): Promise<{ success: boolean; message: string }> {
   try {
-    const adminCtx = await getServerAdminContext();
+    if (await isBranchAdminFeeBlocked()) {
+      return { success: false, message: FEE_SUPER_ADMIN_ONLY_MSG };
+    }
     const dbData = await loadDatabase({ forceFresh: true });
     const idx = dbData.students.findIndex(s => s.id === id);
     if (idx === -1) return { success: false, message: 'Student not found.' };
 
     const student = dbData.students[idx];
-    if (adminCtx?.isBranchAdmin && !feeRecordMatchesBranch(student.branchId, adminCtx.branchId)) {
-      return { success: false, message: 'Forbidden: Student belongs to a different branch.' };
-    }
     dbData.students = dbData.students.filter(s => s.id !== id);
     dbData.ledger = dbData.ledger.filter(l => l.studentId !== id);
     dbData.payments = dbData.payments.filter(p => p.studentId !== id);
@@ -2639,6 +2646,9 @@ export async function collectFeePayment(data: {
   updatedLedger?: FeeLedgerEntry;
 }> {
   try {
+    if (await isBranchAdminFeeBlocked()) {
+      return { success: false, message: FEE_SUPER_ADMIN_ONLY_MSG };
+    }
     const dbData = await loadDatabase({ forceFresh: true });
     const amount = Number(data.amount);
     if (amount <= 0) {
@@ -2744,6 +2754,9 @@ export async function updatePaymentDate(
   newPaymentDate: string
 ): Promise<{ success: boolean; message: string; updatedPayment?: FeePayment }> {
   try {
+    if (await isBranchAdminFeeBlocked()) {
+      return { success: false, message: FEE_SUPER_ADMIN_ONLY_MSG };
+    }
     const dbData = await loadDatabase({ forceFresh: true });
     const payment = dbData.payments.find(p => p.id === paymentId);
     if (!payment) return { success: false, message: 'Receipt not found.' };
@@ -2827,6 +2840,9 @@ export async function revertFeePayment(paymentId: string): Promise<{
   updatedLedger?: FeeLedgerEntry;
 }> {
   try {
+    if (await isBranchAdminFeeBlocked()) {
+      return { success: false, message: FEE_SUPER_ADMIN_ONLY_MSG };
+    }
     const dbData = await loadDatabase({ forceFresh: true });
     const paymentIndex = dbData.payments.findIndex(p => p.id === paymentId);
     if (paymentIndex === -1) {
@@ -2892,6 +2908,9 @@ export async function markMonthUnpaid(
   updatedLedger?: FeeLedgerEntry;
 }> {
   try {
+    if (await isBranchAdminFeeBlocked()) {
+      return { success: false, message: FEE_SUPER_ADMIN_ONLY_MSG };
+    }
     const dbData = await loadDatabase({ forceFresh: true });
     const student = dbData.students.find(s => s.id === studentId);
     const studentName = student?.name || 'Student';
@@ -3186,6 +3205,23 @@ export async function getBranchYearlyReport(
   data: BranchYearlyReportResult;
 }> {
   try {
+    if (await isBranchAdminFeeBlocked()) {
+      return {
+        success: false,
+        data: {
+          session,
+          sessionLabel: `Session ${session}`,
+          branches: [],
+          totals: {
+            annualExpected: 0,
+            annualReceived: 0,
+            annualPending: 0,
+            annualRate: 0,
+            activeStudents: 0,
+          },
+        },
+      };
+    }
     const adminCtx = await getServerAdminContext();
     const dbData = await loadDatabase({ forceFresh: options?.forceFresh });
 
@@ -3365,9 +3401,11 @@ export async function getFeeDashboardBundle(
   options?: { forceFresh?: boolean }
 ): Promise<{ success: boolean; data?: FeeDashboardBundle; message?: string }> {
   try {
-    const adminCtx = await getServerAdminContext();
+    if (await isBranchAdminFeeBlocked()) {
+      return { success: false, message: FEE_SUPER_ADMIN_ONLY_MSG };
+    }
     const effectiveBranch = await resolveEffectiveFeeBranch(branchId);
-    const directoryScopeBranch = adminCtx?.isBranchAdmin ? effectiveBranch : 'all';
+    const directoryScopeBranch = 'all';
     const currentMonth = await getCurrentMonth();
     const effectiveMonth = month || currentMonth;
 
@@ -3462,6 +3500,9 @@ export async function getStudentFeeStatement(
   options?: { targetMonth?: string; forceFresh?: boolean }
 ): Promise<{ success: boolean; data?: StudentFeeStatement; message?: string }> {
   try {
+    if (await isBranchAdminFeeBlocked()) {
+      return { success: false, message: FEE_SUPER_ADMIN_ONLY_MSG };
+    }
     const dbData = await loadDatabase({ forceFresh: options?.forceFresh || false });
     const student = dbData.students.find(s => s.id === studentId);
     if (!student) {

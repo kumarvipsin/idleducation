@@ -1,7 +1,7 @@
 'use client';
 import Link from "next/link";
 import {
-    BookOpen, Menu, Phone, GraduationCap, FileText,
+    BookOpen, Menu, Phone, GraduationCap,
     ImageIcon, User, LayoutDashboard, LogOut, X, AlignJustify,
     ShoppingCart, MessageSquare, Info, ChevronDown, HelpCircle,
     FileType, UserPlus, IndianRupee, Landmark, ClipboardList,
@@ -28,7 +28,6 @@ import { getAllCoursesCategories, type CourseCategory } from "@/app/actions/cour
 import { formatStudentCourseLabel } from "./student/select-course-flow";
 
 const AuthModal = dynamic(() => import("./auth-modal").then((m) => m.AuthModal), { ssr: false });
-const AdmissionModal = dynamic(() => import("./admission-modal").then((m) => m.AdmissionModal), { ssr: false });
 const FeedbackModal = dynamic(() => import("./feedback-modal").then((m) => m.FeedbackModal), { ssr: false });
 const ContactModal = dynamic(() => import("./contact-modal").then((m) => m.ContactModal), { ssr: false });
 const RecentUpdatesModal = dynamic(() => import("./recent-updates-modal").then((m) => m.RecentUpdatesModal), { ssr: false });
@@ -520,7 +519,7 @@ export function Header() {
         setOpenMobileThirdAccordion(null);
     }, [pathname]);
 
-    // When switching or toggling top-level mobile accordion (ALL COURSES / APPLY FOR / MORE),
+    // When switching or toggling top-level mobile accordion (ALL COURSES / MORE),
     // automatically reset all nested sub-accordions (CBSE, JEE, Syllabus, etc.)
     useEffect(() => {
         setOpenMobileSubAccordion(null);
@@ -529,12 +528,10 @@ export function Header() {
     const [isContactOpen, setIsContactOpen] = useState(false);
     const [isAuthOpen, setIsAuthOpen] = useState(false);
     const [authDefaultMode, setAuthDefaultMode] = useState<'login' | 'signup'>('login');
-    const [isAdmissionOpen, setIsAdmissionOpen] = useState(false);
     const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
     const [isUpdatesOpen, setIsUpdatesOpen] = useState(false);
 
     const hasOpenedAuth = useHasOpened(isAuthOpen);
-    const hasOpenedAdmission = useHasOpened(isAdmissionOpen);
     const hasOpenedFeedback = useHasOpened(isFeedbackOpen);
     const hasOpenedContact = useHasOpened(isContactOpen);
     const hasOpenedUpdates = useHasOpened(isUpdatesOpen);
@@ -567,14 +564,11 @@ export function Header() {
 
     useEffect(() => {
         if (typeof window === 'undefined') return;
-        const handleOpenAdmission = () => setIsAdmissionOpen(true);
         const handleOpenContact = () => setIsContactOpen(true);
 
-        window.addEventListener('open-admission-modal', handleOpenAdmission);
         window.addEventListener('open-contact-modal', handleOpenContact);
 
         return () => {
-            window.removeEventListener('open-admission-modal', handleOpenAdmission);
             window.removeEventListener('open-contact-modal', handleOpenContact);
         };
     }, []);
@@ -646,6 +640,14 @@ export function Header() {
 
     const moreMenuGroups = [
         {
+            title: "STUDENT FORMS",
+            links: [
+                { href: "/book-demo", label: "Book Free Demo", icon: PlayCircle, iconColor: "text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60" },
+                { href: "/student-enquiry", label: "Student Enquiry", icon: HelpCircle, iconColor: "text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60" },
+                { href: "/scholarship", label: "Scholarship", icon: Award, iconColor: "text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60" },
+            ]
+        },
+        {
             title: "EXPLORE",
             links: [
                 { href: "/blog", label: "Blog", icon: BookOpen, iconColor: "text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60" },
@@ -665,19 +667,6 @@ export function Header() {
                 },
             ]
         },
-    ];
-
-    const applyForLinks: {
-        href: string;
-        label: string;
-        onClick?: () => void;
-        icon: typeof FileText;
-        iconColor: string;
-    }[] = [
-        { href: "/admission", label: "Admission Form", icon: FileText, iconColor: "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60" },
-        { href: "/book-demo", label: "Book Free Demo", icon: PlayCircle, iconColor: "text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60" },
-        { href: "/student-enquiry", label: "Student Enquiry", icon: HelpCircle, iconColor: "text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60" },
-        { href: "/scholarship", label: "Scholarship", icon: Award, iconColor: "text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60" },
     ];
 
     const navItemClass = "relative h-auto py-2 md:px-1 lg:px-1.5 xl:px-2.5 uppercase text-[11px] lg:text-[12px] xl:text-[13.5px] font-bold tracking-[0.025em] lg:tracking-[0.03em] [word-spacing:0.04em] text-[#06122E] dark:text-slate-100 hover:text-[#155EEF] dark:hover:text-blue-400 hover:bg-transparent rounded-none transition-colors duration-150 after:absolute after:bottom-0.5 after:left-1 after:right-1 lg:after:left-1.5 lg:after:right-1.5 xl:after:left-2.5 xl:after:right-2.5 after:h-[2.5px] after:rounded-full after:origin-center after:scale-x-0 after:bg-[#155EEF] after:transition-transform after:duration-200 hover:after:scale-x-100";
@@ -1146,39 +1135,6 @@ export function Header() {
                                             </div>
                                         </div>
                                     </div>
-                                    <div onMouseEnter={() => handleMouseEnter('apply')} onMouseLeave={handleMouseLeave} className="h-full flex items-center relative">
-                                        <Button 
-                                            variant="ghost" 
-                                            onClick={() => {
-                                                if (activeMenu === 'apply') {
-                                                    setActiveMenu(null);
-                                                } else {
-                                                    handleMouseEnter('apply');
-                                                }
-                                            }}
-                                            className={cn(navItemClass, (activeMenu === 'apply' || pathname === '/admission' || pathname === '/book-demo' || pathname === '/student-enquiry' || pathname === '/scholarship') && "after:scale-x-100 text-[#155EEF] dark:text-blue-400")}
-                                        >
-                                            Apply For
-                                        </Button>
-                                        <div className={cn(
-                                            DESKTOP_MENU_TOKENS.dropdownAnimation,
-                                            "w-64",
-                                            activeMenu === 'apply' ? "opacity-100 translate-y-0 visible pointer-events-auto" : "opacity-0 -translate-y-1 invisible pointer-events-none"
-                                        )}>
-                                            <div suppressHydrationWarning className={cn(DESKTOP_MENU_TOKENS.panelBg, DESKTOP_MENU_TOKENS.panelBorder, DESKTOP_MENU_TOKENS.panelRadius, DESKTOP_MENU_TOKENS.panelShadow, "p-2 flex flex-col gap-1")}>
-                                                {applyForLinks.map(l => (
-                                                    <DesktopMenuRow
-                                                        key={l.label}
-                                                        label={l.label}
-                                                        href={l.href}
-                                                        onClick={l.onClick}
-                                                        isActive={l.href !== '#' && pathname === l.href}
-                                                        onSelect={() => setActiveMenu(null)}
-                                                    />
-                                                ))}
-                                            </div>
-                                        </div>
-                                    </div>
                                     <div className="h-full flex items-center">
                                         <Button asChild variant="ghost" className={cn(navItemClass, pathname === '/about' && "after:scale-x-100 text-[#155EEF] dark:text-blue-400")}>
                                             <Link href="/about">About Us</Link>
@@ -1276,14 +1232,14 @@ export function Header() {
                                     </div>
 
                                     <div onMouseEnter={() => handleMouseEnter('more')} onMouseLeave={handleMouseLeave} className="h-full flex items-center relative">
-                                        <Button variant="ghost" className={cn(navItemClass, activeMenu === 'more' && "after:scale-x-100 text-[#155EEF] dark:text-blue-400")}>More</Button>
+                                        <Button variant="ghost" className={cn(navItemClass, (activeMenu === 'more' || pathname === '/book-demo' || pathname === '/student-enquiry' || pathname === '/scholarship' || pathname === '/blog' || pathname === '/gallery') && "after:scale-x-100 text-[#155EEF] dark:text-blue-400")}>More</Button>
                                         <div className={cn(
                                             DESKTOP_MENU_TOKENS.dropdownAnimation,
                                             "w-64",
                                             activeMenu === 'more' ? "opacity-100 translate-y-0 visible pointer-events-auto" : "opacity-0 -translate-y-1 invisible pointer-events-none"
                                         )}>
                                             <div suppressHydrationWarning className={cn(DESKTOP_MENU_TOKENS.panelBg, DESKTOP_MENU_TOKENS.panelBorder, DESKTOP_MENU_TOKENS.panelRadius, DESKTOP_MENU_TOKENS.panelShadow, "p-2 flex flex-col gap-1")}>
-                                                        {moreMenuGroups.map((group, groupIdx) => (
+                                                        {moreMenuGroups.map((group) => (
                                                             <div key={group.title} suppressHydrationWarning className="flex flex-col gap-0">
                                                                 {group.links.map(link => (
                                                             <DesktopMenuRow
@@ -1292,6 +1248,7 @@ export function Header() {
                                                                 href={link.href}
                                                                 badge={(link as any).badge}
                                                                 onClick={(link as any).onClick}
+                                                                isActive={link.href !== '#' && pathname === link.href}
                                                                 disabled={(link as any).disabled || link.label === "Register Now"}
                                                                 onSelect={() => setActiveMenu(null)}
                                                             />
@@ -1562,93 +1519,7 @@ export function Header() {
                                             </div>
                                         </div>
 
-                                        {/* 2. APPLY FOR */}
-                                        <div className="flex flex-col">
-                                            <button 
-                                                type="button" 
-                                                onClick={() => {
-                                                    const isCurrentlyOpen = openMobileAccordion === 'apply';
-                                                    setOpenMobileAccordion(isCurrentlyOpen ? null : 'apply');
-                                                    setOpenMobileSubAccordion(null);
-                                                    setOpenMobileThirdAccordion(null);
-                                                }}
-                                                aria-expanded={openMobileAccordion === 'apply'}
-                                                aria-controls="mobile-accordion-apply"
-                                                className={cn(
-                                                    mobileNavTopItemClass,
-                                                    (openMobileAccordion === 'apply' || pathname === '/admission' || pathname === '/book-demo' || pathname === '/student-enquiry' || pathname === '/scholarship')
-                                                        ? mobileNavActiveColor
-                                                        : mobileNavIdleColor
-                                                )}
-                                            >
-                                                <span>Apply For</span>
-                                                <span className={cn(
-                                                    "w-7 h-7 -mr-0.5 rounded-full flex items-center justify-center transition-colors duration-150 shrink-0",
-                                                    openMobileAccordion === 'apply'
-                                                        ? "bg-[#155EEF]/[0.1] text-[#155EEF] dark:bg-blue-500/15 dark:text-blue-400"
-                                                        : "text-[#06122E]/60 group-hover:text-[#155EEF] dark:text-slate-400"
-                                                )}>
-                                                    <ChevronDown className={cn(
-                                                        "w-[16px] h-[16px] stroke-[2.2] mobile-accordion-chevron",
-                                                        openMobileAccordion === 'apply' && "rotate-180"
-                                                    )} shapeRendering="geometricPrecision" />
-                                                </span>
-                                            </button>
-                                            <div
-                                                id="mobile-accordion-apply"
-                                                role="region"
-                                                aria-hidden={openMobileAccordion !== 'apply'}
-                                                data-open={openMobileAccordion === 'apply' ? 'true' : 'false'}
-                                                className="mobile-accordion-grid"
-                                            >
-                                                <div className="overflow-hidden min-h-0">
-                                                    <div className="ml-1.5 pl-4 border-l-[1.5px] border-[#155EEF]/30 dark:border-blue-500/30 py-0.5 mb-3.5 space-y-0.5">
-                                                        {applyForLinks.map(({ href, label, onClick: linkOnClick }) =>
-                                                            linkOnClick ? (
-                                                                <button
-                                                                    key={label}
-                                                                    type="button"
-                                                                    suppressHydrationWarning
-                                                                    onClick={(e) => {
-                                                                        e.preventDefault();
-                                                                        setIsMobileMenuOpen(false);
-                                                                        setTimeout(() => {
-                                                                            linkOnClick();
-                                                                        }, 100);
-                                                                    }}
-                                                                    className="touch-manipulation group flex items-center justify-between py-2 px-2 -mx-2 rounded-lg min-h-[38px] transition-colors duration-150 text-left w-[calc(100%+1rem)] cursor-pointer select-none text-[#06122E] dark:text-slate-100 hover:text-[#155EEF] hover:bg-[#F5F8FD] dark:hover:bg-slate-900/40"
-                                                                >
-                                                                    <span className="text-[13.5px] font-bold tracking-[0.005em] [word-spacing:0.02em] leading-snug truncate">
-                                                                        {label}
-                                                                    </span>
-                                                                    <ChevronRight className="w-3.5 h-3.5 text-[#06122E]/35 dark:text-slate-600 group-hover:text-[#155EEF] shrink-0 ml-2" />
-                                                                </button>
-                                                            ) : (
-                                                                <Link
-                                                                    key={label}
-                                                                    href={href}
-                                                                    suppressHydrationWarning
-                                                                    onClick={() => setIsMobileMenuOpen(false)}
-                                                                    className={cn(
-                                                                        "touch-manipulation group flex items-center justify-between py-2 px-2 -mx-2 rounded-lg min-h-[38px] transition-colors duration-150 text-left w-[calc(100%+1rem)] cursor-pointer select-none",
-                                                                        pathname === href
-                                                                            ? "bg-[#155EEF]/[0.08] text-[#155EEF] dark:bg-blue-500/15 dark:text-blue-400"
-                                                                            : "text-[#06122E] dark:text-slate-100 hover:text-[#155EEF] hover:bg-[#F5F8FD] dark:hover:bg-slate-900/40"
-                                                                    )}
-                                                                >
-                                                                    <span className="text-[13.5px] font-bold tracking-[0.005em] [word-spacing:0.02em] leading-snug truncate">
-                                                                        {label}
-                                                                    </span>
-                                                                    <ChevronRight className="w-3.5 h-3.5 text-[#06122E]/35 dark:text-slate-600 group-hover:text-[#155EEF] shrink-0 ml-2" />
-                                                                </Link>
-                                                            )
-                                                        )}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        {/* 3. ABOUT US */}
+                                        {/* 2. ABOUT US */}
                                         <div className="flex items-center">
                                             <Link
                                                 href="/about"
@@ -1783,7 +1654,7 @@ export function Header() {
                                                 aria-controls="mobile-accordion-more"
                                                 className={cn(
                                                     mobileNavTopItemClass,
-                                                    openMobileAccordion === 'more' ? mobileNavActiveColor : mobileNavIdleColor
+                                                    (openMobileAccordion === 'more' || pathname === '/book-demo' || pathname === '/student-enquiry' || pathname === '/scholarship' || pathname === '/blog' || pathname === '/gallery') ? mobileNavActiveColor : mobileNavIdleColor
                                                 )}
                                             >
                                                 <span>More</span>
@@ -1853,7 +1724,10 @@ export function Header() {
                                                                     suppressHydrationWarning
                                                                     onClick={() => setIsMobileMenuOpen(false)}
                                                                     className={cn(
-                                                                        "touch-manipulation group flex items-center justify-between py-2 px-2 -mx-2 rounded-lg min-h-[38px] transition-colors duration-150 text-left w-[calc(100%+1rem)] cursor-pointer select-none text-[#06122E] dark:text-slate-100 hover:text-[#155EEF] hover:bg-[#F5F8FD] dark:hover:bg-slate-900/40",
+                                                                        "touch-manipulation group flex items-center justify-between py-2 px-2 -mx-2 rounded-lg min-h-[38px] transition-colors duration-150 text-left w-[calc(100%+1rem)] cursor-pointer select-none",
+                                                                        link.href !== '#' && pathname === link.href
+                                                                            ? "bg-[#155EEF]/[0.08] text-[#155EEF] dark:bg-blue-500/15 dark:text-blue-400"
+                                                                            : "text-[#06122E] dark:text-slate-100 hover:text-[#155EEF] hover:bg-[#F5F8FD] dark:hover:bg-slate-900/40",
                                                                         isDisabled && "opacity-45 grayscale pointer-events-none"
                                                                     )}
                                                                 >
@@ -1915,13 +1789,6 @@ export function Header() {
                     isOpen={isAuthOpen}
                     onOpenChange={setIsAuthOpen}
                     defaultMode={authDefaultMode}
-                />
-            )}
-
-            {hasOpenedAdmission && (
-                <AdmissionModal
-                    isOpen={isAdmissionOpen}
-                    onOpenChange={setIsAdmissionOpen}
                 />
             )}
 

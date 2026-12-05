@@ -269,10 +269,10 @@ export function ProgramDetailPage({ config }: { config: ProgramPageConfig }) {
                     <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                   </Link>
                   <Link
-                    href="/admission"
+                    href="/student-enquiry"
                     className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-11 px-3 sm:px-5 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] border border-white/20 text-white text-[12px] sm:text-[13px] font-semibold backdrop-blur-xs transition-all whitespace-nowrap"
                   >
-                    <span>Apply for Admission</span>
+                    <span>Student Enquiry</span>
                   </Link>
                 </div>
               </div>
@@ -320,10 +320,10 @@ export function ProgramDetailPage({ config }: { config: ProgramPageConfig }) {
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
                 <Link
-                  href="/admission"
+                  href="/student-enquiry"
                   className="inline-flex items-center justify-center gap-1.5 h-10 px-4 sm:px-5 rounded-lg bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-[#06122E] dark:text-white text-[13px] font-bold transition-colors"
                 >
-                  <span>Apply for Admission</span>
+                  <span>Student Enquiry</span>
                 </Link>
               </div>
             </div>

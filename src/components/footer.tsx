@@ -38,9 +38,9 @@ const footerColumns: FooterColumn[] = [
     title: "Student Desk",
     items: [
       { label: "Pay Fee", href: "/pay-fee" },
+      { label: "Scholarship Form", href: "/scholarship" },
       { label: "Student Enquiry", href: "/student-enquiry" },
       { label: "Book Free Demo", href: "/book-demo" },
-      { label: "Admission Form", href: "/admission" },
     ],
   },
   {

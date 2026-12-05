@@ -826,9 +826,9 @@ export function CoursesClient() {
                                             Book Free Demo
                                         </Button>
                                     </Link>
-                                    <Link href={`/admission?class=${encodeURIComponent(selectedCourseDetails.classCode)}&center=${encodeURIComponent(selectedCenter || 'Mukherjee Nagar')}`}>
+                                    <Link href={`/student-enquiry?class=${encodeURIComponent(selectedCourseDetails.classCode)}&center=${encodeURIComponent(selectedCenter || 'Mukherjee Nagar')}`}>
                                         <Button size="sm" className="bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-bold text-xs rounded-xl shadow-md">
-                                            Apply for Admission
+                                            Student Enquiry
                                             <ChevronRight className="w-3.5 h-3.5 ml-1" />
                                         </Button>
                                     </Link>

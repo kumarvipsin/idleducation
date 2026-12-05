@@ -62,8 +62,8 @@ const JEE_CONFIG: ProgramPageConfig = {
         'Regular parent-mentor performance updates',
       ],
       modes: ['Offline', 'Online', 'Hybrid'],
-      ctaHref: '/admission',
-      ctaLabel: 'Apply Now',
+      ctaHref: '/student-enquiry',
+      ctaLabel: 'Enquire Now',
     },
   ],
   features: [

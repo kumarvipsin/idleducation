@@ -22,8 +22,6 @@ export function AppContent({
   const specialLayoutPages = [
     '/book-demo',
     '/student-enquiry',
-    '/admission',
-    '/admission/preview',
     '/login'
   ];
   

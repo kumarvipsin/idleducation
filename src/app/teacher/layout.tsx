@@ -4,13 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  BookOpen,
-  FileText,
   LayoutDashboard,
-  Newspaper,
-  ShieldCheck,
-  Upload,
-  User,
   Users,
   Video,
 } from 'lucide-react';
@@ -46,11 +40,6 @@ const teacherNavLinkClass =
 const TEACHER_NAV_ITEMS = [
   { href: '/teacher/dashboard', label: 'Dashboard', mobileLabel: 'Dashboard', icon: LayoutDashboard, exact: true },
   { href: '/teacher/students', label: 'My Students', mobileLabel: 'Students', icon: Users, exact: false },
-  { href: '/teacher/classes', label: 'Class Schedules', mobileLabel: 'Classes', icon: BookOpen, exact: false },
-  { href: '/teacher/blog', label: 'Faculty Blogs', mobileLabel: 'Blogs', icon: Newspaper, exact: false },
-  { href: '/teacher/reports', label: 'Progress & Tests', mobileLabel: 'Reports', icon: FileText, exact: false },
-  { href: '/teacher/materials', label: 'Notes & Materials', mobileLabel: null, icon: Upload, exact: false },
-  { href: '/teacher/profile', label: 'Faculty Profile', mobileLabel: 'Profile', icon: User, exact: false },
 ];
 
 function TeacherPortalSidebar({
@@ -229,6 +218,7 @@ function TeacherLayoutShell({
   }, [measureNavbarHeight]);
 
   const isProfileActive = Boolean(pathname?.startsWith('/teacher/profile'));
+  const isStudentsPage = Boolean(pathname?.startsWith('/teacher/students'));
   const displayName = (user?.name || user?.email?.split('@')[0] || 'Faculty Member').trim();
   const initial = displayName.charAt(0).toUpperCase() || 'T';
 
@@ -268,12 +258,14 @@ function TeacherLayoutShell({
                   </span>
                 )}
               </div>
-              <Link
-                href="/teacher/students"
-                className="text-xs font-semibold text-[#1D4ED8] hover:underline shrink-0"
-              >
-                Manage Branch Students
-              </Link>
+              {!isStudentsPage && (
+                <Link
+                  href="/teacher/students"
+                  className="text-xs font-semibold text-[#1D4ED8] hover:underline shrink-0"
+                >
+                  Manage Branch Students
+                </Link>
+              )}
             </div>
 
             <header className="px-4 py-2.5 border-b border-[#E5EAF2] bg-white flex items-center justify-between gap-2 md:hidden">
@@ -300,7 +292,9 @@ function TeacherLayoutShell({
               className={
                 isProfileActive
                   ? "flex-1 min-w-0 px-4 pt-4 pb-20 md:px-8 md:pt-6 md:pb-10 bg-white"
-                  : "flex-1 min-w-0 px-4 pt-3 pb-20 md:px-6 md:pt-4 md:pb-8 bg-[#F8FAFC]"
+                  : isStudentsPage
+                    ? "flex-1 min-w-0 pb-20 md:pb-8 bg-slate-50/60 dark:bg-slate-950"
+                    : "flex-1 min-w-0 px-4 pt-3 pb-20 md:px-6 md:pt-4 md:pb-8 bg-[#F8FAFC]"
               }
             >
               {children}

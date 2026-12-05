@@ -39,7 +39,7 @@ export const AIWebsiteTools = {
       case 'teachers':
         return [{ label: 'View Expert Teachers', type: 'navigation', href: '/#teachers' }];
       case 'admission':
-        return [{ label: 'Apply for Admission', type: 'navigation', href: '/admission' }];
+        return [{ label: 'Student Enquiry', type: 'navigation', href: '/student-enquiry' }];
       default:
         return [];
     }
