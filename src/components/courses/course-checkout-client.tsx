@@ -698,6 +698,80 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
     });
   };
 
+  const completeCheckoutSubmission = async (paymentId: string, orderId: string = '') => {
+    const saveRes = await submitCourseCheckoutAction({
+      courseSlug: normalizedSlug,
+      courseTitle,
+      classApplied,
+      stream: resolvedStream,
+      mode: selectedMode,
+      language: selectedLanguage,
+      startDate: selectedDate,
+      branch: isOnlineMode ? 'Live Online' : selectedBranch,
+      admissionSession: sessionParam,
+      userId: user?.uid || `phone_${studentPhone.trim()}_student`,
+      studentName: toTitleCaseWords(studentName.trim()),
+      studentPhone: studentPhone.trim(),
+      email: formatLowercaseEmail(email.trim()),
+      category,
+      board,
+      nationality,
+      medium,
+      previousSchool: toTitleCaseWords(previousSchool.trim()),
+      previousPercentage: formatPercentageInput(previousPercentage.trim()),
+      dob,
+      gender,
+      bloodGroup,
+      aadharNumber: aadharNumber.trim(),
+      apaarId: formatUppercaseCode(apaarId.trim()),
+      emergencyContact: (emergencyContact || fatherPhone || studentPhone).trim(),
+      photoDataUrl,
+      fatherName: toTitleCaseWords(fatherName.trim()),
+      fatherPhone: fatherPhone.trim(),
+      fatherOccupation: toTitleCaseWords(fatherOccupation.trim()),
+      motherName: toTitleCaseWords(motherName.trim()),
+      motherPhone: motherPhone.trim(),
+      motherOccupation: toTitleCaseWords(motherOccupation.trim()),
+      address: toTitleCaseWords(address.trim()),
+      state: stateName,
+      city: toTitleCaseWords(city.trim()),
+      pincode: pincode.trim(),
+      acceptedTerms: true,
+      courseFee: baseCourseFee,
+      scholarshipCode: appliedScholarship?.code || '',
+      scholarshipLabel: appliedScholarship?.label || '',
+      scholarshipDiscount,
+      netPayable,
+      paymentPlan: canUseDeposit ? paymentPlan : 'full',
+      amountPaid: amountDueNow,
+      balanceDue,
+      razorpayPaymentId: paymentId,
+      razorpayOrderId: orderId,
+    });
+
+    setIsPaying(false);
+    if (!saveRes.success) {
+      toast({
+        variant: 'destructive',
+        title: amountDueNow <= 0 ? 'Submission Issue' : 'Payment Captured — Submission Issue',
+        description:
+          amountDueNow <= 0
+            ? saveRes.message
+            : `${saveRes.message} Payment ID: ${paymentId}`,
+      });
+      return;
+    }
+
+    setCompletedReceipt({
+      deliveryType: saveRes.deliveryType || (isOnlineMode ? 'online' : 'classroom'),
+      referenceId: saveRes.referenceId || '',
+      webRefId: saveRes.webRefId,
+      paymentId,
+      amountPaid: amountDueNow,
+      balanceDue,
+    });
+  };
+
   const handlePayAndSubmit = async () => {
     setStepError(null);
     if (!isOnlineMode && !acceptedTerms) {
@@ -708,6 +782,14 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
 
     try {
       setIsPaying(true);
+
+      // Direct submission bypass when testing fee / waiver net payable is ₹0
+      if (amountDueNow <= 0) {
+        const testPaymentId = `FREE-TEST-${Date.now().toString().slice(-6)}`;
+        await completeCheckoutSubmission(testPaymentId, '');
+        return;
+      }
+
       const loaded = await ensureRazorpayLoaded();
       if (!loaded) {
         toast({
@@ -749,74 +831,10 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
         },
         theme: { color: '#155EEF' },
         handler: async (response: any) => {
-          const saveRes = await submitCourseCheckoutAction({
-            courseSlug: normalizedSlug,
-            courseTitle,
-            classApplied,
-            stream: resolvedStream,
-            mode: selectedMode,
-            language: selectedLanguage,
-            startDate: selectedDate,
-            branch: isOnlineMode ? 'Live Online' : selectedBranch,
-            admissionSession: sessionParam,
-            userId: user?.uid || `phone_${studentPhone.trim()}_student`,
-            studentName: toTitleCaseWords(studentName.trim()),
-            studentPhone: studentPhone.trim(),
-            email: formatLowercaseEmail(email.trim()),
-            category,
-            board,
-            nationality,
-            medium,
-            previousSchool: toTitleCaseWords(previousSchool.trim()),
-            previousPercentage: formatPercentageInput(previousPercentage.trim()),
-            dob,
-            gender,
-            bloodGroup,
-            aadharNumber: aadharNumber.trim(),
-            apaarId: formatUppercaseCode(apaarId.trim()),
-            emergencyContact: (emergencyContact || fatherPhone || studentPhone).trim(),
-            photoDataUrl,
-            fatherName: toTitleCaseWords(fatherName.trim()),
-            fatherPhone: fatherPhone.trim(),
-            fatherOccupation: toTitleCaseWords(fatherOccupation.trim()),
-            motherName: toTitleCaseWords(motherName.trim()),
-            motherPhone: motherPhone.trim(),
-            motherOccupation: toTitleCaseWords(motherOccupation.trim()),
-            address: toTitleCaseWords(address.trim()),
-            state: stateName,
-            city: toTitleCaseWords(city.trim()),
-            pincode: pincode.trim(),
-            acceptedTerms: true,
-            courseFee: baseCourseFee,
-            scholarshipCode: appliedScholarship?.code || '',
-            scholarshipLabel: appliedScholarship?.label || '',
-            scholarshipDiscount,
-            netPayable,
-            paymentPlan: canUseDeposit ? paymentPlan : 'full',
-            amountPaid: amountDueNow,
-            balanceDue,
-            razorpayPaymentId: response.razorpay_payment_id,
-            razorpayOrderId: response.razorpay_order_id || orderRes.orderId,
-          });
-
-          setIsPaying(false);
-          if (!saveRes.success) {
-            toast({
-              variant: 'destructive',
-              title: 'Payment Captured — Submission Issue',
-              description: `${saveRes.message} Payment ID: ${response.razorpay_payment_id}`,
-            });
-            return;
-          }
-
-          setCompletedReceipt({
-            deliveryType: saveRes.deliveryType || (isOnlineMode ? 'online' : 'classroom'),
-            referenceId: saveRes.referenceId || '',
-            webRefId: saveRes.webRefId,
-            paymentId: response.razorpay_payment_id,
-            amountPaid: amountDueNow,
-            balanceDue,
-          });
+          await completeCheckoutSubmission(
+            response.razorpay_payment_id,
+            response.razorpay_order_id || orderRes.orderId
+          );
         },
         modal: {
           ondismiss: () => setIsPaying(false),
@@ -1742,8 +1760,12 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                       className="w-full h-12 rounded-xl bg-[#0B1F4B] hover:bg-[#143272] text-white text-[14.5px] font-semibold cursor-pointer shadow-[0_4px_14px_rgba(11,31,75,0.18)]"
                     >
                       {isPaying
-                        ? 'Opening Razorpay Checkout...'
-                        : `Pay ₹${amountDueNow.toLocaleString('en-IN')} & Submit Admission`}
+                        ? amountDueNow <= 0
+                          ? 'Submitting Enrollment...'
+                          : 'Opening Razorpay Checkout...'
+                        : amountDueNow <= 0
+                          ? 'Submit Enrollment (₹0 Test)'
+                          : `Pay ₹${amountDueNow.toLocaleString('en-IN')} & Submit Admission`}
                     </Button>
                   </div>
                 )}

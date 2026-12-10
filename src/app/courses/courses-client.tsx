@@ -55,11 +55,11 @@ const AVAILABLE_CLASSES = ['Class 9', 'Class 10', 'Class 11', 'Class 12'] as con
 // ── 3 Modes Only ───────────────────────────────────────────────────────
 const MODES = ['Offline Mode', 'Online Mode', 'Hybrid Mode'] as const;
 
-// Temporary testing fee: ₹9 across all courses & modes
+// Temporary testing fee: ₹0 across all courses & modes
 // Production fees: Class 9 & 10: Online ₹29,999 | Offline ₹39,999 | Hybrid ₹49,999
 //                  Class 11 & 12: Online ₹39,999 | Offline ₹49,999 | Hybrid ₹59,999
 export function calculateCourseFee(_classCode: string, _mode: string = 'Offline Mode'): number {
-    return 9;
+    return 0;
 }
 
 interface CourseCardData {

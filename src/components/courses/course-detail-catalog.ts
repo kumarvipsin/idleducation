@@ -656,7 +656,7 @@ export const COURSE_BRANCHES = [
     { id: 'mukherjee-nagar', name: 'Mukherjee Nagar', label: 'Mukherjee Nagar, Delhi', address: 'Commercial Complex, Mukherjee Nagar, Delhi-110009' },
 ] as const;
 
-export const CLASSROOM_BOOKING_DEPOSIT = 1; // Testing fee (production: 2000)
+export const CLASSROOM_BOOKING_DEPOSIT = 0; // Testing fee (production: 2000)
 
 export const SCHOLARSHIP_PRESETS = [
     { code: 'IDL10', title: '10% Merit Grant', type: 'percent' as const, value: 10, description: '10% waiver on course fee for merit students.' },
@@ -680,7 +680,7 @@ export function evaluateScholarshipPreset(rawCode: string, courseFee: number): {
         matched.type === 'percent'
             ? Math.round((courseFee * matched.value) / 100)
             : matched.value;
-    const minKeep = courseFee > 1000 ? 1000 : 1;
+    const minKeep = courseFee > 1000 ? 1000 : 0;
     const discountAmount = Math.min(Math.max(0, rawDiscount), Math.max(0, courseFee - minKeep));
     return {
         valid: true,
@@ -690,11 +690,11 @@ export function evaluateScholarshipPreset(rawCode: string, courseFee: number): {
     };
 }
 
-// Temporary testing fee: ₹9 across all courses & modes
+// Temporary testing fee: ₹0 across all courses & modes
 // Production fees: Class 9 & 10: Online ₹29,999 | Offline ₹39,999 | Hybrid ₹49,999
 //                  Class 11, 12 & Pass: Online ₹39,999 | Offline ₹49,999 | Hybrid ₹59,999
 export function calculateCourseFee(_slugOrClass: string, _mode: string = 'Offline Mode'): number {
-    return 9;
+    return 0;
 }
 
 export function calculateFeeBreakdown(totalFee: number) {

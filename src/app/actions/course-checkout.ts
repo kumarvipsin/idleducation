@@ -77,7 +77,7 @@ const checkoutSchema = z.object({
   scholarshipDiscount: z.number().nonnegative().default(0),
   netPayable: z.number().nonnegative(),
   paymentPlan: z.enum(['full', 'booking_deposit']),
-  amountPaid: z.number().positive(),
+  amountPaid: z.number().nonnegative(),
   balanceDue: z.number().nonnegative().default(0),
   razorpayPaymentId: z.string().min(4),
   razorpayOrderId: z.string().optional().default(''),
@@ -236,7 +236,10 @@ export async function submitCourseCheckoutAction(rawInput: CourseCheckoutSubmitI
         city: d.city,
         pincode: d.pincode,
         previousSchool: d.previousSchool,
-        remarks: `Paid ₹${d.amountPaid.toLocaleString('en-IN')} via Website Checkout (${d.razorpayPaymentId})`,
+        remarks:
+          d.amountPaid > 0
+            ? `Paid ₹${d.amountPaid.toLocaleString('en-IN')} via Website Checkout (${d.razorpayPaymentId})`
+            : `Free Test Enrollment (₹0) via Website Checkout (${d.razorpayPaymentId})`,
         source: 'Website Online Checkout',
         deliveryType: 'online',
         erpSyncRequired: false,
@@ -253,7 +256,7 @@ export async function submitCourseCheckoutAction(rawInput: CourseCheckoutSubmitI
         netPayable: d.netPayable,
         amountPaid: d.amountPaid,
         balanceDue: d.balanceDue,
-        paymentStatus: 'paid',
+        paymentStatus: d.amountPaid > 0 ? 'paid' : 'free_waived',
         razorpayPaymentId: d.razorpayPaymentId,
         razorpayOrderId: d.razorpayOrderId,
         userId: d.userId,
@@ -327,11 +330,14 @@ export async function submitCourseCheckoutAction(rawInput: CourseCheckoutSubmitI
       paymentPlan: d.paymentPlan,
       feeAmount: d.amountPaid,
       balanceDue: d.balanceDue,
-      paymentStatus: 'paid',
+      paymentStatus: d.amountPaid > 0 ? 'paid' : 'free_waived',
       transactionId: d.razorpayPaymentId,
       razorpayOrderId: d.razorpayOrderId,
       userId: d.userId,
-      additionalInfo: `Checkout Plan: ${d.paymentPlan === 'booking_deposit' ? `Seat Booking Deposit ₹${d.amountPaid.toLocaleString('en-IN')} (Balance ₹${d.balanceDue.toLocaleString('en-IN')})` : `Full Fee Paid ₹${d.amountPaid.toLocaleString('en-IN')}`}${d.scholarshipCode ? ` • Scholarship: ${d.scholarshipCode}` : ''}`,
+      additionalInfo:
+        d.amountPaid === 0
+          ? `Free Test Enrollment (₹0)${d.scholarshipCode ? ` • Scholarship: ${d.scholarshipCode}` : ''}`
+          : `Checkout Plan: ${d.paymentPlan === 'booking_deposit' ? `Seat Booking Deposit ₹${d.amountPaid.toLocaleString('en-IN')} (Balance ₹${d.balanceDue.toLocaleString('en-IN')})` : `Full Fee Paid ₹${d.amountPaid.toLocaleString('en-IN')}`}${d.scholarshipCode ? ` • Scholarship: ${d.scholarshipCode}` : ''}`,
 
       status: 'pending_approval',
       erpSyncStatus: 'pending',

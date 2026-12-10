@@ -126,7 +126,7 @@ export function CbseCourseModeModal({
   programKey = 'cbse',
 }: CbseCourseModeModalProps) {
   const router = useRouter();
-  const [courseMode, setCourseMode] = useState<ModalCourseMode | null>(null);
+  const [courseMode, setCourseMode] = useState<ModalCourseMode>('Classroom');
   const [activeStep, setActiveStep] = useState<ModalStep>('branch');
   const [selectedBranch, setSelectedBranch] = useState<string | null>(null);
   const [selectedClass, setSelectedClass] = useState<string | null>(null);
@@ -137,7 +137,7 @@ export function CbseCourseModeModal({
   useEffect(() => {
     if (prevProgramRef.current === programKey) return;
     prevProgramRef.current = programKey;
-    setCourseMode(null);
+    setCourseMode('Classroom');
     setSelectedBranch(null);
     setSelectedClass(null);
     setSelectedStream(null);
@@ -200,11 +200,6 @@ export function CbseCourseModeModal({
   };
 
   const handleExplore = () => {
-    if (!courseMode) {
-      setValidationError('Please select Classroom or Online mode.');
-      return;
-    }
-
     if (courseMode === 'Online') {
       if (!selectedClass) {
         setActiveStep('class');
@@ -308,22 +303,20 @@ export function CbseCourseModeModal({
         ? 'Select Your Class'
         : 'Select Stream';
 
-  const footerSummary = !courseMode
-    ? 'Select Classroom or Online mode'
-    : selectedClass
-      ? [
-          courseMode,
-          courseMode === 'Classroom' && selectedBranch ? selectedBranch : null,
-          selectedClass,
-          hasStreamOptions && selectedStream ? formatStreamOptionLabel(selectedStream) : null,
-        ]
-          .filter(Boolean)
-          .join('  ·  ')
-      : courseMode === 'Online'
-        ? 'Online Live Classes'
-        : selectedBranch
-          ? `Classroom  ·  ${selectedBranch}`
-          : 'Classroom Centers';
+  const footerSummary = selectedClass
+    ? [
+        courseMode,
+        courseMode === 'Classroom' && selectedBranch ? selectedBranch : null,
+        selectedClass,
+        hasStreamOptions && selectedStream ? formatStreamOptionLabel(selectedStream) : null,
+      ]
+        .filter(Boolean)
+        .join('  ·  ')
+    : courseMode === 'Online'
+      ? 'Online Live Classes'
+      : selectedBranch
+        ? `Classroom  ·  ${selectedBranch}`
+        : 'Classroom Centers';
 
   return (
     <Dialog open={open} onOpenChange={handleDialogOpenChange}>
@@ -406,13 +399,7 @@ export function CbseCourseModeModal({
 
         {/* 3. Editorial Step Content Body (Fixed height to prevent resize jump) */}
         <div className="flex-1 min-h-[186px] sm:min-h-[192px] bg-white dark:bg-slate-900 px-5 pt-4 pb-5 sm:px-6 sm:pt-4 sm:pb-6 overflow-y-auto flex flex-col">
-          {!courseMode ? (
-            <div
-              aria-hidden="true"
-              className="flex-1 w-full rounded-xl bg-[#F7F9FC] dark:bg-slate-800/45"
-            />
-          ) : (
-            <div className="space-y-4">
+          <div className="space-y-4">
               {/* Editorial Progress Track + Minimal Back Control */}
               <div className="flex items-center justify-between gap-3">
                 <div
@@ -538,8 +525,7 @@ export function CbseCourseModeModal({
                   </div>
                 )}
               </div>
-            </div>
-          )}
+          </div>
         </div>
 
         {/* 4. Subtle Neutral Footer (Summary on Left, Text-Led Explore CTA on Right) */}
