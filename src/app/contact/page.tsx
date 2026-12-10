@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { useForm, type SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { ArrowRight, Lock, Mail, MessageCircle, Phone } from "lucide-react";
+import { ArrowRight, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -36,30 +36,10 @@ const ENQUIRY_TYPES = [
   "Other Business Enquiry",
 ] as const;
 
-const SUPPORT_HIGHLIGHTS = [
-  {
-    id: "call",
-    title: "Call Us",
-    text: "8860040010",
-    href: "tel:8860040010",
-    icon: Phone,
-    spacingClass: "pb-2.5 sm:pb-0 sm:pr-2.5",
-  },
-  {
-    id: "email",
-    title: "Email Us",
-    text: "info@idleducation.in",
-    href: "mailto:info@idleducation.in",
-    icon: Mail,
-    spacingClass: "py-2.5 sm:py-0 sm:px-2.5",
-  },
-  {
-    id: "help",
-    title: "We're Here to Help",
-    text: "We're happy to discuss your enquiry.",
-    icon: MessageCircle,
-    spacingClass: "pt-2.5 sm:pt-0 sm:pl-2.5",
-  },
+const CONTACT_PURPOSES = [
+  "Business Enquiries",
+  "Partnership Ideas",
+  "Investment Opportunities",
 ] as const;
 
 const businessContactSchema = z.object({
@@ -199,27 +179,27 @@ export default function ContactPage() {
     }
   };
 
-  const inputBaseClass =
-    "h-[40px] w-full border-0 border-b border-slate-200 dark:border-slate-700/85 hover:border-slate-300 dark:hover:border-slate-600 !bg-transparent rounded-none px-0 text-[13.5px] sm:text-[14px] font-medium text-[#0B1F4B] dark:text-slate-100 placeholder:text-[#7A8CA8] dark:placeholder:text-slate-500 placeholder:font-normal focus:outline-none focus:ring-0 focus:ring-offset-0 focus:border-[#155EEF] focus:shadow-[0_1.5px_0_0_#155EEF] focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-[#155EEF] focus-visible:shadow-[0_1.5px_0_0_#155EEF] shadow-none leading-none transition-[border-color,box-shadow] duration-150";
+  const refinedFieldClass =
+    "h-[42px] w-full rounded-[10px] border border-slate-200/90 dark:border-slate-700/85 bg-[#F8FAFC]/80 dark:bg-slate-800/60 hover:bg-[#F8FAFC] hover:border-slate-300 dark:hover:border-slate-600 px-3.5 text-[13.5px] sm:text-[14px] font-medium text-[#0B1F4B] dark:text-slate-100 placeholder:text-[#7A8CA8] dark:placeholder:text-slate-400 placeholder:font-normal focus:bg-white dark:focus:bg-slate-900 focus:border-[#155EEF] focus:ring-[3px] focus:ring-[#155EEF]/[0.10] focus-visible:bg-white dark:focus-visible:bg-slate-900 focus-visible:border-[#155EEF] focus-visible:ring-[3px] focus-visible:ring-[#155EEF]/[0.10] focus-visible:ring-offset-0 outline-none shadow-[inset_0_1px_2px_rgba(11,34,77,0.02)] transition-all duration-150";
 
   return (
     <div className="bg-white dark:bg-background antialiased">
-      {/* CENTERED BUSINESS CONTACT CARD — MATCHING /PAY-FEE CLEAN CARD LAYOUT */}
-      <section className="relative overflow-hidden pt-7 pb-[82px] sm:pt-9 md:py-11 min-h-[calc(100vh-360px)] bg-gradient-to-b from-[#FFFFFF] via-[#F9FBFE] via-65% to-[#FFFFFF] dark:from-[#070C18] dark:to-background flex items-start justify-center">
-        {/* Centered Subtle Pale-Blue Ambient Wash */}
+      {/* ABOUT US HERO VISUAL PARITY — WHITE + PALE-BLUE AMBIENT WASH + DOT GRID */}
+      <section className="relative overflow-hidden pt-7 pb-[84px] sm:pt-10 sm:pb-12 lg:py-12 min-h-[calc(100vh-340px)] bg-gradient-to-b from-[#FFFFFF] via-[#F9FBFE] via-65% to-[#FFFFFF] dark:from-[#070C18] dark:to-background flex items-center justify-center">
+        {/* Subtle Pale-Blue Ambient Wash Matching About Us Hero */}
         <div
           aria-hidden="true"
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              "radial-gradient(ellipse 46% 58% at 50% 50%, rgba(219, 234, 254, 0.34) 0%, rgba(239, 246, 255, 0.14) 48%, transparent 72%)",
+              "radial-gradient(ellipse 54% 56% at 50% 50%, rgba(219, 234, 254, 0.32) 0%, rgba(239, 246, 255, 0.13) 46%, transparent 72%)",
           }}
         />
 
-        {/* Restrained Centered Low-Opacity Dot Grid Texture */}
+        {/* Restrained Low-Opacity Dot Grid Texture Matching About Us Hero */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(#0B1F4B0a_1.2px,transparent_1.2px)] dark:bg-[radial-gradient(#ffffff09_1.2px,transparent_1.2px)] [background-size:24px_24px] pointer-events-none [mask-image:radial-gradient(ellipse_64%_68%_at_50%_50%,#000_34%,transparent_90%)] opacity-50"
+          className="absolute inset-0 bg-[radial-gradient(#0B1F4B0a_1.2px,transparent_1.2px)] dark:bg-[radial-gradient(#ffffff09_1.2px,transparent_1.2px)] [background-size:24px_24px] pointer-events-none [mask-image:radial-gradient(ellipse_78%_68%_at_50%_48%,#000_34%,transparent_92%)] opacity-50"
         />
 
         <div className="w-full md:container mx-auto px-4 md:px-6 relative z-10 flex justify-center">
@@ -228,146 +208,74 @@ export default function ContactPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: "easeOut" }}
             onAnimationComplete={syncFloatingWidgetClearance}
-            className="w-full max-w-[520px] sm:max-w-[540px] mx-auto relative"
+            className="w-full max-w-[540px] sm:max-w-[568px] mx-auto relative"
           >
+            {/* Subtle Focused Blue Illumination Matching About Us Hero Visual */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-6 sm:-inset-8 rounded-full blur-2xl opacity-50"
+              style={{
+                background:
+                  "radial-gradient(circle at 50% 50%, rgba(37, 99, 235, 0.09) 0%, rgba(96, 165, 250, 0.04) 45%, transparent 70%)",
+              }}
+            />
+
             <div
               ref={cardRef}
               data-contact-card
-              className="relative rounded-2xl bg-white/95 dark:bg-slate-900/90 border border-[#DCE7F6] dark:border-slate-800/85 shadow-none overflow-hidden"
+              className="relative rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/85 dark:border-slate-800/90 shadow-[0_1px_3px_rgba(11,34,77,0.04),0_16px_38px_-14px_rgba(11,34,77,0.08)] overflow-hidden"
             >
               {/* Form Header */}
-              <div className="px-5 sm:px-7 pt-4 sm:pt-[18px] pb-3 sm:pb-3.5 bg-gradient-to-b from-[#F8FBFF]/80 to-white/95 dark:from-slate-900 dark:to-slate-900 border-b border-[#EBF2FC] dark:border-slate-800/75 text-left">
-                <h1 className="text-[20px] sm:text-[22px] font-extrabold tracking-[-0.018em] text-[#0B1F4B] dark:text-white leading-snug">
-                  Connect With IDL
+              <div className="px-5 sm:px-7 py-5 sm:py-6 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800/80 text-left">
+                {/* Tiny Yellow/Gold & Navy Accent Inspired by IDL Logo */}
+                <div className="inline-flex items-center gap-1.5 mb-2" aria-hidden="true">
+                  <span className="w-[7px] h-[7px] rounded-[2px] bg-[#F5A600] shrink-0" />
+                  <span className="w-4 h-[2px] rounded-full bg-[#0B1F4B]/20 dark:bg-slate-600" />
+                </div>
+                <h1 className="text-[22px] sm:text-[26px] font-extrabold tracking-[-0.02em] text-[#0B1F4B] dark:text-white leading-tight">
+                  Connect with IDL
                 </h1>
-                <p className="mt-1 text-[12.5px] sm:text-[13.5px] font-medium text-[#526789] dark:text-slate-400 leading-relaxed">
-                  Have a question, partnership idea, or business enquiry? Our team is here to help you connect with IDL Education.
+                <p className="mt-2 text-[14px] leading-[22px] font-medium tracking-normal text-[#475E82] dark:text-slate-400 [text-wrap:balance]">
+                  Our team is here to help you connect with IDL Education.
                 </p>
+                <div
+                  data-contact-purposes
+                  className="mt-2 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-[12px] leading-[18px] font-medium text-[#5A6D8C] dark:text-slate-400"
+                >
+                  {CONTACT_PURPOSES.map((purpose) => (
+                    <span key={purpose} className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                      <span
+                        className="w-[4px] h-[4px] rounded-full bg-slate-400/85 dark:bg-slate-500 shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span className="leading-none">{purpose}</span>
+                    </span>
+                  ))}
+                </div>
               </div>
 
-                {/* Form Body */}
-                <Form {...form}>
-                  <form
-                    onSubmit={form.handleSubmit(onSubmit)}
-                    className="px-5 sm:px-7 pt-3.5 sm:pt-4 pb-4 sm:pb-5 space-y-3 sm:space-y-3.5 text-left"
-                    autoComplete="off"
-                  >
-                    {/* Row 1: Full Name & Phone Number */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5">
-                      <FormField
-                        control={form.control}
-                        name="name"
-                        render={({ field }) => (
-                          <FormItem className="space-y-0 text-left">
-                            <FormLabel className="sr-only">Full Name</FormLabel>
-                            <FormControl>
-                              <Input
-                                placeholder="Full Name *"
-                                {...field}
-                                value={field.value}
-                                onChange={(e) => field.onChange(toTitleCase(e.target.value))}
-                                className={`${inputBaseClass} capitalize placeholder:normal-case`}
-                              />
-                            </FormControl>
-                            <FormMessage className="text-[11.5px] font-medium text-rose-500 pt-1" />
-                          </FormItem>
-                        )}
-                      />
-
-                      <FormField
-                        control={form.control}
-                        name="phone"
-                        render={({ field }) => (
-                          <FormItem className="space-y-0 text-left">
-                            <FormLabel className="sr-only">Phone Number</FormLabel>
-                            <FormControl>
-                              <div className="relative h-[40px] w-full flex items-center">
-                                <span className="absolute left-0 top-1/2 -translate-y-1/2 pr-2.5 border-r border-slate-200/90 dark:border-slate-700 text-[13.5px] sm:text-[14px] font-semibold text-[#334E7B] dark:text-slate-300 leading-none select-none pointer-events-none">
-                                  +91
-                                </span>
-                                <Input
-                                  type="tel"
-                                  maxLength={10}
-                                  placeholder="Phone Number *"
-                                  {...field}
-                                  onChange={(e) =>
-                                    field.onChange(e.target.value.replace(/\D/g, ""))
-                                  }
-                                  className={`${inputBaseClass} pl-[44px]`}
-                                />
-                              </div>
-                            </FormControl>
-                            <FormMessage className="text-[11.5px] font-medium text-rose-500 pt-1" />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-
-                    {/* Row 2: Email Address & Enquiry Type */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5">
-                      <FormField
-                        control={form.control}
-                        name="email"
-                        render={({ field }) => (
-                          <FormItem className="space-y-0 text-left">
-                            <FormLabel className="sr-only">Email Address</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="email"
-                                placeholder="Email Address *"
-                                {...field}
-                                className={inputBaseClass}
-                              />
-                            </FormControl>
-                            <FormMessage className="text-[11.5px] font-medium text-rose-500 pt-1" />
-                          </FormItem>
-                        )}
-                      />
-
-                      <FormField
-                        control={form.control}
-                        name="enquiryType"
-                        render={({ field }) => (
-                          <FormItem className="space-y-0 text-left">
-                            <FormLabel className="sr-only">Enquiry Type</FormLabel>
-                            <Select onValueChange={field.onChange} value={field.value}>
-                              <FormControl>
-                                <SelectTrigger className="h-[40px] w-full border-0 border-b border-slate-200 dark:border-slate-700/85 hover:border-slate-300 dark:hover:border-slate-600 !bg-transparent rounded-none px-0 text-[13.5px] sm:text-[14px] font-medium text-[#0B1F4B] dark:text-slate-100 data-[placeholder]:text-[#7A8CA8] dark:data-[placeholder]:text-slate-500 data-[placeholder]:font-normal focus:outline-none focus:ring-0 focus:ring-offset-0 focus:border-[#155EEF] focus:shadow-[0_1.5px_0_0_#155EEF] data-[state=open]:border-[#155EEF] data-[state=open]:shadow-[0_1.5px_0_0_#155EEF] shadow-none transition-[border-color,box-shadow] duration-150 [&>svg]:w-4 [&>svg]:h-4 [&>svg]:text-[#64748B] [&>svg]:opacity-85 [&>svg]:transition-transform [&>svg]:duration-200 data-[state=open]:[&>svg]:rotate-180 data-[state=open]:[&>svg]:text-[#155EEF]">
-                                  <SelectValue placeholder="Enquiry Type *" />
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-1 shadow-[0_12px_32px_-8px_rgba(11,34,77,0.16),0_2px_6px_rgba(11,34,77,0.05)]">
-                                {ENQUIRY_TYPES.map((type) => (
-                                  <SelectItem
-                                    key={type}
-                                    value={type}
-                                    className="rounded-lg cursor-pointer py-2 text-[13px] font-medium text-[#0B1F4B] dark:text-slate-100 focus:bg-[#EEF4FF] focus:text-[#155EEF] transition-colors"
-                                  >
-                                    {type}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                            <FormMessage className="text-[11.5px] font-medium text-rose-500 pt-1" />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-
-                    {/* Row 3: Company / Organisation (Optional) */}
+              {/* Form Body */}
+              <Form {...form}>
+                <form
+                  onSubmit={form.handleSubmit(onSubmit)}
+                  className="px-5 sm:px-7 pt-5 pb-5 space-y-3.5 text-left"
+                  autoComplete="off"
+                >
+                  {/* Row 1: Full Name & Phone Number */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
                     <FormField
                       control={form.control}
-                      name="company"
+                      name="name"
                       render={({ field }) => (
                         <FormItem className="space-y-0 text-left">
-                          <FormLabel className="sr-only">Company / Organisation (Optional)</FormLabel>
+                          <FormLabel className="sr-only">Full Name</FormLabel>
                           <FormControl>
                             <Input
-                              placeholder="Company / Organisation (Optional)"
+                              placeholder="Full Name *"
                               {...field}
                               value={field.value}
                               onChange={(e) => field.onChange(toTitleCase(e.target.value))}
-                              className={inputBaseClass}
+                              className={`${refinedFieldClass} capitalize placeholder:normal-case`}
                             />
                           </FormControl>
                           <FormMessage className="text-[11.5px] font-medium text-rose-500 pt-1" />
@@ -375,21 +283,49 @@ export default function ContactPage() {
                       )}
                     />
 
-                    {/* Row 4: Your Message */}
                     <FormField
                       control={form.control}
-                      name="message"
+                      name="phone"
                       render={({ field }) => (
                         <FormItem className="space-y-0 text-left">
-                          <FormLabel className="sr-only">Your Message</FormLabel>
+                          <FormLabel className="sr-only">Phone Number</FormLabel>
                           <FormControl>
-                            <Textarea
-                              placeholder="Your Message *"
-                              rows={2}
+                            <div className="relative h-[42px] w-full flex items-center">
+                              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 pr-2.5 border-r border-slate-200 dark:border-slate-700 text-[13px] sm:text-[13.5px] font-semibold text-[#0B1F4B]/75 dark:text-slate-300 leading-none select-none pointer-events-none z-10">
+                                +91
+                              </span>
+                              <Input
+                                type="tel"
+                                maxLength={10}
+                                placeholder="Phone Number *"
+                                {...field}
+                                onChange={(e) =>
+                                  field.onChange(e.target.value.replace(/\D/g, ""))
+                                }
+                                className={`${refinedFieldClass} pl-[54px]`}
+                              />
+                            </div>
+                          </FormControl>
+                          <FormMessage className="text-[11.5px] font-medium text-rose-500 pt-1" />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  {/* Row 2: Email Address & Enquiry Type */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+                    <FormField
+                      control={form.control}
+                      name="email"
+                      render={({ field }) => (
+                        <FormItem className="space-y-0 text-left">
+                          <FormLabel className="sr-only">Email Address</FormLabel>
+                          <FormControl>
+                            <Input
+                              type="email"
+                              placeholder="Email Address *"
                               {...field}
-                              value={field.value}
-                              onChange={(e) => field.onChange(toSentenceCase(e.target.value))}
-                              className="min-h-[62px] w-full border-0 border-b border-slate-200 dark:border-slate-700/85 hover:border-slate-300 dark:hover:border-slate-600 !bg-transparent rounded-none px-0 py-1.5 text-[13.5px] sm:text-[14px] font-medium text-[#0B1F4B] dark:text-slate-100 placeholder:text-[#7A8CA8] dark:placeholder:text-slate-500 placeholder:font-normal focus:outline-none focus:ring-0 focus:ring-offset-0 focus:border-[#155EEF] focus:shadow-[0_1.5px_0_0_#155EEF] focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-[#155EEF] focus-visible:shadow-[0_1.5px_0_0_#155EEF] shadow-none resize-none leading-relaxed transition-[border-color,box-shadow] duration-150"
+                              className={refinedFieldClass}
                             />
                           </FormControl>
                           <FormMessage className="text-[11.5px] font-medium text-rose-500 pt-1" />
@@ -397,83 +333,119 @@ export default function ContactPage() {
                       )}
                     />
 
-                    {/* CTA Button */}
-                    <div className="pt-1.5">
-                      <Button
-                        type="submit"
-                        disabled={form.formState.isSubmitting}
-                        className="group w-full h-11 rounded-[7px] font-bold text-xs tracking-[0.09em] bg-[#155EEF] hover:bg-[#114FD1] active:bg-[#0D41B5] text-white border border-[#155EEF] shadow-none active:scale-[0.99] transition-[background-color,transform] duration-150 cursor-pointer touch-manipulation flex items-center justify-center gap-2 uppercase"
-                      >
-                        {form.formState.isSubmitting ? (
-                          <span className="inline-flex items-center gap-2">
-                            <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                            SENDING...
-                          </span>
-                        ) : (
-                          <>
-                            <span>SEND BUSINESS ENQUIRY</span>
-                            <ArrowRight className="w-4 h-4 text-white/95 group-hover:translate-x-1 transition-transform duration-200 shrink-0" />
-                          </>
-                        )}
-                      </Button>
-                    </div>
-                  </form>
-                </Form>
-
-                {/* Compact Contact Support Row & Privacy Reassurance */}
-                <div className="px-5 sm:px-6 py-3.5 sm:py-4 bg-[#FAFBFD]/75 dark:bg-slate-900/60 border-t border-[#EBF2FC] dark:border-slate-800/75">
-                  <div
-                    data-contact-support-row
-                    className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#EBF2FC] dark:divide-slate-800/80"
-                  >
-                    {SUPPORT_HIGHLIGHTS.map((item) => {
-                      const Icon = item.icon;
-                      return (
-                        <div
-                          key={item.id}
-                          className={`flex sm:flex-col items-center sm:text-center gap-2.5 sm:gap-1.5 ${item.spacingClass}`}
-                        >
-                          <div className="w-8 h-8 rounded-lg bg-[#EFF5FF] dark:bg-blue-950/60 border border-[#DCE7F6] dark:border-blue-900/60 text-[#155EEF] dark:text-blue-400 flex items-center justify-center shrink-0">
-                            <Icon className="w-3.5 h-3.5 stroke-[2.1]" aria-hidden="true" />
-                          </div>
-                          <div className="min-w-0 text-left sm:text-center">
-                            <h2 className="text-[12px] !font-bold text-[#0B1F4B] dark:text-white leading-tight sm:whitespace-nowrap">
-                              {item.title}
-                            </h2>
-                            {"href" in item ? (
-                              <a
-                                href={item.href}
-                                className="mt-0.5 inline-block py-0.5 text-[11.5px] font-medium text-[#526789] dark:text-slate-400 hover:text-[#155EEF] dark:hover:text-blue-400 tabular-nums transition-colors duration-150 whitespace-nowrap"
-                              >
-                                {item.text}
-                              </a>
-                            ) : (
-                              <p className="mt-0.5 text-[11.5px] font-medium text-[#526789] dark:text-slate-400 leading-snug">
-                                {item.text}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* Privacy Reassurance Line */}
-                  <div
-                    data-contact-privacy
-                    className="mt-3 pt-2.5 border-t border-[#EBF2FC] dark:border-slate-800/75 flex items-start sm:items-center justify-center gap-1.5 text-left sm:text-center"
-                  >
-                    <Lock
-                      className="w-3 h-3 text-[#7A8CA8] dark:text-slate-500 shrink-0 mt-[3px] sm:mt-0"
-                      aria-hidden="true"
+                    <FormField
+                      control={form.control}
+                      name="enquiryType"
+                      render={({ field }) => (
+                        <FormItem className="space-y-0 text-left">
+                          <FormLabel className="sr-only">Enquiry Type</FormLabel>
+                          <Select onValueChange={field.onChange} value={field.value}>
+                            <FormControl>
+                              <SelectTrigger className="h-[42px] w-full rounded-[10px] border border-slate-200/90 dark:border-slate-700/85 bg-[#F8FAFC]/80 dark:bg-slate-800/60 hover:bg-[#F8FAFC] hover:border-slate-300 dark:hover:border-slate-600 px-3.5 text-[13.5px] sm:text-[14px] font-medium text-[#0B1F4B] dark:text-slate-100 data-[placeholder]:text-[#7A8CA8] dark:data-[placeholder]:text-slate-400 data-[placeholder]:font-normal focus:outline-none focus:border-[#155EEF] focus:ring-[3px] focus:ring-[#155EEF]/[0.10] data-[state=open]:bg-white dark:data-[state=open]:bg-slate-900 data-[state=open]:border-[#155EEF] data-[state=open]:ring-[3px] data-[state=open]:ring-[#155EEF]/[0.10] shadow-[inset_0_1px_2px_rgba(11,34,77,0.02)] transition-all duration-150 [&>svg]:w-4 [&>svg]:h-4 [&>svg]:text-[#64748B] [&>svg]:opacity-85 [&>svg]:transition-transform [&>svg]:duration-200 data-[state=open]:[&>svg]:rotate-180 data-[state=open]:[&>svg]:text-[#155EEF]">
+                                <SelectValue placeholder="Enquiry Type *" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-1 shadow-[0_12px_32px_-8px_rgba(11,34,77,0.16),0_2px_6px_rgba(11,34,77,0.05)]">
+                              {ENQUIRY_TYPES.map((type) => (
+                                <SelectItem
+                                  key={type}
+                                  value={type}
+                                  className="rounded-lg cursor-pointer py-2 text-[13px] font-medium text-[#0B1F4B] dark:text-slate-100 focus:bg-[#EEF4FF] focus:text-[#155EEF] data-[state=checked]:text-[#155EEF] transition-colors"
+                                >
+                                  {type}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage className="text-[11.5px] font-medium text-rose-500 pt-1" />
+                        </FormItem>
+                      )}
                     />
-                    <p className="text-[11px] tracking-[-0.005em] font-medium text-[#64748B] dark:text-slate-400 leading-relaxed sm:whitespace-nowrap">
-                      We respect your privacy. Your information will only be used to respond to your enquiry.
-                    </p>
                   </div>
+
+                  {/* Row 3: Company / Organisation (Optional) */}
+                  <FormField
+                    control={form.control}
+                    name="company"
+                    render={({ field }) => (
+                      <FormItem className="space-y-0 text-left">
+                        <FormLabel className="sr-only">Company / Organisation (Optional)</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="Company / Organisation (Optional)"
+                            {...field}
+                            value={field.value}
+                            onChange={(e) => field.onChange(toTitleCase(e.target.value))}
+                            className={refinedFieldClass}
+                          />
+                        </FormControl>
+                        <FormMessage className="text-[11.5px] font-medium text-rose-500 pt-1" />
+                      </FormItem>
+                    )}
+                  />
+
+                  {/* Row 4: Your Message */}
+                  <FormField
+                    control={form.control}
+                    name="message"
+                    render={({ field }) => (
+                      <FormItem className="space-y-0 text-left">
+                        <FormLabel className="sr-only">Your Message</FormLabel>
+                        <FormControl>
+                          <Textarea
+                            placeholder="Your Message *"
+                            rows={3}
+                            {...field}
+                            value={field.value}
+                            onChange={(e) => field.onChange(toSentenceCase(e.target.value))}
+                            className="min-h-[80px] w-full rounded-[10px] border border-slate-200/90 dark:border-slate-700/85 bg-[#F8FAFC]/80 dark:bg-slate-800/60 hover:bg-[#F8FAFC] hover:border-slate-300 dark:hover:border-slate-600 px-3.5 py-2.5 text-[13.5px] sm:text-[14px] font-medium text-[#0B1F4B] dark:text-slate-100 placeholder:text-[#7A8CA8] dark:placeholder:text-slate-400 placeholder:font-normal focus:bg-white dark:focus:bg-slate-900 focus:border-[#155EEF] focus:ring-[3px] focus:ring-[#155EEF]/[0.10] focus-visible:outline-none focus-visible:bg-white dark:focus-visible:bg-slate-900 focus-visible:ring-[3px] focus-visible:ring-[#155EEF]/[0.10] focus-visible:ring-offset-0 shadow-[inset_0_1px_2px_rgba(11,34,77,0.02)] resize-none leading-relaxed transition-all duration-150"
+                          />
+                        </FormControl>
+                        <FormMessage className="text-[11.5px] font-medium text-rose-500 pt-1" />
+                      </FormItem>
+                    )}
+                  />
+
+                  {/* IDL Navy CTA Button */}
+                  <div className="pt-1.5">
+                    <Button
+                      type="submit"
+                      disabled={form.formState.isSubmitting}
+                      className="group w-full h-11 sm:h-[45px] rounded-[10px] font-bold text-xs tracking-[0.09em] bg-[#0B1F4B] hover:bg-[#122D68] active:scale-[0.995] text-white border border-[#0B1F4B] shadow-[0_2px_8px_rgba(11,34,77,0.16)] hover:shadow-[0_6px_16px_rgba(11,34,77,0.22)] transition-all duration-200 cursor-pointer touch-manipulation flex items-center justify-center gap-2 uppercase"
+                    >
+                      {form.formState.isSubmitting ? (
+                        <span className="inline-flex items-center gap-2">
+                          <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                          SENDING...
+                        </span>
+                      ) : (
+                        <>
+                          <span>SEND BUSINESS ENQUIRY</span>
+                          <ArrowRight className="w-4 h-4 text-white/90 group-hover:translate-x-0.5 transition-transform duration-200 shrink-0" />
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                </form>
+              </Form>
+
+              {/* Privacy Reassurance Footer */}
+              <div className="px-5 sm:px-7 py-3.5 bg-[#F9FBFE]/90 dark:bg-slate-900/75 border-t border-slate-100 dark:border-slate-800/80">
+                <div
+                  data-contact-privacy
+                  className="flex items-start sm:items-center justify-center gap-1.5 text-left sm:text-center"
+                >
+                  <Lock
+                    className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0 mt-[2px] sm:mt-0"
+                    aria-hidden="true"
+                  />
+                  <p className="text-[11px] tracking-[-0.005em] font-medium text-[#526789] dark:text-slate-400 leading-relaxed sm:whitespace-nowrap">
+                    We respect your privacy. Your information will only be used to respond to your enquiry.
+                  </p>
                 </div>
               </div>
-            </motion.div>
+            </div>
+          </motion.div>
         </div>
       </section>
     </div>

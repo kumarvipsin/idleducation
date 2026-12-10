@@ -35,10 +35,10 @@ import { useToast } from "@/hooks/use-toast";
 
 // ── IDL 4 Offline Centers in Delhi ─────────────────────────────────────
 const CENTERS = [
-    { id: 'mukherjee-nagar', name: 'Mukherjee Nagar', address: 'Mukherjee Nagar, Delhi-110009' },
-    { id: 'mangol-puri', name: 'Mangol Puri', address: 'Mangol Puri, Delhi-110083' },
     { id: 'budh-vihar', name: 'Budh Vihar', address: 'Budh Vihar, Delhi-110086' },
     { id: 'krishan-vihar', name: 'Krishan Vihar', address: 'Krishan Vihar, Delhi-110086' },
+    { id: 'mangol-puri', name: 'Mangol Puri', address: 'Mangol Puri, Delhi-110083' },
+    { id: 'mukherjee-nagar', name: 'Mukherjee Nagar', address: 'Mukherjee Nagar, Delhi-110009' },
 ];
 
 // ── Stream Options: Class 11 & 12 Only (Science / Commerce / Arts) ──
@@ -55,20 +55,11 @@ const AVAILABLE_CLASSES = ['Class 9', 'Class 10', 'Class 11', 'Class 12'] as con
 // ── 3 Modes Only ───────────────────────────────────────────────────────
 const MODES = ['Offline Mode', 'Online Mode', 'Hybrid Mode'] as const;
 
-// ── Mode-wise Fee Calculator (Including GST) ───────────────────────────
-// Class 9 & 10: Online ₹29,999 | Offline ₹39,999 | Hybrid ₹49,999
-// Class 11 & 12: Online ₹39,999 | Offline ₹49,999 | Hybrid ₹59,999
-export function calculateCourseFee(classCode: string, mode: string = 'Offline Mode'): number {
-    const isJunior = classCode.includes('9') || classCode.includes('10');
-    const m = mode.toLowerCase();
-    if (m.includes('online')) {
-        return isJunior ? 29999 : 39999;
-    }
-    if (m.includes('hybrid')) {
-        return isJunior ? 49999 : 59999;
-    }
-    // Offline Mode (default)
-    return isJunior ? 39999 : 49999;
+// Temporary testing fee: ₹9 across all courses & modes
+// Production fees: Class 9 & 10: Online ₹29,999 | Offline ₹39,999 | Hybrid ₹49,999
+//                  Class 11 & 12: Online ₹39,999 | Offline ₹49,999 | Hybrid ₹59,999
+export function calculateCourseFee(_classCode: string, _mode: string = 'Offline Mode'): number {
+    return 9;
 }
 
 interface CourseCardData {
@@ -382,9 +373,6 @@ export function CoursesClient() {
                             </button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="start" className="w-48 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 p-1.5 shadow-xl rounded-xl z-50">
-                            <div className="px-3 py-1.5 text-[10.5px] font-bold uppercase tracking-wider text-slate-400">
-                                Select State
-                            </div>
                             {['Delhi', 'Bihar'].map((st) => (
                                 <DropdownMenuItem
                                     key={st}
@@ -444,10 +432,7 @@ export function CoursesClient() {
                                     )}
                                 </div>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent align="start" className="w-64 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 p-1.5 shadow-xl rounded-xl z-50">
-                                <div className="px-3 py-1.5 text-[10.5px] font-bold uppercase tracking-wider text-slate-400">
-                                    IDL Offline Learning Centres (Delhi)
-                                </div>
+                            <DropdownMenuContent align="start" className="w-52 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 p-1.5 shadow-xl rounded-xl z-50">
                                 {CENTERS.map((c) => (
                                     <DropdownMenuItem
                                         key={c.id}
@@ -457,10 +442,7 @@ export function CoursesClient() {
                                         }}
                                         className={`flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer text-xs font-semibold ${selectedCenter === c.name ? 'bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-blue-400 font-bold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
                                     >
-                                        <div>
-                                            <div className="font-bold">{c.name}</div>
-                                            <div className="text-[10px] text-slate-400 font-normal">{c.address}</div>
-                                        </div>
+                                        <span className="font-bold">{c.name}</span>
                                         {selectedCenter === c.name && <Check className="w-4 h-4 text-[#2563EB]" />}
                                     </DropdownMenuItem>
                                 ))}

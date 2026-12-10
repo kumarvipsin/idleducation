@@ -23,9 +23,9 @@ import {
   useSandboxErp,
 } from '@/lib/sandbox-erp-store';
 
-type HubTab = 'teacher-view' | 'setup' | 'admission' | 'student-view';
+type HubTab = 'setup' | 'teacher-view' | 'admission' | 'student-view';
 
-const VALID_TABS: HubTab[] = ['teacher-view', 'setup', 'admission', 'student-view'];
+const VALID_TABS: HubTab[] = ['setup', 'teacher-view', 'admission', 'student-view'];
 
 const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -34,7 +34,7 @@ const ADMISSION_TAB_TRIGGER_CLS =
 
 export default function TestAdmissionHubPage() {
   const { state, hydrated } = useSandboxErp();
-  const [activeTab, setActiveTab] = useState<HubTab>('teacher-view');
+  const [activeTab, setActiveTab] = useState<HubTab>('setup');
 
   useEffect(() => {
     if (!hydrated || typeof window === 'undefined') return;
@@ -107,17 +107,6 @@ export default function TestAdmissionHubPage() {
     subCls: string;
   }[] = [
     {
-      id: 'faculty',
-      targetTab: 'teacher-view',
-      label: 'FACULTY / TEACHERS',
-      dotCls: 'bg-slate-400',
-      labelCls: 'text-slate-500',
-      value: portalStats.totalTeachers,
-      valueCls: 'text-slate-900',
-      subtitle: `${portalStats.assignedTeachers} Assigned • ${portalStats.totalBatchSlots} Batch Slots`,
-      subCls: 'text-slate-500',
-    },
-    {
       id: 'academics',
       targetTab: 'setup',
       label: 'CLASSES & BATCHES',
@@ -129,6 +118,17 @@ export default function TestAdmissionHubPage() {
         portalStats.activeBranchCount === 1 ? 'branch' : 'branches'
       }`,
       subCls: 'text-emerald-700/80',
+    },
+    {
+      id: 'faculty',
+      targetTab: 'teacher-view',
+      label: 'FACULTY / TEACHERS',
+      dotCls: 'bg-slate-400',
+      labelCls: 'text-slate-500',
+      value: portalStats.totalTeachers,
+      valueCls: 'text-slate-900',
+      subtitle: `${portalStats.assignedTeachers} Assigned • ${portalStats.totalBatchSlots} Batch Slots`,
+      subCls: 'text-slate-500',
     },
     {
       id: 'admissions-summary',
@@ -209,18 +209,18 @@ export default function TestAdmissionHubPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-[#2864E8] pb-2 sm:pb-2.5">
           <div className="overflow-x-auto no-scrollbar -mx-1 px-1">
             <TabsList className="bg-transparent dark:bg-transparent p-0 rounded-none h-auto flex items-center gap-1 sm:gap-6 min-w-max border-0 shadow-none">
-              <TabsTrigger value="teacher-view" className={ADMISSION_TAB_TRIGGER_CLS}>
-                <Users className="w-[15px] h-[15px] shrink-0" />
-                <span>TEACHERS</span>
-                <span className="ml-0.5 text-[10.5px] font-bold text-slate-400 tabular-nums">
-                  ({state.teachers.length})
-                </span>
-              </TabsTrigger>
               <TabsTrigger value="setup" className={ADMISSION_TAB_TRIGGER_CLS}>
                 <School className="w-[15px] h-[15px] shrink-0" />
                 <span>CLASS &amp; BATCH</span>
                 <span className="ml-0.5 text-[10.5px] font-bold text-slate-400 tabular-nums">
                   ({state.classes.length}/{state.batches.length})
+                </span>
+              </TabsTrigger>
+              <TabsTrigger value="teacher-view" className={ADMISSION_TAB_TRIGGER_CLS}>
+                <Users className="w-[15px] h-[15px] shrink-0" />
+                <span>TEACHERS</span>
+                <span className="ml-0.5 text-[10.5px] font-bold text-slate-400 tabular-nums">
+                  ({state.teachers.length})
                 </span>
               </TabsTrigger>
               <TabsTrigger value="admission" className={ADMISSION_TAB_TRIGGER_CLS}>
@@ -241,16 +241,16 @@ export default function TestAdmissionHubPage() {
           </div>
         </div>
 
-        <TabsContent value="teacher-view" className="mt-0">
-          <SandboxTeachersManager state={state} />
-        </TabsContent>
-
         <TabsContent value="setup" className="mt-0">
           <SandboxClassBatchManager
             state={state}
             branches={SANDBOX_FEE_BRANCHES}
             onOpenTeachersSection={() => handleTabChange('teacher-view')}
           />
+        </TabsContent>
+
+        <TabsContent value="teacher-view" className="mt-0">
+          <SandboxTeachersManager state={state} />
         </TabsContent>
 
         <TabsContent value="admission" className="mt-0">

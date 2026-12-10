@@ -21,10 +21,10 @@ const indianStates = [
 ];
 
 const delhiBranches = [
-  "Mukherjee Nagar, Delhi-110009",
-  "Mangol Puri, Delhi-110083",
+  "Budh Vihar, Delhi-110086",
   "Krishan Vihar, Delhi-110086",
-  "Budh Vihar, Delhi-110086"
+  "Mangol Puri, Delhi-110083",
+  "Mukherjee Nagar, Delhi-110009"
 ];
 
 const classOptions = [

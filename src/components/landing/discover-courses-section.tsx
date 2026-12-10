@@ -1,9 +1,11 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import type { ProgramKey } from '@/components/courses/program-catalog';
+import { CbseCourseModeModal } from './cbse-course-mode-modal';
 import {
     Jee2DIcon,
     Neet2DIcon,
@@ -134,6 +136,9 @@ function CardWave({ waveColor }: { waveColor: string }) {
 
 // ── Main DiscoverCoursesSection Component ─────────────────────────────
 export function DiscoverCoursesSection() {
+    const [courseModalOpen, setCourseModalOpen] = useState(false);
+    const [selectedProgram, setSelectedProgram] = useState<ProgramKey>('cbse');
+
     return (
         <>
             <section 
@@ -276,6 +281,16 @@ export function DiscoverCoursesSection() {
                                     <Link
                                         href={course.href}
                                         onClick={(e) => {
+                                            if (
+                                                course.id === 'cbse' ||
+                                                course.id === 'jee' ||
+                                                course.id === 'neet'
+                                            ) {
+                                                e.preventDefault();
+                                                setSelectedProgram(course.id);
+                                                setCourseModalOpen(true);
+                                                return;
+                                            }
                                             if (course.href === '#') {
                                                 e.preventDefault();
                                             }
@@ -326,6 +341,11 @@ export function DiscoverCoursesSection() {
                     </div>
                 </div>
             </section>
+            <CbseCourseModeModal
+                open={courseModalOpen}
+                onOpenChange={setCourseModalOpen}
+                programKey={selectedProgram}
+            />
         </>
     );
 }
