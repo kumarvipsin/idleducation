@@ -3,13 +3,13 @@ import Link from "next/link";
 import {
     BookOpen, Menu, Phone, GraduationCap,
     ImageIcon, User, LayoutDashboard, LogOut, X, AlignJustify,
-    ShoppingCart, MessageSquare, Info, ChevronDown, HelpCircle,
+    ShoppingCart, MessageSquare, Info, ChevronDown,
     FileType, UserPlus, IndianRupee, Landmark, ClipboardList,
     UserCircle, Building, Users, Banknote,
     Edit, Headset, CheckCircle2, MapPin, Search,
     Sparkles, PlayCircle, ShieldCheck, ChevronRight, Award, Bell,
     Atom, Stethoscope, Presentation, MessageSquareText, CircleHelp, Target,
-    Instagram, ArrowRight, Gift
+    Instagram, ArrowRight, Gift, MonitorPlay
 } from "lucide-react";
 import { Button } from "./ui/button";
 import { useAuth, type UserProfile } from "@/context/auth-context";
@@ -36,10 +36,58 @@ const megaMenuBg = "bg-white shadow-2xl";
 
 const BRANCH_LINKS = [
     { name: "Budh Vihar", area: "A-1/6, Phase -1, Delhi-110086", href: "/branches/budh-vihar", active: true },
-    { name: "Krishna Vihar", area: "E-18 Krishan Vihar, Delhi-110086", href: "/branches/krishna-vihar", active: true },
-    { name: "Mangolpuri", area: "D-945 Mangolpuri, Delhi-110083", href: "/branches/mangolpuri", active: true },
+    { name: "Krishna Vihar", area: "E-18 Krishan Vihar, Delhi-110086", href: "/branches/krishna-vihar", active: false },
+    { name: "Mangolpuri", area: "D-945 Mangolpuri, Delhi-110083", href: "/branches/mangolpuri", active: false },
     { name: "Mukherjee Nagar", area: "Near Batra Cinema, Delhi-110009", href: "/branches/mukherjee-nagar", active: false },
 ];
+
+const PROGRAM_MENU_LINKS: {
+    id: 'classroom' | 'online';
+    label: string;
+    href: string;
+    subItems: { id: string; label: string; href: string }[];
+}[] = [
+    {
+        id: "classroom",
+        label: "Classroom",
+        href: "/#classroom-program",
+        subItems: [
+            { id: "classroom_jee", label: "JEE", href: "/courses/jee" },
+            { id: "classroom_neet", label: "NEET", href: "/courses/neet" },
+            { id: "classroom_foundation", label: "Foundation (9th & 10th)", href: "/courses/foundation" },
+            { id: "classroom_prefoundation", label: "Pre-Foundation (6th, 7th, 8th)", href: "/courses/pre-foundation" },
+        ],
+    },
+    {
+        id: "online",
+        label: "Online",
+        href: "/online-courses",
+        subItems: [
+            { id: "online_jee", label: "JEE", href: "/online-courses?category=iit-jee" },
+            { id: "online_neet", label: "NEET", href: "/online-courses?category=neet" },
+            { id: "online_foundation", label: "Foundation (9th & 10th)", href: "/online-courses?category=foundation" },
+            { id: "online_prefoundation", label: "Pre-Foundation (6th, 7th, 8th)", href: "/online-courses?category=pre-foundation" },
+        ],
+    },
+];
+
+function isProgramPathname(pathname: string): boolean {
+    return (
+        pathname === '/online-courses' ||
+        pathname === '/courses/jee' ||
+        pathname === '/courses/neet' ||
+        pathname === '/courses/foundation' ||
+        pathname === '/courses/pre-foundation'
+    );
+}
+
+function isMorePathname(pathname: string): boolean {
+    return (
+        pathname === '/blog' ||
+        pathname === '/gallery' ||
+        pathname === '/contact'
+    );
+}
 
 const DEFAULT_COURSE_CATEGORIES: CourseCategory[] = [
     {
@@ -87,14 +135,6 @@ const DEFAULT_COURSE_CATEGORIES: CourseCategory[] = [
         status: "active",
         subItems: [
             {
-                id: "free_all_classes",
-                label: "All Classes",
-                slug: "all-classes",
-                href: "/free-courses?class=ALL",
-                order: 0,
-                status: "active",
-            },
-            {
                 id: "free_class_9",
                 label: "Class 9",
                 classNumber: 9,
@@ -140,14 +180,6 @@ const DEFAULT_COURSE_CATEGORIES: CourseCategory[] = [
         order: 3,
         status: "active",
         subItems: [
-            {
-                id: "premium_all_classes",
-                label: "All Classes",
-                slug: "all-classes",
-                href: "/premium-courses?class=ALL",
-                order: 0,
-                status: "active",
-            },
             {
                 id: "premium_class_9",
                 label: "Class 9",
@@ -224,6 +256,12 @@ const getCategoryIconDetails = (id: string, name: string) => {
         return {
             icon: <Award className="w-4 h-4 shrink-0" strokeWidth={2.2} />,
             colorClass: "bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400"
+        };
+    }
+    if (key.includes('online')) {
+        return {
+            icon: <MonitorPlay className="w-4 h-4 shrink-0" strokeWidth={2.2} />,
+            colorClass: "bg-blue-50 dark:bg-blue-950/60 text-[#155EEF] dark:text-blue-400"
         };
     }
     return {
@@ -450,6 +488,7 @@ export function Header() {
     const [courseCategories, setCourseCategories] = useState<CourseCategory[]>(DEFAULT_COURSE_CATEGORIES);
     const [hoveredCourseCategory, setHoveredCourseCategory] = useState<string | null>(null);
     const [hoveredSubItem, setHoveredSubItem] = useState<string | null>(null);
+    const [hoveredProgramItem, setHoveredProgramItem] = useState<'classroom' | 'online' | null>(null);
 
     useEffect(() => {
         let isMounted = true;
@@ -464,7 +503,11 @@ export function Header() {
                         c.id !== 'cat_free_courses' && 
                         c.slug !== 'free-courses' && 
                         c.id !== 'cat_premium_courses' && 
-                        c.slug !== 'premium-courses'
+                        c.slug !== 'premium-courses' &&
+                        c.id !== 'cat_online_courses' &&
+                        c.slug !== 'online-courses' &&
+                        c.id !== 'cat_classroom_program' &&
+                        c.slug !== 'classroom-program'
                     );
                 }).map(c => {
                     if (c.name && c.name.toLowerCase() === 'free courses') {
@@ -473,7 +516,8 @@ export function Header() {
                     return c;
                 });
                 const staticExtras = DEFAULT_COURSE_CATEGORIES.filter(c => 
-                    c.id === 'cat_free_courses' || c.id === 'cat_premium_courses'
+                    c.id === 'cat_free_courses' ||
+                    c.id === 'cat_premium_courses'
                 );
 
                 const getCategoryRank = (c: CourseCategory) => {
@@ -625,6 +669,9 @@ export function Header() {
             setHoveredCourseCategory(null);
             setHoveredSubItem(null);
         }
+        if (menu === 'program' && activeMenu !== 'program') {
+            setHoveredProgramItem(null);
+        }
         setActiveMenu(menu);
     };
 
@@ -636,17 +683,10 @@ export function Header() {
         setActiveMenu(null);
         setHoveredCourseCategory(null);
         setHoveredSubItem(null);
+        setHoveredProgramItem(null);
     };
 
     const moreMenuGroups = [
-        {
-            title: "STUDENT FORMS",
-            links: [
-                { href: "/book-demo", label: "Book Free Demo", icon: PlayCircle, iconColor: "text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60" },
-                { href: "/student-enquiry", label: "Student Enquiry", icon: HelpCircle, iconColor: "text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60" },
-                { href: "/scholarship", label: "Scholarship", icon: Award, iconColor: "text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60" },
-            ]
-        },
         {
             title: "EXPLORE",
             links: [
@@ -657,6 +697,12 @@ export function Header() {
         {
             title: "COMPANY",
             links: [
+                {
+                    href: "/contact",
+                    label: "Contact Us",
+                    icon: Phone,
+                    iconColor: "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60"
+                },
                 { 
                     href: "#", 
                     label: "Recent Updates", 
@@ -1135,15 +1181,95 @@ export function Header() {
                                             </div>
                                         </div>
                                     </div>
-                                    <div className="h-full flex items-center">
-                                        <Button asChild variant="ghost" className={cn(navItemClass, pathname === '/about' && "after:scale-x-100 text-[#155EEF] dark:text-blue-400")}>
-                                            <Link href="/about">About Us</Link>
+                                    {/* PROGRAM NAV FOLDER (Classroom / Online) */}
+                                    <div
+                                        onMouseEnter={() => handleMouseEnter('program')}
+                                        onMouseLeave={handleMouseLeave}
+                                        className="h-full flex items-center relative"
+                                    >
+                                        <Button
+                                            variant="ghost"
+                                            onClick={() => {
+                                                if (activeMenu === 'program') {
+                                                    setActiveMenu(null);
+                                                    setHoveredProgramItem(null);
+                                                } else {
+                                                    handleMouseEnter('program');
+                                                }
+                                            }}
+                                            className={cn(
+                                                navItemClass,
+                                                (activeMenu === 'program' || isProgramPathname(pathname)) && "after:scale-x-100 text-[#155EEF] dark:text-blue-400"
+                                            )}
+                                        >
+                                            Program
                                         </Button>
-                                    </div>
-                                    <div className="h-full flex items-center">
-                                        <Button asChild variant="ghost" className={cn(navItemClass, pathname === '/contact' && "after:scale-x-100 text-[#155EEF] dark:text-blue-400")}>
-                                            <Link href="/contact">Contact Us</Link>
-                                        </Button>
+                                        <div
+                                            onMouseEnter={() => {
+                                                if (menuTimeoutRef.current) {
+                                                    clearTimeout(menuTimeoutRef.current);
+                                                    menuTimeoutRef.current = null;
+                                                }
+                                            }}
+                                            onMouseMove={() => {
+                                                if (menuTimeoutRef.current) {
+                                                    clearTimeout(menuTimeoutRef.current);
+                                                    menuTimeoutRef.current = null;
+                                                }
+                                            }}
+                                            onMouseLeave={handleMouseLeave}
+                                            className={cn(
+                                                DESKTOP_MENU_TOKENS.dropdownAnimation,
+                                                activeMenu === 'program'
+                                                    ? "opacity-100 translate-y-0 visible pointer-events-auto"
+                                                    : "opacity-0 -translate-y-1 invisible pointer-events-none"
+                                            )}
+                                        >
+                                            <div className={cn(DESKTOP_MENU_TOKENS.panelBg, DESKTOP_MENU_TOKENS.panelBorder, DESKTOP_MENU_TOKENS.panelRadius, DESKTOP_MENU_TOKENS.panelShadow, "flex flex-row divide-x divide-[#E5EAF2] dark:divide-slate-800 overflow-hidden")}>
+                                                <div className="w-48 sm:w-52 flex flex-col gap-0 p-1.5">
+                                                    {PROGRAM_MENU_LINKS.map((item) => (
+                                                        <DesktopMenuRow
+                                                            key={item.id}
+                                                            label={item.label}
+                                                            href={item.href}
+                                                            isActive={hoveredProgramItem === item.id}
+                                                            onMouseEnter={() => setHoveredProgramItem(item.id)}
+                                                            onMouseMove={() => setHoveredProgramItem(item.id)}
+                                                            onSelect={() => {
+                                                                setActiveMenu(null);
+                                                                setHoveredProgramItem(null);
+                                                                if (item.href === '/#classroom-program' && pathname === '/') {
+                                                                    document
+                                                                        .getElementById('classroom-program')
+                                                                        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                                                                }
+                                                            }}
+                                                        />
+                                                    ))}
+                                                </div>
+
+                                                {hoveredProgramItem && (
+                                                    <div className="w-64 sm:w-[272px] p-1.5 flex flex-col gap-0 animate-in fade-in duration-100">
+                                                        {PROGRAM_MENU_LINKS.find((p) => p.id === hoveredProgramItem)?.subItems.map((sub) => (
+                                                            <Link
+                                                                key={sub.id}
+                                                                href={sub.href}
+                                                                onClick={() => {
+                                                                    setActiveMenu(null);
+                                                                    setHoveredProgramItem(null);
+                                                                }}
+                                                                className="group relative flex items-center justify-between gap-2.5 px-3.5 py-1.5 min-h-[36px] w-full rounded-none transition-all duration-150 text-left text-foreground hover:text-primary hover:bg-muted/40 cursor-pointer"
+                                                            >
+                                                                <p className="text-[13px] leading-tight tracking-[-0.01em] font-semibold text-slate-800 dark:text-slate-200 group-hover:text-primary transition-colors whitespace-nowrap">
+                                                                    {sub.label}
+                                                                </p>
+                                                                <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/35 group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0" />
+                                                            </Link>
+                                                        ))}
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </div>
                                     </div>
                                     <div 
                                         suppressHydrationWarning
@@ -1181,7 +1307,7 @@ export function Header() {
                                             onMouseLeave={handleMouseLeave}
                                             className={cn(
                                                 DESKTOP_MENU_TOKENS.dropdownAnimation,
-                                                "w-72",
+                                                "w-56",
                                                 activeMenu === 'branches' ? "opacity-100 translate-y-0 visible pointer-events-auto" : "opacity-0 -translate-y-1 invisible pointer-events-none"
                                             )}
                                         >
@@ -1194,14 +1320,9 @@ export function Header() {
                                                         onClick={() => setActiveMenu(null)}
                                                         className="group relative flex items-center justify-between px-3.5 py-2 rounded-lg transition-all duration-150 text-left hover:bg-[#EEF4FF]/60 dark:hover:bg-slate-900 cursor-pointer"
                                                     >
-                                                        <div className="flex flex-col min-w-0" suppressHydrationWarning>
-                                                            <p className="font-bold text-[13.5px] tracking-[-0.005em] text-[#06122E] dark:text-slate-100 leading-tight group-hover:text-[#155EEF] dark:group-hover:text-blue-400 transition-colors">
-                                                                {branch.name}
-                                                            </p>
-                                                            <p className="text-[11px] font-medium text-[#475E82] dark:text-slate-400 truncate mt-0.5">
-                                                                {branch.area}
-                                                            </p>
-                                                        </div>
+                                                        <p className="font-bold text-[13.5px] tracking-[-0.005em] text-[#06122E] dark:text-slate-100 leading-tight group-hover:text-[#155EEF] dark:group-hover:text-blue-400 transition-colors truncate">
+                                                            {branch.name}
+                                                        </p>
                                                         <ChevronRight className="w-3.5 h-3.5 text-[#06122E]/35 group-hover:text-[#155EEF] group-hover:translate-x-0.5 transition-all shrink-0 ml-2" />
                                                     </Link>
                                                 ) : (
@@ -1210,14 +1331,9 @@ export function Header() {
                                                         suppressHydrationWarning
                                                         className="group relative flex items-center justify-between px-3.5 py-2 rounded-lg text-left cursor-default select-none opacity-60"
                                                     >
-                                                        <div className="flex flex-col min-w-0" suppressHydrationWarning>
-                                                            <p className="font-semibold text-[13px] tracking-[-0.01em] text-slate-700 dark:text-slate-300 leading-tight">
-                                                                {branch.name}
-                                                            </p>
-                                                            <p className="text-[11px] text-muted-foreground truncate mt-0.5">
-                                                                {branch.area}
-                                                            </p>
-                                                        </div>
+                                                        <p className="font-semibold text-[13px] tracking-[-0.01em] text-slate-700 dark:text-slate-300 leading-tight truncate">
+                                                            {branch.name}
+                                                        </p>
                                                     </div>
                                                 ))}
                                             </div>
@@ -1231,8 +1347,15 @@ export function Header() {
                                         </Button>
                                     </div>
 
+                                    {/* ABOUT US NAV ITEM */}
+                                    <div className="h-full flex items-center">
+                                        <Button asChild variant="ghost" className={cn(navItemClass, pathname === '/about' && "after:scale-x-100 text-[#155EEF] dark:text-blue-400")}>
+                                            <Link href="/about">About Us</Link>
+                                        </Button>
+                                    </div>
+
                                     <div onMouseEnter={() => handleMouseEnter('more')} onMouseLeave={handleMouseLeave} className="h-full flex items-center relative">
-                                        <Button variant="ghost" className={cn(navItemClass, (activeMenu === 'more' || pathname === '/book-demo' || pathname === '/student-enquiry' || pathname === '/scholarship' || pathname === '/blog' || pathname === '/gallery') && "after:scale-x-100 text-[#155EEF] dark:text-blue-400")}>More</Button>
+                                        <Button variant="ghost" className={cn(navItemClass, (activeMenu === 'more' || isMorePathname(pathname)) && "after:scale-x-100 text-[#155EEF] dark:text-blue-400")}>More</Button>
                                         <div className={cn(
                                             DESKTOP_MENU_TOKENS.dropdownAnimation,
                                             "w-64",
@@ -1374,6 +1497,30 @@ export function Header() {
                                                         {courseCategories.map((cat) => {
                                                             const isSubOpen = openMobileSubAccordion === cat.id;
                                                             const hasSubItems = cat.subItems && cat.subItems.length > 0;
+
+                                                            if (!hasSubItems) {
+                                                                return (
+                                                                    <Link
+                                                                        key={cat.id}
+                                                                        href={cat.href}
+                                                                        onClick={(e) => {
+                                                                            setIsMobileMenuOpen(false);
+                                                                            if (cat.href === '/#classroom-program' && pathname === '/') {
+                                                                                e.preventDefault();
+                                                                                setTimeout(() => {
+                                                                                    document.getElementById('classroom-program')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                                                                                }, 150);
+                                                                            }
+                                                                        }}
+                                                                        className="touch-manipulation flex items-center justify-between py-2 px-2 -mx-2 rounded-lg min-h-[38px] transition-colors duration-150 text-left w-[calc(100%+1rem)] cursor-pointer select-none font-bold tracking-[0.005em] [word-spacing:0.02em] text-[#06122E] dark:text-slate-100 hover:text-[#155EEF] hover:bg-[#F5F8FD] dark:hover:bg-slate-900/40"
+                                                                    >
+                                                                        <span className="text-[13.5px] leading-snug tracking-[0.005em]">
+                                                                            {cat.name}
+                                                                        </span>
+                                                                        <ChevronRight className="w-3.5 h-3.5 stroke-[2.15] text-[#06122E]/45 dark:text-slate-500 shrink-0 ml-auto" />
+                                                                    </Link>
+                                                                );
+                                                            }
 
                                                             return (
                                                                 <div key={cat.id} className="flex flex-col">
@@ -1519,35 +1666,103 @@ export function Header() {
                                             </div>
                                         </div>
 
-                                        {/* 2. ABOUT US */}
-                                        <div className="flex items-center">
-                                            <Link
-                                                href="/about"
-                                                onClick={() => setIsMobileMenuOpen(false)}
+                                        {/* 2. PROGRAM (Classroom / Online) */}
+                                        <div className="flex flex-col">
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    const isCurrentlyOpen = openMobileAccordion === 'program';
+                                                    setOpenMobileAccordion(isCurrentlyOpen ? null : 'program');
+                                                    setOpenMobileSubAccordion(null);
+                                                    setOpenMobileThirdAccordion(null);
+                                                }}
+                                                aria-expanded={openMobileAccordion === 'program'}
+                                                aria-controls="mobile-accordion-program"
                                                 className={cn(
                                                     mobileNavTopItemClass,
-                                                    pathname === '/about' ? mobileNavActiveColor : mobileNavIdleColor
+                                                    (openMobileAccordion === 'program' || isProgramPathname(pathname))
+                                                        ? mobileNavActiveColor
+                                                        : mobileNavIdleColor
                                                 )}
                                             >
-                                                <span>About Us</span>
-                                            </Link>
-                                        </div>
-
-                                        {/* 4. CONTACT US */}
-                                        <div className="flex items-center">
-                                            <Link
-                                                href="/contact"
-                                                onClick={() => setIsMobileMenuOpen(false)}
-                                                className={cn(
-                                                    mobileNavTopItemClass,
-                                                    pathname === '/contact' ? mobileNavActiveColor : mobileNavIdleColor
-                                                )}
+                                                <span>Program</span>
+                                                <span className={cn(
+                                                    "w-7 h-7 -mr-0.5 rounded-full flex items-center justify-center transition-colors duration-150 shrink-0",
+                                                    openMobileAccordion === 'program'
+                                                        ? "bg-[#155EEF]/[0.1] text-[#155EEF] dark:bg-blue-500/15 dark:text-blue-400"
+                                                        : "text-[#06122E]/60 group-hover:text-[#155EEF] dark:text-slate-400"
+                                                )}>
+                                                    <ChevronDown className={cn(
+                                                        "w-[16px] h-[16px] stroke-[2.2] mobile-accordion-chevron",
+                                                        openMobileAccordion === 'program' && "rotate-180"
+                                                    )} shapeRendering="geometricPrecision" />
+                                                </span>
+                                            </button>
+                                            <div
+                                                id="mobile-accordion-program"
+                                                role="region"
+                                                aria-hidden={openMobileAccordion !== 'program'}
+                                                data-open={openMobileAccordion === 'program' ? 'true' : 'false'}
+                                                className="mobile-accordion-grid"
                                             >
-                                                <span>Contact Us</span>
-                                            </Link>
+                                                <div className="overflow-hidden min-h-0">
+                                                    <div className="ml-1.5 pl-4 border-l-[1.5px] border-[#155EEF]/30 dark:border-blue-500/30 py-0.5 mb-3.5 space-y-0.5">
+                                                        {PROGRAM_MENU_LINKS.map((prog) => {
+                                                            const subKey = `program_${prog.id}`;
+                                                            const isSubOpen = openMobileSubAccordion === subKey;
+                                                            return (
+                                                                <div key={prog.id} className="flex flex-col">
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => {
+                                                                            setOpenMobileSubAccordion(isSubOpen ? null : subKey);
+                                                                        }}
+                                                                        aria-expanded={isSubOpen}
+                                                                        className={cn(
+                                                                            "touch-manipulation flex items-center justify-between py-2 px-2 -mx-2 rounded-lg min-h-[38px] transition-colors duration-150 text-left w-[calc(100%+1rem)] cursor-pointer select-none font-bold tracking-[0.005em]",
+                                                                            isSubOpen
+                                                                                ? "text-[#155EEF] dark:text-blue-400"
+                                                                                : "text-[#06122E] dark:text-slate-100 hover:text-[#155EEF] hover:bg-[#F5F8FD] dark:hover:bg-slate-900/40"
+                                                                        )}
+                                                                    >
+                                                                        <span className="text-[13.5px] leading-snug">{prog.label}</span>
+                                                                        <ChevronDown className={cn(
+                                                                            "w-3.5 h-3.5 stroke-[2.15] text-[#06122E]/45 dark:text-slate-500 mobile-accordion-chevron shrink-0 ml-auto",
+                                                                            isSubOpen && "rotate-180 text-[#155EEF] dark:text-blue-400"
+                                                                        )} />
+                                                                    </button>
+
+                                                                    <div
+                                                                        role="region"
+                                                                        aria-hidden={!isSubOpen}
+                                                                        data-open={isSubOpen ? 'true' : 'false'}
+                                                                        className="mobile-accordion-grid"
+                                                                    >
+                                                                        <div className="overflow-hidden min-h-0">
+                                                                            <div className="ml-1.5 pl-3.5 border-l border-[#E2E9F3] dark:border-slate-800 py-1 mb-1 space-y-0.5">
+                                                                                {prog.subItems.map((sub) => (
+                                                                                    <Link
+                                                                                        key={sub.id}
+                                                                                        href={sub.href}
+                                                                                        onClick={() => setIsMobileMenuOpen(false)}
+                                                                                        className="group flex items-center justify-between min-h-[34px] px-2 py-1.5 rounded-lg text-[13px] font-bold text-[#06122E] dark:text-slate-200 hover:text-[#155EEF] hover:bg-[#F5F8FD] dark:hover:bg-slate-900/50 transition-colors duration-150 cursor-pointer"
+                                                                                    >
+                                                                                        <span className="truncate pr-2">{sub.label}</span>
+                                                                                        <ChevronRight className="w-3 h-3 text-[#06122E]/35 dark:text-slate-600 group-hover:text-[#155EEF] shrink-0 ml-auto" />
+                                                                                    </Link>
+                                                                                ))}
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            );
+                                                        })}
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
 
-                                        {/* 5. BRANCHES */}
+                                        {/* 3. BRANCHES */}
                                         <div className="flex flex-col">
                                             <button 
                                                 type="button" 
@@ -1593,32 +1808,22 @@ export function Header() {
                                                                 href={branch.href}
                                                                 suppressHydrationWarning
                                                                 onClick={() => setIsMobileMenuOpen(false)}
-                                                                className="touch-manipulation group flex items-center justify-between py-1.5 px-2 -mx-2 rounded-lg transition-colors duration-150 text-left w-[calc(100%+1rem)] cursor-pointer select-none hover:bg-[#F5F8FD] dark:hover:bg-slate-900/40"
+                                                                className="touch-manipulation group flex items-center justify-between py-2 px-2 -mx-2 rounded-lg min-h-[38px] transition-colors duration-150 text-left w-[calc(100%+1rem)] cursor-pointer select-none hover:bg-[#F5F8FD] dark:hover:bg-slate-900/40"
                                                             >
-                                                                <div className="flex flex-col min-w-0" suppressHydrationWarning>
-                                                                    <span className="text-[13.5px] font-bold leading-snug truncate text-[#06122E] dark:text-slate-100 group-hover:text-[#155EEF] dark:group-hover:text-blue-400 transition-colors">
-                                                                        {branch.name}
-                                                                    </span>
-                                                                    <span className="text-[11px] font-medium text-[#475E82] dark:text-slate-400 truncate mt-0.5">
-                                                                        {branch.area}
-                                                                    </span>
-                                                                </div>
+                                                                <span className="text-[13.5px] font-bold leading-snug truncate text-[#06122E] dark:text-slate-100 group-hover:text-[#155EEF] dark:group-hover:text-blue-400 transition-colors">
+                                                                    {branch.name}
+                                                                </span>
                                                                 <ChevronRight className="w-3.5 h-3.5 text-[#06122E]/35 dark:text-slate-600 group-hover:text-[#155EEF] shrink-0 ml-2" />
                                                             </Link>
                                                         ) : (
                                                             <div
                                                                 key={branch.href}
                                                                 suppressHydrationWarning
-                                                                className="touch-manipulation flex items-center justify-between py-1.5 px-2 -mx-2 text-left w-[calc(100%+1rem)] cursor-default select-none opacity-50"
+                                                                className="touch-manipulation flex items-center justify-between py-2 px-2 -mx-2 min-h-[38px] text-left w-[calc(100%+1rem)] cursor-default select-none opacity-50"
                                                             >
-                                                                <div className="flex flex-col min-w-0" suppressHydrationWarning>
-                                                                    <span className="text-[13.5px] font-bold leading-snug truncate text-[#06122E] dark:text-slate-200">
-                                                                        {branch.name}
-                                                                    </span>
-                                                                    <span className="text-[11px] text-slate-400 dark:text-slate-500 truncate mt-0.5">
-                                                                        {branch.area}
-                                                                    </span>
-                                                                </div>
+                                                                <span className="text-[13.5px] font-bold leading-snug truncate text-[#06122E] dark:text-slate-200">
+                                                                    {branch.name}
+                                                                </span>
                                                             </div>
                                                         ))}
                                                     </div>
@@ -1640,6 +1845,20 @@ export function Header() {
                                             </Link>
                                         </div>
 
+                                        {/* ABOUT US */}
+                                        <div className="flex items-center">
+                                            <Link
+                                                href="/about"
+                                                onClick={() => setIsMobileMenuOpen(false)}
+                                                className={cn(
+                                                    mobileNavTopItemClass,
+                                                    pathname === '/about' ? mobileNavActiveColor : mobileNavIdleColor
+                                                )}
+                                            >
+                                                <span>About Us</span>
+                                            </Link>
+                                        </div>
+
                                         {/* 7. MORE */}
                                         <div className="flex flex-col">
                                             <button 
@@ -1654,7 +1873,7 @@ export function Header() {
                                                 aria-controls="mobile-accordion-more"
                                                 className={cn(
                                                     mobileNavTopItemClass,
-                                                    (openMobileAccordion === 'more' || pathname === '/book-demo' || pathname === '/student-enquiry' || pathname === '/scholarship' || pathname === '/blog' || pathname === '/gallery') ? mobileNavActiveColor : mobileNavIdleColor
+                                                    (openMobileAccordion === 'more' || isMorePathname(pathname)) ? mobileNavActiveColor : mobileNavIdleColor
                                                 )}
                                             >
                                                 <span>More</span>

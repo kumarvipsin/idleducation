@@ -35,18 +35,12 @@ export default async function Class12PoliticalScienceChapterPage({ params }: Cha
   }
 
   const currentChapter = CLASS_12_POLITICAL_SCIENCE_CHAPTERS[chapterIndex];
-  const previousChapter = chapterIndex > 0 ? CLASS_12_POLITICAL_SCIENCE_CHAPTERS[chapterIndex - 1] : null;
-  const nextChapter =
-    chapterIndex < CLASS_12_POLITICAL_SCIENCE_CHAPTERS.length - 1
-      ? CLASS_12_POLITICAL_SCIENCE_CHAPTERS[chapterIndex + 1]
-      : null;
 
   return (
     <PoliticalScienceChapterReader
+      key={currentChapter.slug}
       currentChapter={currentChapter}
       chapterIndex={chapterIndex}
-      previousChapter={previousChapter}
-      nextChapter={nextChapter}
     />
   );
 }

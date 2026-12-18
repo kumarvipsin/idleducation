@@ -99,6 +99,10 @@ function NcertSolutionsDetailsContent() {
                 </BreadcrumbItem>
                 <BreadcrumbSeparator />
                 <BreadcrumbItem>
+                    <BreadcrumbLink href="/#free-learning-resources" className="font-bold text-[10px] uppercase tracking-widest">Study Resources</BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
                     <BreadcrumbLink href="/resources/ncert-solutions" className="font-bold text-[10px] uppercase tracking-widest">NCERT Solutions</BreadcrumbLink>
                 </BreadcrumbItem>
                 <BreadcrumbSeparator />

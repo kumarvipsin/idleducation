@@ -224,11 +224,25 @@ export default function AdminEnrollmentsPage() {
       'Father Name',
       'Mobile',
       'Email',
+      'DOB',
+      'Gender',
       'Learning Mode',
       'Branch',
       'Class',
+      'Stream',
       'Course',
+      'Language',
+      'Start Date',
+      'Address',
+      'City',
+      'State',
+      'PIN Code',
       'Previous School',
+      'Course Fee',
+      'Scholarship',
+      'Amount Paid',
+      'Payment Status',
+      'Payment ID',
       'Status',
       'Source',
       'Created At'
@@ -238,11 +252,25 @@ export default function AdminEnrollmentsPage() {
       `"${e.fatherName || ''}"`,
       `"${e.mobile || ''}"`,
       `"${e.email || ''}"`,
+      `"${e.dob || ''}"`,
+      `"${e.gender || ''}"`,
       `"${e.mode || ''}"`,
       `"${e.branch || ''}"`,
       `"${e.classLevel || ''}"`,
+      `"${e.stream || ''}"`,
       `"${e.course || ''}"`,
+      `"${e.language || ''}"`,
+      `"${e.startDate || ''}"`,
+      `"${e.address || ''}"`,
+      `"${e.city || ''}"`,
+      `"${e.state || ''}"`,
+      `"${e.pincode || ''}"`,
       `"${e.previousSchool || ''}"`,
+      `"${e.courseFee ?? ''}"`,
+      `"${e.scholarshipCode || ''}"`,
+      `"${e.amountPaid ?? ''}"`,
+      `"${e.paymentStatus || ''}"`,
+      `"${e.razorpayPaymentId || ''}"`,
       `"${e.status || 'new'}"`,
       `"${e.source || 'Website'}"`,
       `"${e.createdAt || ''}"`
@@ -581,6 +609,23 @@ export default function AdminEnrollmentsPage() {
                           <div className="text-[11px] text-slate-600 truncate max-w-[180px] mt-0.5" title={item.course}>
                             {item.course}
                           </div>
+                          <div className="flex items-center gap-1.5 flex-wrap mt-1">
+                            {item.language && (
+                              <span className="text-[9.5px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
+                                {item.language}
+                              </span>
+                            )}
+                            {item.startDate && (
+                              <span className="text-[9.5px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
+                                {item.startDate}
+                              </span>
+                            )}
+                            {typeof item.amountPaid === 'number' && (
+                              <span className="text-[9.5px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                {item.amountPaid === 0 ? '₹0 Test' : `Paid ₹${item.amountPaid.toLocaleString('en-IN')}`}
+                              </span>
+                            )}
+                          </div>
                           {item.subjects && item.subjects.length > 0 && (
                             <div className="flex items-center gap-1 flex-wrap mt-1">
                               {item.subjects.map((sub, sIdx) => (
@@ -673,65 +718,128 @@ export default function AdminEnrollmentsPage() {
 
       {/* Detail Dialog */}
       <Dialog open={isDetailOpen} onOpenChange={setIsDetailOpen}>
-        <DialogContent className="max-w-[500px] rounded-2xl p-6 z-[140]">
+        <DialogContent className="max-w-[600px] max-h-[88vh] overflow-y-auto rounded-2xl p-6 z-[140]">
           <DialogHeader className="pb-3 border-b border-slate-100">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Badge variant="outline" className="text-[10px] uppercase font-bold text-blue-700 bg-blue-50">
                 {selectedEnrollment?.mode} Mode
               </Badge>
               <Badge variant="outline" className="text-[10px] uppercase font-bold text-slate-700 bg-slate-50">
                 Status: {selectedEnrollment?.status || 'new'}
               </Badge>
+              {selectedEnrollment?.deliveryType === 'online' && (
+                <Badge variant="outline" className="text-[10px] uppercase font-bold text-purple-700 bg-purple-50 border-purple-200">
+                  ERP Sync: Not Required (Online)
+                </Badge>
+              )}
             </div>
             <DialogTitle className="text-lg font-bold text-slate-900 mt-1">
               {selectedEnrollment?.studentName}
             </DialogTitle>
             <DialogDescription className="text-xs text-slate-500">
               Submitted via {selectedEnrollment?.source || 'Website'}
+              {selectedEnrollment?.createdAt ? ` • ${format(new Date(selectedEnrollment.createdAt), 'dd MMM yyyy, hh:mm a')}` : ''}
             </DialogDescription>
           </DialogHeader>
 
           {selectedEnrollment && (
-            <div className="space-y-3.5 text-xs text-slate-700 py-3">
-              
-              <div className="grid grid-cols-2 gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+            <div className="space-y-3.5 text-xs text-slate-700 py-2">
+              {/* Student & Family Details */}
+              <div className="grid grid-cols-2 gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-100">
                 <div>
-                  <span className="text-slate-400 font-medium block">Father / Guardian:</span>
+                  <span className="text-slate-400 font-medium block">Student Name</span>
+                  <span className="font-bold text-slate-900">{selectedEnrollment.studentName}</span>
+                </div>
+                <div>
+                  <span className="text-slate-400 font-medium block">Student Mobile</span>
+                  <span className="font-bold text-slate-900">+91 {selectedEnrollment.mobile}</span>
+                </div>
+                <div>
+                  <span className="text-slate-400 font-medium block">Father / Guardian</span>
                   <span className="font-bold text-slate-900">{selectedEnrollment.fatherName}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 font-medium block">Mobile Phone:</span>
-                  <span className="font-bold text-slate-900">+91 {selectedEnrollment.mobile}</span>
+                  <span className="text-slate-400 font-medium block">Father Mobile</span>
+                  <span className="font-semibold text-slate-900">
+                    {selectedEnrollment.fatherPhone ? `+91 ${selectedEnrollment.fatherPhone}` : '—'}
+                  </span>
                 </div>
+                {(selectedEnrollment.dob || selectedEnrollment.gender) && (
+                  <>
+                    <div>
+                      <span className="text-slate-400 font-medium block">Date of Birth</span>
+                      <span className="font-semibold text-slate-900">{selectedEnrollment.dob || '—'}</span>
+                    </div>
+                    <div>
+                      <span className="text-slate-400 font-medium block">Gender</span>
+                      <span className="font-semibold text-slate-900">{selectedEnrollment.gender || '—'}</span>
+                    </div>
+                  </>
+                )}
                 {selectedEnrollment.email && (
                   <div className="col-span-2">
-                    <span className="text-slate-400 font-medium block">Email:</span>
+                    <span className="text-slate-400 font-medium block">Email</span>
                     <span className="font-medium text-slate-900">{selectedEnrollment.email}</span>
                   </div>
                 )}
               </div>
 
-              <div className="space-y-2 p-3 rounded-xl bg-slate-50 border border-slate-100">
+              {/* Address & Academic Background */}
+              {(selectedEnrollment.address || selectedEnrollment.city || selectedEnrollment.previousSchool) && (
+                <div className="space-y-2 p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                  {selectedEnrollment.address && (
+                    <div>
+                      <span className="text-slate-400 font-medium block">Residential Address</span>
+                      <span className="font-medium text-slate-900">
+                        {[selectedEnrollment.address, selectedEnrollment.city, selectedEnrollment.state, selectedEnrollment.pincode]
+                          .filter(Boolean)
+                          .join(', ')}
+                      </span>
+                    </div>
+                  )}
+                  {!selectedEnrollment.address && (selectedEnrollment.city || selectedEnrollment.state) && (
+                    <div className="flex justify-between">
+                      <span className="text-slate-400 font-medium">Location</span>
+                      <span className="font-medium text-slate-900">
+                        {[selectedEnrollment.city, selectedEnrollment.state, selectedEnrollment.pincode]
+                          .filter(Boolean)
+                          .join(', ')}
+                      </span>
+                    </div>
+                  )}
+                  {selectedEnrollment.previousSchool && (
+                    <div className="flex justify-between pt-1 border-t border-slate-200/70">
+                      <span className="text-slate-400 font-medium">Previous School</span>
+                      <span className="font-medium text-slate-900">{selectedEnrollment.previousSchool}</span>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Course & Schedule Preferences */}
+              <div className="space-y-2 p-3.5 rounded-xl bg-slate-50 border border-slate-100">
                 {selectedEnrollment.programTitle && (
                   <div className="flex justify-between items-center">
-                    <span className="text-slate-400 font-medium">Academic Program:</span>
+                    <span className="text-slate-400 font-medium">Academic Program</span>
                     <span className="font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200/60 text-right">
                       {selectedEnrollment.programTitle}
                     </span>
                   </div>
                 )}
                 <div className="flex justify-between">
-                  <span className="text-slate-400 font-medium">Branch / Center:</span>
+                  <span className="text-slate-400 font-medium">Branch / Center</span>
                   <span className="font-bold text-slate-900 text-right">{selectedEnrollment.branch}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400 font-medium">Class / Grade:</span>
-                  <span className="font-bold text-blue-700">{selectedEnrollment.classLevel}</span>
+                  <span className="text-slate-400 font-medium">Class &amp; Stream</span>
+                  <span className="font-bold text-blue-700">
+                    {[selectedEnrollment.classLevel, selectedEnrollment.stream].filter(Boolean).join(' • ')}
+                  </span>
                 </div>
                 {selectedEnrollment.subjects && selectedEnrollment.subjects.length > 0 && (
                   <div className="flex justify-between items-start">
-                    <span className="text-slate-400 font-medium">Selected Subjects:</span>
-                    <div className="flex flex-wrap gap-1 justify-end max-w-[240px]">
+                    <span className="text-slate-400 font-medium">Selected Subjects</span>
+                    <div className="flex flex-wrap gap-1 justify-end max-w-[260px]">
                       {selectedEnrollment.subjects.map((sub, sIdx) => (
                         <span key={sIdx} className="font-bold text-[10px] text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded border border-purple-200">
                           {sub}
@@ -741,16 +849,67 @@ export default function AdminEnrollmentsPage() {
                   </div>
                 )}
                 <div className="flex justify-between">
-                  <span className="text-slate-400 font-medium">Target Course:</span>
-                  <span className="font-bold text-slate-900 text-right max-w-[240px]">{selectedEnrollment.course}</span>
+                  <span className="text-slate-400 font-medium">Target Course</span>
+                  <span className="font-bold text-slate-900 text-right max-w-[280px]">{selectedEnrollment.course}</span>
                 </div>
-                {selectedEnrollment.previousSchool && (
+                {(selectedEnrollment.language || selectedEnrollment.startDate || selectedEnrollment.admissionSession) && (
                   <div className="flex justify-between">
-                    <span className="text-slate-400 font-medium">Current School:</span>
-                    <span className="font-medium text-slate-900">{selectedEnrollment.previousSchool}</span>
+                    <span className="text-slate-400 font-medium">Batch / Language / Date</span>
+                    <span className="font-semibold text-slate-900 text-right">
+                      {[selectedEnrollment.admissionSession, selectedEnrollment.language, selectedEnrollment.startDate]
+                        .filter(Boolean)
+                        .join(' • ')}
+                    </span>
                   </div>
                 )}
               </div>
+
+              {/* Fee & Payment Summary */}
+              {(typeof selectedEnrollment.amountPaid === 'number' || selectedEnrollment.razorpayPaymentId || selectedEnrollment.remarks) && (
+                <div className="space-y-2 p-3.5 rounded-xl bg-blue-50/50 border border-blue-100">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <div>
+                      <span className="text-slate-400 font-medium block">Course Fee</span>
+                      <span className="font-bold text-slate-900">
+                        ₹{(selectedEnrollment.courseFee ?? 0).toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-slate-400 font-medium block">Discount</span>
+                      <span className="font-semibold text-blue-700">
+                        {selectedEnrollment.scholarshipCode
+                          ? `${selectedEnrollment.scholarshipCode} (-₹${(selectedEnrollment.scholarshipDiscount ?? 0).toLocaleString('en-IN')})`
+                          : '₹0'}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-slate-400 font-medium block">Amount Paid</span>
+                      <span className="font-bold text-emerald-700">
+                        ₹{(selectedEnrollment.amountPaid ?? 0).toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-slate-400 font-medium block">Status</span>
+                      <span className="font-bold uppercase text-slate-800">
+                        {selectedEnrollment.paymentStatus || '—'}
+                      </span>
+                    </div>
+                  </div>
+                  {selectedEnrollment.razorpayPaymentId && (
+                    <div className="flex justify-between pt-1.5 border-t border-blue-200/60">
+                      <span className="text-slate-500">Payment Ref</span>
+                      <span className="font-mono text-[11px] font-semibold text-slate-900">
+                        {selectedEnrollment.razorpayPaymentId}
+                      </span>
+                    </div>
+                  )}
+                  {selectedEnrollment.remarks && (
+                    <div className="text-[11px] text-slate-600 pt-1 border-t border-blue-200/60">
+                      {selectedEnrollment.remarks}
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Quick Communication CTA */}
               <div className="grid grid-cols-2 gap-2 pt-1">
@@ -772,7 +931,6 @@ export default function AdminEnrollmentsPage() {
                   <span>WhatsApp</span>
                 </a>
               </div>
-
             </div>
           )}
 

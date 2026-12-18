@@ -36,19 +36,16 @@ export default async function Class9MathsChapterPage({ params }: ChapterPageProp
   }
 
   const currentChapter = CLASS_9_MATHS_CHAPTERS[chapterIndex];
-  const previousChapter = chapterIndex > 0 ? CLASS_9_MATHS_CHAPTERS[chapterIndex - 1] : null;
-  const nextChapter = chapterIndex < CLASS_9_MATHS_CHAPTERS.length - 1 ? CLASS_9_MATHS_CHAPTERS[chapterIndex + 1] : null;
 
   return (
     <ChapterNotesReader
+      key={currentChapter.slug}
       classId="9"
       className="Class 9"
       subjectId="maths"
       subjectName="Mathematics"
       currentChapter={currentChapter}
       chapterIndex={chapterIndex}
-      previousChapter={previousChapter}
-      nextChapter={nextChapter}
       chapterListUrl="/study-resources?class=9&subject=maths"
       chapterData={CLASS_9_MATHS_CH1_DATA}
     />

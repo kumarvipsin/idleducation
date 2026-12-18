@@ -2,21 +2,42 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
-import { ArrowRight, BookOpen } from 'lucide-react';
+import {
+  ArrowRight,
+  BookOpen,
+  Calculator,
+  FlaskConical,
+  Globe,
+  Landmark,
+  Layers,
+  type LucideIcon,
+} from 'lucide-react';
 import {
   CLASSES,
-  CLASS_9_SUBJECTS,
-  CLASS_12_SUBJECTS,
   getSubjectsForClass,
   type ClassId,
 } from '@/lib/study-resources-data';
+import { cn } from '@/lib/utils';
 
 interface Class9SubjectCardsProps {
   onSelectSubject?: (subjectId: string) => void;
   selectedClass?: ClassId;
   onSelectClass?: (classId: ClassId) => void;
   linkPattern?: (subjectId: string) => string;
+  breadcrumbSlot?: React.ReactNode;
+  headerContent?: React.ReactNode;
+}
+
+const SUBJECT_ICON_MAP: Record<string, LucideIcon> = {
+  maths: Calculator,
+  science: FlaskConical,
+  english: BookOpen,
+  'social-science': Globe,
+  'political-science': Landmark,
+};
+
+function getSubjectIcon(subjectId: string) {
+  return SUBJECT_ICON_MAP[subjectId] || BookOpen;
 }
 
 export function Class9SubjectCards({
@@ -24,6 +45,8 @@ export function Class9SubjectCards({
   selectedClass: propSelectedClass,
   onSelectClass,
   linkPattern,
+  breadcrumbSlot,
+  headerContent,
 }: Class9SubjectCardsProps) {
   const [internalClass, setInternalClass] = useState<ClassId>('class-9');
   const activeClass = propSelectedClass || internalClass;
@@ -37,218 +60,191 @@ export function Class9SubjectCards({
     if (onSelectSubject) onSelectSubject(subjectId);
   };
 
+  const subjects = getSubjectsForClass(activeClass);
+  const classNum = activeClass.replace('class-', '');
+  const activeClassMeta = CLASSES.find((c) => c.id === activeClass);
+
   return (
-    <div className="w-full">
-      {/* ── CLASS NAVIGATION TABS (MODERN SEGMENTED PILL DOCK) ── */}
-      <div className="flex flex-col items-center justify-center mb-6 sm:mb-8 w-full">
-        <div className="inline-flex items-center p-1 sm:p-1.5 rounded-full bg-[#EDF3FA] dark:bg-slate-800/90 border border-[#DCE7F5] dark:border-slate-700/80 shadow-[inset_0_1px_3px_rgba(11,43,99,0.04)] max-w-full overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {CLASSES.map((cls) => {
-            const isActive = activeClass === cls.id;
-            return (
-              <button
-                key={cls.id}
-                type="button"
-                onClick={() => handleClassClick(cls.id)}
-                className={`relative flex items-center gap-1.5 px-4 sm:px-6 py-1.5 sm:py-2 rounded-full text-[13px] sm:text-[14.5px] transition-all duration-200 cursor-pointer whitespace-nowrap outline-none ${
-                  isActive
-                    ? 'bg-white dark:bg-slate-900 text-[#155EEF] dark:text-blue-400 font-extrabold shadow-[0_2px_8px_rgba(21,94,239,0.12)] border border-[#D5E3F8]/80 dark:border-blue-900/60'
-                    : 'text-[#64748B] hover:text-[#062B67] dark:text-slate-400 dark:hover:text-white font-semibold'
-                }`}
-              >
-                <span>{cls.name}</span>
-                {isActive && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#155EEF] dark:bg-blue-400 shrink-0" />
-                )}
-              </button>
-            );
-          })}
+    <div className="w-full space-y-4 sm:space-y-5">
+      {/* ── BALANCED SOFT ICE-BLUE BANNER ── */}
+      <div className="relative overflow-hidden rounded-[18px] sm:rounded-[20px] bg-gradient-to-br from-[#FAFCFF] via-[#F6F9FE] to-[#EFF5FD] dark:from-slate-900 dark:via-slate-900 dark:to-slate-800/80 border border-[#E5ECF6] dark:border-slate-800 px-4 py-4 sm:px-7 sm:py-5.5 shadow-[0_1px_2px_rgba(16,38,83,0.025)]">
+        {/* Subtle bottom-right wave wash */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 600 220"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute right-0 bottom-0 w-[64%] h-[82%] text-[#E2ECFB]/45 dark:text-blue-950/20"
+        >
+          <path
+            d="M 160 220 C 260 150, 390 120, 600 0 L 600 220 Z"
+            fill="currentColor"
+          />
+        </svg>
+
+        <div className="relative z-10">
+          {breadcrumbSlot && <div className="mb-3 sm:mb-3.5">{breadcrumbSlot}</div>}
+
+          <div
+            className={cn(
+              'flex flex-col gap-3.5 sm:gap-4',
+              headerContent ? 'lg:flex-row lg:items-end lg:justify-between' : 'items-center'
+            )}
+          >
+            {headerContent && <div className="min-w-0">{headerContent}</div>}
+
+            {/* Clean Segmented Class Switcher */}
+            <div
+              role="tablist"
+              aria-label="Select class"
+              className="grid grid-cols-4 sm:inline-flex items-center p-1 rounded-full bg-white/95 dark:bg-slate-950 border border-[#E2EAF4] dark:border-slate-800 shadow-[0_1px_2px_rgba(16,38,83,0.03)] w-full lg:w-auto shrink-0 gap-0.5 sm:gap-1"
+            >
+              {CLASSES.map((cls) => {
+                const isActive = activeClass === cls.id;
+                return (
+                  <button
+                    key={cls.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => handleClassClick(cls.id)}
+                    className={cn(
+                      'relative flex items-center justify-center gap-1.5 px-2 sm:px-4 py-1.5 sm:py-1.5 rounded-full text-[11.5px] sm:text-[12.5px] transition-colors duration-150 cursor-pointer whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-[#155EEF]/25',
+                      isActive
+                        ? 'bg-[#102653] dark:bg-blue-600 text-white font-semibold'
+                        : 'text-[#52627A] hover:text-[#102653] hover:bg-[#F5F8FC] dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/70 font-medium'
+                    )}
+                  >
+                    {isActive && (
+                      <span
+                        className="hidden min-[390px]:inline-block w-1.5 h-1.5 rounded-full bg-[#E5B84B] shrink-0"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span>{cls.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
-
-
       </div>
 
-      {/* ── SUBJECT CARDS GRID ── */}
+      {/* ── BALANCED META ROW ── */}
+      {subjects.length > 0 && activeClassMeta && (
+        <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="w-[3px] h-4 rounded-full bg-[#D4A74A] shrink-0" aria-hidden="true" />
+            <h2 className="text-[14.5px] sm:text-[16.5px] font-bold text-[#102653] dark:text-white tracking-[-0.015em]">
+              {activeClassMeta.name} Subjects
+            </h2>
+          </div>
+
+          <span className="inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-white dark:bg-slate-900 border border-[#E2EAF4] dark:border-slate-800 text-[11.5px] sm:text-[12px] font-medium text-[#475569] dark:text-slate-300 tabular-nums whitespace-nowrap">
+            <Layers className="w-3.5 h-3.5 text-[#64748B] dark:text-blue-400 shrink-0 stroke-[1.75]" />
+            <span>
+              {subjects.length} {subjects.length === 1 ? 'Subject' : 'Subjects'}
+            </span>
+          </span>
+        </div>
+      )}
+
+      {/* ── CALM, BALANCED SUBJECT CARDS GRID ── */}
       <div className="w-full">
-        {(() => {
-          const subjects = getSubjectsForClass(activeClass);
-          const classNum = activeClass.replace('class-', '');
-          const classPad = classNum.padStart(2, '0');
+        {subjects.length > 0 ? (
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 w-full items-stretch">
+            {subjects.map((subj) => {
+              const SubjectIcon = getSubjectIcon(subj.id);
+              const ctaText = subj.chapterCount
+                ? `${subj.chapterCount} Chapters`
+                : 'View Chapters';
 
-          if (subjects.length > 0) {
-            return (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 lg:gap-6 w-full items-stretch">
-                {subjects.map((subj) => {
-                  const cardInner = (
-                    <div
-                      className={`group relative flex flex-col justify-between h-full bg-white dark:bg-slate-900 border border-[#E2ECF8] dark:border-slate-800 rounded-[22px] sm:rounded-[24px] p-4 sm:p-5 shadow-[0_4px_16px_rgba(11,37,74,0.03)] hover:shadow-[0_18px_36px_-6px_rgba(11,37,74,0.09)] hover:-translate-y-1.5 transition-all duration-300 ease-out cursor-pointer overflow-hidden ${
-                        subj.borderHover || 'hover:border-[#155EEF]/50'
-                      }`}
-                    >
-                      {/* Subtle Watermark in background */}
-                      <span
-                        aria-hidden="true"
-                        className="absolute -top-1 -right-1 text-[40px] sm:text-[44px] font-black leading-none text-[#F1F5F9] dark:text-slate-800/40 select-none pointer-events-none tracking-tight font-sans z-0"
-                      >
-                        {`${(subj.badgeNumber || classPad).replace(/th$/i, '')}th`}
-                      </span>
+              const cardInner = (
+                <div className="group relative w-full h-full overflow-hidden bg-white dark:bg-slate-900 border border-[#E5ECF6] dark:border-slate-800 rounded-[16px] sm:rounded-[18px] p-3 sm:p-4.5 flex flex-col items-center justify-between shadow-[0_1px_2px_rgba(16,38,83,0.03)] hover:shadow-[0_8px_20px_-10px_rgba(16,38,83,0.1)] hover:border-[#C8D7EC] dark:hover:border-slate-700 transition-all duration-200 cursor-pointer">
+                  {/* Subtle corner tint */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -bottom-10 -right-10 w-32 h-32 rounded-full bg-[#F3F7FE]/70 dark:bg-blue-950/15"
+                  />
 
-                      {/* Top Header: Title + Chapter Count Badge */}
-                      <div className="relative z-10">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2">
-                            <span
-                              className="w-2.5 h-2.5 rounded-full shrink-0 shadow-xs"
-                              style={{ backgroundColor: subj.accentColor || '#155EEF' }}
-                            />
-                            <h3 className="text-[19px] sm:text-[21px] font-extrabold text-[#062B67] dark:text-white tracking-tight leading-tight">
-                              {subj.name}
-                            </h3>
-                          </div>
-
-
-                        </div>
-
-                        {/* Thin accent line */}
-                        <div
-                          className="h-[3px] w-7 rounded-full mt-2 mb-1"
-                          style={{ backgroundColor: subj.accentColor || '#155EEF' }}
-                        />
-                      </div>
-
-                      {/* 3D Book Cover Visual Stage */}
-                      <div className="relative z-10 w-full h-[145px] sm:h-[150px] my-3 rounded-[16px] overflow-hidden flex items-center justify-center bg-gradient-to-b from-[#F7FAFD] to-[#EDF4FC] dark:from-slate-800/60 dark:to-slate-800/20 border border-[#E9F0F8] dark:border-slate-800">
-                        {/* Ambient Glow */}
-                        <div
-                          aria-hidden="true"
-                          className="absolute inset-0 pointer-events-none"
-                          style={{
-                            background:
-                              subj.glowBg ||
-                              'radial-gradient(circle, rgba(21,94,239,0.12) 0%, transparent 70%)',
-                          }}
-                        />
-
-                        {/* Subtle dotted grid texture */}
-                        <div
-                          aria-hidden="true"
-                          className="absolute inset-0 opacity-[0.035] dark:opacity-[0.06] pointer-events-none bg-[radial-gradient(#0B254A_1px,transparent_1px)] [background-size:12px_12px]"
-                        />
-
-                        {/* 3D Book Graphic with Hover Floating Effect */}
-                        {subj.image ? (
-                          <div className="relative z-10 w-[110px] h-[130px] sm:w-[115px] sm:h-[135px] flex items-center justify-center transition-all duration-300 ease-out group-hover:scale-108 group-hover:-rotate-2 group-hover:-translate-y-1">
-                            <Image
-                              src={subj.image}
-                              alt={`${subj.name} Class ${classNum} NCERT Revision Book`}
-                              fill
-                              sizes="(max-width: 640px) 130px, 140px"
-                              className="object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.14)] group-hover:drop-shadow-[0_16px_20px_rgba(0,0,0,0.22)] transition-all duration-300"
-                              priority
-                            />
-                          </div>
-                        ) : (
-                          <BookOpen
-                            className="w-12 h-12 stroke-[1.5]"
-                            style={{ color: subj.accentColor || '#155EEF' }}
-                          />
-                        )}
-
-
-                      </div>
-
-
-
-                      {/* Description */}
-                      <p className="relative z-10 text-[12.5px] sm:text-[13px] leading-[1.5] text-[#5B6B86] dark:text-slate-400 font-normal mb-3.5 flex-1">
-                        {subj.description}
-                      </p>
-
-                      {/* Bottom Tactile Action Button */}
-                      <div className="relative z-10 mt-auto pt-1">
-                        <div
-                          className="w-full py-2.5 px-3.5 rounded-xl font-bold text-[13px] sm:text-[13.5px] flex items-center justify-between transition-all duration-200 shadow-2xs group-hover:shadow-xs"
-                          style={{
-                            backgroundColor: subj.cardBgLight || '#F0F6FE',
-                            color: subj.accentColor || '#155EEF',
-                          }}
-                        >
-                          <span className="tracking-tight">
-                            {subj.chapterCount ? `Explore ${subj.chapterCount} Chapters` : 'View Chapters'}
-                          </span>
-                          <div
-                            className="w-6 h-6 rounded-full flex items-center justify-center transition-all duration-200 group-hover:scale-110"
-                            style={{
-                              backgroundColor: subj.accentColor || '#155EEF',
-                              color: '#FFFFFF',
-                            }}
-                          >
-                            <ArrowRight className="w-3.5 h-3.5 stroke-[2.5] group-hover:translate-x-0.5 transition-transform duration-200" />
-                          </div>
-                        </div>
-                      </div>
+                  {/* Icon + Title */}
+                  <div className="relative z-10 flex flex-col items-center w-full">
+                    <div className="w-[48px] h-[48px] sm:w-[62px] sm:h-[62px] rounded-[13px] sm:rounded-[15px] bg-[#F3F7FD] dark:bg-blue-950/40 border border-[#E6EEF9] dark:border-blue-900/40 flex items-center justify-center mt-0.5 sm:mt-1 group-hover:bg-[#EBF2FC] transition-colors duration-200">
+                      <SubjectIcon
+                        className="w-6 h-6 sm:w-[30px] sm:h-[30px] text-[#1E56C5] dark:text-blue-400"
+                        strokeWidth={1.6}
+                      />
                     </div>
-                  );
 
-                  if (onSelectSubject) {
-                    return (
-                      <div
-                        key={subj.id}
-                        onClick={() => handleSubjectClick(subj.id)}
-                        role="button"
-                        tabIndex={0}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            handleSubjectClick(subj.id);
-                          }
-                        }}
-                        className="h-full focus:outline-none flex flex-col"
-                      >
-                        {cardInner}
-                      </div>
-                    );
+                    <h3 className="mt-2.5 sm:mt-3.5 text-[14.5px] sm:text-[17px] font-semibold sm:font-bold text-[#102653] dark:text-white tracking-[-0.012em] text-center leading-snug group-hover:text-[#1E56C5] dark:group-hover:text-blue-400 transition-colors">
+                      {subj.name}
+                    </h3>
+                  </div>
+
+                  {/* Restrained Warm Champagne Bar + Flat Muted Gold Arrow */}
+                  <div className="relative z-10 mt-3 sm:mt-4 w-full rounded-[10px] sm:rounded-[12px] bg-[#FBF9F2] dark:bg-amber-950/25 border border-[#EFE9D5] dark:border-amber-900/40 group-hover:bg-[#F7F1DF] group-hover:border-[#E5D8B1] dark:group-hover:bg-amber-950/40 p-1 sm:p-1.5 flex items-center justify-between gap-1.5 transition-colors">
+                    <span className="flex-1 text-center text-[11.5px] sm:text-[12.5px] font-medium sm:font-semibold text-[#1E335E] dark:text-amber-100 pl-1.5 sm:pl-2.5 truncate">
+                      {ctaText}
+                    </span>
+                    <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-[7px] sm:rounded-[9px] bg-[#F3E2AE] group-hover:bg-[#E7CA78] text-[#102653] flex items-center justify-center shrink-0 transition-colors duration-150">
+                      <ArrowRight className="w-3.5 h-3.5 stroke-[1.9] group-hover:translate-x-0.5 transition-transform duration-150" />
+                    </span>
+                  </div>
+                </div>
+              );
+
+              if (onSelectSubject) {
+                return (
+                  <button
+                    key={subj.id}
+                    type="button"
+                    onClick={() => handleSubjectClick(subj.id)}
+                    className="w-full h-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#155EEF]/25 rounded-[16px] sm:rounded-[18px] flex flex-col items-stretch"
+                  >
+                    {cardInner}
+                  </button>
+                );
+              }
+
+              return (
+                <Link
+                  key={subj.id}
+                  href={
+                    linkPattern
+                      ? linkPattern(subj.id)
+                      : `/study-resources?class=${classNum}&subject=${subj.id}`
                   }
-
-                  return (
-                    <Link
-                      key={subj.id}
-                      href={linkPattern ? linkPattern(subj.id) : `/study-resources?class=${classNum}&subject=${subj.id}`}
-                      className="h-full focus:outline-none flex flex-col"
-                    >
-                      {cardInner}
-                    </Link>
-                  );
-                })}
-              </div>
-            );
-          }
-
-          return (
-            <div className="bg-white dark:bg-slate-900 border border-[#E2ECF8] dark:border-slate-800 rounded-[24px] py-12 sm:py-16 px-6 text-center max-w-md mx-auto shadow-[0_4px_20px_rgba(11,43,99,0.04)]">
-              <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-[#155EEF] dark:text-blue-400 bg-[#F0F6FE] dark:bg-blue-950/60 border border-[#D5E3F8] dark:border-blue-900 px-3.5 py-1 rounded-full mb-3">
-                Curriculum in Progress
-              </span>
-              <h3 className="text-xl sm:text-2xl font-extrabold text-[#062B67] dark:text-white tracking-tight">
-                {CLASSES.find((c) => c.id === activeClass)?.name} Notes Releasing Soon
-              </h3>
-              <p className="mt-2 text-sm text-[#5B6B86] dark:text-slate-400 leading-relaxed">
-                Revision notes and NCERT solutions for {CLASSES.find((c) => c.id === activeClass)?.name} are currently being crafted by our educators.
-              </p>
-              <div className="mt-6">
-                <button
-                  type="button"
-                  onClick={() => handleClassClick('class-9')}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#155EEF] hover:bg-[#0047CC] text-white text-xs sm:text-sm font-bold transition-all shadow-sm active:scale-95 cursor-pointer"
+                  className="w-full h-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#155EEF]/25 rounded-[16px] sm:rounded-[18px] flex flex-col items-stretch"
                 >
-                  <span>Explore Class 9 Notes</span>
-                  <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
-                </button>
-              </div>
+                  {cardInner}
+                </Link>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="bg-white dark:bg-slate-900 border border-[#E5ECF6] dark:border-slate-800 rounded-[18px] py-9 sm:py-11 px-6 text-center max-w-md mx-auto shadow-[0_1px_2px_rgba(16,38,83,0.03)]">
+            <div className="inline-flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[#52627A] dark:text-slate-400 mb-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#D4A74A]" aria-hidden="true" />
+              <span>Curriculum in Progress</span>
             </div>
-          );
-        })()}
+            <h3 className="text-[17px] sm:text-[19px] font-bold text-[#102653] dark:text-white tracking-tight">
+              {activeClassMeta?.name} Notes Releasing Soon
+            </h3>
+            <p className="mt-1.5 text-[12.5px] sm:text-[13px] text-[#52627A] dark:text-slate-400 leading-relaxed">
+              Revision notes and NCERT solutions for {activeClassMeta?.name} are currently being prepared by our educators.
+            </p>
+            <div className="mt-4">
+              <button
+                type="button"
+                onClick={() => handleClassClick('class-9')}
+                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[#102653] hover:bg-[#193875] text-white text-[12.5px] font-semibold transition-colors cursor-pointer"
+              >
+                <span>Explore Class 9 Notes</span>
+                <ArrowRight className="w-3.5 h-3.5 stroke-[1.9]" />
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
 }
-

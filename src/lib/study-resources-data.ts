@@ -39,6 +39,8 @@ export const CLASSES: ClassItem[] = [
   },
 ];
 
+export type SubjectStream = 'science' | 'commerce' | 'humanities';
+
 export interface SubjectItem {
   id: string;
   name: string;
@@ -54,6 +56,8 @@ export interface SubjectItem {
   cardBgLight?: string;
   borderHover?: string;
   pillColor?: string;
+  hasNotes?: boolean;
+  stream?: SubjectStream;
 }
 
 export const CLASS_9_SUBJECTS: SubjectItem[] = [
@@ -141,12 +145,73 @@ export const CLASS_12_SUBJECTS: SubjectItem[] = [
     cardBgLight: '#FAF5FF',
     borderHover: 'hover:border-[#7C3AED]/50',
     pillColor: 'bg-purple-50 text-[#7C3AED] border-purple-200/80 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-900',
+    hasNotes: true,
   },
 ];
+
+interface CatalogSubjectSpec {
+  id: string;
+  name: string;
+  stream?: SubjectStream;
+}
+
+function buildCatalogSubjects(
+  entries: CatalogSubjectSpec[],
+  overrides: Record<string, SubjectItem> = {}
+): SubjectItem[] {
+  return entries.map((entry) => {
+    const override = overrides[entry.id];
+    if (override) {
+      return entry.stream && !override.stream
+        ? { ...override, stream: entry.stream }
+        : override;
+    }
+    return {
+      id: entry.id,
+      name: entry.name,
+      hasNotes: false,
+      ...(entry.stream ? { stream: entry.stream } : {}),
+    };
+  });
+}
+
+const SENIOR_SECONDARY_SUBJECT_ORDER: CatalogSubjectSpec[] = [
+  { id: 'maths', name: 'Maths', stream: 'science' },
+  { id: 'physics', name: 'Physics', stream: 'science' },
+  { id: 'chemistry', name: 'Chemistry', stream: 'science' },
+  { id: 'biology', name: 'Biology', stream: 'science' },
+  { id: 'accountancy', name: 'Accountancy', stream: 'commerce' },
+  { id: 'economics', name: 'Economics', stream: 'commerce' },
+  { id: 'business-studies', name: 'Business Studies', stream: 'commerce' },
+  { id: 'political-science', name: 'Political Science', stream: 'humanities' },
+  { id: 'history', name: 'History', stream: 'humanities' },
+  { id: 'geography', name: 'Geography', stream: 'humanities' },
+];
+
+export const CLASS_10_SUBJECTS: SubjectItem[] = buildCatalogSubjects(
+  CLASS_9_SUBJECTS.map(({ id, name }) => ({ id, name }))
+);
+
+export const CLASS_11_SUBJECTS: SubjectItem[] = buildCatalogSubjects(
+  SENIOR_SECONDARY_SUBJECT_ORDER
+);
+
+export const CLASS_12_CATALOG_SUBJECTS: SubjectItem[] = buildCatalogSubjects(
+  SENIOR_SECONDARY_SUBJECT_ORDER,
+  { 'political-science': CLASS_12_SUBJECTS[0] }
+);
 
 export function getSubjectsForClass(classId: ClassId): SubjectItem[] {
   if (classId === 'class-12') return CLASS_12_SUBJECTS;
   if (classId === 'class-9') return CLASS_9_SUBJECTS;
+  return [];
+}
+
+export function getCatalogSubjectsForClass(classId: ClassId): SubjectItem[] {
+  if (classId === 'class-9') return CLASS_9_SUBJECTS;
+  if (classId === 'class-10') return CLASS_10_SUBJECTS;
+  if (classId === 'class-11') return CLASS_11_SUBJECTS;
+  if (classId === 'class-12') return CLASS_12_CATALOG_SUBJECTS;
   return [];
 }
 

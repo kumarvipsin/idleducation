@@ -1,11 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import type { ProgramKey } from '@/components/courses/program-catalog';
-import { CbseCourseModeModal } from './cbse-course-mode-modal';
+import { useCourseOfferingsCatalog } from '@/hooks/use-course-offerings';
 import {
     Jee2DIcon,
     Neet2DIcon,
@@ -136,15 +135,30 @@ function CardWave({ waveColor }: { waveColor: string }) {
 
 // ── Main DiscoverCoursesSection Component ─────────────────────────────
 export function DiscoverCoursesSection() {
-    const [courseModalOpen, setCourseModalOpen] = useState(false);
-    const [selectedProgram, setSelectedProgram] = useState<ProgramKey>('cbse');
+    const catalog = useCourseOfferingsCatalog();
+
+    const managedCourses = courses
+        .map((item) => {
+            if (item.id === 'jee' || item.id === 'neet' || item.id === 'cbse') {
+                const managed = catalog.programs[item.id];
+                if (!managed?.enabled) return null;
+                return {
+                    ...item,
+                    title: managed.cardTitle || item.title,
+                    subtitle: managed.cardSubtitle || item.subtitle,
+                    order: managed.order ?? 99,
+                };
+            }
+            return { ...item, order: 100 };
+        })
+        .filter((item): item is CourseItem & { order: number } => Boolean(item));
 
     return (
-        <>
-            <section 
+        <section 
+                id="classroom-program"
                 suppressHydrationWarning 
-                aria-label="Courses We Offer"
-                className="relative w-full z-30 -mt-6 min-[390px]:-mt-8 sm:-mt-8 md:-mt-10 lg:-mt-12 px-3 sm:px-4 md:px-6 pointer-events-auto pb-4 sm:pb-5 md:pb-6 lg:pb-7"
+                aria-label="Classroom Program"
+                className="relative w-full z-30 scroll-mt-24 sm:scroll-mt-28 -mt-6 min-[390px]:-mt-8 sm:-mt-8 md:-mt-10 lg:-mt-12 px-3 sm:px-4 md:px-6 pointer-events-auto pb-4 sm:pb-5 md:pb-6 lg:pb-7"
             >
                 <style dangerouslySetInnerHTML={{ __html: `
                     @keyframes courseCardFadeUp {
@@ -264,13 +278,13 @@ export function DiscoverCoursesSection() {
                         {/* Section Header / Eyebrow */}
                         <div className="relative z-10 flex items-center justify-center mb-3 min-[390px]:mb-3.5 md:mb-5">
                             <p className="inline-flex items-center text-[12.5px] min-[390px]:text-[13px] md:text-sm lg:text-base font-extrabold tracking-[0.03em] text-[#0B2858] select-none bg-[#FCD34D] rounded-full px-4 py-1 md:px-5 md:py-1.5 shadow-none border border-amber-300/40">
-                                Courses We Offer
+                                Classroom Program
                             </p>
                         </div>
 
                         {/* Six Course Cards: 1 Horizontal Row on Desktop, 2 Columns on Mobile */}
                         <div className="relative z-10 grid grid-cols-2 gap-2 min-[390px]:gap-2.5 sm:gap-3 md:grid-cols-3 lg:grid-cols-6 lg:gap-2 xl:gap-3">
-                            {courses.map((course, index) => {
+                            {managedCourses.map((course, index) => {
                                 const IconComponent = course.icon;
                                 return (
                                     <div
@@ -281,16 +295,6 @@ export function DiscoverCoursesSection() {
                                     <Link
                                         href={course.href}
                                         onClick={(e) => {
-                                            if (
-                                                course.id === 'cbse' ||
-                                                course.id === 'jee' ||
-                                                course.id === 'neet'
-                                            ) {
-                                                e.preventDefault();
-                                                setSelectedProgram(course.id);
-                                                setCourseModalOpen(true);
-                                                return;
-                                            }
                                             if (course.href === '#') {
                                                 e.preventDefault();
                                             }
@@ -341,11 +345,5 @@ export function DiscoverCoursesSection() {
                     </div>
                 </div>
             </section>
-            <CbseCourseModeModal
-                open={courseModalOpen}
-                onOpenChange={setCourseModalOpen}
-                programKey={selectedProgram}
-            />
-        </>
     );
 }

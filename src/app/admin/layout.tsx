@@ -134,6 +134,7 @@ function AdminLayout({
     pathname?.startsWith('/admin/support-tickets')
   );
   const isSuperCourseContentActive = Boolean(
+    pathname?.startsWith('/admin/courses') ||
     pathname?.startsWith('/admin/free-courses') ||
     pathname?.startsWith('/admin/premium-courses') ||
     pathname?.startsWith('/admin/paid-courses') ||
@@ -661,6 +662,12 @@ function AdminLayout({
                       <ChevronDown className={`ml-auto h-4 w-4 shrink-0 transition-transform duration-200 ${accordionValue === 'course-content' ? 'rotate-180' : ''}`} />
                     </SidebarMenuSubButton>
                     <SidebarMenuSubItem>
+                      <SidebarMenuButton asChild isActive={pathname.startsWith('/admin/courses')} className={superSubNavLinkClass}>
+                        <Link href="/admin/courses">
+                          <Layers />
+                          <span>Courses We Offer</span>
+                        </Link>
+                      </SidebarMenuButton>
                       <SidebarMenuButton asChild isActive={pathname.startsWith('/admin/free-courses')} className={superSubNavLinkClass}>
                         <Link href="/admin/free-courses">
                           <BookOpen />

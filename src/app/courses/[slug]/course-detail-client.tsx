@@ -19,13 +19,19 @@ import {
 import {
     type AboutSection,
     type CourseDetailData,
-    COURSE_BRANCHES as BRANCHES,
     calculateCourseFee,
     calculateFeeBreakdown,
-    resolveCourseBySlug,
-    resolveCourseBranch,
     resolveCourseTitle,
 } from '@/components/courses/course-detail-catalog';
+import {
+    calculateCatalogCourseFee,
+    getActiveCatalogBranches,
+    resolveCatalogBranch,
+    resolveCatalogCourseBySlug,
+    type ManagedCourseBranch,
+    type ManagedCourseDetail,
+} from '@/lib/course-offerings-config';
+import { useCourseOfferingsCatalog } from '@/hooks/use-course-offerings';
 
 export { calculateCourseFee };
 
@@ -117,6 +123,7 @@ function DoubtResolutionIllustration() {
 // ── Reusable Course Enrollment Card ──────────────────────────────────────
 function CourseEnrollmentCard({
     course,
+    branches,
     selectedLanguage,
     setSelectedLanguage,
     selectedStartDate,
@@ -132,9 +139,10 @@ function CourseEnrollmentCard({
     isProcessingPayment,
     onEnrollNow,
 }: {
-    course: CourseDetailData;
-    selectedLanguage: 'English';
-    setSelectedLanguage: (lang: 'English') => void;
+    course: ManagedCourseDetail;
+    branches: ManagedCourseBranch[];
+    selectedLanguage: 'English' | 'Hindi';
+    setSelectedLanguage: (lang: 'English' | 'Hindi') => void;
     selectedStartDate: string;
     onSelectStartDate: (date: string) => void;
     startDateError: string | null;
@@ -149,6 +157,7 @@ function CourseEnrollmentCard({
     onEnrollNow: () => void;
 }) {
     const feeTriggerRef = useRef<HTMLButtonElement>(null);
+    const hindiEnabled = course.languages?.includes('Hindi');
 
     return (
         <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F2] dark:border-slate-800 p-5 shadow-[0_1px_4px_rgba(11,31,75,0.03)]">
@@ -171,7 +180,11 @@ function CourseEnrollmentCard({
                             type="button"
                             id="select-lang-english"
                             onClick={() => setSelectedLanguage('English')}
-                            className="h-9 px-3.5 rounded-lg text-xs font-semibold transition-colors bg-[#F2F6FC] border border-[#0B1F4B]/35 text-[#0B1F4B] ring-1 ring-[#0B1F4B]/10 dark:bg-slate-800 dark:border-slate-500 dark:text-white cursor-pointer"
+                            className={`h-9 px-3.5 rounded-lg text-xs transition-colors cursor-pointer ${
+                                selectedLanguage === 'English'
+                                    ? 'bg-[#F2F6FC] border border-[#0B1F4B]/35 text-[#0B1F4B] font-semibold ring-1 ring-[#0B1F4B]/10 dark:bg-slate-800 dark:border-slate-500 dark:text-white'
+                                    : 'border border-[#DCE4F0] dark:border-slate-700 bg-white dark:bg-slate-900 text-[#475569] dark:text-slate-300 font-medium hover:border-[#B9C7DC]'
+                            }`}
                         >
                             English
                         </button>
@@ -179,8 +192,15 @@ function CourseEnrollmentCard({
                         <button
                             type="button"
                             id="select-lang-hindi"
-                            disabled
-                            className="h-9 px-3.5 rounded-lg text-xs font-medium border border-[#E8EEF6] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-800/50 text-slate-400 dark:text-slate-500 cursor-not-allowed opacity-75"
+                            disabled={!hindiEnabled}
+                            onClick={() => hindiEnabled && setSelectedLanguage('Hindi')}
+                            className={`h-9 px-3.5 rounded-lg text-xs transition-colors ${
+                                !hindiEnabled
+                                    ? 'font-medium border border-[#E8EEF6] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-800/50 text-slate-400 dark:text-slate-500 cursor-not-allowed opacity-75'
+                                    : selectedLanguage === 'Hindi'
+                                        ? 'bg-[#F2F6FC] border border-[#0B1F4B]/35 text-[#0B1F4B] font-semibold ring-1 ring-[#0B1F4B]/10 dark:bg-slate-800 dark:border-slate-500 dark:text-white cursor-pointer'
+                                        : 'border border-[#DCE4F0] dark:border-slate-700 bg-white dark:bg-slate-900 text-[#475569] dark:text-slate-300 font-medium hover:border-[#B9C7DC] cursor-pointer'
+                            }`}
                         >
                             Hindi
                         </button>
@@ -239,7 +259,7 @@ function CourseEnrollmentCard({
                                 <div className="px-2.5 py-1 text-[9.5px] font-bold uppercase tracking-wider text-slate-400">
                                     Change Learning Branch
                                 </div>
-                                {BRANCHES.map((b) => (
+                                {branches.map((b) => (
                                     <DropdownMenuItem
                                         key={b.id}
                                         onClick={() => setSelectedBranch(b.name)}
@@ -353,38 +373,31 @@ export function CourseDetailClient({ slug }: { slug: string }) {
     const router = useRouter();
     const searchParams = useSearchParams();
 
-    // Normalized slug
+    // Normalized slug + live backend catalog
+    const catalog = useCourseOfferingsCatalog();
+    const activeBranches = useMemo(() => getActiveCatalogBranches(catalog), [catalog]);
     const normalizedSlug = (slug || 'class-9').toLowerCase();
-    const course = resolveCourseBySlug(normalizedSlug);
+    const course = resolveCatalogCourseBySlug(catalog, normalizedSlug);
 
-    // Read Mode from search params or default to Offline Mode
-    const modeParam = searchParams.get('mode');
-    const [selectedMode, setSelectedMode] = useState<string>(() => {
-        if (modeParam) {
-            const lower = modeParam.toLowerCase();
-            if (lower.includes('online')) return 'Online Mode';
-            if (lower.includes('hybrid')) return 'Hybrid Mode';
-            return 'Offline Mode';
-        }
-        return 'Offline Mode';
-    });
+    // Keep courses in Classroom (Offline Mode) only
+    const selectedMode = 'Offline Mode';
 
     const displayMode = useMemo(() => {
         return selectedMode.replace(/\s*mode\s*/i, '').trim();
     }, [selectedMode]);
 
     // Dynamically calculate course fee and itemized structure breakdown
-    const currentFee = calculateCourseFee(course.slug, selectedMode);
+    const currentFee = calculateCatalogCourseFee(catalog, course.slug, selectedMode);
     const feeBreakdown = calculateFeeBreakdown(currentFee);
     const [feeStructureOpen, setFeeStructureOpen] = useState(false);
 
     // Branch selection (defaults to search param or first branch Budh Vihar)
     const [selectedBranch, setSelectedBranch] = useState<string>(() => {
-        return resolveCourseBranch(searchParams.get('center')).name;
+        return resolveCatalogBranch(catalog, searchParams.get('center')).name;
     });
 
     // Preferences
-    const [selectedLanguage, setSelectedLanguage] = useState<'English'>('English');
+    const [selectedLanguage, setSelectedLanguage] = useState<'English' | 'Hindi'>('English');
     const [selectedStartDate, setSelectedStartDate] = useState<string>('');
     const [startDateError, setStartDateError] = useState<string | null>(null);
     const [isNavigatingToCheckout, setIsNavigatingToCheckout] = useState(false);
@@ -414,11 +427,11 @@ export function CourseDetailClient({ slug }: { slug: string }) {
             .join(' · ');
     }, [course.subjects]);
 
-    // Reset start date on course change (no default date pre-selected)
+    // Reset start date on course slug change (no default date pre-selected)
     useEffect(() => {
         setSelectedStartDate('');
         setStartDateError(null);
-    }, [course]);
+    }, [course.slug]);
 
     const handleSelectStartDate = useCallback((date: string) => {
         setSelectedStartDate((prev) => (prev === date ? '' : date));
@@ -471,6 +484,7 @@ export function CourseDetailClient({ slug }: { slug: string }) {
 
     const enrollmentCardProps = {
         course,
+        branches: activeBranches,
         selectedLanguage,
         setSelectedLanguage,
         selectedStartDate,

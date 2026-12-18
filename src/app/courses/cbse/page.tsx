@@ -1,9 +1,8 @@
 import type { Metadata } from 'next';
-import {
-  COURSE_CLASSROOM_HIGHLIGHTS,
-  type ProgramPageConfig,
-} from '@/components/courses/program-catalog';
+import { getPublicProgramPageConfigAction } from '@/app/actions/course-offerings';
 import { ProgramDetailPage } from '@/components/courses/program-detail-page';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'CBSE Board Classes 9 to 12 | IDL Education',
@@ -11,125 +10,7 @@ export const metadata: Metadata = {
     'Complete CBSE Board preparation for Classes 9, 10, 11, and 12 (Science, Commerce, Humanities/Arts) at IDL Education with NCERT mastery, sample papers, and regular testing.',
 };
 
-const CBSE_CONFIG: ProgramPageConfig = {
-  key: 'cbse',
-  badge: 'CBSE Classes 9–12',
-  title: 'CBSE Board & Foundation (Classes 9–12)',
-  subtitle:
-    'Clear concepts, NCERT mastery, and board-focused test practice across Class 9, Class 10, and Class 11–12 Science, Commerce & Humanities/Arts streams.',
-  meta: [],
-  hideTopBar: true,
-  hideHeroMeta: true,
-  hideBottomSections: true,
-  heroVariant: 'studio',
-  tracksHeading: 'Choose Your Class & Stream',
-  tracks: [
-    {
-      id: 'cbse-9',
-      title: 'CLASS IX',
-      tag: 'CLASSROOM',
-      audience: 'CLASS VIII TO IX MOVING STUDENTS',
-      duration: '(DURATION : 1 YEAR)',
-      classGroup: 'Class 9',
-      highlights: [...COURSE_CLASSROOM_HIGHLIGHTS],
-      modes: ['Offline', 'Online', 'Hybrid'],
-      ctaHref: '/courses/class-9',
-      ctaLabel: 'View Batch Details',
-    },
-    {
-      id: 'cbse-10',
-      title: 'CLASS X',
-      tag: 'CLASSROOM',
-      audience: 'CLASS IX TO X MOVING STUDENTS',
-      duration: '(DURATION : 1 YEAR)',
-      classGroup: 'Class 10',
-      highlights: [...COURSE_CLASSROOM_HIGHLIGHTS],
-      modes: ['Offline', 'Online', 'Hybrid'],
-      ctaHref: '/courses/class-10',
-      ctaLabel: 'View Batch Details',
-    },
-    {
-      id: 'cbse-11-science',
-      title: 'CLASS XI — SCIENCE',
-      tag: 'CLASSROOM',
-      audience: 'CLASS X TO XI MOVING STUDENTS',
-      duration: '(DURATION : 1 YEAR)',
-      classGroup: 'Class 11',
-      streams: ['Science'],
-      highlights: [...COURSE_CLASSROOM_HIGHLIGHTS],
-      modes: ['Offline', 'Online', 'Hybrid'],
-      ctaHref: '/courses/class-11-science',
-      ctaLabel: 'View Batch Details',
-    },
-    {
-      id: 'cbse-11-commerce',
-      title: 'CLASS XI — COMMERCE',
-      tag: 'CLASSROOM',
-      audience: 'CLASS X TO XI MOVING STUDENTS',
-      duration: '(DURATION : 1 YEAR)',
-      classGroup: 'Class 11',
-      streams: ['Commerce'],
-      highlights: [...COURSE_CLASSROOM_HIGHLIGHTS],
-      modes: ['Offline', 'Online', 'Hybrid'],
-      ctaHref: '/courses/class-11-commerce',
-      ctaLabel: 'View Batch Details',
-    },
-    {
-      id: 'cbse-11-arts',
-      title: 'CLASS XI — HUMANITIES/ARTS',
-      tag: 'CLASSROOM',
-      audience: 'CLASS X TO XI MOVING STUDENTS',
-      duration: '(DURATION : 1 YEAR)',
-      classGroup: 'Class 11',
-      streams: ['Arts'],
-      highlights: [...COURSE_CLASSROOM_HIGHLIGHTS],
-      modes: ['Offline', 'Online', 'Hybrid'],
-      ctaHref: '/courses/class-11-arts',
-      ctaLabel: 'View Batch Details',
-    },
-    {
-      id: 'cbse-12-science',
-      title: 'CLASS XII — SCIENCE',
-      tag: 'CLASSROOM',
-      audience: 'CLASS XI TO XII MOVING STUDENTS',
-      duration: '(DURATION : 1 YEAR)',
-      classGroup: 'Class 12',
-      streams: ['Science'],
-      highlights: [...COURSE_CLASSROOM_HIGHLIGHTS],
-      modes: ['Offline', 'Online', 'Hybrid'],
-      ctaHref: '/courses/class-12-science',
-      ctaLabel: 'View Batch Details',
-    },
-    {
-      id: 'cbse-12-commerce',
-      title: 'CLASS XII — COMMERCE',
-      tag: 'CLASSROOM',
-      audience: 'CLASS XI TO XII MOVING STUDENTS',
-      duration: '(DURATION : 1 YEAR)',
-      classGroup: 'Class 12',
-      streams: ['Commerce'],
-      highlights: [...COURSE_CLASSROOM_HIGHLIGHTS],
-      modes: ['Offline', 'Online', 'Hybrid'],
-      ctaHref: '/courses/class-12-commerce',
-      ctaLabel: 'View Batch Details',
-    },
-    {
-      id: 'cbse-12-arts',
-      title: 'CLASS XII — HUMANITIES/ARTS',
-      tag: 'CLASSROOM',
-      audience: 'CLASS XI TO XII MOVING STUDENTS',
-      duration: '(DURATION : 1 YEAR)',
-      classGroup: 'Class 12',
-      streams: ['Arts'],
-      highlights: [...COURSE_CLASSROOM_HIGHLIGHTS],
-      modes: ['Offline', 'Online', 'Hybrid'],
-      ctaHref: '/courses/class-12-arts',
-      ctaLabel: 'View Batch Details',
-    },
-  ],
-  features: [],
-};
-
-export default function CbseProgramPage() {
-  return <ProgramDetailPage config={CBSE_CONFIG} />;
+export default async function CbseProgramPage() {
+  const { config, catalog } = await getPublicProgramPageConfigAction('cbse');
+  return <ProgramDetailPage config={config} initialCatalog={catalog} />;
 }

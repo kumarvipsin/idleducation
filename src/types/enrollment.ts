@@ -29,5 +29,31 @@ export interface EnrollmentRecord extends EnrollmentFormValues {
   id: string;
   status: 'new' | 'contacted' | 'enrolled' | 'follow-up' | 'closed';
   createdAt: string;
+  fatherPhone?: string;
+  address?: string;
+  admissionSession?: string;
+  courseSlug?: string;
+  stream?: string;
+  language?: string;
+  startDate?: string;
+  dob?: string;
+  gender?: string;
+  board?: string;
+  previousPercentage?: string;
+  emergencyContact?: string;
+  deliveryType?: 'online' | 'classroom';
+  erpSyncRequired?: boolean;
+  erpSyncStatus?: string;
+  courseFee?: number;
+  scholarshipCode?: string;
+  scholarshipLabel?: string;
+  scholarshipDiscount?: number;
+  netPayable?: number;
+  amountPaid?: number;
+  balanceDue?: number;
+  paymentStatus?: string;
+  razorpayPaymentId?: string;
+  razorpayOrderId?: string;
+  userId?: string;
 }
 

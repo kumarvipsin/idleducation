@@ -7,11 +7,16 @@ import {
   Calendar,
   Camera,
   Check,
+  CheckCircle2,
+  Clock,
   Crop,
+  Download,
   Edit,
   FileText,
+  Loader2,
   Plus,
   Printer,
+  Search,
   Send,
   Trash2,
   Upload,
@@ -77,6 +82,8 @@ import {
 } from '@/lib/sandbox-erp-store';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { getAdmissionsForErpImportAction } from '@/app/actions/course-checkout';
+import { normalizeBranchId } from '@/lib/branch-utils';
 
 const ADMISSION_STEPS = [
   { id: 1, title: 'Student Info' },
@@ -217,6 +224,105 @@ export function SandboxManualAdmissionForm({
   // Step 3 — Declaration & Printable Preview Modal
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+
+  // Import Website Classroom Admissions Picker
+  const [isWebImportOpen, setIsWebImportOpen] = useState(false);
+  const [webImportLoading, setWebImportLoading] = useState(false);
+  const [webImportItems, setWebImportItems] = useState<any[]>([]);
+  const [webImportSearch, setWebImportSearch] = useState('');
+
+  const handleOpenWebImport = async () => {
+    setIsWebImportOpen(true);
+    setWebImportLoading(true);
+    const res = await getAdmissionsForErpImportAction();
+    if (res.success && Array.isArray(res.data)) {
+      setWebImportItems(res.data);
+    }
+    setWebImportLoading(false);
+  };
+
+  const handleApplyWebsiteAdmission = (item: any) => {
+    setStudentName(toTitleCase(String(item.studentName || '')));
+    setFatherName(toTitleCase(String(item.fatherName || '')));
+    setFatherOccupation(toTitleCase(String(item.fatherOccupation || '')));
+    setMotherName(toTitleCase(String(item.motherName || '')));
+    setMotherOccupation(toTitleCase(String(item.motherOccupation || '')));
+
+    const formattedDob = /^\d{4}-\d{2}-\d{2}$/.test(String(item.dob || ''))
+      ? isoToDdMmYyyy(item.dob)
+      : String(item.dob || '');
+    setDobInput(formattedDob);
+
+    const gLower = String(item.gender || '').toLowerCase();
+    setGender(gLower === 'female' ? 'Female' : gLower === 'other' ? 'Other' : 'Male');
+
+    setAadharNumber(String(item.aadharNumber || '').replace(/\D/g, '').slice(0, 12));
+    setApaarId(String(item.apaarId || '').toUpperCase());
+    setBoard(item.board === 'CBSE' || item.board === 'STATE BOARD' ? item.board : item.board ? 'OTHER' : '');
+    if (item.board && item.board !== 'CBSE' && item.board !== 'STATE BOARD') {
+      setOtherBoard(item.board);
+    }
+    setMedium(item.medium || 'English');
+    if (item.bloodGroup) setBloodGroup(item.bloodGroup);
+
+    setFatherPhone(String(item.fatherPhone || '').replace(/\D/g, '').slice(-10));
+    setMotherPhone(String(item.motherPhone || '').replace(/\D/g, '').slice(-10));
+    setPhone(String(item.studentPhone || '').replace(/\D/g, '').slice(-10));
+    setEmergencyContact(String(item.emergencyContact || item.fatherPhone || '').replace(/\D/g, '').slice(-10));
+    setEmail(String(item.email || '').toLowerCase());
+    setAddress(toTitleCase(String(item.address || '')));
+
+    const matchedState = INDIAN_STATES.find(
+      (s) => s.toLowerCase() === String(item.state || '').trim().toLowerCase()
+    );
+    if (matchedState) {
+      setStateName(matchedState);
+      const cities = getCitiesForState(matchedState);
+      const matchedCity = cities.find(
+        (c) => c.toLowerCase() === String(item.city || '').trim().toLowerCase()
+      );
+      if (matchedCity) {
+        setCity(matchedCity);
+      } else if (item.city) {
+        setCity('Other');
+        setCustomCity(toTitleCase(String(item.city)));
+      }
+    }
+    setPincode(String(item.pincode || '').replace(/\D/g, '').slice(0, 6));
+    setPreviousSchool(toTitleCase(String(item.previousSchool || '')));
+    setPreviousPercentage(String(item.previousPercentage || ''));
+    setScholarshipTest(item.scholarshipCode || '');
+    if (item.studentPhotoUrl && String(item.studentPhotoUrl).startsWith('data:image/')) {
+      setPhotoDataUrl(item.studentPhotoUrl);
+    }
+
+    const targetBranchId = normalizeBranchId(item.branchId || item.branch) || 'budh-vihar';
+    const matchedBranch = SANDBOX_FEE_BRANCHES.find((b) => b.id === targetBranchId);
+    if (matchedBranch) {
+      setAdmissionBranchId(matchedBranch.id);
+      const classPrefix = String(item.classApplied || '').split(/[—–-]/)[0].trim().toLowerCase();
+      const matchedCls = state.classes.find(
+        (c) =>
+          c.branchId === matchedBranch.id &&
+          (c.name.toLowerCase() === classPrefix || c.name.toLowerCase().includes(classPrefix))
+      );
+      if (matchedCls) {
+        setAdmissionClassId(matchedCls.id);
+        const matchedBatch = state.batches.find((b) => b.classId === matchedCls.id);
+        if (matchedBatch) setBatchId(matchedBatch.id);
+      } else {
+        setAdmissionClassId('');
+        setBatchId('');
+      }
+    }
+
+    setIsWebImportOpen(false);
+    setCurrentStep(1);
+    toast({
+      title: `Loaded ${item.studentName}`,
+      description: 'Review Branch/Class/Batch & Fee details, then submit to sync ID Card, Test Fees & Attendance.',
+    });
+  };
 
   const toggleEnrolledSubject = (sub: string) => {
     setEnrolledSubjects((prev) =>
@@ -685,9 +791,21 @@ export function SandboxManualAdmissionForm({
                 Admission Form {admissionSession || '2026-2027'} — enroll student in 3 steps with automatic ID Card, Fee System &amp; Attendance sync.
               </CardDescription>
             </div>
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 uppercase tracking-wider self-start sm:self-auto">
-              <span>NEXT ID:</span>
-              <span className="font-mono font-bold text-[#2864E8]">{nextUniqueId}</span>
+            <div className="flex flex-wrap items-center gap-3 self-start sm:self-auto">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleOpenWebImport}
+                className="h-8 text-xs font-semibold border-[#2864E8]/35 text-[#2864E8] hover:bg-[#EEF4FF] cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5 mr-1.5" />
+                <span>Import Website Student</span>
+              </Button>
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                <span>NEXT ID:</span>
+                <span className="font-mono font-bold text-[#2864E8]">{nextUniqueId}</span>
+              </div>
             </div>
           </div>
         </CardHeader>
@@ -2173,6 +2291,89 @@ export function SandboxManualAdmissionForm({
             >
               Close Preview
             </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Website Admission Import Dialog for Test ERP Hub */}
+      <Dialog open={isWebImportOpen} onOpenChange={setIsWebImportOpen}>
+        <DialogContent className="sm:max-w-2xl max-h-[82vh] flex flex-col">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-slate-900">
+              <Download className="w-4 h-4 text-[#2864E8]" />
+              <span>Import Website Classroom Admission into Test ERP</span>
+            </DialogTitle>
+            <DialogDescription>
+              Pick any Classroom admission submitted on the website to auto-fill all student, parent, photo &amp; academic fields.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+            <Input
+              value={webImportSearch}
+              onChange={(e) => setWebImportSearch(e.target.value)}
+              placeholder="Search student name, ref ID, branch..."
+              className="h-8 pl-8 text-xs"
+            />
+          </div>
+
+          <div className="flex-1 overflow-y-auto space-y-2 py-1 max-h-[380px]">
+            {webImportLoading ? (
+              <div className="py-12 flex items-center justify-center gap-2 text-xs text-slate-500">
+                <Loader2 className="w-4 h-4 animate-spin text-[#2864E8]" />
+                <span>Loading website admissions...</span>
+              </div>
+            ) : (
+              webImportItems
+                .filter((item) => {
+                  const q = webImportSearch.trim().toLowerCase();
+                  if (!q) return true;
+                  return (
+                    (item.studentName || '').toLowerCase().includes(q) ||
+                    (item.studentId || '').toLowerCase().includes(q) ||
+                    (item.branch || '').toLowerCase().includes(q)
+                  );
+                })
+                .map((item) => (
+                  <div
+                    key={item.id}
+                    className="rounded-xl border border-slate-200 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white hover:border-[#2864E8]/45 transition-colors"
+                  >
+                    <div className="space-y-0.5 text-xs">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono font-bold text-[#2864E8]">{item.studentId}</span>
+                        <span className="font-bold text-slate-900">{item.studentName}</span>
+                        {item.status === 'pending_approval' ? (
+                          <Badge variant="outline" className="text-[10px] bg-amber-50 text-amber-700 border-amber-200 gap-1">
+                            <Clock className="w-2.5 h-2.5" /> Pending Approval
+                          </Badge>
+                        ) : (
+                          <Badge variant="outline" className="text-[10px] bg-emerald-50 text-emerald-700 border-emerald-200 gap-1">
+                            <CheckCircle2 className="w-2.5 h-2.5" /> Approved
+                          </Badge>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-slate-500">
+                        {item.branch} • {item.classApplied} • Mobile: {item.studentPhone || item.fatherPhone}
+                      </p>
+                    </div>
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => handleApplyWebsiteAdmission(item)}
+                      className="h-8 bg-[#2864E8] hover:bg-[#1E4ED8] text-white text-xs font-semibold shrink-0 cursor-pointer"
+                    >
+                      Load into Form
+                    </Button>
+                  </div>
+                ))
+            )}
+            {!webImportLoading && webImportItems.length === 0 && (
+              <p className="text-center text-xs text-slate-500 py-10">
+                No pending or approved website Classroom admissions found.
+              </p>
+            )}
           </div>
         </DialogContent>
       </Dialog>

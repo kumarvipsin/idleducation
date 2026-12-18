@@ -35,19 +35,16 @@ export default async function ChapterNotesPage({ params }: ChapterPageProps) {
   }
 
   const currentChapter = CLASS_9_SCIENCE_CHAPTERS[chapterIndex];
-  const previousChapter = chapterIndex > 0 ? CLASS_9_SCIENCE_CHAPTERS[chapterIndex - 1] : null;
-  const nextChapter = chapterIndex < CLASS_9_SCIENCE_CHAPTERS.length - 1 ? CLASS_9_SCIENCE_CHAPTERS[chapterIndex + 1] : null;
 
   return (
     <ChapterNotesReader
+      key={currentChapter.slug}
       classId="9"
       className="Class 9"
       subjectId="science"
       subjectName="Science"
       currentChapter={currentChapter}
       chapterIndex={chapterIndex}
-      previousChapter={previousChapter}
-      nextChapter={nextChapter}
       chapterListUrl="/study-resources?class=9&subject=science"
     />
   );

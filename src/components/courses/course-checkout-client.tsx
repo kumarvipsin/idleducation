@@ -40,15 +40,18 @@ import {
 import { compressSandboxStudentPhoto } from '@/lib/sandbox-erp-store';
 import { FeeBreakupSlideDown } from '@/components/courses/fee-breakup-panel';
 import {
-  CLASSROOM_BOOKING_DEPOSIT,
-  COURSE_BRANCHES,
   SCHOLARSHIP_PRESETS,
-  calculateCourseFee,
   calculateFeeBreakdown,
-  resolveCourseBranch,
-  resolveCourseBySlug,
   resolveCourseTitle,
 } from '@/components/courses/course-detail-catalog';
+import {
+  calculateCatalogCourseFee,
+  getActiveCatalogBranches,
+  getCatalogBookingDeposit,
+  resolveCatalogBranch,
+  resolveCatalogCourseBySlug,
+} from '@/lib/course-offerings-config';
+import { useCourseOfferingsCatalog } from '@/hooks/use-course-offerings';
 
 type ModeValue = 'Offline' | 'Online' | 'Hybrid';
 type CategoryValue = 'General' | 'OBC' | 'SC' | 'ST' | 'EWS';
@@ -81,7 +84,15 @@ function parseCourseMetaFromSlug(slug: string): {
         ? 'Class 11'
         : s.includes('10')
           ? 'Class 10'
-          : 'Class 9';
+          : s.includes('9')
+            ? 'Class 9'
+            : s.includes('8')
+              ? 'Class 8'
+              : s.includes('7')
+                ? 'Class 7'
+                : s.includes('6')
+                  ? 'Class 6'
+                  : 'Class 9';
 
   const stream = s.includes('jee-main-adv')
     ? 'JEE Main+Adv.'
@@ -97,7 +108,9 @@ function parseCourseMetaFromSlug(slug: string): {
               ? 'Humanities/Arts'
               : s.includes('11') || s.includes('12')
                 ? 'Science'
-                : 'Foundation';
+                : s.includes('6') || s.includes('7') || s.includes('8')
+                  ? 'Pre-Foundation'
+                  : 'Foundation';
 
   return { classApplied, stream };
 }
@@ -221,24 +234,19 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
   const { toast } = useToast();
   const photoInputRef = useRef<HTMLInputElement | null>(null);
 
+  const catalog = useCourseOfferingsCatalog();
+  const activeBranches = useMemo(() => getActiveCatalogBranches(catalog), [catalog]);
   const normalizedSlug = (slug || 'class-9').toLowerCase();
-  const course = resolveCourseBySlug(normalizedSlug);
+  const course = resolveCatalogCourseBySlug(catalog, normalizedSlug);
   const { classApplied, stream: slugStream } = parseCourseMetaFromSlug(normalizedSlug);
   const streamParam = searchParams.get('stream');
   const sessionParam = searchParams.get('session') || '2026–27';
   const resolvedStream = streamParam || slugStream;
 
-  // Course summary state (editable inline via pencil controls on right summary card)
-  const initialModeRaw = (searchParams.get('mode') || 'Offline').toLowerCase();
-  const [selectedMode] = useState<ModeValue>(
-    initialModeRaw.includes('online')
-      ? 'Online'
-      : initialModeRaw.includes('hybrid')
-        ? 'Hybrid'
-        : 'Offline'
-  );
+  // Course summary state (Classroom only right now; editable branch/date/language inline)
+  const [selectedMode] = useState<ModeValue>('Offline');
   const [selectedBranch, setSelectedBranch] = useState<string>(
-    () => resolveCourseBranch(searchParams.get('center')).name
+    () => resolveCatalogBranch(catalog, searchParams.get('center')).name
   );
   const [selectedDate, setSelectedDate] = useState<string>(
     () => searchParams.get('date') || course.startDates[0]
@@ -488,13 +496,14 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
   }, [isOnlineMode, paymentPlan, activeStepId]);
 
   // Pricing calculation
-  const baseCourseFee = calculateCourseFee(course.slug, selectedMode);
+  const baseCourseFee = calculateCatalogCourseFee(catalog, course.slug, selectedMode);
+  const bookingDepositAmount = getCatalogBookingDeposit(catalog, course.slug);
   const scholarshipDiscount = appliedScholarship ? appliedScholarship.discountAmount : 0;
   const netPayable = Math.max(0, baseCourseFee - scholarshipDiscount);
   const feeBreakup = calculateFeeBreakdown(netPayable);
-  const canUseDeposit = !isOnlineMode && netPayable > CLASSROOM_BOOKING_DEPOSIT;
+  const canUseDeposit = !isOnlineMode && bookingDepositAmount > 0 && netPayable > bookingDepositAmount;
   const amountDueNow =
-    canUseDeposit && paymentPlan === 'booking_deposit' ? CLASSROOM_BOOKING_DEPOSIT : netPayable;
+    canUseDeposit && paymentPlan === 'booking_deposit' ? bookingDepositAmount : netPayable;
   const balanceDue = Math.max(0, netPayable - amountDueNow);
 
   const handleSendQuickOtp = async () => {
@@ -1725,10 +1734,10 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                               )}
                             </div>
                             <p className="text-[15px] font-extrabold text-[#0B1F4B] dark:text-white mt-1 tabular-nums">
-                              ₹{CLASSROOM_BOOKING_DEPOSIT.toLocaleString('en-IN')}
+                              ₹{bookingDepositAmount.toLocaleString('en-IN')}
                             </p>
                             <p className="text-[11px] text-slate-500 mt-0.5">
-                              Balance ₹{(netPayable - CLASSROOM_BOOKING_DEPOSIT).toLocaleString('en-IN')} in ERP after approval
+                              Balance ₹{(netPayable - bookingDepositAmount).toLocaleString('en-IN')} in ERP after approval
                             </p>
                           </button>
                         </div>
@@ -1804,7 +1813,7 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                   </div>
                   {editingSummaryField === 'language' && (
                     <SummaryOptionList
-                      options={['English']}
+                      options={course.languages?.length ? course.languages : ['English']}
                       selectedValue={selectedLanguage}
                       onSelect={(lang) => {
                         setSelectedLanguage(lang);
@@ -1856,7 +1865,7 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                   </div>
                   {editingSummaryField === 'campus' && (
                     <SummaryOptionList
-                      options={COURSE_BRANCHES.map((b) => b.name)}
+                      options={activeBranches.map((b) => b.name)}
                       selectedValue={selectedBranch}
                       onSelect={(branchName) => {
                         setSelectedBranch(branchName);

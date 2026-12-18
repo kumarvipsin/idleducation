@@ -32,6 +32,8 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import { calculateCatalogCourseFee } from "@/lib/course-offerings-config";
+import { useCourseOfferingsCatalog } from "@/hooks/use-course-offerings";
 
 // ── IDL 4 Offline Centers in Delhi ─────────────────────────────────────
 const CENTERS = [
@@ -52,8 +54,8 @@ const STREAMS = [
 // ── Classes 9 to 12 Only ───────────────────────────────────────────────
 const AVAILABLE_CLASSES = ['Class 9', 'Class 10', 'Class 11', 'Class 12'] as const;
 
-// ── 3 Modes Only ───────────────────────────────────────────────────────
-const MODES = ['Offline Mode', 'Online Mode', 'Hybrid Mode'] as const;
+// ── Classroom Mode Only ─────────────────────────────────────────────────
+const MODES = ['Offline Mode'] as const;
 
 // Temporary testing fee: ₹0 across all courses & modes
 // Production fees: Class 9 & 10: Online ₹29,999 | Offline ₹39,999 | Hybrid ₹49,999
@@ -251,13 +253,13 @@ const COURSES_DATA: CourseCardData[] = [
 export function CoursesClient() {
     const router = useRouter();
     const searchParams = useSearchParams();
+    const catalog = useCourseOfferingsCatalog();
 
     // Query params
     const centerParam = searchParams.get('center');
     const stateParam = searchParams.get('state');
     const classParam = searchParams.get('class');
     const streamParam = searchParams.get('stream');
-    const modeParam = searchParams.get('mode');
     const sessionParam = searchParams.get('session') || '2026–27';
 
     // State
@@ -298,13 +300,7 @@ export function CoursesClient() {
         return null;
     });
 
-    const [selectedMode, setSelectedMode] = useState<string>(() => {
-        if (!modeParam) return 'Offline Mode';
-        const lower = modeParam.toLowerCase();
-        if (lower.includes('online')) return 'Online Mode';
-        if (lower.includes('hybrid')) return 'Hybrid Mode';
-        return 'Offline Mode';
-    });
+    const selectedMode = 'Offline Mode';
 
     // Details Modal State
     const [selectedCourseDetails, setSelectedCourseDetails] = useState<CourseCardData | null>(null);
@@ -558,41 +554,21 @@ export function CoursesClient() {
                         </DropdownMenu>
                     )}
 
-                    {/* Mode Selector Pill */}
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <button 
-                                id="mode-selector-pill"
-                                className={`h-[34px] sm:h-[36px] px-3.5 sm:px-4 rounded-full border text-xs flex items-center gap-1.5 shadow-2xs transition-colors outline-none shrink-0 ${
-                                    selectedMode !== 'Offline Mode'
-                                        ? 'bg-blue-50 dark:bg-blue-950/50 border-blue-300 text-blue-700 dark:text-blue-300 font-bold'
-                                        : 'border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 font-semibold hover:bg-slate-50 dark:hover:bg-slate-800'
-                                }`}
-                            >
-                                <span>Mode: {selectedMode.replace(' Mode', '')}</span>
-                                <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
-                            </button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="start" className="w-44 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 rounded-xl p-1 z-50">
-                            {MODES.map((mode) => (
-                                <DropdownMenuItem 
-                                    key={mode} 
-                                    onClick={() => setSelectedMode(mode)}
-                                    className={`cursor-pointer text-xs ${selectedMode === mode ? 'font-bold text-[#2563EB] bg-blue-50 dark:bg-blue-950' : 'text-slate-700 dark:text-slate-200'}`}
-                                >
-                                    {mode}
-                                </DropdownMenuItem>
-                            ))}
-                        </DropdownMenuContent>
-                    </DropdownMenu>
+                    {/* Classroom Program Pill */}
+                    <div
+                        id="mode-selector-pill"
+                        className="h-[34px] sm:h-[36px] px-3.5 sm:px-4 rounded-full border border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 text-[#0B1F4B] dark:text-slate-200 font-semibold text-xs flex items-center gap-1.5 shadow-2xs shrink-0"
+                    >
+                        <Building2 className="w-3.5 h-3.5 text-[#2563EB]" />
+                        <span>Classroom Program</span>
+                    </div>
 
                     {/* Reset Filters (if active) */}
-                    {(selectedClass || selectedStream || selectedMode !== 'Offline Mode' || selectedState !== 'Delhi' || selectedCenter !== null) && (
+                    {(selectedClass || selectedStream || selectedState !== 'Delhi' || selectedCenter !== null) && (
                         <button 
                             onClick={() => {
                                 setSelectedClass(null);
                                 setSelectedStream(null);
-                                setSelectedMode('Offline Mode');
                                 setSelectedState('Delhi');
                                 setSelectedCenter(null);
                                 setCenterRequiredNotice(false);
@@ -622,7 +598,7 @@ export function CoursesClient() {
                             <div>
                                 {/* Mode Badge: OFFLINE CLASSROOM */}
                                 <div className="inline-flex items-center px-3 py-1 rounded-full bg-[#0D1527] text-white text-[10.5px] sm:text-[11px] font-black tracking-widest uppercase mb-4 self-start shadow-xs">
-                                    {selectedMode === 'Offline Mode' || selectedMode.toLowerCase().includes('offline') ? 'OFFLINE CLASSROOM' : selectedMode.toUpperCase()}
+                                    OFFLINE CLASSROOM
                                 </div>
 
                                 {/* Course Title */}
@@ -742,7 +718,7 @@ export function CoursesClient() {
                                             <div>
                                                 <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block">Total Course Fee ({selectedMode})</span>
                                                 <div className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
-                                                    ₹{calculateCourseFee(selectedCourseDetails.classCode, selectedMode).toLocaleString('en-IN')}
+                                                    ₹{calculateCatalogCourseFee(catalog, selectedCourseDetails.id || selectedCourseDetails.classCode, selectedMode).toLocaleString('en-IN')}
                                                     <span className="text-xs font-normal text-slate-400 ml-1.5">(One-Time)</span>
                                                 </div>
                                             </div>
@@ -895,16 +871,12 @@ export function CoursesClient() {
                             </div>
                         )}
 
-                        {/* Mode */}
+                        {/* Mode (Classroom Only) */}
                         <div>
                             <label className="text-xs font-bold text-slate-600 dark:text-slate-300 block mb-1">Mode</label>
-                            <select 
-                                value={selectedMode} 
-                                onChange={(e) => setSelectedMode(e.target.value)}
-                                className="w-full text-xs font-semibold p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
-                            >
-                                {MODES.map(m => <option key={m} value={m}>{m}</option>)}
-                            </select>
+                            <div className="w-full text-xs font-semibold p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                                {MODES[0]} (Classroom)
+                            </div>
                         </div>
 
                         <div className="pt-2 flex items-center justify-end gap-2">
@@ -914,7 +886,6 @@ export function CoursesClient() {
                                 onClick={() => {
                                     setSelectedClass(null);
                                     setSelectedStream(null);
-                                    setSelectedMode('Offline Mode');
                                     setSelectedState('Delhi');
                                     setSelectedCenter(null);
                                     setFilterModalOpen(false);

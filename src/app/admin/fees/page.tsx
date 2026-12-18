@@ -2,6 +2,7 @@
 import { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { FeesClient } from './fees-client';
+import { FeesWebsiteImportTrigger } from '@/components/admin/fees-website-import-trigger';
 import {
   getCurrentMonth,
   getFeeDashboardStats,
@@ -47,17 +48,23 @@ export default async function AdminFeesPage({
   ]);
 
   return (
-    <FeesClient
-      initialTab={initialTab}
-      initialMonth={initialMonth}
-      initialBranch={initialBranch}
-      initialStats={statsRes.data}
-      initialClasses={classesRes.data}
-      initialBatches={batchesRes.data}
-      initialStudents={studentsRes.data}
-      initialLedger={ledgerRes.data}
-      initialYearlyReport={yearlyRes.data ?? undefined}
-      initialPayments={paymentsRes.data}
-    />
+    <>
+      <FeesClient
+        initialTab={initialTab}
+        initialMonth={initialMonth}
+        initialBranch={initialBranch}
+        initialStats={statsRes.data}
+        initialClasses={classesRes.data}
+        initialBatches={batchesRes.data}
+        initialStudents={studentsRes.data}
+        initialLedger={ledgerRes.data}
+        initialYearlyReport={yearlyRes.data ?? undefined}
+        initialPayments={paymentsRes.data}
+      />
+      <FeesWebsiteImportTrigger
+        classes={classesRes.data}
+        batches={batchesRes.data}
+      />
+    </>
   );
 }

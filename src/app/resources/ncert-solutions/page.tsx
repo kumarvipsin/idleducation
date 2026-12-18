@@ -9,6 +9,7 @@ import { useSearchParams } from 'next/navigation';
 import { Badge } from '@/components/ui/badge';
 import { getCollection } from '@/app/actions/data';
 import { Skeleton } from '@/components/ui/skeleton';
+import { StudyResourceBreadcrumb } from '@/components/study-resources/study-resource-breadcrumb';
 import { cn } from "@/lib/utils";
 
 type Subject = {
@@ -159,7 +160,21 @@ function NcertSolutionsPageContent() {
   );
 
   return (
-    <div className="container mx-auto py-12 px-4 md:px-6">
+    <div className="container mx-auto py-8 md:py-12 px-4 md:px-6">
+      <StudyResourceBreadcrumb
+        className="mb-6"
+        items={[
+          { label: 'Home', href: '/' },
+          { label: 'Study Resources', href: '/#free-learning-resources' },
+          {
+            label: 'NCERT Solutions',
+            onClick: selectedClass
+              ? () => handleClassChange(classes.find(c => c.includes('10')) || classes[0] || selectedClass)
+              : undefined,
+          },
+          ...(selectedClass ? [{ label: selectedClass }] : []),
+        ]}
+      />
       <div className="text-center mb-12 animate-fade-in-up">
         <h1 className="text-2xl md:text-3xl font-extrabold text-primary tracking-tight group inline-block">
             NCERT Solutions For {selectedClass}

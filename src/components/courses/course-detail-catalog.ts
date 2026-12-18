@@ -117,6 +117,156 @@ function buildEntranceCourseCatalog(): Record<string, CourseDetailData> {
 
 export const COURSES_CATALOG: Record<string, CourseDetailData> = {
     ...buildEntranceCourseCatalog(),
+    'class-6': {
+        slug: 'class-6',
+        title: 'Class 6 | Pre-Foundation | 2026–27',
+        classMeta: 'Course Duration | 1 Year',
+        durationLabel: '1 Year',
+        subjects: 'Maths, Science, English, Mental Ability',
+        aboutSections: [
+            {
+                id: 'concept-building',
+                title: 'Concept Building',
+                illustrationType: 'concept',
+                points: [
+                    'Modern Classrooms: Interactive, distraction-free lecture rooms designed for young learners.',
+                    'Concept-First Teaching: Strong basics in Class 6 Mathematics, Science, and logical thinking.',
+                ],
+            },
+            {
+                id: 'smart-study-material',
+                title: 'Smart Study Material',
+                illustrationType: 'material',
+                points: [
+                    'Printed Modules: Illustrated NCERT + Pre-Foundation booklets for easy concept retention.',
+                    'Practice Worksheets: Weekly exercises combining school syllabus and Olympiad reasoning.',
+                ],
+            },
+            {
+                id: 'intelligent-test-system',
+                title: 'Intelligent Test System',
+                illustrationType: 'test',
+                points: [
+                    'Chapter Assessments: Short regular quizzes to reinforce fundamental clarity.',
+                    'Parent Progress Updates: Clear performance reviews after monthly evaluations.',
+                ],
+            },
+            {
+                id: 'doubt-resolution',
+                title: 'Doubt Resolution Desks',
+                illustrationType: 'doubt',
+                points: [
+                    'Personal Faculty Support: Guided doubt clearing during and after classroom sessions.',
+                    'Remedial Attention: Extra practice sheets on core arithmetic and science topics.',
+                ],
+            },
+        ],
+        feeAnnual: 29999,
+        feeLumpSum: 29999,
+        installment1: 29999,
+        installment2: 0,
+        startDates: ['06 April, 2026', '12 May, 2026'],
+    },
+    'class-7': {
+        slug: 'class-7',
+        title: 'Class 7 | Pre-Foundation | 2026–27',
+        classMeta: 'Course Duration | 1 Year',
+        durationLabel: '1 Year',
+        subjects: 'Maths, Science, English, Mental Ability',
+        aboutSections: [
+            {
+                id: 'concept-building',
+                title: 'Concept Building',
+                illustrationType: 'concept',
+                points: [
+                    'Modern Classrooms: Smart classrooms tailored for interactive Class 7 conceptual mastery.',
+                    'Structured Pedagogy: Step-by-step reasoning in Maths, Science, and school subjects.',
+                ],
+            },
+            {
+                id: 'smart-study-material',
+                title: 'Smart Study Material',
+                illustrationType: 'material',
+                points: [
+                    'Printed Modules: Chapter-wise NCERT + Pre-Foundation workbooks and practice banks.',
+                    'Olympiad Drills: Curated analytical problems for early competitive confidence.',
+                ],
+            },
+            {
+                id: 'intelligent-test-system',
+                title: 'Intelligent Test System',
+                illustrationType: 'test',
+                points: [
+                    'Bi-Weekly Quizzes: Continuous topic testing to build exam accuracy.',
+                    'Major Evaluations: School-aligned subjective and objective term tests.',
+                ],
+            },
+            {
+                id: 'doubt-resolution',
+                title: 'Doubt Resolution Desks',
+                illustrationType: 'doubt',
+                points: [
+                    'Daily Doubt Desks: Small-batch attention from subject mentors after every class.',
+                    'Targeted Practice: Extra worksheets ensuring no unfinished doubts remain.',
+                ],
+            },
+        ],
+        feeAnnual: 31999,
+        feeLumpSum: 31999,
+        installment1: 31999,
+        installment2: 0,
+        startDates: ['06 April, 2026', '12 May, 2026'],
+    },
+    'class-8': {
+        slug: 'class-8',
+        title: 'Class 8 | Pre-Foundation | 2026–27',
+        classMeta: 'Course Duration | 1 Year',
+        durationLabel: '1 Year',
+        subjects: 'Maths, Science, English, Mental Ability',
+        aboutSections: [
+            {
+                id: 'concept-building',
+                title: 'Concept Building',
+                illustrationType: 'concept',
+                points: [
+                    'Modern Classrooms: Focused offline batches building a bridge to Classes 9 & 10.',
+                    'Deep Clarity: Comprehensive Class 8 Maths, Science, and foundational problem solving.',
+                ],
+            },
+            {
+                id: 'smart-study-material',
+                title: 'Smart Study Material',
+                illustrationType: 'material',
+                points: [
+                    'Printed Booklets: NCERT + Pre-Foundation modules preparing students for Senior Secondary.',
+                    'DPP & Reasoning Sheets: Regular skill-building practice assignments.',
+                ],
+            },
+            {
+                id: 'intelligent-test-system',
+                title: 'Intelligent Test System',
+                illustrationType: 'test',
+                points: [
+                    'Regular Tests: School board & Olympiad pattern mock tests.',
+                    'Detailed Feedback: Performance tracking to strengthen weak concepts early.',
+                ],
+            },
+            {
+                id: 'doubt-resolution',
+                title: 'Doubt Resolution Desks',
+                illustrationType: 'doubt',
+                points: [
+                    'Mentor Guidance: Dedicated faculty counters for one-on-one doubt clearing.',
+                    'Revision Capsules: End-of-term full-syllabus recap classes.',
+                ],
+            },
+        ],
+        feeAnnual: 33999,
+        feeLumpSum: 33999,
+        installment1: 33999,
+        installment2: 0,
+        startDates: ['06 April, 2026', '12 May, 2026'],
+    },
     'class-9': {
         slug: 'class-9',
         title: 'Class 9 | CBSE | 2026–27',

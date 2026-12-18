@@ -9,6 +9,7 @@ import {
   Atom,
   BookOpen,
   Building2,
+  Calendar,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -16,7 +17,7 @@ import {
   GraduationCap,
   Layers,
   MapPin,
-  SlidersHorizontal,
+  RotateCcw,
   Sparkles,
   Stethoscope,
   Users,
@@ -27,27 +28,24 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import {
   formatStreamOptionLabel,
-  getClassesForProgram,
-  getStreamGroupsForClass,
-  getStreamsForClass,
-  STUDIO_CENTERS,
+  STUDIO_FOUNDATION_CLASSES,
+  STUDIO_PRE_FOUNDATION_CLASSES,
   STUDIO_SESSIONS,
-  STUDIO_STATES,
-  type DeliveryMode,
-  type ProgramKey,
+  type ClassroomProgramPageKey,
   type ProgramPageConfig,
   type StreamOption,
 } from './program-catalog';
+import {
+  getActiveCatalogBranches,
+  resolveCatalogClassesForProgram,
+  resolveCatalogProgramConfig,
+  resolveCatalogStreamGroupsForClass,
+  type CourseOfferingsCatalog,
+} from '@/lib/course-offerings-config';
+import { useCourseOfferingsCatalog } from '@/hooks/use-course-offerings';
 
 export * from './program-catalog';
 
@@ -112,7 +110,7 @@ function StudioBoardIllustration() {
 }
 
 const ACCENT_MAP: Record<
-  ProgramKey,
+  ClassroomProgramPageKey,
   {
     pillBg: string;
     pillText: string;
@@ -146,42 +144,211 @@ const ACCENT_MAP: Record<
     subtleBorder: 'hover:border-amber-500/60',
     Icon: GraduationCap,
   },
+  foundation: {
+    pillBg: 'bg-amber-50 dark:bg-amber-950/50 border-amber-200/80 dark:border-amber-800/60',
+    pillText: 'text-amber-700 dark:text-amber-400',
+    accentBar: 'bg-amber-500',
+    primaryBtn: 'bg-[#0B1F4B] hover:bg-[#143272] text-white',
+    subtleBorder: 'hover:border-amber-500/60',
+    Icon: BookOpen,
+  },
+  'pre-foundation': {
+    pillBg: 'bg-sky-50 dark:bg-sky-950/50 border-sky-200/80 dark:border-sky-800/60',
+    pillText: 'text-[#155EEF] dark:text-blue-400',
+    accentBar: 'bg-[#155EEF]',
+    primaryBtn: 'bg-[#155EEF] hover:bg-[#1049C4] text-white',
+    subtleBorder: 'hover:border-[#155EEF]/50',
+    Icon: Layers,
+  },
 };
 
-const CENTERS = STUDIO_CENTERS.map((c) => c.name);
+function StudioFilterDropdown({
+  id,
+  label,
+  valueLabel,
+  active = false,
+  disabled = false,
+  disabledValue,
+  icon: Icon,
+  wrapperClassName,
+  contentClassName,
+  children,
+}: {
+  id: string;
+  label: string;
+  valueLabel: string;
+  active?: boolean;
+  disabled?: boolean;
+  disabledValue?: string;
+  icon: React.ComponentType<{ className?: string }>;
+  wrapperClassName?: string;
+  contentClassName?: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div className={cn('min-w-0 sm:px-1 first:sm:pl-0 last:sm:pr-0', wrapperClassName)}>
+      {disabled ? (
+        <div
+          id={id}
+          aria-disabled="true"
+          className="h-[46px] w-full rounded-lg bg-[#F8FAFC] dark:bg-slate-900/60 px-3 flex flex-col justify-center opacity-75 select-none"
+        >
+          <span className="text-[9.5px] font-semibold uppercase tracking-[0.08em] text-[#64748B] dark:text-slate-500 leading-none mb-1">
+            {label}
+          </span>
+          <span className="flex items-center gap-1.5 text-[12.5px] sm:text-[13px] font-medium text-slate-500 dark:text-slate-400 truncate">
+            <Icon className="w-3.5 h-3.5 shrink-0 stroke-[1.8]" />
+            <span className="truncate">{disabledValue || valueLabel}</span>
+          </span>
+        </div>
+      ) : (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              id={id}
+              className={cn(
+                'group h-[46px] w-full rounded-lg px-3 text-left flex flex-col justify-center transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-[#155EEF]/25 cursor-pointer',
+                active
+                  ? 'bg-[#F2F6FC] dark:bg-blue-950/50'
+                  : 'bg-[#F8FAFC]/80 sm:bg-transparent dark:bg-slate-800/40 dark:sm:bg-transparent hover:bg-[#F4F7FB] dark:hover:bg-slate-800/70'
+              )}
+            >
+              <span
+                className={cn(
+                  'text-[9.5px] font-semibold uppercase tracking-[0.08em] leading-none mb-1 transition-colors',
+                  active
+                    ? 'text-[#155EEF] dark:text-blue-400'
+                    : 'text-[#64748B] dark:text-slate-400 group-hover:text-[#475569]'
+                )}
+              >
+                {label}
+              </span>
+              <span className="w-full flex items-center justify-between gap-2">
+                <span className="flex items-center gap-1.5 min-w-0">
+                  <Icon
+                    className={cn(
+                      'w-3.5 h-3.5 shrink-0 stroke-[1.8] transition-colors',
+                      active
+                        ? 'text-[#155EEF] dark:text-blue-400'
+                        : 'text-[#64748B] dark:text-slate-400'
+                    )}
+                  />
+                  <span
+                    className={cn(
+                      'text-[12.5px] sm:text-[13px] truncate leading-tight',
+                      active
+                        ? 'font-bold text-[#0B1F4B] dark:text-white'
+                        : 'font-semibold text-[#0B1F4B] dark:text-slate-100'
+                    )}
+                  >
+                    {valueLabel}
+                  </span>
+                </span>
+                <ChevronDown
+                  className={cn(
+                    'w-3.5 h-3.5 shrink-0 stroke-[1.85] transition-colors duration-150',
+                    active ? 'text-[#155EEF] dark:text-blue-400' : 'text-slate-400'
+                  )}
+                />
+              </span>
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="start"
+            className={cn(
+              'min-w-[200px] bg-white dark:bg-slate-900 border-[#E2E8F0] dark:border-slate-800 rounded-xl p-1.5 shadow-lg z-50',
+              contentClassName
+            )}
+          >
+            {children}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
+    </div>
+  );
+}
 
-export function ProgramDetailPage({ config }: { config: ProgramPageConfig }) {
-  const [selectedMode, setSelectedMode] = useState<DeliveryMode>('All');
+function FilterMenuOption({
+  label,
+  hint,
+  active,
+  onClick,
+}: {
+  label: string;
+  hint?: string;
+  active: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <DropdownMenuItem
+      onClick={onClick}
+      className={cn(
+        'flex items-center justify-between gap-3 px-2.5 py-2 rounded-lg cursor-pointer text-xs transition-colors',
+        active
+          ? 'bg-[#EEF4FF] dark:bg-blue-950/70 text-[#1354C4] dark:text-blue-400 font-bold'
+          : 'text-[#0B1F4B] dark:text-slate-200 font-medium hover:bg-slate-100 dark:hover:bg-slate-800'
+      )}
+    >
+      <span className="min-w-0">
+        <span className="block truncate">{label}</span>
+        {hint && (
+          <span className="block text-[10.5px] font-normal text-slate-400 dark:text-slate-500">
+            {hint}
+          </span>
+        )}
+      </span>
+      {active && <Check className="w-3.5 h-3.5 text-[#1354C4] dark:text-blue-400 shrink-0" />}
+    </DropdownMenuItem>
+  );
+}
+
+export function ProgramDetailPage({
+  config: initialConfig,
+  initialCatalog,
+}: {
+  config: ProgramPageConfig;
+  initialCatalog?: CourseOfferingsCatalog;
+}) {
+  const catalog = useCourseOfferingsCatalog(initialCatalog);
+  const config =
+    initialConfig.key === 'foundation' || initialConfig.key === 'pre-foundation'
+      ? initialConfig
+      : resolveCatalogProgramConfig(catalog, initialConfig.key);
+  const activeBranches = getActiveCatalogBranches(catalog);
   const [selectedClass, setSelectedClass] = useState<string>('All');
-  const [selectedState, setSelectedState] = useState<string>('Delhi');
   const [selectedCenter, setSelectedCenter] = useState<string | null>(null);
   const [session, setSession] = useState<string>('2026–27');
   const [selectedStream, setSelectedStream] = useState<StreamOption | null>(null);
-  const [filterModalOpen, setFilterModalOpen] = useState(false);
 
   const accent = ACCENT_MAP[config.key];
   const HeroIcon = accent.Icon;
   const isStudio = config.heroVariant === 'studio';
   const showClassTabs = config.key === 'cbse' || isStudio;
-  const programClasses = getClassesForProgram(config.key);
+  const programClasses =
+    config.key === 'foundation'
+      ? STUDIO_FOUNDATION_CLASSES
+      : config.key === 'pre-foundation'
+        ? STUDIO_PRE_FOUNDATION_CLASSES
+        : resolveCatalogClassesForProgram(catalog, config.key);
 
   useEffect(() => {
     if (!isStudio || typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
-    const allowedClasses = getClassesForProgram(config.key);
-    const allowedStreams = getStreamsForClass('All', config.key);
-
-    const stateParam = params.get('state');
-    if (stateParam) {
-      const matchedState = STUDIO_STATES.find((s) => s.toLowerCase() === stateParam.toLowerCase());
-      setSelectedState(matchedState || 'Delhi');
-    } else {
-      setSelectedState('Delhi');
-    }
+    const allowedClasses =
+      config.key === 'foundation'
+        ? STUDIO_FOUNDATION_CLASSES
+        : config.key === 'pre-foundation'
+          ? STUDIO_PRE_FOUNDATION_CLASSES
+          : resolveCatalogClassesForProgram(catalog, config.key);
+    const allowedStreams =
+      config.key === 'foundation' || config.key === 'pre-foundation'
+        ? []
+        : resolveCatalogStreamGroupsForClass(catalog, 'All', config.key).flatMap((g) => g.items);
 
     const centerParam = params.get('center');
     if (centerParam) {
-      const matchedCenter = STUDIO_CENTERS.find(
+      const matchedCenter = activeBranches.find(
         (c) =>
           c.name.toLowerCase() === centerParam.toLowerCase() ||
           c.id.toLowerCase() === centerParam.toLowerCase()
@@ -209,51 +376,43 @@ export function ProgramDetailPage({ config }: { config: ProgramPageConfig }) {
           : allowedStreams.find((s) => s.toLowerCase() === normalized);
       if (matchedStream) setSelectedStream(matchedStream);
     }
-
-    const modeParam = params.get('mode');
-    if (modeParam) {
-      const lower = modeParam.toLowerCase();
-      if (lower.includes('online')) setSelectedMode('Online');
-      else if (lower.includes('hybrid')) setSelectedMode('Hybrid');
-      else if (lower.includes('offline') || lower.includes('class')) setSelectedMode('Offline');
-    }
   }, [config.key, isStudio]);
-
-  const handleSelectState = (nextState: string) => {
-    setSelectedState(nextState);
-    setSelectedCenter(null);
-  };
 
   const handleSelectClass = (nextClass: string) => {
     setSelectedClass(nextClass);
-    const allowedStreams = getStreamsForClass(nextClass, config.key);
+    const allowedStreams =
+      config.key === 'foundation' || config.key === 'pre-foundation'
+        ? []
+        : resolveCatalogStreamGroupsForClass(catalog, nextClass, config.key).flatMap(
+            (g) => g.items
+          );
     if (selectedStream && !allowedStreams.includes(selectedStream)) {
       setSelectedStream(null);
     }
   };
 
   const handleResetFilters = () => {
-    setSelectedState('Delhi');
     setSelectedCenter(null);
     setSession('2026–27');
     setSelectedClass('All');
     setSelectedStream(null);
-    setSelectedMode('All');
   };
 
   const hasActiveStudioFilters =
-    selectedState !== 'Delhi' ||
     selectedCenter !== null ||
     session !== '2026–27' ||
     selectedClass !== 'All' ||
     selectedStream !== null;
 
-  const streamGroups = getStreamGroupsForClass(selectedClass, config.key);
-  const availableStudioStreams = getStreamsForClass(selectedClass, config.key);
-  const showStreamControl = availableStudioStreams.length > 0 || selectedStream !== null;
+  const streamGroups =
+    config.key === 'foundation' || config.key === 'pre-foundation'
+      ? []
+      : resolveCatalogStreamGroupsForClass(catalog, selectedClass, config.key);
+  const availableStudioStreams = streamGroups.flatMap((g) => g.items);
+  const showStreamControl = availableStudioStreams.length > 1 || selectedStream !== null;
 
   const visibleTracks = config.tracks.filter((track) => {
-    const matchesMode = selectedMode === 'All' || track.modes.includes(selectedMode);
+    const matchesMode = track.modes.includes('Offline');
     const matchesClass = !showClassTabs || selectedClass === 'All' || track.classGroup === selectedClass;
     const matchesStream =
       !isStudio || !selectedStream || Boolean(track.streams?.includes(selectedStream));
@@ -263,10 +422,9 @@ export function ProgramDetailPage({ config }: { config: ProgramPageConfig }) {
   const buildStudioTrackHref = (baseHref: string) => {
     const [pathname, rawQuery = ''] = baseHref.split('?');
     const params = new URLSearchParams(rawQuery);
-    if (selectedState !== 'Delhi') params.set('state', selectedState);
+    params.set('mode', 'Offline');
     if (selectedCenter) params.set('center', selectedCenter);
     if (session !== '2026–27') params.set('session', session);
-    if (selectedMode !== 'All') params.set('mode', selectedMode);
     if (selectedStream) params.set('stream', selectedStream);
     const qs = params.toString();
     return qs ? `${pathname}?${qs}` : pathname;
@@ -357,6 +515,20 @@ export function ProgramDetailPage({ config }: { config: ProgramPageConfig }) {
                       NEET UG Medical Entrance{' '}
                       <span className="text-amber-300 whitespace-nowrap">
                         (Classes 11–12 &amp; Pass)
+                      </span>
+                    </>
+                  ) : config.key === 'foundation' ? (
+                    <>
+                      Foundation Classroom Program{' '}
+                      <span className="text-amber-300 whitespace-nowrap">
+                        (Classes 9 &amp; 10)
+                      </span>
+                    </>
+                  ) : config.key === 'pre-foundation' ? (
+                    <>
+                      Pre-Foundation Program{' '}
+                      <span className="text-amber-300 whitespace-nowrap">
+                        (Classes 6, 7 &amp; 8)
                       </span>
                     </>
                   ) : (
@@ -455,276 +627,158 @@ export function ProgramDetailPage({ config }: { config: ProgramPageConfig }) {
         {/* Programs / Batches Section */}
         <section className="space-y-4">
           {isStudio ? (
-            <div className="space-y-4">
-              {/* Top State & Center / Branch Selector Bar */}
-              <div
-                data-studio-location-bar="true"
-                className="flex flex-wrap items-center gap-2 sm:gap-3.5 pb-4 border-b border-slate-200/80 dark:border-slate-800"
-              >
-                {/* State Selector Dropdown */}
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
+            <div className="space-y-3.5">
+              {/* Section Heading + Live Course Count & Reset */}
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex items-center gap-2.5">
+                  <span
+                    className={cn('w-1 h-4 rounded-full shrink-0', accent.accentBar)}
+                    aria-hidden="true"
+                  />
+                  <h2 className="text-[18px] sm:text-[21px] font-bold text-[#0B1F4B] dark:text-white tracking-[-0.015em] leading-snug">
+                    {config.tracksHeading}
+                  </h2>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
+                  <span
+                    data-classroom-only-badge="true"
+                    className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-[#0B1F4B] dark:bg-slate-800 text-white text-[11px] font-semibold tracking-[0.01em] whitespace-nowrap"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#FBBF24] shrink-0" aria-hidden="true" />
+                    <span>Classroom Program</span>
+                  </span>
+                  <span className="inline-flex items-center h-7 px-2.5 rounded-full bg-white dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 text-[11px] font-semibold text-[#52627A] dark:text-slate-300 tabular-nums whitespace-nowrap">
+                    {visibleTracks.length} {visibleTracks.length === 1 ? 'Course' : 'Courses'}
+                  </span>
+                  {hasActiveStudioFilters && (
                     <button
                       type="button"
-                      id="studio-state-selector"
-                      className="h-[36px] sm:h-[40px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 rounded-xl px-2.5 sm:px-3.5 flex items-center gap-2 sm:gap-2.5 shadow-2xs hover:border-slate-300 dark:hover:border-slate-600 transition-all outline-none focus:ring-2 focus:ring-blue-500/20 shrink-0 cursor-pointer"
+                      id="studio-reset-filters"
+                      onClick={handleResetFilters}
+                      className="inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-[#F2F6FC] hover:bg-[#E6EEF9] dark:bg-blue-950/60 dark:hover:bg-blue-900/70 text-[11px] font-semibold text-[#155EEF] dark:text-blue-400 transition-colors shrink-0 cursor-pointer"
                     >
-                      <span className="inline-flex items-center gap-1.5 text-[#2563EB] dark:text-blue-400 font-extrabold text-[10px] sm:text-[11px] tracking-wider uppercase shrink-0">
-                        <span className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-blue-100 dark:bg-blue-950 flex items-center justify-center">
-                          <Building2 className="w-2.5 h-2.5 text-[#2563EB]" />
-                        </span>
-                        <span>STATE</span>
-                      </span>
-                      <span className="text-[12.5px] sm:text-[14px] font-bold text-[#0B1F4B] dark:text-white">
-                        {selectedState}
-                      </span>
-                      <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      <RotateCcw className="w-3 h-3 stroke-[2]" />
+                      <span>Reset</span>
                     </button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent
-                    align="start"
-                    className="w-48 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 p-1.5 shadow-xl rounded-xl z-50"
-                  >
-                    {STUDIO_STATES.map((st) => (
-                      <DropdownMenuItem
-                        key={st}
-                        onClick={() => handleSelectState(st)}
-                        className={cn(
-                          'flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer text-xs font-semibold',
-                          selectedState === st
-                            ? 'bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-blue-400 font-bold'
-                            : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
-                        )}
-                      >
-                        <span className="font-bold">{st}</span>
-                        {selectedState === st && <Check className="w-4 h-4 text-[#2563EB]" />}
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-
-                {/* Center / Branch Selector */}
-                {selectedState === 'Bihar' ? (
-                  <div
-                    className="h-[36px] sm:h-[40px] bg-slate-100 dark:bg-slate-800/60 border border-slate-200/90 dark:border-slate-800 rounded-xl px-2.5 sm:px-3.5 flex items-center gap-2 sm:gap-2.5 opacity-60 cursor-not-allowed select-none shrink-0"
-                    title="Offline branches are currently not available in Bihar"
-                  >
-                    <span className="inline-flex items-center gap-1.5 text-slate-400 dark:text-slate-500 font-extrabold text-[10px] sm:text-[11px] tracking-wider uppercase shrink-0">
-                      <span className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center">
-                        <MapPin className="w-2.5 h-2.5 text-slate-400" />
-                      </span>
-                      <span>CENTER</span>
-                    </span>
-                    <span className="text-[12px] sm:text-[13.5px] font-medium text-slate-400 dark:text-slate-500 truncate">
-                      No Branch Available
-                    </span>
-                  </div>
-                ) : (
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <button
-                        type="button"
-                        id="studio-center-selector"
-                        className="h-[36px] sm:h-[40px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 rounded-xl px-2.5 sm:px-3.5 flex items-center gap-2 sm:gap-2.5 shadow-2xs hover:border-slate-300 dark:hover:border-slate-600 transition-all outline-none focus:ring-2 focus:ring-blue-500/20 max-w-full shrink-0 cursor-pointer"
-                      >
-                        <span className="inline-flex items-center gap-1.5 text-[#2563EB] dark:text-blue-400 font-extrabold text-[10px] sm:text-[11px] tracking-wider uppercase shrink-0">
-                          <span className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-blue-100 dark:bg-blue-950 flex items-center justify-center">
-                            <MapPin className="w-2.5 h-2.5 text-[#2563EB] fill-[#2563EB]" />
-                          </span>
-                          <span>CENTER</span>
-                        </span>
-                        <span
-                          className={cn(
-                            'text-[12.5px] sm:text-[14px] truncate max-w-[140px] sm:max-w-none',
-                            selectedCenter
-                              ? 'font-bold text-[#0B1F4B] dark:text-white'
-                              : 'font-semibold text-slate-500 dark:text-slate-400'
-                          )}
-                        >
-                          {selectedCenter || 'Select Center'}
-                        </span>
-                        <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                      </button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent
-                      align="start"
-                      className="w-52 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 p-1.5 shadow-xl rounded-xl z-50"
-                    >
-                      {STUDIO_CENTERS.map((c) => (
-                        <DropdownMenuItem
-                          key={c.id}
-                          onClick={() => setSelectedCenter(c.name)}
-                          className={cn(
-                            'flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer text-xs font-semibold',
-                            selectedCenter === c.name
-                              ? 'bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-blue-400 font-bold'
-                              : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
-                          )}
-                        >
-                          <span className="font-bold">{c.name}</span>
-                          {selectedCenter === c.name && <Check className="w-4 h-4 text-[#2563EB]" />}
-                        </DropdownMenuItem>
-                      ))}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                )}
+                  )}
+                </div>
               </div>
 
-              {/* Section Heading */}
-              <div className="flex items-center gap-2.5">
-                <span className={cn('w-1 h-4.5 rounded-full shrink-0', accent.accentBar)} aria-hidden="true" />
-                <h2 className="text-[18px] sm:text-[22px] font-extrabold text-[#0B1F4B] dark:text-white tracking-tight">
-                  {config.tracksHeading}
-                </h2>
-              </div>
-
-              {/* Filter Strip: Filters Modal + Session + Class + Stream + Mode + Reset */}
+              {/* Unified Inline Dropdown Filter Bar (Classroom Only, No Popup) */}
               <div
                 data-studio-filter-bar="true"
-                className="flex flex-wrap items-center gap-2 sm:gap-2.5 pb-1"
+                className="bg-white dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 rounded-xl p-1 sm:p-1.5 shadow-[0_1px_2px_rgba(11,31,75,0.03)]"
               >
-                {/* Filters Modal Button */}
-                <button
-                  type="button"
-                  onClick={() => setFilterModalOpen(true)}
-                  id="studio-filters-button"
-                  className="h-[34px] sm:h-[36px] flex items-center gap-1.5 px-3 sm:px-3.5 rounded-full border border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-xs font-semibold shadow-2xs hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shrink-0 cursor-pointer"
+                <div
+                  className={cn(
+                    'grid gap-1 sm:gap-0 sm:divide-x sm:divide-[#EDF1F7] dark:sm:divide-slate-800',
+                    showStreamControl
+                      ? 'grid-cols-2 sm:grid-cols-4'
+                      : 'grid-cols-2 sm:grid-cols-3'
+                  )}
                 >
-                  <SlidersHorizontal className="w-3.5 h-3.5 text-slate-600 dark:text-slate-400" />
-                  <span>Filters</span>
-                </button>
-
-                <div className="h-4 w-[1px] bg-slate-300 dark:bg-slate-700 mx-0.5 hidden sm:block shrink-0" />
-
-                {/* Session Pill Dropdown */}
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <button
-                      type="button"
-                      id="studio-session-pill"
-                      className="h-[34px] sm:h-[36px] px-3.5 sm:px-4 rounded-full bg-[#F3F7FF] dark:bg-blue-950/70 border border-[#C7DAFA] dark:border-blue-800 text-[#0B1F4B] dark:text-blue-300 font-semibold text-xs flex items-center gap-1.5 shadow-2xs hover:bg-[#E8F0FE] dark:hover:bg-blue-900/60 transition-colors outline-none shrink-0 cursor-pointer"
-                    >
-                      <span>Session: {session}</span>
-                      <ChevronDown className="w-3.5 h-3.5 text-[#155EEF] stroke-[2.25]" />
-                    </button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent
-                    align="start"
-                    className="bg-white dark:bg-slate-900 border-[#DCE4F0] dark:border-slate-800 rounded-xl p-1 z-50"
+                  {/* 1. Delhi Branch Dropdown */}
+                  <StudioFilterDropdown
+                    id="studio-center-selector"
+                    label="Delhi Branch"
+                    valueLabel={selectedCenter || 'All Branches'}
+                    active={selectedCenter !== null}
+                    icon={MapPin}
                   >
-                    {STUDIO_SESSIONS.map((item) => (
-                      <DropdownMenuItem
-                        key={item}
-                        onClick={() => setSession(item)}
-                        className={cn(
-                          'cursor-pointer text-xs rounded-lg',
-                          session === item ? 'font-bold text-[#155EEF] bg-[#F3F7FF] dark:bg-blue-950' : 'text-slate-700 dark:text-slate-200'
-                        )}
-                      >
-                        Session: {item}
-                      </DropdownMenuItem>
+                    <FilterMenuOption
+                      label="All Branches"
+                      active={selectedCenter === null}
+                      onClick={() => setSelectedCenter(null)}
+                    />
+                    {activeBranches.map((branch) => (
+                      <FilterMenuOption
+                        key={branch.id}
+                        label={branch.name}
+                        active={selectedCenter === branch.name}
+                        onClick={() => setSelectedCenter(branch.name)}
+                      />
                     ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                  </StudioFilterDropdown>
 
-                {/* Class Pill Dropdown */}
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <button
-                      type="button"
-                      id="studio-class-pill"
-                      className={cn(
-                        'h-[34px] sm:h-[36px] px-3.5 sm:px-4 rounded-full border text-xs flex items-center gap-1.5 shadow-2xs transition-colors outline-none shrink-0 cursor-pointer',
-                        selectedClass !== 'All'
-                          ? 'bg-[#F3F7FF] dark:bg-blue-950/50 border-[#93B4F5] text-[#155EEF] dark:text-blue-300 font-bold'
-                          : 'border-[#DCE4F0] dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 font-semibold hover:bg-[#FAFBFD] dark:hover:bg-slate-800'
-                      )}
-                    >
-                      <span>{selectedClass !== 'All' ? selectedClass : 'Class'}</span>
-                      <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
-                    </button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent
-                    align="start"
-                    className="w-44 bg-white dark:bg-slate-900 border-[#DCE4F0] dark:border-slate-800 rounded-xl p-1 z-50"
+                  {/* 3. Class Dropdown */}
+                  <StudioFilterDropdown
+                    id="studio-class-pill"
+                    label="Class"
+                    valueLabel={selectedClass !== 'All' ? selectedClass : 'All Classes'}
+                    active={selectedClass !== 'All'}
+                    icon={GraduationCap}
                   >
+                    <FilterMenuOption
+                      label="All Classes"
+                      active={selectedClass === 'All'}
+                      onClick={() => handleSelectClass('All')}
+                    />
                     {programClasses.map((cls) => (
-                      <DropdownMenuItem
+                      <FilterMenuOption
                         key={cls}
-                        onClick={() => handleSelectClass(selectedClass === cls ? 'All' : cls)}
-                        className={cn(
-                          'cursor-pointer text-xs rounded-lg',
-                          selectedClass === cls ? 'font-bold text-[#155EEF] bg-[#F3F7FF] dark:bg-blue-950' : 'text-slate-700 dark:text-slate-200'
-                        )}
-                      >
-                        {cls}
-                      </DropdownMenuItem>
+                        label={cls}
+                        active={selectedClass === cls}
+                        onClick={() => handleSelectClass(cls)}
+                      />
                     ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                  </StudioFilterDropdown>
 
-                {/* Stream Pill Dropdown (Shown for All / Class 11 / Class 12) */}
-                {showStreamControl && (
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <button
-                        type="button"
-                        id="studio-stream-pill"
-                        className={cn(
-                          'h-[34px] sm:h-[36px] px-3.5 sm:px-4 rounded-full border text-xs flex items-center gap-1.5 shadow-2xs transition-colors outline-none shrink-0 cursor-pointer',
-                          selectedStream
-                            ? 'bg-[#F3F7FF] dark:bg-blue-950/50 border-[#93B4F5] text-[#155EEF] dark:text-blue-300 font-bold'
-                            : 'border-[#DCE4F0] dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 font-semibold hover:bg-[#FAFBFD] dark:hover:bg-slate-800'
-                        )}
-                      >
-                        <span>
-                          {selectedStream ? `Stream: ${formatStreamOptionLabel(selectedStream)}` : 'Stream'}
-                        </span>
-                        <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
-                      </button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent
-                      align="start"
-                      className="w-52 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 rounded-xl p-1.5 z-50"
+                  {/* 4. Stream Dropdown (when applicable) */}
+                  {showStreamControl && (
+                    <StudioFilterDropdown
+                      id="studio-stream-pill"
+                      label="Stream"
+                      valueLabel={
+                        selectedStream ? formatStreamOptionLabel(selectedStream) : 'All Streams'
+                      }
+                      active={selectedStream !== null}
+                      icon={Layers}
+                      contentClassName="min-w-[220px]"
                     >
-                      {streamGroups.map((group, groupIdx) => (
+                      <FilterMenuOption
+                        label="All Streams"
+                        active={selectedStream === null}
+                        onClick={() => setSelectedStream(null)}
+                      />
+                      {streamGroups.map((group) => (
                         <React.Fragment key={group.label}>
-                          {groupIdx > 0 && (
-                            <div className="my-1.5 border-t border-slate-100 dark:border-slate-800" />
-                          )}
+                          <div className="my-1 border-t border-slate-100 dark:border-slate-800" />
                           <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                             {group.label}
                           </div>
                           {group.items.map((st) => (
-                            <DropdownMenuItem
+                            <FilterMenuOption
                               key={st}
+                              label={formatStreamOptionLabel(st)}
+                              active={selectedStream === st}
                               onClick={() => setSelectedStream(selectedStream === st ? null : st)}
-                              className={cn(
-                                'cursor-pointer text-xs rounded-lg',
-                                selectedStream === st
-                                  ? 'font-bold text-[#2563EB] bg-blue-50 dark:bg-blue-950'
-                                  : 'text-slate-700 dark:text-slate-200'
-                              )}
-                            >
-                              {formatStreamOptionLabel(st)}
-                            </DropdownMenuItem>
+                            />
                           ))}
                         </React.Fragment>
                       ))}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                )}
+                    </StudioFilterDropdown>
+                  )}
 
-                {/* Reset Filters Button */}
-                {hasActiveStudioFilters && (
-                  <button
-                    type="button"
-                    onClick={handleResetFilters}
-                    className="text-xs text-blue-600 dark:text-blue-400 hover:underline font-bold px-2 py-1 shrink-0 cursor-pointer"
+                  {/* 4. Session Dropdown */}
+                  <StudioFilterDropdown
+                    id="studio-session-pill"
+                    label="Session"
+                    valueLabel={session}
+                    active={session !== '2026–27'}
+                    icon={Calendar}
+                    wrapperClassName={!showStreamControl ? 'col-span-2 sm:col-span-1' : undefined}
                   >
-                    Reset
-                  </button>
-                )}
+                    {STUDIO_SESSIONS.map((item) => (
+                      <FilterMenuOption
+                        key={item}
+                        label={`Session: ${item}`}
+                        active={session === item}
+                        onClick={() => setSession(item)}
+                      />
+                    ))}
+                  </StudioFilterDropdown>
+                </div>
               </div>
             </div>
           ) : (
@@ -737,26 +791,10 @@ export function ProgramDetailPage({ config }: { config: ProgramPageConfig }) {
                   </h2>
                 </div>
 
-                {/* Minimal Mode Switcher */}
-                <div className="inline-flex items-center bg-white dark:bg-slate-900 border rounded-lg p-0.5 self-start sm:self-auto overflow-x-auto max-w-full border-slate-200/90 dark:border-slate-800">
-                  {(['All', 'Offline', 'Online', 'Hybrid'] as DeliveryMode[]).map((mode) => {
-                    const active = selectedMode === mode;
-                    return (
-                      <button
-                        key={mode}
-                        type="button"
-                        onClick={() => setSelectedMode(mode)}
-                        className={cn(
-                          'px-2.5 sm:px-3 py-1 rounded-md text-[12px] font-bold transition-colors cursor-pointer whitespace-nowrap',
-                          active
-                            ? 'bg-[#0B1F4B] dark:bg-blue-600 text-white'
-                            : 'text-slate-600 dark:text-slate-400 hover:text-[#0B1F4B] dark:hover:text-white'
-                        )}
-                      >
-                        {mode === 'All' ? 'All Modes' : mode}
-                      </button>
-                    );
-                  })}
+                {/* Classroom Program Indicator */}
+                <div className="inline-flex items-center gap-1.5 bg-white dark:bg-slate-900 border rounded-lg px-3 py-1 self-start sm:self-auto border-slate-200/90 dark:border-slate-800 text-[12px] font-bold text-[#0B1F4B] dark:text-white">
+                  <Building2 className="w-3.5 h-3.5 text-[#155EEF]" />
+                  <span>Classroom Mode</span>
                 </div>
               </div>
 
@@ -787,70 +825,59 @@ export function ProgramDetailPage({ config }: { config: ProgramPageConfig }) {
           )}
 
           {/* Clean Course Cards Grid */}
-          <div className={cn('grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3', isStudio ? 'gap-5' : 'gap-4')}>
+          <div className={cn('grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3', isStudio ? 'gap-4 sm:gap-5' : 'gap-4')}>
             {visibleTracks.map((track) => {
               if (isStudio) {
-                const modeBadgeLabel =
-                  selectedMode === 'Online'
-                    ? 'ONLINE'
-                    : selectedMode === 'Hybrid'
-                      ? 'HYBRID'
-                      : track.tag;
+                const modeBadgeLabel = 'CLASSROOM';
 
                 return (
                   <Link
                     key={track.id}
                     href={buildStudioTrackHref(track.ctaHref)}
                     data-prime-course-card={track.id}
-                    className="group relative h-full bg-white dark:bg-slate-900 rounded-2xl border border-[#DCE4F0] dark:border-slate-800 shadow-[0_2px_10px_rgba(11,31,75,0.03)] hover:border-[#0B1F4B]/30 dark:hover:border-amber-400/50 hover:shadow-[0_14px_32px_-16px_rgba(11,31,75,0.14)] hover:-translate-y-0.5 transition-all duration-200 overflow-hidden flex flex-col cursor-pointer"
+                    className="group relative h-full bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] dark:border-slate-800 p-5 sm:p-6 shadow-[0_1px_2px_rgba(11,31,75,0.03),0_4px_12px_-8px_rgba(11,31,75,0.06)] hover:border-[#C2D0E3] dark:hover:border-slate-700 hover:shadow-[0_10px_24px_-12px_rgba(11,31,75,0.12)] hover:-translate-y-0.5 transition-all duration-200 flex flex-col cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#155EEF]/30"
                   >
-                    {/* Subtle Architectural Top Accent Line */}
-                    <div
-                      aria-hidden="true"
-                      className="h-[2px] w-full bg-[#0B1F4B]/90 dark:bg-blue-500/80 group-hover:bg-[#155EEF] transition-colors"
-                    />
-
-                    {/* Refined Card Header Zone */}
-                    <div className="px-5 sm:px-6 pt-5 pb-4 bg-[#FAFBFD] dark:bg-slate-900 border-b border-[#EBF0F7] dark:border-slate-800/80">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0B1F4B] dark:bg-slate-800 text-white text-[10px] font-bold uppercase tracking-[0.09em] whitespace-nowrap shrink-0">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#F59E0B] shrink-0" aria-hidden="true" />
+                    {/* Card Header */}
+                    <div>
+                      <div className="flex items-center justify-between gap-2.5">
+                        <span className="inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full bg-[#0B1F4B] dark:bg-slate-800 text-white text-[10px] font-bold uppercase tracking-[0.08em] whitespace-nowrap shrink-0">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#FBBF24] shrink-0" aria-hidden="true" />
                           <span>{modeBadgeLabel}</span>
                         </span>
 
                         <span
                           aria-hidden="true"
-                          className="w-7 h-7 rounded-full bg-white dark:bg-slate-800 border border-[#DCE4F0] dark:border-slate-700 text-[#64748B] group-hover:bg-[#0B1F4B] group-hover:border-[#0B1F4B] group-hover:text-white flex items-center justify-center shrink-0 transition-all duration-200"
+                          className="w-7 h-7 rounded-full bg-[#F8FAFC] dark:bg-slate-800 border border-[#E2E8F0] dark:border-slate-700 text-[#64748B] group-hover:bg-[#0B1F4B] group-hover:border-[#0B1F4B] group-hover:text-white flex items-center justify-center shrink-0 transition-colors duration-200"
                         >
-                          <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-[0.5px] group-hover:-translate-y-[0.5px]" />
+                          <ArrowUpRight className="w-3.5 h-3.5 stroke-[2]" />
                         </span>
                       </div>
 
                       <div className="mt-3.5">
-                        <h3 className="text-[17.5px] sm:text-[18.5px] font-bold tracking-[-0.015em] text-[#0B1F4B] dark:text-white leading-snug uppercase">
+                        <h3 className="text-[15.5px] sm:text-[16.5px] font-bold tracking-[-0.015em] text-[#0B1F4B] dark:text-white leading-[1.3] uppercase">
                           {track.title}
                         </h3>
-                        <p className="mt-1.5 text-[11.5px] sm:text-[12px] font-semibold tracking-[0.02em] text-[#475E82] dark:text-slate-300 uppercase leading-snug">
+                        <p className="mt-1.5 text-[11px] font-semibold tracking-[0.02em] text-[#52627A] dark:text-slate-300 uppercase leading-[1.4]">
                           {track.audience}
                         </p>
                         {track.duration && (
-                          <p className="mt-0.5 text-[11px] font-medium tracking-[0.03em] text-[#64748B] dark:text-slate-400 uppercase leading-snug">
+                          <p className="mt-0.5 text-[10.5px] font-medium tracking-[0.02em] text-[#7A88A1] dark:text-slate-400 uppercase leading-[1.4]">
                             {track.duration}
                           </p>
                         )}
                       </div>
                     </div>
 
-                    {/* Clean Key Features Checklist */}
-                    <div className="px-5 sm:px-6 pt-4 pb-5 flex-1 bg-white dark:bg-slate-900">
+                    {/* Card Content */}
+                    <div className="mt-4 pt-0.5 flex-1">
                       <ul className="space-y-2.5">
                         {track.highlights.map((point) => (
                           <li
                             key={point}
-                            className="flex items-start gap-2.5 text-[12.5px] sm:text-[13px] font-medium text-[#334155] dark:text-slate-300 leading-[1.55]"
+                            className="flex items-start gap-2.5 text-[12.5px] sm:text-[13px] font-normal text-[#3B4963] dark:text-slate-300 leading-[1.5]"
                           >
                             <span
-                              className="w-[18px] h-[18px] rounded-full bg-[#F3F7FF] dark:bg-blue-950/60 border border-[#DCE7F6] dark:border-blue-900/60 text-[#155EEF] dark:text-blue-400 group-hover:bg-[#0B1F4B] group-hover:border-[#0B1F4B] group-hover:text-[#F59E0B] flex items-center justify-center shrink-0 mt-[1px] transition-colors duration-200"
+                              className="w-4 h-4 rounded-full bg-[#EFF5FF] dark:bg-blue-950/60 text-[#155EEF] dark:text-blue-400 flex items-center justify-center shrink-0 mt-[2px]"
                               aria-hidden="true"
                             >
                               <Check className="w-2.5 h-2.5 stroke-[2.5]" />
@@ -905,7 +932,7 @@ export function ProgramDetailPage({ config }: { config: ProgramPageConfig }) {
 
                   <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
                     <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                      {selectedMode === 'All' ? track.modes.join(' · ') : `${selectedMode} Mode`}
+                      Classroom Mode
                     </span>
                     <Link
                       href={track.ctaHref}
@@ -919,6 +946,27 @@ export function ProgramDetailPage({ config }: { config: ProgramPageConfig }) {
               );
             })}
           </div>
+
+          {visibleTracks.length === 0 && (
+            <div className="rounded-2xl border border-dashed border-[#CBD5E1] dark:border-slate-700 bg-white dark:bg-slate-900 px-6 py-10 text-center space-y-2.5">
+              <p className="text-[15px] font-bold text-[#0B1F4B] dark:text-white">
+                No matching courses found
+              </p>
+              <p className="text-[12.5px] text-slate-500 dark:text-slate-400">
+                Try changing the branch, class, or stream dropdown filter above.
+              </p>
+              {hasActiveStudioFilters && (
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="inline-flex items-center gap-1.5 mt-1 px-4 py-2 rounded-xl bg-[#0B1F4B] hover:bg-[#1354C4] text-white text-xs font-bold transition-colors cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Reset All Filters</span>
+                </button>
+              )}
+            </div>
+          )}
         </section>
 
         {/* Minimal Program Highlights & Centers Strip */}
@@ -957,7 +1005,7 @@ export function ProgramDetailPage({ config }: { config: ProgramPageConfig }) {
                   <span>Delhi Classroom Centers</span>
                 </div>
                 <p className="text-[12px] text-slate-500 dark:text-slate-400">
-                  {CENTERS.join(' · ')}
+                  {activeBranches.map((c) => c.name).join(' · ')}
                 </p>
               </div>
 
@@ -981,146 +1029,6 @@ export function ProgramDetailPage({ config }: { config: ProgramPageConfig }) {
           </>
         )}
       </div>
-
-      {/* Filters Modal for Studio View */}
-      {isStudio && (
-        <Dialog open={filterModalOpen} onOpenChange={setFilterModalOpen}>
-          <DialogContent className="sm:max-w-[420px] p-6 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 rounded-2xl">
-            <DialogTitle className="sr-only">Filter Courses</DialogTitle>
-            <DialogDescription className="sr-only">
-              Select State, IDL Learning Centre, Session, Class, and Stream.
-            </DialogDescription>
-            <div className="text-lg font-bold text-[#0B1F4B] dark:text-white flex items-center gap-2 mb-3">
-              <SlidersHorizontal className="w-4 h-4 text-[#2563EB]" />
-              <span>Filter Courses</span>
-            </div>
-
-            <div className="space-y-3.5 pt-1">
-              <div>
-                <label className="text-xs font-bold text-slate-600 dark:text-slate-300 block mb-1">State</label>
-                <select
-                  value={selectedState}
-                  onChange={(e) => handleSelectState(e.target.value)}
-                  className="w-full text-xs font-semibold p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
-                >
-                  {STUDIO_STATES.map((st) => (
-                    <option key={st} value={st}>
-                      {st}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="text-xs font-bold text-slate-600 dark:text-slate-300 block mb-1">
-                  IDL Learning Centre
-                </label>
-                {selectedState === 'Bihar' ? (
-                  <select
-                    disabled
-                    className="w-full text-xs font-semibold p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 text-slate-400 dark:text-slate-500 cursor-not-allowed opacity-75"
-                  >
-                    <option>No Branch Available (Bihar)</option>
-                  </select>
-                ) : (
-                  <select
-                    value={selectedCenter || ''}
-                    onChange={(e) => setSelectedCenter(e.target.value || null)}
-                    className="w-full text-xs font-semibold p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
-                  >
-                    <option value="">Select Center...</option>
-                    {STUDIO_CENTERS.map((c) => (
-                      <option key={c.id} value={c.name}>
-                        {c.name} ({c.address})
-                      </option>
-                    ))}
-                  </select>
-                )}
-              </div>
-
-              <div>
-                <label className="text-xs font-bold text-slate-600 dark:text-slate-300 block mb-1">Session</label>
-                <select
-                  value={session}
-                  onChange={(e) => setSession(e.target.value)}
-                  className="w-full text-xs font-semibold p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
-                >
-                  {STUDIO_SESSIONS.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="text-xs font-bold text-slate-600 dark:text-slate-300 block mb-1">Class</label>
-                <select
-                  value={selectedClass}
-                  onChange={(e) => handleSelectClass(e.target.value)}
-                  className="w-full text-xs font-semibold p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
-                >
-                  <option value="All">Select Class</option>
-                  {programClasses.map((cls) => (
-                    <option key={cls} value={cls}>
-                      {cls}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {showStreamControl && (
-                <div>
-                  <label className="text-xs font-bold text-slate-600 dark:text-slate-300 block mb-1">
-                    Stream
-                  </label>
-                  <select
-                    value={selectedStream || ''}
-                    onChange={(e) =>
-                      setSelectedStream((e.target.value || null) as StreamOption | null)
-                    }
-                    className="w-full text-xs font-semibold p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
-                  >
-                    <option value="">Select Stream</option>
-                    {streamGroups.map((group) => (
-                      <optgroup key={group.label} label={group.label}>
-                        {group.items.map((st) => (
-                          <option key={st} value={st}>
-                            {formatStreamOptionLabel(st)}
-                          </option>
-                        ))}
-                      </optgroup>
-                    ))}
-                  </select>
-                </div>
-              )}
-
-              <div className="pt-2 flex items-center justify-end gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    handleResetFilters();
-                    setFilterModalOpen(false);
-                  }}
-                  className="text-xs"
-                >
-                  Reset
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={() => setFilterModalOpen(false)}
-                  className="bg-[#2563EB] hover:bg-blue-700 text-white font-bold text-xs rounded-xl"
-                >
-                  Apply Filters
-                </Button>
-              </div>
-            </div>
-          </DialogContent>
-        </Dialog>
-      )}
     </div>
   );
 }

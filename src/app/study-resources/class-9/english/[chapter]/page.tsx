@@ -36,19 +36,16 @@ export default async function Class9EnglishChapterPage({ params }: ChapterPagePr
   }
 
   const currentChapter = CLASS_9_ENGLISH_CHAPTERS[chapterIndex];
-  const previousChapter = chapterIndex > 0 ? CLASS_9_ENGLISH_CHAPTERS[chapterIndex - 1] : null;
-  const nextChapter = chapterIndex < CLASS_9_ENGLISH_CHAPTERS.length - 1 ? CLASS_9_ENGLISH_CHAPTERS[chapterIndex + 1] : null;
 
   return (
     <ChapterNotesReader
+      key={currentChapter.slug}
       classId="9"
       className="Class 9"
       subjectId="english"
       subjectName="English"
       currentChapter={currentChapter}
       chapterIndex={chapterIndex}
-      previousChapter={previousChapter}
-      nextChapter={nextChapter}
       chapterListUrl="/study-resources?class=9&subject=english"
       chapterData={CLASS_9_ENGLISH_CH1_DATA}
     />

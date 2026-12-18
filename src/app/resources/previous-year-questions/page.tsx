@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { StudyResourceBreadcrumb } from '@/components/study-resources/study-resource-breadcrumb';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { 
@@ -186,7 +187,16 @@ function PreviousYearQuestionsContent() {
     );
 
     return (
-        <div className="container mx-auto py-12 px-4 md:px-6 max-w-6xl">
+        <div className="container mx-auto py-8 md:py-12 px-4 md:px-6 max-w-6xl">
+            <StudyResourceBreadcrumb
+                className="mb-6"
+                items={[
+                    { label: 'Home', href: '/' },
+                    { label: 'Study Resources', href: '/#free-learning-resources' },
+                    { label: 'Previous Year Papers' },
+                    ...(selectedClass ? [{ label: selectedClass }] : []),
+                ]}
+            />
             <div className="mb-12 space-y-8 animate-fade-in-up">
                 {/* Premium Search Bar */}
                 <div className="relative mx-auto bg-white border border-gray-300 rounded-sm flex items-center h-12 md:h-16 shadow-none transition-all focus-within:border-primary/50">
