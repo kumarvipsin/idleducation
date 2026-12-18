@@ -13,12 +13,12 @@ export default function StudyResourcesPage() {
   return (
     <Suspense
       fallback={
-        <div aria-label="Loading Study Resources Notes" className="min-h-screen bg-[#F4F7FB] dark:bg-slate-950 flex items-center justify-center">
+        <div aria-label="Loading Study Resources Page" className="min-h-screen bg-[#F4F7FB] dark:bg-slate-950 flex items-center justify-center">
           <div className="w-8 h-8 rounded-full border-2 border-[#102653] border-t-transparent animate-spin" />
         </div>
       }
     >
-      <StudyResourcesView key="study-resources-notes-view" />
+      <StudyResourcesView />
     </Suspense>
   );
 }

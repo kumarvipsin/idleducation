@@ -365,7 +365,13 @@ function ClassWiseLinksBar({
     })),
   ];
 
-  return <InlineLinksFilterBar ariaLabel="CBSE Class-wise Notes" items={items} />;
+  return (
+    <InlineLinksFilterBar
+      ariaLabel="CBSE Class-wise Notes"
+      items={items}
+      className="pt-2.5 border-t border-[#F1F5F9] dark:border-slate-800"
+    />
+  );
 }
 
 function SubjectLanguageBlock({
@@ -751,29 +757,29 @@ export function StudyResourcesView() {
 
   return (
     <div className="min-h-screen bg-[#F4F7FB] dark:bg-slate-950 text-[#0F244D] dark:text-slate-100 selection:bg-blue-100 selection:text-[#0F244D] pt-4 pb-24 sm:pt-6 sm:pb-20 overflow-x-hidden">
-      <div className="max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-8 w-full space-y-4 sm:space-y-6">
-        <NotesPromoBanner />
-
+      <div className="max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-8 w-full space-y-4 sm:space-y-5">
         <StudyResourceBreadcrumb
           items={breadcrumbItems}
           lastItemClassName="font-semibold text-[#0F244D] dark:text-white"
         />
 
-        <main className="min-w-0 space-y-5 sm:space-y-7">
+        <NotesPromoBanner />
+
+        <main className="min-w-0 space-y-4 sm:space-y-5">
             {!currentClass || !currentSubject ? (
               <>
-                <section aria-labelledby="notes-overview-heading" className="space-y-2.5 sm:space-y-3">
-                  <div className="flex items-stretch gap-3">
-                    <VerticalAccentBar className="w-[3.5px] my-1.5" />
-                    <h1
-                      id="notes-overview-heading"
-                      className="text-[24px] sm:text-[32px] lg:text-[36px] font-bold text-[#0F244D] dark:text-white tracking-[-0.025em] leading-[1.18]"
-                    >
-                      {currentClass
-                        ? `CBSE Notes \u2013 Class ${currentClass.classNumber}th`
-                        : 'CBSE Notes \u2013 Class 6th\u201312th'}
-                    </h1>
-                  </div>
+                <section
+                  aria-labelledby="notes-overview-heading"
+                  className="rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 lg:p-6 shadow-[0_1px_4px_rgba(15,36,77,0.04)] space-y-2.5 min-w-0"
+                >
+                  <h1
+                    id="notes-overview-heading"
+                    className="text-[20px] sm:text-[27px] lg:text-[31px] font-bold text-[#0F244D] dark:text-white tracking-[-0.025em] leading-[1.2]"
+                  >
+                    {currentClass
+                      ? `CBSE Notes \u2013 Class ${currentClass.classNumber}th`
+                      : 'CBSE Notes \u2013 Class 6th\u201312th'}
+                  </h1>
 
                   <NotesOverviewDescription />
 
@@ -815,16 +821,13 @@ export function StudyResourcesView() {
               </>
             ) : currentChapters.length > 0 ? (
               <section aria-labelledby="chapter-notes-heading" className="space-y-4">
-                <div className="rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 lg:p-6 shadow-[0_1px_4px_rgba(15,36,77,0.04)] space-y-2.5">
-                  <div className="flex items-stretch gap-3 min-w-0">
-                    <VerticalAccentBar className="w-[3.5px] my-1" />
-                    <h1
-                      id="chapter-notes-heading"
-                      className="text-[20px] sm:text-[27px] lg:text-[31px] font-bold text-[#0F244D] dark:text-white tracking-[-0.025em] leading-[1.2]"
-                    >
-                      CBSE {currentClass.name} {currentSubject.name} Notes
-                    </h1>
-                  </div>
+                <div className="rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 lg:p-6 shadow-[0_1px_4px_rgba(15,36,77,0.04)] space-y-2.5 min-w-0">
+                  <h1
+                    id="chapter-notes-heading"
+                    className="text-[20px] sm:text-[27px] lg:text-[31px] font-bold text-[#0F244D] dark:text-white tracking-[-0.025em] leading-[1.2]"
+                  >
+                    CBSE {currentClass.name} {currentSubject.name} Notes
+                  </h1>
 
                   <p className="text-[14.5px] sm:text-[15.5px] font-normal text-[#475569] dark:text-slate-400 leading-[1.55]">
                     Select any chapter below to read detailed {activeChapterLanguage === 'hindi' ? 'Hindi' : 'English'} NCERT revision notes and exam summaries.
@@ -874,15 +877,12 @@ export function StudyResourcesView() {
               </section>
             ) : (
               <section aria-labelledby="chapter-notes-placeholder-heading" className="space-y-4">
-                <div className="flex items-stretch gap-2.5 sm:gap-3">
-                  <VerticalAccentBar className="w-[3px] my-1" />
-                  <h1
-                    id="chapter-notes-placeholder-heading"
-                    className="text-[21px] sm:text-[25px] font-bold text-[#0F244D] dark:text-white tracking-[-0.02em]"
-                  >
-                    CBSE {currentClass.name} {currentSubject.name} Notes
-                  </h1>
-                </div>
+                <h1
+                  id="chapter-notes-placeholder-heading"
+                  className="text-[21px] sm:text-[25px] font-bold text-[#0F244D] dark:text-white tracking-[-0.02em]"
+                >
+                  CBSE {currentClass.name} {currentSubject.name} Notes
+                </h1>
 
                 <div className="rounded-xl border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-slate-900 p-6 text-center space-y-3 shadow-[0_1px_2px_rgba(15,36,77,0.03)]">
                   <p className="text-[14px] font-semibold text-[#0F244D] dark:text-white">
