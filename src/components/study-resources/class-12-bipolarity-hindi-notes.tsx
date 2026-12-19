@@ -1,11 +1,14 @@
 'use client';
 
 import React from 'react';
-import { Download, Sparkles, Check } from 'lucide-react';
+import {
+  ChapterStudyKitOptions,
+  type StudyKitOptionType,
+} from '@/components/study-resources/chapter-reader-chrome';
 
 interface Class12BipolarityHindiNotesProps {
   onSwitchToEnglish?: () => void;
-  onDownloadClick?: (type: 'free' | 'premium') => void;
+  onDownloadClick?: (type: StudyKitOptionType) => void;
 }
 
 export function Class12BipolarityHindiNotes({
@@ -16,7 +19,7 @@ export function Class12BipolarityHindiNotes({
     <div className="space-y-6 sm:space-y-8 text-slate-900 font-hindi">
       
       {/* ── 1. CHAPTER MIND MAP (अध्याय का माइंड मैप - ORIGINAL SCREENSHOT 1 COLORS) ── */}
-      <section id="mind-map" className="border-2 border-[#8B5CF6] bg-white rounded-2xl p-4 sm:p-6 lg:p-7 shadow-xs">
+      <section id="mind-map" className="border-2 border-[#8B5CF6] bg-white rounded-[6px] p-4 sm:p-6 lg:p-7 shadow-xs">
         <h2 className="text-center font-bold text-base sm:text-lg text-[#7C3AED] mb-5 sm:mb-6 font-hindi">
           अध्याय का माइंड मैप: सब कुछ कैसे जुड़ा है
         </h2>
@@ -27,7 +30,7 @@ export function Class12BipolarityHindiNotes({
           {/* Left Column (Boxes 1, 2, 3) */}
           <div className="col-span-4 flex flex-col justify-between h-[230px]">
             {/* Box 1 (Purple) */}
-            <div className="border border-[#C084FC] bg-[#FAF5FF] rounded-xl p-3 relative shadow-2xs">
+            <div className="border border-[#C084FC] bg-[#FAF5FF] rounded-[5px] p-3 relative shadow-2xs">
               <div className="font-bold text-xs sm:text-sm text-[#6D28D9] mb-0.5">
                 1 · सोवियत प्रणाली
               </div>
@@ -37,7 +40,7 @@ export function Class12BipolarityHindiNotes({
             </div>
 
             {/* Box 2 (Green) */}
-            <div className="border border-[#86EFAC] bg-[#F0FDF4] rounded-xl p-3 relative shadow-2xs">
+            <div className="border border-[#86EFAC] bg-[#F0FDF4] rounded-[5px] p-3 relative shadow-2xs">
               <div className="font-bold text-xs sm:text-sm text-[#15803D] mb-0.5">
                 2 · कमज़ोरियाँ
               </div>
@@ -47,7 +50,7 @@ export function Class12BipolarityHindiNotes({
             </div>
 
             {/* Box 3 (Orange) */}
-            <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-xl p-3 relative shadow-2xs">
+            <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-[5px] p-3 relative shadow-2xs">
               <div className="font-bold text-xs sm:text-sm text-[#C2410C] mb-0.5">
                 3 · गोर्बाचेव के सुधार
               </div>
@@ -78,7 +81,7 @@ export function Class12BipolarityHindiNotes({
             </svg>
 
             {/* Central Node */}
-            <div className="bg-[#7C3AED] text-white font-bold text-sm sm:text-base text-center py-4 px-4 sm:px-6 rounded-2xl shadow-md z-10 leading-tight">
+            <div className="bg-[#7C3AED] text-white font-bold text-sm sm:text-base text-center py-4 px-4 sm:px-6 rounded-[6px] shadow-md z-10 leading-tight">
               <div>दो ध्रुवीयता का</div>
               <div>अंत</div>
             </div>
@@ -87,7 +90,7 @@ export function Class12BipolarityHindiNotes({
           {/* Right Column (Boxes 4, 5, 6) */}
           <div className="col-span-4 flex flex-col justify-between h-[230px]">
             {/* Box 4 (Purple) */}
-            <div className="border border-[#C084FC] bg-[#FAF5FF] rounded-xl p-3 relative shadow-2xs">
+            <div className="border border-[#C084FC] bg-[#FAF5FF] rounded-[5px] p-3 relative shadow-2xs">
               <div className="font-bold text-xs sm:text-sm text-[#6D28D9] mb-0.5">
                 4 · विघटन
               </div>
@@ -97,7 +100,7 @@ export function Class12BipolarityHindiNotes({
             </div>
 
             {/* Box 5 (Green) */}
-            <div className="border border-[#86EFAC] bg-[#F0FDF4] rounded-xl p-3 relative shadow-2xs">
+            <div className="border border-[#86EFAC] bg-[#F0FDF4] rounded-[5px] p-3 relative shadow-2xs">
               <div className="font-bold text-xs sm:text-sm text-[#15803D] mb-0.5">
                 5 · शॉक थेरेपी
               </div>
@@ -107,7 +110,7 @@ export function Class12BipolarityHindiNotes({
             </div>
 
             {/* Box 6 (Orange) */}
-            <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-xl p-3 relative shadow-2xs">
+            <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-[5px] p-3 relative shadow-2xs">
               <div className="font-bold text-xs sm:text-sm text-[#C2410C] mb-0.5">
                 6 · भारत–रूस संबंध
               </div>
@@ -120,31 +123,31 @@ export function Class12BipolarityHindiNotes({
 
         {/* Mobile Mind Map Layout (<md) */}
         <div className="md:hidden space-y-3">
-          <div className="bg-[#7C3AED] text-white font-bold text-sm text-center py-3 px-4 rounded-xl shadow-xs mb-3">
+          <div className="bg-[#7C3AED] text-white font-bold text-sm text-center py-3 px-4 rounded-[5px] shadow-xs mb-3">
             दो ध्रुवीयता का अंत
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div className="border border-[#C084FC] bg-[#FAF5FF] rounded-xl p-2.5">
+            <div className="border border-[#C084FC] bg-[#FAF5FF] rounded-[5px] p-2.5">
               <div className="font-bold text-xs text-[#6D28D9]">1 · सोवियत प्रणाली</div>
               <div className="text-[11px] text-slate-700 font-semibold">समाजवाद, एकदलीय शासन और नियोजित अर्थव्यवस्था</div>
             </div>
-            <div className="border border-[#86EFAC] bg-[#F0FDF4] rounded-xl p-2.5">
+            <div className="border border-[#86EFAC] bg-[#F0FDF4] rounded-[5px] p-2.5">
               <div className="font-bold text-xs text-[#15803D]">2 · कमज़ोरियाँ</div>
               <div className="text-[11px] text-slate-700 font-semibold">ठहरी अर्थव्यवस्था, हथियारों की होड़, अफ़ग़ानिस्तान</div>
             </div>
-            <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-xl p-2.5">
+            <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-[5px] p-2.5">
               <div className="font-bold text-xs text-[#C2410C]">3 · गोर्बाचेव के सुधार</div>
               <div className="text-[11px] text-slate-700 font-semibold">पेरेस्त्रोइका और ग्लासनोस्त</div>
             </div>
-            <div className="border border-[#C084FC] bg-[#FAF5FF] rounded-xl p-2.5">
+            <div className="border border-[#C084FC] bg-[#FAF5FF] rounded-[5px] p-2.5">
               <div className="font-bold text-xs text-[#6D28D9]">4 · विघटन</div>
               <div className="text-[11px] text-slate-700 font-semibold">1991 का तख़्तापलट, येल्तसिन और CIS</div>
             </div>
-            <div className="border border-[#86EFAC] bg-[#F0FDF4] rounded-xl p-2.5">
+            <div className="border border-[#86EFAC] bg-[#F0FDF4] rounded-[5px] p-2.5">
               <div className="font-bold text-xs text-[#15803D]">5 · शॉक थेरेपी</div>
               <div className="text-[11px] text-slate-700 font-semibold">पूँजीवाद की ओर अचानक छलाँग और उसकी क़ीमत</div>
             </div>
-            <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-xl p-2.5">
+            <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-[5px] p-2.5">
               <div className="font-bold text-xs text-[#C2410C]">6 · भारत–रूस संबंध</div>
               <div className="text-[11px] text-slate-700 font-semibold">सामरिक साझेदारी और उसके लाभ</div>
             </div>
@@ -165,7 +168,7 @@ export function Class12BipolarityHindiNotes({
         ].map((pill) => (
           <span
             key={pill}
-            className="px-3.5 py-1 rounded-full text-xs font-semibold bg-[#E6F4EA] border border-[#A8DAB5] text-[#137333] shadow-2xs font-hindi"
+            className="px-3.5 py-1 rounded-[4px] text-xs font-semibold bg-[#E6F4EA] border border-[#A8DAB5] text-[#137333] shadow-2xs font-hindi"
           >
             {pill}
           </span>
@@ -175,7 +178,7 @@ export function Class12BipolarityHindiNotes({
       {/* ── 3. SECTION 1: सोवियत प्रणाली क्या थी? (ORIGINAL SCREENSHOT 1) ── */}
       <section id="section-1" className="space-y-4">
         {/* Banner */}
-        <div className="bg-[#EEF2FF] border border-[#E0E7FF] rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
+        <div className="bg-[#EEF2FF] border border-[#E0E7FF] rounded-[5px] px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
           <span className="w-6 h-6 rounded-md bg-[#4F46E5] text-white flex items-center justify-center text-xs font-bold shrink-0 font-sans">
             1
           </span>
@@ -190,8 +193,8 @@ export function Class12BipolarityHindiNotes({
         </p>
 
         {/* DEFINITION 1 (Original Sky Blue Box) */}
-        <div className="border-2 border-[#38BDF8] bg-[#F0F9FF] rounded-xl p-4 sm:p-5 relative font-hindi">
-          <span className="absolute top-3.5 right-3.5 px-3 py-0.5 rounded-full text-xs font-semibold bg-[#0284C7] text-white shadow-2xs font-hindi">
+        <div className="border-2 border-[#38BDF8] bg-[#F0F9FF] rounded-[5px] p-4 sm:p-5 relative font-hindi">
+          <span className="absolute top-3.5 right-3.5 px-3 py-0.5 rounded-[4px] text-xs font-semibold bg-[#0284C7] text-white shadow-2xs font-hindi">
             याद रखें
           </span>
           <div className="text-[#0284C7] font-bold text-xs tracking-wider uppercase mb-1.5 font-hindi">
@@ -203,7 +206,7 @@ export function Class12BipolarityHindiNotes({
         </div>
 
         {/* Table (Original Purple Header) */}
-        <div className="rounded-xl overflow-hidden border border-slate-200 mt-4 shadow-2xs font-hindi">
+        <div className="rounded-[5px] overflow-hidden border border-slate-200 mt-4 shadow-2xs font-hindi">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-[#4F46E5] text-white text-xs sm:text-sm font-semibold">
@@ -240,7 +243,7 @@ export function Class12BipolarityHindiNotes({
       {/* ── 4. SECTION 2: सोवियत प्रणाली की कमज़ोरियाँ (ORIGINAL SCREENSHOT 1 & 2) ── */}
       <section id="section-2" className="space-y-4">
         {/* Banner */}
-        <div className="bg-[#EEF2FF] border border-[#E0E7FF] rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
+        <div className="bg-[#EEF2FF] border border-[#E0E7FF] rounded-[5px] px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
           <span className="w-6 h-6 rounded-md bg-[#4F46E5] text-white flex items-center justify-center text-xs font-bold shrink-0 font-sans">
             2
           </span>
@@ -257,7 +260,7 @@ export function Class12BipolarityHindiNotes({
         {/* 4 Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 font-hindi">
           {/* Card 1 */}
-          <div className="border border-slate-200 rounded-xl p-4 bg-white shadow-2xs">
+          <div className="border border-slate-200 rounded-[5px] p-4 bg-white shadow-2xs">
             <div className="w-5 h-5 rounded-full bg-[#7C3AED] text-white text-xs font-bold flex items-center justify-center mb-2 font-sans">
               1
             </div>
@@ -270,7 +273,7 @@ export function Class12BipolarityHindiNotes({
           </div>
 
           {/* Card 2 */}
-          <div className="border border-slate-200 rounded-xl p-4 bg-white shadow-2xs">
+          <div className="border border-slate-200 rounded-[5px] p-4 bg-white shadow-2xs">
             <div className="w-5 h-5 rounded-full bg-[#7C3AED] text-white text-xs font-bold flex items-center justify-center mb-2 font-sans">
               2
             </div>
@@ -283,7 +286,7 @@ export function Class12BipolarityHindiNotes({
           </div>
 
           {/* Card 3 */}
-          <div className="border border-slate-200 rounded-xl p-4 bg-white shadow-2xs">
+          <div className="border border-slate-200 rounded-[5px] p-4 bg-white shadow-2xs">
             <div className="w-5 h-5 rounded-full bg-[#7C3AED] text-white text-xs font-bold flex items-center justify-center mb-2 font-sans">
               3
             </div>
@@ -296,7 +299,7 @@ export function Class12BipolarityHindiNotes({
           </div>
 
           {/* Card 4 */}
-          <div className="border border-slate-200 rounded-xl p-4 bg-white shadow-2xs">
+          <div className="border border-slate-200 rounded-[5px] p-4 bg-white shadow-2xs">
             <div className="w-5 h-5 rounded-full bg-[#7C3AED] text-white text-xs font-bold flex items-center justify-center mb-2 font-sans">
               4
             </div>
@@ -313,7 +316,7 @@ export function Class12BipolarityHindiNotes({
       {/* ── 5. SECTION 3: गोर्बाचेव के सुधार (ORIGINAL SCREENSHOT 2) ── */}
       <section id="section-3" className="space-y-4">
         {/* Banner */}
-        <div className="bg-[#EEF2FF] border border-[#E0E7FF] rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
+        <div className="bg-[#EEF2FF] border border-[#E0E7FF] rounded-[5px] px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
           <span className="w-6 h-6 rounded-md bg-[#4F46E5] text-white flex items-center justify-center text-xs font-bold shrink-0 font-sans">
             3
           </span>
@@ -328,8 +331,8 @@ export function Class12BipolarityHindiNotes({
         </p>
 
         {/* DEFINITION 2 */}
-        <div className="border-2 border-[#38BDF8] bg-[#F0F9FF] rounded-xl p-4 sm:p-5 relative font-hindi">
-          <span className="absolute top-3.5 right-3.5 px-3 py-0.5 rounded-full text-xs font-semibold bg-[#0284C7] text-white shadow-2xs font-hindi">
+        <div className="border-2 border-[#38BDF8] bg-[#F0F9FF] rounded-[5px] p-4 sm:p-5 relative font-hindi">
+          <span className="absolute top-3.5 right-3.5 px-3 py-0.5 rounded-[4px] text-xs font-semibold bg-[#0284C7] text-white shadow-2xs font-hindi">
             याद रखें
           </span>
           <div className="text-[#0284C7] font-bold text-xs tracking-wider uppercase mb-1.5 font-hindi">
@@ -349,7 +352,7 @@ export function Class12BipolarityHindiNotes({
       {/* ── 6. SECTION 4: विघटन कैसे हुआ (ORIGINAL SCREENSHOT 2 & 3) ── */}
       <section id="section-4" className="space-y-4">
         {/* Banner */}
-        <div className="bg-[#EEF2FF] border border-[#E0E7FF] rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
+        <div className="bg-[#EEF2FF] border border-[#E0E7FF] rounded-[5px] px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
           <span className="w-6 h-6 rounded-md bg-[#4F46E5] text-white flex items-center justify-center text-xs font-bold shrink-0 font-sans">
             4
           </span>
@@ -414,7 +417,7 @@ export function Class12BipolarityHindiNotes({
           ].map((item, idx) => (
             <div
               key={idx}
-              className="border border-slate-200 rounded-xl p-3 sm:p-3.5 bg-white flex items-start gap-3 shadow-2xs"
+              className="border border-slate-200 rounded-[5px] p-3 sm:p-3.5 bg-white flex items-start gap-3 shadow-2xs"
             >
               {/* Vertical pill line with dot */}
               <div className="flex flex-col items-center shrink-0 pt-0.5">
@@ -447,7 +450,7 @@ export function Class12BipolarityHindiNotes({
         </div>
 
         {/* EXAM TIP (परीक्षा संकेत - Original Warm Amber) */}
-        <div className="border-2 border-[#FDE68A] bg-[#FFFBEB] rounded-2xl p-4 sm:p-5 mt-4 font-hindi">
+        <div className="border-2 border-[#FDE68A] bg-[#FFFBEB] rounded-[6px] p-4 sm:p-5 mt-4 font-hindi">
           <div className="text-[#D97706] font-bold text-xs uppercase tracking-wider mb-1.5 font-hindi">
             परीक्षा संकेत
           </div>
@@ -460,7 +463,7 @@ export function Class12BipolarityHindiNotes({
       {/* ── 7. SECTION 5: शॉक थेरेपी और उसके परिणाम (ORIGINAL SCREENSHOT 3 & 4) ── */}
       <section id="section-5" className="space-y-4">
         {/* Banner */}
-        <div className="bg-[#EEF2FF] border border-[#E0E7FF] rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
+        <div className="bg-[#EEF2FF] border border-[#E0E7FF] rounded-[5px] px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
           <span className="w-6 h-6 rounded-md bg-[#4F46E5] text-white flex items-center justify-center text-xs font-bold shrink-0 font-sans">
             5
           </span>
@@ -470,8 +473,8 @@ export function Class12BipolarityHindiNotes({
         </div>
 
         {/* DEFINITION 3 */}
-        <div className="border-2 border-[#38BDF8] bg-[#F0F9FF] rounded-xl p-4 sm:p-5 relative font-hindi">
-          <span className="absolute top-3.5 right-3.5 px-3 py-0.5 rounded-full text-xs font-semibold bg-[#0284C7] text-white shadow-2xs font-hindi">
+        <div className="border-2 border-[#38BDF8] bg-[#F0F9FF] rounded-[5px] p-4 sm:p-5 relative font-hindi">
+          <span className="absolute top-3.5 right-3.5 px-3 py-0.5 rounded-[4px] text-xs font-semibold bg-[#0284C7] text-white shadow-2xs font-hindi">
             याद रखें
           </span>
           <div className="text-[#0284C7] font-bold text-xs tracking-wider uppercase mb-1.5 font-hindi">
@@ -485,7 +488,7 @@ export function Class12BipolarityHindiNotes({
         {/* 2 Comparison Cards (Original Blue vs Amber) */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 font-hindi">
           {/* Card Left: इसमें क्या किया गया */}
-          <div className="border border-[#BAE6FD] bg-[#F0F9FF] rounded-2xl p-4 sm:p-5 shadow-2xs">
+          <div className="border border-[#BAE6FD] bg-[#F0F9FF] rounded-[6px] p-4 sm:p-5 shadow-2xs">
             <h4 className="text-[#0284C7] font-bold text-sm sm:text-base mb-3 font-hindi">
               इसमें क्या किया गया
             </h4>
@@ -506,7 +509,7 @@ export function Class12BipolarityHindiNotes({
           </div>
 
           {/* Card Right: क़ीमत क्या चुकानी पड़ी */}
-          <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-2xl p-4 sm:p-5 shadow-2xs">
+          <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-[6px] p-4 sm:p-5 shadow-2xs">
             <h4 className="text-[#EA580C] font-bold text-sm sm:text-base mb-3 font-hindi">
               क़ीमत क्या चुकानी पड़ी
             </h4>
@@ -540,7 +543,7 @@ export function Class12BipolarityHindiNotes({
       {/* ── 8. SECTION 6: भारत और रूस के संबंध (ORIGINAL SCREENSHOT 4) ── */}
       <section id="section-6" className="space-y-4">
         {/* Banner */}
-        <div className="bg-[#EEF2FF] border border-[#E0E7FF] rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
+        <div className="bg-[#EEF2FF] border border-[#E0E7FF] rounded-[5px] px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
           <span className="w-6 h-6 rounded-md bg-[#4F46E5] text-white flex items-center justify-center text-xs font-bold shrink-0 font-sans">
             6
           </span>
@@ -555,7 +558,7 @@ export function Class12BipolarityHindiNotes({
         </p>
 
         {/* Table */}
-        <div className="rounded-xl overflow-hidden border border-slate-200 mt-4 shadow-2xs font-hindi">
+        <div className="rounded-[5px] overflow-hidden border border-slate-200 mt-4 shadow-2xs font-hindi">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-[#4F46E5] text-white text-xs sm:text-sm font-semibold">
@@ -594,7 +597,7 @@ export function Class12BipolarityHindiNotes({
       </section>
 
       {/* ── 9. QUICK RECAP CONTAINER (झटपट दोहराव - ORIGINAL EMERALD GREEN SCREENSHOT 4 & 5) ── */}
-      <section id="quick-recap" className="border-2 border-[#10B981] bg-[#ECFDF5] rounded-2xl p-5 sm:p-6 shadow-2xs font-hindi">
+      <section id="quick-recap" className="border-2 border-[#10B981] bg-[#ECFDF5] rounded-[6px] p-5 sm:p-6 shadow-2xs font-hindi">
         <h3 className="text-[#059669] font-bold text-sm sm:text-base mb-3.5 font-hindi">
           झटपट दोहराव: परीक्षा से एक रात पहले पढ़ें
         </h3>
@@ -617,7 +620,7 @@ export function Class12BipolarityHindiNotes({
       </section>
 
       {/* ── 10. PRACTICE QUESTIONS: 1 MARK (अभ्यास प्रश्न: 1 अंक - ORIGINAL SCREENSHOT 5) ── */}
-      <section id="practice-questions-1" className="border-2 border-[#FB923C] bg-white rounded-2xl p-5 sm:p-6 shadow-2xs font-hindi">
+      <section id="practice-questions-1" className="border-2 border-[#FB923C] bg-white rounded-[6px] p-5 sm:p-6 shadow-2xs font-hindi">
         <h3 className="text-[#EA580C] font-bold text-sm sm:text-base mb-4 font-hindi">
           अभ्यास प्रश्न: 1 अंक
         </h3>
@@ -637,7 +640,7 @@ export function Class12BipolarityHindiNotes({
                 <span className="font-bold text-[#4F46E5] mr-1.5 font-sans">{idx + 1}.</span>
                 <span>{item.q}</span>
               </div>
-              <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0 shadow-2xs font-hindi">
+              <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-[4px] shrink-0 shadow-2xs font-hindi">
                 1 अंक
               </span>
             </div>
@@ -646,7 +649,7 @@ export function Class12BipolarityHindiNotes({
       </section>
 
       {/* ── 11. PRACTICE QUESTIONS: 2 AND 4 MARKS (अभ्यास प्रश्न: 2 और 4 अंक - ORIGINAL SCREENSHOT 5) ── */}
-      <section id="practice-questions-2-4" className="border-2 border-[#FB923C] bg-white rounded-2xl p-5 sm:p-6 shadow-2xs font-hindi">
+      <section id="practice-questions-2-4" className="border-2 border-[#FB923C] bg-white rounded-[6px] p-5 sm:p-6 shadow-2xs font-hindi">
         <h3 className="text-[#EA580C] font-bold text-sm sm:text-base mb-4 font-hindi">
           अभ्यास प्रश्न: 2 और 4 अंक
         </h3>
@@ -665,7 +668,7 @@ export function Class12BipolarityHindiNotes({
                 <span className="font-bold text-[#4F46E5] mr-1.5 font-sans">{idx + 1}.</span>
                 <span>{item.q}</span>
               </div>
-              <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0 shadow-2xs font-hindi">
+              <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-[4px] shrink-0 shadow-2xs font-hindi">
                 {item.marks}
               </span>
             </div>
@@ -674,7 +677,7 @@ export function Class12BipolarityHindiNotes({
       </section>
 
       {/* ── 12. PRACTICE QUESTIONS: 6 MARKS (अभ्यास प्रश्न: 6 अंक - ORIGINAL SCREENSHOT 5) ── */}
-      <section id="practice-questions-6" className="border-2 border-[#FB923C] bg-white rounded-2xl p-5 sm:p-6 shadow-2xs font-hindi">
+      <section id="practice-questions-6" className="border-2 border-[#FB923C] bg-white rounded-[6px] p-5 sm:p-6 shadow-2xs font-hindi">
         <h3 className="text-[#EA580C] font-bold text-sm sm:text-base mb-4 font-hindi">
           अभ्यास प्रश्न: 6 अंक
         </h3>
@@ -689,7 +692,7 @@ export function Class12BipolarityHindiNotes({
                 <span className="font-bold text-[#4F46E5] mr-1.5 font-sans">{idx + 1}.</span>
                 <span>{item.q}</span>
               </div>
-              <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0 shadow-2xs font-hindi">
+              <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-[4px] shrink-0 shadow-2xs font-hindi">
                 {item.marks}
               </span>
             </div>
@@ -698,7 +701,7 @@ export function Class12BipolarityHindiNotes({
       </section>
 
       {/* ── 13. MULTIPLE CHOICE QUESTIONS (बहुविकल्पीय प्रश्न - MATCHING ENGLISH) ── */}
-      <section id="mcqs" className="border-2 border-[#FB923C] bg-white rounded-2xl p-5 sm:p-6 shadow-2xs font-hindi">
+      <section id="mcqs" className="border-2 border-[#FB923C] bg-white rounded-[6px] p-5 sm:p-6 shadow-2xs font-hindi">
         <h3 className="text-[#EA580C] font-bold text-sm sm:text-base mb-4 font-hindi">
           बहुविकल्पीय प्रश्न (MCQ)
         </h3>
@@ -735,7 +738,7 @@ export function Class12BipolarityHindiNotes({
                   <span className="font-bold text-[#4F46E5] mr-1.5 font-sans">{idx + 1}.</span>
                   <span>{item.q}</span>
                 </div>
-                <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0 shadow-2xs font-hindi">
+                <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-[4px] shrink-0 shadow-2xs font-hindi">
                   1 अंक
                 </span>
               </div>
@@ -750,7 +753,7 @@ export function Class12BipolarityHindiNotes({
       </section>
 
       {/* ── 14. ASSERTION AND REASON (अभिकथन और कारण) ── */}
-      <section id="assertion-reason" className="border-2 border-[#FB923C] bg-white rounded-2xl p-5 sm:p-6 shadow-2xs font-hindi">
+      <section id="assertion-reason" className="border-2 border-[#FB923C] bg-white rounded-[6px] p-5 sm:p-6 shadow-2xs font-hindi">
         <h3 className="text-[#EA580C] font-bold text-sm sm:text-base mb-1.5 font-hindi">
           अभिकथन और कारण
         </h3>
@@ -760,7 +763,7 @@ export function Class12BipolarityHindiNotes({
 
         <div className="space-y-3 font-semibold">
           {/* Item 1 */}
-          <div className="border border-[#BAE6FD] bg-[#F0F9FF] rounded-xl p-3.5 sm:p-4 flex items-start justify-between gap-3 font-hindi">
+          <div className="border border-[#BAE6FD] bg-[#F0F9FF] rounded-[5px] p-3.5 sm:p-4 flex items-start justify-between gap-3 font-hindi">
             <div className="text-xs sm:text-[13.5px] space-y-1.5 text-slate-900">
               <div className="leading-snug">
                 <span className="font-bold text-[#4F46E5] mr-2 font-sans">1.</span>
@@ -770,13 +773,13 @@ export function Class12BipolarityHindiNotes({
                 <strong className="font-bold text-[#0284C7]">कारण (R):</strong> जनआंदोलनों और आंतरिक आर्थिक संकट ने इस व्यवस्था को ध्वस्त किया।
               </div>
             </div>
-            <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0 shadow-2xs font-hindi">
+            <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-[4px] shrink-0 shadow-2xs font-hindi">
               1 अंक
             </span>
           </div>
 
           {/* Item 2 */}
-          <div className="border border-[#BAE6FD] bg-[#F0F9FF] rounded-xl p-3.5 sm:p-4 flex items-start justify-between gap-3 font-hindi">
+          <div className="border border-[#BAE6FD] bg-[#F0F9FF] rounded-[5px] p-3.5 sm:p-4 flex items-start justify-between gap-3 font-hindi">
             <div className="text-xs sm:text-[13.5px] space-y-1.5 text-slate-900">
               <div className="leading-snug">
                 <span className="font-bold text-[#4F46E5] mr-2 font-sans">2.</span>
@@ -786,7 +789,7 @@ export function Class12BipolarityHindiNotes({
                 <strong className="font-bold text-[#0284C7]">कारण (R):</strong> इसने रूबल का अवमूल्यन किया और 1998 में अर्थव्यवस्था का पतन हो गया।
               </div>
             </div>
-            <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0 shadow-2xs font-hindi">
+            <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-[4px] shrink-0 shadow-2xs font-hindi">
               1 अंक
             </span>
           </div>
@@ -794,7 +797,7 @@ export function Class12BipolarityHindiNotes({
       </section>
 
       {/* ── 15. ANSWER KEY (उत्तर कुंजी - ORIGINAL EMERALD GREEN) ── */}
-      <section id="answer-key" className="border-2 border-[#10B981] bg-[#ECFDF5] rounded-2xl p-4 sm:p-5 shadow-2xs font-hindi">
+      <section id="answer-key" className="border-2 border-[#10B981] bg-[#ECFDF5] rounded-[6px] p-4 sm:p-5 shadow-2xs font-hindi">
         <h3 className="text-[#059669] font-bold text-sm sm:text-base mb-2 font-hindi">
           उत्तर कुंजी (Answer Key)
         </h3>
@@ -807,154 +810,15 @@ export function Class12BipolarityHindiNotes({
         </div>
       </section>
 
-      {/* ── 16. STUDY KIT & PDF DOWNLOADS (8. अध्ययन किट एवं पीडीएफ डाउनलोड) ── */}
-      <section id="download-notes" className="pt-6 border-t border-slate-200 dark:border-slate-800 space-y-6 font-hindi">
-        {/* Eyebrow & Title */}
-        <div className="text-center max-w-xl mx-auto">
-          <div className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#155EEF] dark:text-blue-400 mb-1">
-            8. STUDY KIT &amp; PDF DOWNLOADS
-          </div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#062B67] dark:text-white tracking-tight font-hindi">
-            नोट्स डाउनलोड करें (Download Notes)
-          </h2>
-          <p className="mt-1.5 text-xs sm:text-sm text-[#5B6B86] dark:text-slate-400 font-hindi">
-            अपनी परीक्षा की तैयारी के लिए सबसे उपयुक्त नोट्स प्रारूप चुनें।
-          </p>
-        </div>
-
-        {/* 2 Comparison Cards (Clean, Flat, Minimal) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 pt-2 items-stretch font-hindi">
-          
-          {/* ── CARD 1: Free Revision Notes ── */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-none flex flex-col justify-between hover:border-blue-300 transition-all">
-            <div>
-              <div className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs mb-3 font-hindi">
-                त्वरित रिवीज़न (Quick Revision)
-              </div>
-              
-              <h3 className="text-lg sm:text-xl font-bold text-[#062B67] dark:text-white font-hindi">
-                निःशुल्क रिवीज़न नोट्स (Free Notes)
-              </h3>
-              
-              <p className="mt-1 text-xs sm:text-sm text-[#5B6B86] dark:text-slate-400 leading-normal font-medium font-hindi">
-                त्वरित रिवीजन के लिए संक्षिप्त एवं सटीक नोट्स।
-              </p>
-
-              <ul className="mt-4 sm:mt-5 space-y-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 font-hindi">
-                <li className="flex items-center gap-2.5">
-                  <Check className="w-4 h-4 text-[#155EEF] shrink-0 stroke-[2.5]" />
-                  <span>मुख्य अवधारणाएं (Essential concepts)</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <Check className="w-4 h-4 text-[#155EEF] shrink-0 stroke-[2.5]" />
-                  <span>प्रमुख परिभाषाएं (Key definitions)</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <Check className="w-4 h-4 text-[#155EEF] shrink-0 stroke-[2.5]" />
-                  <span>रिवीज़न बिंदु (Quick revision points)</span>
-                </li>
-              </ul>
-            </div>
-
-            <div className="pt-5 mt-5 border-t border-slate-100 dark:border-slate-800">
-              <button
-                type="button"
-                id="download-free-pdf-btn-hi"
-                onClick={() => onDownloadClick?.('free')}
-                className="w-full h-11 rounded-xl border border-[#155EEF] text-[#155EEF] hover:bg-blue-50 dark:hover:bg-blue-950/50 font-semibold text-xs sm:text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-none active:scale-[0.99] font-hindi"
-              >
-                <Download className="w-4 h-4" />
-                <span>निःशुल्क PDF डाउनलोड करें (डेमो प्रीव्यू) &rarr;</span>
-              </button>
-              <p className="mt-2 text-center text-[10px] sm:text-[11px] text-slate-400 font-medium font-hindi">
-                आधिकारिक पाठ्यक्रम अनुसार तैयार पीडीएफ
-              </p>
-            </div>
-          </div>
-
-          {/* ── CARD 2: Premium Full Notes (RECOMMENDED) ── */}
-          <div className="bg-white dark:bg-slate-900 border-2 border-[#155EEF] rounded-2xl p-5 sm:p-6 shadow-none flex flex-col justify-between relative mt-2 md:mt-0 transition-all font-hindi">
-            {/* Top Right Floating Badge */}
-            <div className="absolute -top-3.5 right-6 bg-[#155EEF] text-white text-[10.5px] sm:text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider font-hindi">
-              अनुशंसित (RECOMMENDED)
-            </div>
-
-            <div>
-              <div className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#F0F5FF] dark:bg-blue-950 text-[#155EEF] dark:text-blue-400 font-semibold text-xs mb-3 font-hindi">
-                संपूर्ण अध्ययन किट (Complete Study Kit)
-              </div>
-
-              <h3 className="text-lg sm:text-xl font-bold text-[#062B67] dark:text-white font-hindi">
-                प्रीमियम संपूर्ण नोट्स (Full Notes)
-              </h3>
-
-              <p className="mt-1 text-xs sm:text-sm text-[#5B6B86] dark:text-slate-400 leading-normal font-medium font-hindi">
-                विस्तृत परीक्षा तैयारी हेतु सम्पूर्ण अध्याय नोट्स।
-              </p>
-
-              <ul className="mt-4 sm:mt-5 space-y-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 font-hindi">
-                <li className="flex items-center gap-2.5">
-                  <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
-                  <span>विस्तृत व्याख्या (Detailed explanations)</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
-                  <span>महत्वपूर्ण उदाहरण (Important examples)</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
-                  <span>आरेख व टाइमलाइन (Diagrams &amp; Timeline)</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
-                  <span>परीक्षा केंद्रित बिंदु (Exam-focused points)</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
-                  <span>सम्पूर्ण पाठ्यक्रम कवरेज (Complete chapter coverage)</span>
-                </li>
-              </ul>
-            </div>
-
-            <div className="pt-5 mt-5 border-t border-slate-100 dark:border-slate-800">
-              <button
-                type="button"
-                id="download-premium-pdf-btn-hi"
-                onClick={() => onDownloadClick?.('premium')}
-                className="w-full h-11 rounded-xl bg-[#155EEF] hover:bg-[#0052CC] text-white font-semibold text-xs sm:text-sm shadow-none transition-colors flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99] font-hindi"
-              >
-                <Sparkles className="w-4 h-4" />
-                <span>सम्पूर्ण नोट्स प्राप्त करें (डेमो प्रीव्यू) &rarr;</span>
-              </button>
-              <p className="mt-2 text-center text-[10px] sm:text-[11px] text-slate-400 font-medium font-hindi">
-                आधिकारिक पाठ्यक्रम अनुसार तैयार संपूर्ण किट
-              </p>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      {/* ── 17. BOTTOM SWITCHER ── */}
-      <section className="border border-slate-200 rounded-2xl bg-white p-3.5 sm:p-4 flex items-center justify-between flex-wrap gap-3 shadow-2xs font-hindi">
-        <span className="text-xs font-bold text-slate-500 tracking-wider uppercase font-hindi">
-          इस अध्याय को पढ़ें (READ THIS CHAPTER IN):
-        </span>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={onSwitchToEnglish}
-            className="px-4 py-1.5 rounded-full text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer font-sans"
-          >
-            English Medium
-          </button>
-          <button
-            type="button"
-            className="px-4 py-1.5 rounded-full text-xs font-semibold bg-[#4F46E5] text-white shadow-2xs cursor-default font-hindi"
-          >
-            हिंदी माध्यम
-          </button>
-        </div>
+      {/* ── 16. STUDY KIT & NOTES OPTIONS ── */}
+      <section id="download-notes" className="pt-6 border-t border-slate-200 dark:border-slate-800 font-hindi">
+        <ChapterStudyKitOptions
+          showSectionHeader
+          isHindi={true}
+          chapterNumber="01"
+          subjectName="कक्षा 12 राजनीति विज्ञान"
+          onSelectOption={(type) => onDownloadClick?.(type)}
+        />
       </section>
 
     </div>

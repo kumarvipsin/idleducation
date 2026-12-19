@@ -30,7 +30,7 @@ export default async function ChapterNotesPage({ params }: ChapterPageProps) {
   const { chapter } = await params;
   const chapterIndex = CLASS_9_SCIENCE_CHAPTERS.findIndex((c) => c.slug === chapter);
 
-  if (chapterIndex === -1) {
+  if (chapterIndex === -1 || CLASS_9_SCIENCE_CHAPTERS[chapterIndex]?.hasNotes === false) {
     notFound();
   }
 

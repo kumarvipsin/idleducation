@@ -31,7 +31,7 @@ export default async function Class9EnglishChapterPage({ params }: ChapterPagePr
   const { chapter } = await params;
   const chapterIndex = CLASS_9_ENGLISH_CHAPTERS.findIndex((c) => c.slug === chapter);
 
-  if (chapterIndex === -1) {
+  if (chapterIndex === -1 || CLASS_9_ENGLISH_CHAPTERS[chapterIndex]?.hasNotes === false) {
     notFound();
   }
 

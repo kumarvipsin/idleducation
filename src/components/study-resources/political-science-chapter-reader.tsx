@@ -15,6 +15,7 @@ import {
   ChapterContentsBox,
   ChapterSinglePageBanner,
   type ChapterContentNavItem,
+  type StudyKitOptionType,
 } from '@/components/study-resources/chapter-reader-chrome';
 import { cn } from '@/lib/utils';
 
@@ -222,20 +223,29 @@ export function PoliticalScienceChapterReader({
     setActiveSection(id);
   };
 
-  const handleDownloadClick = (type: 'free' | 'premium' = 'free') => {
-    toast({
-      title:
-        type === 'premium'
-          ? isHindi
-            ? 'प्रीमियम नोट्स किट तैयार हो रहा है'
-            : 'Preparing Premium Study Kit'
-          : isHindi
-            ? 'निःशुल्क रिवीज़न नोट्स पीडीएफ'
-            : 'Free Revision Notes PDF',
-      description: isHindi
-        ? `कक्षा 12वीं राजनीति विज्ञान अध्याय ${config.chapterNumber} का आधिकारिक पीडीएफ संस्करण डाउनलोड के लिए तैयार किया जा रहा है।`
-        : `Official downloadable PDF for Class 12 Political Science Chapter ${config.chapterNumber} is being generated.`,
-    });
+  const handleDownloadClick = (type: StudyKitOptionType = 'short') => {
+    if (type === 'short') {
+      toast({
+        title: isHindi ? 'निःशुल्क अध्याय शॉर्ट नोट्स' : 'Chapter Short Notes PDF',
+        description: isHindi
+          ? `कक्षा 12 राजनीति विज्ञान अध्याय ${config.chapterNumber} के त्वरित रिवीज़न शॉर्ट नोट्स डाउनलोड के लिए तैयार हैं।`
+          : `Free quick-revision short notes PDF for Class 12 Political Science Chapter ${config.chapterNumber} is ready.`,
+      });
+    } else if (type === 'chapter-detailed') {
+      toast({
+        title: isHindi ? 'अध्याय विस्तृत नोट्स पैक' : 'Chapter Detailed Notes Selected',
+        description: isHindi
+          ? `कक्षा 12 राजनीति विज्ञान अध्याय ${config.chapterNumber} के विस्तृत नोट्स (माइंड मैप व सभी प्रश्न-उत्तर सहित) खरीदने के लिए चयनित हैं।`
+          : `Single-chapter detailed notes pack for Class 12 Political Science Chapter ${config.chapterNumber} is selected for purchase.`,
+      });
+    } else {
+      toast({
+        title: isHindi ? 'पूरी किताब के सभी अध्यायों के नोट्स' : 'Complete Book Notes Selected',
+        description: isHindi
+          ? `कक्षा 12 राजनीति विज्ञान की पूरी पुस्तक के सभी अध्यायों के विस्तृत नोट्स बंडल खरीदने के लिए चयनित हैं।`
+          : `Complete book detailed notes bundle covering all chapters of Class 12 Political Science is selected for purchase.`,
+      });
+    }
   };
 
   const chapterListUrl = '/study-resources?class=12&subject=political-science';
@@ -249,7 +259,7 @@ export function PoliticalScienceChapterReader({
   const chapterTitle = isHindi ? config.titleHi : config.titleEn;
 
   return (
-    <div className="min-h-screen bg-[#F4F7FB] dark:bg-slate-950 text-[#0F244D] dark:text-slate-100 selection:bg-blue-100 selection:text-[#0F244D] pt-4 pb-20 sm:pt-6 overflow-x-hidden">
+    <div className="min-h-screen bg-white dark:bg-slate-950 text-[#0F244D] dark:text-slate-100 selection:bg-blue-100 selection:text-[#0F244D] pt-4 pb-20 sm:pt-6 overflow-x-hidden">
       <div className="max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-8 w-full">
         {/* ── 1. BREADCRUMBS ── */}
         <StudyResourceBreadcrumb
@@ -262,8 +272,8 @@ export function PoliticalScienceChapterReader({
           ]}
         />
 
-        {/* ── 2. SINGLE UNIFIED NOTES PAGE SHEET ── */}
-        <article className="rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_4px_rgba(15,36,77,0.04)] overflow-hidden">
+        {/* ── 2. UNIFIED NOTES FLOW WITH MATCHING SOFT OUTLINE SHEET ── */}
+        <article className="space-y-4 sm:space-y-5">
           <ChapterSinglePageBanner
             eyebrow={headerEyebrow}
             title={chapterTitle}
@@ -272,7 +282,7 @@ export function PoliticalScienceChapterReader({
             isHindi={isHindi}
           />
 
-          <main className="p-5 sm:p-8 lg:p-10 space-y-7 sm:space-y-8">
+          <main className="rounded-[6px] border border-[#EEF2F7] dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-7">
             <ChapterContentsBox
               items={contentsItems}
               activeSection={activeSection}
@@ -280,7 +290,7 @@ export function PoliticalScienceChapterReader({
               isHindi={isHindi}
             />
 
-            <div className="divide-y divide-[#F1F5F9] dark:divide-slate-800">
+            <div>
               {isChapter3 ? (
                 !isHindi ? (
                   <Class12SouthAsiaEnglishNotes
@@ -302,7 +312,7 @@ export function PoliticalScienceChapterReader({
                       type="button"
                       onClick={() => handleLanguageChange('english')}
                       className={cn(
-                        'px-5 py-2.5 rounded-xl bg-[#0F244D] hover:bg-[#155EEF] text-white font-semibold text-xs transition-colors cursor-pointer',
+                        'px-5 py-2.5 rounded-[5px] bg-[#0F244D] hover:bg-[#155EEF] text-white font-semibold text-xs transition-colors cursor-pointer',
                         CHAPTER_FOCUS_RING
                       )}
                     >

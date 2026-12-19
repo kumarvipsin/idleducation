@@ -1,11 +1,14 @@
 'use client';
 
 import React from 'react';
-import { Download, Sparkles, Check } from 'lucide-react';
+import {
+  ChapterStudyKitOptions,
+  type StudyKitOptionType,
+} from '@/components/study-resources/chapter-reader-chrome';
 
 interface Class12BipolarityEnglishNotesProps {
   onSwitchToHindi?: () => void;
-  onDownloadClick?: (type: 'free' | 'premium') => void;
+  onDownloadClick?: (type: StudyKitOptionType) => void;
 }
 
 export function Class12BipolarityEnglishNotes({
@@ -16,7 +19,7 @@ export function Class12BipolarityEnglishNotes({
     <div className="space-y-6 sm:space-y-8 text-slate-900 font-sans">
       
       {/* ── 1. CHAPTER MIND MAP (ORIGINAL COLORS) ── */}
-      <section id="mind-map" className="border-2 border-[#8B5CF6] bg-white rounded-2xl p-4 sm:p-6 lg:p-7 shadow-xs">
+      <section id="mind-map" className="border-2 border-[#8B5CF6] bg-white rounded-[6px] p-4 sm:p-6 lg:p-7 shadow-xs">
         <h2 className="text-center font-bold text-base sm:text-lg text-[#7C3AED] mb-5 sm:mb-6">
           Chapter Mind Map: how everything connects
         </h2>
@@ -27,7 +30,7 @@ export function Class12BipolarityEnglishNotes({
           {/* Left Column (Boxes 1, 2, 3) */}
           <div className="col-span-4 flex flex-col justify-between h-[230px]">
             {/* Box 1 (Purple) */}
-            <div className="border border-[#C084FC] bg-[#FAF5FF] rounded-xl p-3 relative shadow-2xs">
+            <div className="border border-[#C084FC] bg-[#FAF5FF] rounded-[5px] p-3 relative shadow-2xs">
               <div className="font-bold text-xs sm:text-sm text-[#6D28D9] mb-0.5">
                 1 · The Soviet system
               </div>
@@ -37,7 +40,7 @@ export function Class12BipolarityEnglishNotes({
             </div>
 
             {/* Box 2 (Green) */}
-            <div className="border border-[#86EFAC] bg-[#F0FDF4] rounded-xl p-3 relative shadow-2xs">
+            <div className="border border-[#86EFAC] bg-[#F0FDF4] rounded-[5px] p-3 relative shadow-2xs">
               <div className="font-bold text-xs sm:text-sm text-[#15803D] mb-0.5">
                 2 · Weaknesses
               </div>
@@ -47,7 +50,7 @@ export function Class12BipolarityEnglishNotes({
             </div>
 
             {/* Box 3 (Orange) */}
-            <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-xl p-3 relative shadow-2xs">
+            <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-[5px] p-3 relative shadow-2xs">
               <div className="font-bold text-xs sm:text-sm text-[#C2410C] mb-0.5">
                 3 · Gorbachev&apos;s reforms
               </div>
@@ -78,7 +81,7 @@ export function Class12BipolarityEnglishNotes({
             </svg>
 
             {/* Central Node */}
-            <div className="bg-[#7C3AED] text-white font-bold text-sm sm:text-base text-center py-4 px-4 sm:px-6 rounded-2xl shadow-md z-10 leading-tight">
+            <div className="bg-[#7C3AED] text-white font-bold text-sm sm:text-base text-center py-4 px-4 sm:px-6 rounded-[6px] shadow-md z-10 leading-tight">
               <div>The End of</div>
               <div>Bipolarity</div>
             </div>
@@ -87,7 +90,7 @@ export function Class12BipolarityEnglishNotes({
           {/* Right Column (Boxes 4, 5, 6) */}
           <div className="col-span-4 flex flex-col justify-between h-[230px]">
             {/* Box 4 (Purple) */}
-            <div className="border border-[#C084FC] bg-[#FAF5FF] rounded-xl p-3 relative shadow-2xs">
+            <div className="border border-[#C084FC] bg-[#FAF5FF] rounded-[5px] p-3 relative shadow-2xs">
               <div className="font-bold text-xs sm:text-sm text-[#6D28D9] mb-0.5">
                 4 · Disintegration
               </div>
@@ -97,7 +100,7 @@ export function Class12BipolarityEnglishNotes({
             </div>
 
             {/* Box 5 (Green) */}
-            <div className="border border-[#86EFAC] bg-[#F0FDF4] rounded-xl p-3 relative shadow-2xs">
+            <div className="border border-[#86EFAC] bg-[#F0FDF4] rounded-[5px] p-3 relative shadow-2xs">
               <div className="font-bold text-xs sm:text-sm text-[#15803D] mb-0.5">
                 5 · Shock therapy
               </div>
@@ -107,7 +110,7 @@ export function Class12BipolarityEnglishNotes({
             </div>
 
             {/* Box 6 (Orange) */}
-            <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-xl p-3 relative shadow-2xs">
+            <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-[5px] p-3 relative shadow-2xs">
               <div className="font-bold text-xs sm:text-sm text-[#C2410C] mb-0.5">
                 6 · India–Russia ties
               </div>
@@ -120,31 +123,31 @@ export function Class12BipolarityEnglishNotes({
 
         {/* Mobile Mind Map Layout (<md) */}
         <div className="md:hidden space-y-3">
-          <div className="bg-[#7C3AED] text-white font-bold text-sm text-center py-3 px-4 rounded-xl shadow-xs mb-3">
+          <div className="bg-[#7C3AED] text-white font-bold text-sm text-center py-3 px-4 rounded-[5px] shadow-xs mb-3">
             The End of Bipolarity
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div className="border border-[#C084FC] bg-[#FAF5FF] rounded-xl p-2.5">
+            <div className="border border-[#C084FC] bg-[#FAF5FF] rounded-[5px] p-2.5">
               <div className="font-bold text-xs text-[#6D28D9]">1 · The Soviet system</div>
               <div className="text-[11px] text-slate-700 font-semibold">Socialism, one-party rule, and a planned economy</div>
             </div>
-            <div className="border border-[#86EFAC] bg-[#F0FDF4] rounded-xl p-2.5">
+            <div className="border border-[#86EFAC] bg-[#F0FDF4] rounded-[5px] p-2.5">
               <div className="font-bold text-xs text-[#15803D]">2 · Weaknesses</div>
               <div className="text-[11px] text-slate-700 font-semibold">Stagnant economy, arms race, Afghanistan</div>
             </div>
-            <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-xl p-2.5">
+            <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-[5px] p-2.5">
               <div className="font-bold text-xs text-[#C2410C]">3 · Gorbachev&apos;s reforms</div>
               <div className="text-[11px] text-slate-700 font-semibold">Perestroika and Glasnost</div>
             </div>
-            <div className="border border-[#C084FC] bg-[#FAF5FF] rounded-xl p-2.5">
+            <div className="border border-[#C084FC] bg-[#FAF5FF] rounded-[5px] p-2.5">
               <div className="font-bold text-xs text-[#6D28D9]">4 · Disintegration</div>
               <div className="text-[11px] text-slate-700 font-semibold">The 1991 coup, Yeltsin and the CIS</div>
             </div>
-            <div className="border border-[#86EFAC] bg-[#F0FDF4] rounded-xl p-2.5">
+            <div className="border border-[#86EFAC] bg-[#F0FDF4] rounded-[5px] p-2.5">
               <div className="font-bold text-xs text-[#15803D]">5 · Shock therapy</div>
               <div className="text-[11px] text-slate-700 font-semibold">A sudden leap to capitalism, and its cost</div>
             </div>
-            <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-xl p-2.5">
+            <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-[5px] p-2.5">
               <div className="font-bold text-xs text-[#C2410C]">6 · India–Russia ties</div>
               <div className="text-[11px] text-slate-700 font-semibold">Strategic partnership and its benefits</div>
             </div>
@@ -165,7 +168,7 @@ export function Class12BipolarityEnglishNotes({
         ].map((pill) => (
           <span
             key={pill}
-            className="px-3.5 py-1 rounded-full text-xs font-semibold bg-[#E6F4EA] border border-[#A8DAB5] text-[#137333] shadow-2xs"
+            className="px-3.5 py-1 rounded-[4px] text-xs font-semibold bg-[#E6F4EA] border border-[#A8DAB5] text-[#137333] shadow-2xs"
           >
             {pill}
           </span>
@@ -175,7 +178,7 @@ export function Class12BipolarityEnglishNotes({
       {/* ── 3. SECTION 1: WHAT WAS THE SOVIET SYSTEM? (ORIGINAL LAVENDER BANNER & TABLE) ── */}
       <section id="section-1" className="space-y-4">
         {/* Banner */}
-        <div className="bg-[#EEF2FF] border border-[#E0E7FF] rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
+        <div className="bg-[#EEF2FF] border border-[#E0E7FF] rounded-[5px] px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
           <span className="w-6 h-6 rounded-md bg-[#4F46E5] text-white flex items-center justify-center text-xs font-bold shrink-0">
             1
           </span>
@@ -190,8 +193,8 @@ export function Class12BipolarityEnglishNotes({
         </p>
 
         {/* DEFINITION 1 (Original Sky Blue Box) */}
-        <div className="border-2 border-[#38BDF8] bg-[#F0F9FF] rounded-xl p-4 sm:p-5 relative">
-          <span className="absolute top-3.5 right-3.5 px-3 py-0.5 rounded-full text-xs font-semibold bg-[#0284C7] text-white shadow-2xs">
+        <div className="border-2 border-[#38BDF8] bg-[#F0F9FF] rounded-[5px] p-4 sm:p-5 relative">
+          <span className="absolute top-3.5 right-3.5 px-3 py-0.5 rounded-[4px] text-xs font-semibold bg-[#0284C7] text-white shadow-2xs">
             Remember this
           </span>
           <div className="text-[#0284C7] font-bold text-xs tracking-wider uppercase mb-1.5">
@@ -203,7 +206,7 @@ export function Class12BipolarityEnglishNotes({
         </div>
 
         {/* Table (Original Purple Header) */}
-        <div className="rounded-xl overflow-hidden border border-slate-200 mt-4 shadow-2xs">
+        <div className="rounded-[5px] overflow-hidden border border-slate-200 mt-4 shadow-2xs">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-[#4F46E5] text-white text-xs sm:text-sm font-semibold">
@@ -240,7 +243,7 @@ export function Class12BipolarityEnglishNotes({
       {/* ── 4. SECTION 2: WEAKNESSES OF THE SOVIET SYSTEM ── */}
       <section id="section-2" className="space-y-4">
         {/* Banner */}
-        <div className="bg-[#EEF2FF] border border-[#E0E7FF] rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
+        <div className="bg-[#EEF2FF] border border-[#E0E7FF] rounded-[5px] px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
           <span className="w-6 h-6 rounded-md bg-[#4F46E5] text-white flex items-center justify-center text-xs font-bold shrink-0">
             2
           </span>
@@ -257,7 +260,7 @@ export function Class12BipolarityEnglishNotes({
         {/* 4 Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           {/* Card 1 */}
-          <div className="border border-slate-200 rounded-xl p-4 bg-white shadow-2xs">
+          <div className="border border-slate-200 rounded-[5px] p-4 bg-white shadow-2xs">
             <div className="w-5 h-5 rounded-full bg-[#7C3AED] text-white text-xs font-bold flex items-center justify-center mb-2">
               1
             </div>
@@ -270,7 +273,7 @@ export function Class12BipolarityEnglishNotes({
           </div>
 
           {/* Card 2 */}
-          <div className="border border-slate-200 rounded-xl p-4 bg-white shadow-2xs">
+          <div className="border border-slate-200 rounded-[5px] p-4 bg-white shadow-2xs">
             <div className="w-5 h-5 rounded-full bg-[#7C3AED] text-white text-xs font-bold flex items-center justify-center mb-2">
               2
             </div>
@@ -283,7 +286,7 @@ export function Class12BipolarityEnglishNotes({
           </div>
 
           {/* Card 3 */}
-          <div className="border border-slate-200 rounded-xl p-4 bg-white shadow-2xs">
+          <div className="border border-slate-200 rounded-[5px] p-4 bg-white shadow-2xs">
             <div className="w-5 h-5 rounded-full bg-[#7C3AED] text-white text-xs font-bold flex items-center justify-center mb-2">
               3
             </div>
@@ -296,7 +299,7 @@ export function Class12BipolarityEnglishNotes({
           </div>
 
           {/* Card 4 */}
-          <div className="border border-slate-200 rounded-xl p-4 bg-white shadow-2xs">
+          <div className="border border-slate-200 rounded-[5px] p-4 bg-white shadow-2xs">
             <div className="w-5 h-5 rounded-full bg-[#7C3AED] text-white text-xs font-bold flex items-center justify-center mb-2">
               4
             </div>
@@ -313,7 +316,7 @@ export function Class12BipolarityEnglishNotes({
       {/* ── 5. SECTION 3: GORBACHEV'S REFORMS ── */}
       <section id="section-3" className="space-y-4">
         {/* Banner */}
-        <div className="bg-[#EEF2FF] border border-[#E0E7FF] rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
+        <div className="bg-[#EEF2FF] border border-[#E0E7FF] rounded-[5px] px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
           <span className="w-6 h-6 rounded-md bg-[#4F46E5] text-white flex items-center justify-center text-xs font-bold shrink-0">
             3
           </span>
@@ -328,8 +331,8 @@ export function Class12BipolarityEnglishNotes({
         </p>
 
         {/* DEFINITION 2 */}
-        <div className="border-2 border-[#38BDF8] bg-[#F0F9FF] rounded-xl p-4 sm:p-5 relative">
-          <span className="absolute top-3.5 right-3.5 px-3 py-0.5 rounded-full text-xs font-semibold bg-[#0284C7] text-white shadow-2xs">
+        <div className="border-2 border-[#38BDF8] bg-[#F0F9FF] rounded-[5px] p-4 sm:p-5 relative">
+          <span className="absolute top-3.5 right-3.5 px-3 py-0.5 rounded-[4px] text-xs font-semibold bg-[#0284C7] text-white shadow-2xs">
             Remember this
           </span>
           <div className="text-[#0284C7] font-bold text-xs tracking-wider uppercase mb-1.5">
@@ -349,7 +352,7 @@ export function Class12BipolarityEnglishNotes({
       {/* ── 6. SECTION 4: HOW THE DISINTEGRATION HAPPENED ── */}
       <section id="section-4" className="space-y-4">
         {/* Banner */}
-        <div className="bg-[#EEF2FF] border border-[#E0E7FF] rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
+        <div className="bg-[#EEF2FF] border border-[#E0E7FF] rounded-[5px] px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
           <span className="w-6 h-6 rounded-md bg-[#4F46E5] text-white flex items-center justify-center text-xs font-bold shrink-0">
             4
           </span>
@@ -414,7 +417,7 @@ export function Class12BipolarityEnglishNotes({
           ].map((item, idx) => (
             <div
               key={idx}
-              className="border border-slate-200 rounded-xl p-3 sm:p-3.5 bg-white flex items-start gap-3 shadow-2xs"
+              className="border border-slate-200 rounded-[5px] p-3 sm:p-3.5 bg-white flex items-start gap-3 shadow-2xs"
             >
               {/* Vertical pill line with dot */}
               <div className="flex flex-col items-center shrink-0 pt-0.5">
@@ -447,7 +450,7 @@ export function Class12BipolarityEnglishNotes({
         </div>
 
         {/* EXAM TIP (Original Warm Amber) */}
-        <div className="border-2 border-[#FDE68A] bg-[#FFFBEB] rounded-2xl p-4 sm:p-5 mt-4">
+        <div className="border-2 border-[#FDE68A] bg-[#FFFBEB] rounded-[6px] p-4 sm:p-5 mt-4">
           <div className="text-[#D97706] font-bold text-xs uppercase tracking-wider mb-1.5">
             EXAM TIP
           </div>
@@ -460,7 +463,7 @@ export function Class12BipolarityEnglishNotes({
       {/* ── 7. SECTION 5: SHOCK THERAPY AND ITS CONSEQUENCES ── */}
       <section id="section-5" className="space-y-4">
         {/* Banner */}
-        <div className="bg-[#EEF2FF] border border-[#E0E7FF] rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
+        <div className="bg-[#EEF2FF] border border-[#E0E7FF] rounded-[5px] px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
           <span className="w-6 h-6 rounded-md bg-[#4F46E5] text-white flex items-center justify-center text-xs font-bold shrink-0">
             5
           </span>
@@ -470,8 +473,8 @@ export function Class12BipolarityEnglishNotes({
         </div>
 
         {/* DEFINITION 3 */}
-        <div className="border-2 border-[#38BDF8] bg-[#F0F9FF] rounded-xl p-4 sm:p-5 relative">
-          <span className="absolute top-3.5 right-3.5 px-3 py-0.5 rounded-full text-xs font-semibold bg-[#0284C7] text-white shadow-2xs">
+        <div className="border-2 border-[#38BDF8] bg-[#F0F9FF] rounded-[5px] p-4 sm:p-5 relative">
+          <span className="absolute top-3.5 right-3.5 px-3 py-0.5 rounded-[4px] text-xs font-semibold bg-[#0284C7] text-white shadow-2xs">
             Remember this
           </span>
           <div className="text-[#0284C7] font-bold text-xs tracking-wider uppercase mb-1.5">
@@ -485,7 +488,7 @@ export function Class12BipolarityEnglishNotes({
         {/* 2 Comparison Cards (Original Blue vs Amber) */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Card Left: What it involved */}
-          <div className="border border-[#BAE6FD] bg-[#F0F9FF] rounded-2xl p-4 sm:p-5 shadow-2xs">
+          <div className="border border-[#BAE6FD] bg-[#F0F9FF] rounded-[6px] p-4 sm:p-5 shadow-2xs">
             <h4 className="text-[#0284C7] font-bold text-sm sm:text-base mb-3">
               What it involved
             </h4>
@@ -506,7 +509,7 @@ export function Class12BipolarityEnglishNotes({
           </div>
 
           {/* Card Right: What it cost */}
-          <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-2xl p-4 sm:p-5 shadow-2xs">
+          <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-[6px] p-4 sm:p-5 shadow-2xs">
             <h4 className="text-[#EA580C] font-bold text-sm sm:text-base mb-3">
               What it cost
             </h4>
@@ -540,7 +543,7 @@ export function Class12BipolarityEnglishNotes({
       {/* ── 8. SECTION 6: INDIA AND RUSSIA'S RELATIONSHIP ── */}
       <section id="section-6" className="space-y-4">
         {/* Banner */}
-        <div className="bg-[#EEF2FF] border border-[#E0E7FF] rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
+        <div className="bg-[#EEF2FF] border border-[#E0E7FF] rounded-[5px] px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
           <span className="w-6 h-6 rounded-md bg-[#4F46E5] text-white flex items-center justify-center text-xs font-bold shrink-0">
             6
           </span>
@@ -555,7 +558,7 @@ export function Class12BipolarityEnglishNotes({
         </p>
 
         {/* Table */}
-        <div className="rounded-xl overflow-hidden border border-slate-200 mt-4 shadow-2xs">
+        <div className="rounded-[5px] overflow-hidden border border-slate-200 mt-4 shadow-2xs">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-[#4F46E5] text-white text-xs sm:text-sm font-semibold">
@@ -594,7 +597,7 @@ export function Class12BipolarityEnglishNotes({
       </section>
 
       {/* ── 9. QUICK RECAP CONTAINER (ORIGINAL EMERALD GREEN) ── */}
-      <section id="quick-recap" className="border-2 border-[#10B981] bg-[#ECFDF5] rounded-2xl p-5 sm:p-6 shadow-2xs">
+      <section id="quick-recap" className="border-2 border-[#10B981] bg-[#ECFDF5] rounded-[6px] p-5 sm:p-6 shadow-2xs">
         <h3 className="text-[#059669] font-bold text-sm sm:text-base mb-3.5">
           Quick Recap: read this the night before the exam
         </h3>
@@ -617,7 +620,7 @@ export function Class12BipolarityEnglishNotes({
       </section>
 
       {/* ── 10. PRACTICE QUESTIONS: 1 MARK (ORIGINAL ORANGE) ── */}
-      <section id="practice-questions-1" className="border-2 border-[#FB923C] bg-white rounded-2xl p-5 sm:p-6 shadow-2xs">
+      <section id="practice-questions-1" className="border-2 border-[#FB923C] bg-white rounded-[6px] p-5 sm:p-6 shadow-2xs">
         <h3 className="text-[#EA580C] font-bold text-sm sm:text-base mb-4">
           Practice Questions: 1 Mark
         </h3>
@@ -637,7 +640,7 @@ export function Class12BipolarityEnglishNotes({
                 <span className="font-bold text-[#4F46E5] mr-1.5">{idx + 1}.</span>
                 <span>{item.q}</span>
               </div>
-              <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0 shadow-2xs">
+              <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-[4px] shrink-0 shadow-2xs">
                 1 Mark
               </span>
             </div>
@@ -646,7 +649,7 @@ export function Class12BipolarityEnglishNotes({
       </section>
 
       {/* ── 11. PRACTICE QUESTIONS: 2 AND 4 MARKS (ORIGINAL ORANGE) ── */}
-      <section id="practice-questions-2-4" className="border-2 border-[#FB923C] bg-white rounded-2xl p-5 sm:p-6 shadow-2xs">
+      <section id="practice-questions-2-4" className="border-2 border-[#FB923C] bg-white rounded-[6px] p-5 sm:p-6 shadow-2xs">
         <h3 className="text-[#EA580C] font-bold text-sm sm:text-base mb-4">
           Practice Questions: 2 and 4 Marks
         </h3>
@@ -665,7 +668,7 @@ export function Class12BipolarityEnglishNotes({
                 <span className="font-bold text-[#4F46E5] mr-1.5">{idx + 1}.</span>
                 <span>{item.q}</span>
               </div>
-              <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0 shadow-2xs">
+              <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-[4px] shrink-0 shadow-2xs">
                 {item.marks}
               </span>
             </div>
@@ -674,7 +677,7 @@ export function Class12BipolarityEnglishNotes({
       </section>
 
       {/* ── 12. PRACTICE QUESTIONS: 6 MARKS (ORIGINAL ORANGE) ── */}
-      <section id="practice-questions-6" className="border-2 border-[#FB923C] bg-white rounded-2xl p-5 sm:p-6 shadow-2xs">
+      <section id="practice-questions-6" className="border-2 border-[#FB923C] bg-white rounded-[6px] p-5 sm:p-6 shadow-2xs">
         <h3 className="text-[#EA580C] font-bold text-sm sm:text-base mb-4">
           Practice Questions: 6 Marks
         </h3>
@@ -689,7 +692,7 @@ export function Class12BipolarityEnglishNotes({
                 <span className="font-bold text-[#4F46E5] mr-1.5">{idx + 1}.</span>
                 <span>{item.q}</span>
               </div>
-              <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0 shadow-2xs">
+              <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-[4px] shrink-0 shadow-2xs">
                 {item.marks}
               </span>
             </div>
@@ -698,7 +701,7 @@ export function Class12BipolarityEnglishNotes({
       </section>
 
       {/* ── 13. MULTIPLE CHOICE QUESTIONS (ORIGINAL ORANGE) ── */}
-      <section id="mcqs" className="border-2 border-[#FB923C] bg-white rounded-2xl p-5 sm:p-6 shadow-2xs">
+      <section id="mcqs" className="border-2 border-[#FB923C] bg-white rounded-[6px] p-5 sm:p-6 shadow-2xs">
         <h3 className="text-[#EA580C] font-bold text-sm sm:text-base mb-4">
           Multiple Choice Questions
         </h3>
@@ -735,7 +738,7 @@ export function Class12BipolarityEnglishNotes({
                   <span className="font-bold text-[#4F46E5] mr-1.5">{idx + 1}.</span>
                   <span>{item.q}</span>
                 </div>
-                <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0 shadow-2xs">
+                <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-[4px] shrink-0 shadow-2xs">
                   1 Mark
                 </span>
               </div>
@@ -750,7 +753,7 @@ export function Class12BipolarityEnglishNotes({
       </section>
 
       {/* ── 14. ASSERTION AND REASON (ORIGINAL ORANGE / SKY BLUE) ── */}
-      <section id="assertion-reason" className="border-2 border-[#FB923C] bg-white rounded-2xl p-5 sm:p-6 shadow-2xs">
+      <section id="assertion-reason" className="border-2 border-[#FB923C] bg-white rounded-[6px] p-5 sm:p-6 shadow-2xs">
         <h3 className="text-[#EA580C] font-bold text-sm sm:text-base mb-1.5">
           Assertion and Reason
         </h3>
@@ -760,7 +763,7 @@ export function Class12BipolarityEnglishNotes({
 
         <div className="space-y-3 font-semibold">
           {/* Item 1 */}
-          <div className="border border-[#BAE6FD] bg-[#F0F9FF] rounded-xl p-3.5 sm:p-4 flex items-start justify-between gap-3">
+          <div className="border border-[#BAE6FD] bg-[#F0F9FF] rounded-[5px] p-3.5 sm:p-4 flex items-start justify-between gap-3">
             <div className="text-xs sm:text-[13.5px] space-y-1.5 text-slate-900">
               <div className="leading-snug">
                 <span className="font-bold text-[#4F46E5] mr-2">1.</span>
@@ -770,13 +773,13 @@ export function Class12BipolarityEnglishNotes({
                 <strong className="font-bold text-[#0284C7]">Reason (R):</strong> Popular movements and an internal economic crisis brought the system down.
               </div>
             </div>
-            <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0 shadow-2xs">
+            <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-[4px] shrink-0 shadow-2xs">
               1 Mark
             </span>
           </div>
 
           {/* Item 2 */}
-          <div className="border border-[#BAE6FD] bg-[#F0F9FF] rounded-xl p-3.5 sm:p-4 flex items-start justify-between gap-3">
+          <div className="border border-[#BAE6FD] bg-[#F0F9FF] rounded-[5px] p-3.5 sm:p-4 flex items-start justify-between gap-3">
             <div className="text-xs sm:text-[13.5px] space-y-1.5 text-slate-900">
               <div className="leading-snug">
                 <span className="font-bold text-[#4F46E5] mr-2">2.</span>
@@ -786,7 +789,7 @@ export function Class12BipolarityEnglishNotes({
                 <strong className="font-bold text-[#0284C7]">Reason (R):</strong> It caused the devaluation of the ruble and the economy collapsed in 1998.
               </div>
             </div>
-            <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0 shadow-2xs">
+            <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-[4px] shrink-0 shadow-2xs">
               1 Mark
             </span>
           </div>
@@ -794,7 +797,7 @@ export function Class12BipolarityEnglishNotes({
       </section>
 
       {/* ── 15. ANSWER KEY (ORIGINAL EMERALD GREEN) ── */}
-      <section id="answer-key" className="border-2 border-[#10B981] bg-[#ECFDF5] rounded-2xl p-4 sm:p-5 shadow-2xs">
+      <section id="answer-key" className="border-2 border-[#10B981] bg-[#ECFDF5] rounded-[6px] p-4 sm:p-5 shadow-2xs">
         <h3 className="text-[#059669] font-bold text-sm sm:text-base mb-2">
           Answer Key
         </h3>
@@ -807,154 +810,15 @@ export function Class12BipolarityEnglishNotes({
         </div>
       </section>
 
-      {/* ── 16. STUDY KIT & PDF DOWNLOADS (EXACT SCREENSHOT 2) ── */}
-      <section id="download-notes" className="pt-6 border-t border-slate-200 dark:border-slate-800 space-y-6">
-        {/* Eyebrow & Title */}
-        <div className="text-center max-w-xl mx-auto">
-          <div className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#155EEF] dark:text-blue-400 mb-1">
-            8. STUDY KIT &amp; PDF DOWNLOADS
-          </div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#062B67] dark:text-white tracking-tight">
-            Download Notes
-          </h2>
-          <p className="mt-1.5 text-xs sm:text-sm text-[#5B6B86] dark:text-slate-400">
-            अपनी परीक्षा की तैयारी के लिए सबसे उपयुक्त नोट्स प्रारूप चुनें।
-          </p>
-        </div>
-
-        {/* 2 Comparison Cards (Clean, Flat, Minimal) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 pt-2 items-stretch">
-          
-          {/* ── CARD 1: Free Revision Notes ── */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-none flex flex-col justify-between hover:border-blue-300 transition-all">
-            <div>
-              <div className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs mb-3">
-                Quick Revision
-              </div>
-              
-              <h3 className="text-lg sm:text-xl font-bold text-[#062B67] dark:text-white">
-                Free Revision Notes
-              </h3>
-              
-              <p className="mt-1 text-xs sm:text-sm text-[#5B6B86] dark:text-slate-400 leading-normal font-medium">
-                त्वरित रिवीजन के लिए संक्षिप्त एवं सटीक नोट्स।
-              </p>
-
-              <ul className="mt-4 sm:mt-5 space-y-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-                <li className="flex items-center gap-2.5">
-                  <Check className="w-4 h-4 text-[#155EEF] shrink-0 stroke-[2.5]" />
-                  <span>Essential concepts (मुख्य अवधारणाएं)</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <Check className="w-4 h-4 text-[#155EEF] shrink-0 stroke-[2.5]" />
-                  <span>Key definitions (प्रमुख परिभाषाएं)</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <Check className="w-4 h-4 text-[#155EEF] shrink-0 stroke-[2.5]" />
-                  <span>Quick revision points (रिवीज़न बिंदु)</span>
-                </li>
-              </ul>
-            </div>
-
-            <div className="pt-5 mt-5 border-t border-slate-100 dark:border-slate-800">
-              <button
-                type="button"
-                id="download-free-pdf-btn"
-                onClick={() => onDownloadClick?.('free')}
-                className="w-full h-11 rounded-xl border border-[#155EEF] text-[#155EEF] hover:bg-blue-50 dark:hover:bg-blue-950/50 font-semibold text-xs sm:text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-none active:scale-[0.99]"
-              >
-                <Download className="w-4 h-4" />
-                <span>Download Free PDF (Demo Preview) &rarr;</span>
-              </button>
-              <p className="mt-2 text-center text-[10px] sm:text-[11px] text-slate-400 font-medium">
-                PDF connection ready for official syllabus
-              </p>
-            </div>
-          </div>
-
-          {/* ── CARD 2: Premium Full Notes (RECOMMENDED) ── */}
-          <div className="bg-white dark:bg-slate-900 border-2 border-[#155EEF] rounded-2xl p-5 sm:p-6 shadow-none flex flex-col justify-between relative mt-2 md:mt-0 transition-all">
-            {/* Top Right Floating Badge */}
-            <div className="absolute -top-3.5 right-6 bg-[#155EEF] text-white text-[10.5px] sm:text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
-              RECOMMENDED
-            </div>
-
-            <div>
-              <div className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#F0F5FF] dark:bg-blue-950 text-[#155EEF] dark:text-blue-400 font-semibold text-xs mb-3">
-                Complete Study Kit
-              </div>
-
-              <h3 className="text-lg sm:text-xl font-bold text-[#062B67] dark:text-white">
-                Premium Full Notes
-              </h3>
-
-              <p className="mt-1 text-xs sm:text-sm text-[#5B6B86] dark:text-slate-400 leading-normal font-medium">
-                विस्तृत परीक्षा तैयारी हेतु सम्पूर्ण अध्याय नोट्स।
-              </p>
-
-              <ul className="mt-4 sm:mt-5 space-y-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-                <li className="flex items-center gap-2.5">
-                  <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
-                  <span>Detailed explanations (विस्तृत व्याख्या)</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
-                  <span>Important examples (महत्वपूर्ण उदाहरण)</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
-                  <span>Diagrams &amp; Mindmaps (आरेख व टाइमलाइन)</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
-                  <span>Exam-focused points (परीक्षा केंद्रित बिंदु)</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
-                  <span>Complete chapter coverage (सम्पूर्ण पाठ्यक्रम)</span>
-                </li>
-              </ul>
-            </div>
-
-            <div className="pt-5 mt-5 border-t border-slate-100 dark:border-slate-800">
-              <button
-                type="button"
-                id="download-premium-pdf-btn"
-                onClick={() => onDownloadClick?.('premium')}
-                className="w-full h-11 rounded-xl bg-[#155EEF] hover:bg-[#0052CC] text-white font-semibold text-xs sm:text-sm shadow-none transition-colors flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]"
-              >
-                <Sparkles className="w-4 h-4" />
-                <span>Get Full Notes (Demo Preview) &rarr;</span>
-              </button>
-              <p className="mt-2 text-center text-[10px] sm:text-[11px] text-slate-400 font-medium">
-                PDF connection ready for official syllabus
-              </p>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      {/* ── 17. BOTTOM SWITCHER ── */}
-      <section className="border border-slate-200 rounded-2xl bg-white p-3.5 sm:p-4 flex items-center justify-between flex-wrap gap-3 shadow-2xs">
-        <span className="text-xs font-bold text-slate-500 tracking-wider uppercase">
-          READ THIS CHAPTER IN:
-        </span>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            className="px-4 py-1.5 rounded-full text-xs font-semibold bg-[#4F46E5] text-white shadow-2xs cursor-default"
-          >
-            English Medium
-          </button>
-          <button
-            type="button"
-            onClick={onSwitchToHindi}
-            className="px-4 py-1.5 rounded-full text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer"
-          >
-            हिंदी माध्यम
-          </button>
-        </div>
+      {/* ── 16. STUDY KIT & NOTES OPTIONS ── */}
+      <section id="download-notes" className="pt-6 border-t border-slate-200 dark:border-slate-800">
+        <ChapterStudyKitOptions
+          showSectionHeader
+          isHindi={false}
+          chapterNumber="01"
+          subjectName="Class 12 Political Science"
+          onSelectOption={(type) => onDownloadClick?.(type)}
+        />
       </section>
 
     </div>

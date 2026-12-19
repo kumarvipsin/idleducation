@@ -40,6 +40,105 @@ const FOCUS_RING =
 const HERO_FOCUS_RING =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FACC15] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F244D]';
 
+const LIST_ROW_FOCUS_RING =
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#155EEF]';
+
+const NOTES_LIST_ROW_BASE_CLASS =
+  'group relative w-full min-h-[54px] sm:min-h-[58px] px-4 sm:px-5 py-3 text-left transition-colors duration-150 flex items-center justify-between gap-3 cursor-pointer';
+
+const NOTES_UNIFIED_SHEET_CLASS =
+  'w-full max-w-[760px] rounded-2xl border border-[#EEF2F7] dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden';
+
+/**
+ * Shared row body for both subject cards and chapter cards on the Notes canvas.
+ */
+function NotesInteractiveRowCardBody({
+  number,
+  label,
+  highlighted = false,
+}: {
+  number: number;
+  label: string;
+  highlighted?: boolean;
+}) {
+  return (
+    <>
+      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+        <span
+          aria-hidden="true"
+          className={cn(
+            'w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[12px] sm:text-[13px] font-bold tabular-nums shrink-0 transition-colors duration-150',
+            highlighted
+              ? 'bg-[#155EEF] text-white'
+              : 'bg-[#0F244D] dark:bg-slate-100 text-white dark:text-[#0F244D] group-hover:bg-[#155EEF] dark:group-hover:bg-[#155EEF] dark:group-hover:text-white'
+          )}
+        >
+          {number}
+        </span>
+        <span
+          className={cn(
+            'min-w-0 flex-1 text-[13.5px] sm:text-[14.5px] font-semibold leading-snug tracking-[-0.01em] transition-colors duration-150',
+            highlighted
+              ? 'text-[#155EEF] dark:text-blue-300'
+              : 'text-[#0F244D] dark:text-slate-100 group-hover:text-[#155EEF] dark:group-hover:text-blue-400'
+          )}
+        >
+          {label}
+        </span>
+      </div>
+
+      <span
+        className={cn(
+          'inline-flex items-center gap-1 shrink-0 text-[10.5px] sm:text-[11px] font-bold tracking-[0.06em] uppercase transition-colors duration-150 whitespace-nowrap',
+          highlighted
+            ? 'text-[#155EEF] dark:text-blue-300'
+            : 'text-[#155EEF] dark:text-blue-400 group-hover:text-[#0F244D] dark:group-hover:text-blue-300'
+        )}
+      >
+        <span>READ NOTES</span>
+        <ChevronRight className="w-3.5 h-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" />
+      </span>
+    </>
+  );
+}
+
+function DisabledNotesRow({
+  number,
+  label,
+}: {
+  number: number;
+  label: string;
+}) {
+  return (
+    <div
+      aria-disabled="true"
+      className="w-full min-h-[52px] sm:min-h-[54px] px-4 sm:px-5 py-3 bg-white dark:bg-slate-900/40 flex items-center justify-between gap-3 cursor-default select-none"
+    >
+      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+        <span
+          aria-hidden="true"
+          className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#F1F5F9] dark:bg-slate-800 text-[#64748B] dark:text-slate-400 flex items-center justify-center text-[12px] sm:text-[13px] font-bold tabular-nums shrink-0"
+        >
+          {number}
+        </span>
+        <span className="min-w-0 flex-1 text-[13.5px] sm:text-[14.5px] font-medium leading-snug tracking-[-0.01em] text-[#64748B] dark:text-slate-400">
+          {label}
+        </span>
+      </div>
+      <span className="shrink-0 text-[10.5px] sm:text-[11px] font-semibold tracking-[0.06em] uppercase text-[#94A3B8] dark:text-slate-500 whitespace-nowrap">
+        COMING SOON
+      </span>
+    </div>
+  );
+}
+
+function subjectHasAvailableNotes(classId: ClassId, subj: SubjectItem): boolean {
+  return (
+    subj.hasNotes !== false &&
+    getChaptersForSubject(classId, subj.id).length > 0
+  );
+}
+
 const ALL_CATALOG_SUBJECT_GROUPS = CLASSES.map((cls) => ({
   cls,
   subjects: getCatalogSubjectsForClass(cls.id),
@@ -170,7 +269,7 @@ function NotesPromoBanner() {
   }, [api]);
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-[#1E3B75] bg-[#0F244D] shadow-[0_12px_30px_-12px_rgba(9,25,56,0.45)]">
+    <div className="relative overflow-hidden rounded-2xl border border-[#1E3B75] bg-[#0F244D]">
       <Carousel
         setApi={setApi}
         opts={{ loop: true }}
@@ -261,7 +360,7 @@ function InlineLinksFilterBar({
     <nav
       aria-label={ariaLabel}
       className={cn(
-        'pt-1 w-full min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+        'pt-2.5 border-t border-[#F1F5F9] dark:border-slate-800 w-full min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
         className
       )}
     >
@@ -281,15 +380,15 @@ function InlineLinksFilterBar({
               onClick={item.disabled ? undefined : item.onClick}
               aria-pressed={!item.disabled ? item.isActive : undefined}
               className={cn(
-                'py-0.5 rounded px-0.5 transition-colors whitespace-nowrap shrink-0',
+                'py-0.5 rounded px-0.5 text-[14px] sm:text-[15.5px] transition-colors whitespace-nowrap shrink-0',
                 item.disabled
                   ? 'font-medium text-[#94A3B8] dark:text-slate-600 cursor-not-allowed select-none'
                   : cn(
                       'cursor-pointer',
                       FOCUS_RING,
                       item.isActive
-                        ? 'font-semibold text-[#155EEF] dark:text-blue-400'
-                        : 'font-medium text-[#64748B] dark:text-slate-400 hover:text-[#155EEF] dark:hover:text-blue-400'
+                        ? 'font-semibold text-[#155EEF] dark:text-blue-400 underline underline-offset-[6px] decoration-2 decoration-[#155EEF]'
+                        : 'font-medium text-[#64748B] dark:text-slate-400 hover:text-[#0F244D] dark:hover:text-white'
                     )
               )}
             >
@@ -308,35 +407,42 @@ function SubjectWiseLinksBar({
   openedLanguage,
   subjects,
   onOpenSubject,
+  onSelectAllSubjects,
 }: {
   selectedClass: ClassId;
-  openedSubject: SubjectItem;
+  openedSubject: SubjectItem | null;
   openedLanguage: NotesLanguage;
   subjects: SubjectItem[];
   onOpenSubject: (subjectId: string, clsId: ClassId, lang: NotesLanguage) => void;
+  onSelectAllSubjects: () => void;
 }) {
-  const items: InlineFilterLinkItem[] = subjects.map((subj) => {
-    const hasAvailableNotes =
-      subj.hasNotes !== false &&
-      getChaptersForSubject(selectedClass, subj.id).length > 0;
-    return {
-      id: subj.id,
-      label: subj.name,
-      isActive: hasAvailableNotes && subj.id === openedSubject.id,
-      disabled: !hasAvailableNotes,
-      onClick: () => {
-        if (hasAvailableNotes) {
-          onOpenSubject(subj.id, selectedClass, openedLanguage);
-        }
-      },
-    };
-  });
+  const items: InlineFilterLinkItem[] = [
+    {
+      id: 'all',
+      label: 'All',
+      isActive: openedSubject === null,
+      onClick: onSelectAllSubjects,
+    },
+    ...subjects.map((subj) => {
+      const hasAvailableNotes = subjectHasAvailableNotes(selectedClass, subj);
+      return {
+        id: subj.id,
+        label: subj.name,
+        isActive: hasAvailableNotes && openedSubject !== null && subj.id === openedSubject.id,
+        disabled: !hasAvailableNotes,
+        onClick: () => {
+          if (hasAvailableNotes) {
+            onOpenSubject(subj.id, selectedClass, openedLanguage);
+          }
+        },
+      };
+    }),
+  ];
 
   return (
     <InlineLinksFilterBar
       ariaLabel="Switch Subject"
       items={items}
-      className="pt-2.5 border-t border-[#F1F5F9] dark:border-slate-800"
     />
   );
 }
@@ -369,7 +475,6 @@ function ClassWiseLinksBar({
     <InlineLinksFilterBar
       ariaLabel="CBSE Class-wise Notes"
       items={items}
-      className="pt-2.5 border-t border-[#F1F5F9] dark:border-slate-800"
     />
   );
 }
@@ -390,36 +495,20 @@ function SubjectLanguageBlock({
   onOpenSubject: (subjectId: string, clsId: ClassId, lang: NotesLanguage) => void;
 }) {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3.5">
+    <div className="divide-y divide-[#F4F6FA] dark:divide-slate-800/80">
       {subjects.map((subj, idx) => {
         const subjectNumber = idx + 1;
-        const isInteractive =
-          subj.hasNotes !== false && getChaptersForSubject(classId, subj.id).length > 0;
+        const isInteractive = subjectHasAvailableNotes(classId, subj);
         const isHighlighted = isInteractive && highlightedSubject === subj.id;
         const label = `${classNameLabel} ${subj.name} Notes`;
 
         if (!isInteractive) {
           return (
-            <div
+            <DisabledNotesRow
               key={`${classId}-${language}-${subj.id}`}
-              aria-disabled="true"
-              className="w-full min-h-[54px] sm:min-h-[60px] h-full px-3.5 sm:px-5 py-3 rounded-xl border border-[#E2E8F0] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-800/40 flex items-center justify-between gap-2.5 sm:gap-3 cursor-default select-none"
-            >
-              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-                <span
-                  aria-hidden="true"
-                  className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#E2E8F0] dark:bg-slate-700 text-[#64748B] dark:text-slate-300 flex items-center justify-center text-[12px] sm:text-[13px] font-bold tabular-nums shrink-0"
-                >
-                  {subjectNumber}
-                </span>
-                <span className="min-w-0 flex-1 text-[13px] sm:text-[14.5px] font-medium leading-snug tracking-[-0.01em] text-[#64748B] dark:text-slate-400">
-                  {label}
-                </span>
-              </div>
-              <span className="shrink-0 text-[10.5px] sm:text-[11px] font-semibold tracking-[0.06em] uppercase text-[#94A3B8] dark:text-slate-500 whitespace-nowrap">
-                COMING SOON
-              </span>
-            </div>
+              number={subjectNumber}
+              label={label}
+            />
           );
         }
 
@@ -430,48 +519,18 @@ function SubjectLanguageBlock({
             data-highlighted={isHighlighted ? 'true' : undefined}
             onClick={() => onOpenSubject(subj.id, classId, language)}
             className={cn(
-              'group relative w-full min-h-[54px] sm:min-h-[60px] h-full px-3.5 sm:px-5 py-3 rounded-xl border text-left transition-all duration-150 flex items-center justify-between gap-2.5 sm:gap-3 cursor-pointer active:scale-[0.99]',
-              FOCUS_RING,
+              NOTES_LIST_ROW_BASE_CLASS,
+              LIST_ROW_FOCUS_RING,
               isHighlighted
-                ? 'bg-[#F0F6FF] dark:bg-blue-950/50 border-[#155EEF] ring-1 ring-[#155EEF]/20 shadow-[0_4px_14px_-4px_rgba(21,94,239,0.16)]'
-                : 'bg-white dark:bg-slate-900 border-[#BFDBFE] dark:border-blue-900/60 hover:bg-[#F5F9FF] dark:hover:bg-slate-800/70 hover:border-[#155EEF] shadow-[0_2px_6px_-2px_rgba(15,36,77,0.06)] hover:shadow-[0_6px_16px_-6px_rgba(21,94,239,0.2)]'
+                ? 'bg-[#F0F6FF] dark:bg-blue-950/50'
+                : 'bg-white dark:bg-slate-900 hover:bg-[#F5F9FF] dark:hover:bg-slate-800/70'
             )}
           >
-            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-              <span
-                aria-hidden="true"
-                className={cn(
-                  'w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[12px] sm:text-[13px] font-bold tabular-nums shrink-0 transition-colors duration-150',
-                  isHighlighted
-                    ? 'bg-[#155EEF] text-white'
-                    : 'bg-[#0F244D] dark:bg-slate-100 text-white dark:text-[#0F244D] group-hover:bg-[#155EEF] dark:group-hover:bg-[#155EEF] dark:group-hover:text-white'
-                )}
-              >
-                {subjectNumber}
-              </span>
-              <span
-                className={cn(
-                  'min-w-0 flex-1 text-[13px] sm:text-[14.5px] font-semibold leading-snug tracking-[-0.01em] transition-colors duration-150',
-                  isHighlighted
-                    ? 'text-[#155EEF] dark:text-blue-300'
-                    : 'text-[#0F244D] dark:text-slate-100 group-hover:text-[#155EEF] dark:group-hover:text-blue-400'
-                )}
-              >
-                {label}
-              </span>
-            </div>
-
-            <span
-              className={cn(
-                'inline-flex items-center gap-1 shrink-0 text-[10.5px] sm:text-[11px] font-bold tracking-[0.06em] uppercase transition-colors duration-150 whitespace-nowrap',
-                isHighlighted
-                  ? 'text-[#155EEF] dark:text-blue-300'
-                  : 'text-[#155EEF] dark:text-blue-400 group-hover:text-[#0F244D] dark:group-hover:text-blue-300'
-              )}
-            >
-              <span>READ NOTES</span>
-              <ChevronRight className="w-3.5 h-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" />
-            </span>
+            <NotesInteractiveRowCardBody
+              number={subjectNumber}
+              label={label}
+              highlighted={isHighlighted}
+            />
           </button>
         );
       })}
@@ -498,14 +557,14 @@ function ClassSubjectSections({
 }) {
   if (subjects.length === 0) {
     return (
-      <div className="rounded-xl border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,36,77,0.03)] space-y-3">
-        <p className="text-[14.5px] font-bold text-[#0F244D] dark:text-white">
+      <div className="px-4 sm:px-5 py-4 sm:py-5 bg-white dark:bg-slate-900/40 space-y-2.5">
+        <p className="text-[14px] font-semibold text-[#0F244D] dark:text-white">
           {classNameLabel} Revision Notes Releasing Soon
         </p>
         <p className="text-[13px] text-[#64748B] dark:text-slate-400 leading-relaxed">
           Chapter-wise NCERT revision notes for {classNameLabel} are currently being prepared by IDL Education educators. Explore published notes below:
         </p>
-        <div className="flex flex-wrap items-center gap-3.5 pt-1">
+        <div className="flex flex-wrap items-center gap-3.5 pt-0.5">
           <button
             type="button"
             onClick={() => onSwitchToClass('class-9')}
@@ -544,6 +603,101 @@ function ClassSubjectSections({
   );
 }
 
+function DirectorySectionHeaderBand({
+  title,
+  headingId,
+  as = 'h2',
+}: {
+  title: string;
+  headingId?: string;
+  as?: 'h2' | 'div';
+}) {
+  const Tag = as;
+  return (
+    <div className="px-4 sm:px-5 py-3 sm:py-3.5 bg-[#FCFDFF] dark:bg-slate-800/70 border-b border-[#F1F5F9] dark:border-slate-800 flex items-center gap-2.5">
+      <VerticalAccentBar className="w-[3px] h-4 sm:h-5" />
+      <Tag
+        id={headingId}
+        className="text-[15px] sm:text-[17.5px] font-bold text-[#0F244D] dark:text-white tracking-[-0.015em] leading-snug"
+      >
+        {title}
+      </Tag>
+    </div>
+  );
+}
+
+function SubjectChaptersBlock({
+  classId,
+  classNameLabel,
+  subject,
+  chapters,
+  activeLanguage,
+}: {
+  classId: ClassId;
+  classNameLabel: string;
+  subject: SubjectItem;
+  chapters: ChapterItem[];
+  activeLanguage: NotesLanguage;
+}) {
+  const showChapterRows = subject.hasNotes !== false && chapters.length > 0;
+
+  return (
+    <div>
+      <DirectorySectionHeaderBand
+        title={`CBSE ${classNameLabel} ${subject.name} Chapter-Wise Notes`}
+      />
+      {showChapterRows ? (
+        <div className="divide-y divide-[#F4F6FA] dark:divide-slate-800/80">
+          {chapters.map((chapter, idx) => {
+            const chapterNum = Number(chapter.number) || idx + 1;
+            const isChapterEnabled = chapter.hasNotes !== false;
+
+            if (!isChapterEnabled) {
+              return (
+                <DisabledNotesRow
+                  key={chapter.id}
+                  number={chapterNum}
+                  label={chapter.name}
+                />
+              );
+            }
+
+            const chapterHref = `/study-resources/${classId}/${subject.id}/${chapter.slug}?lang=${activeLanguage}`;
+            return (
+              <Link
+                key={chapter.id}
+                href={chapterHref}
+                className={cn(
+                  NOTES_LIST_ROW_BASE_CLASS,
+                  LIST_ROW_FOCUS_RING,
+                  'bg-white dark:bg-slate-900 hover:bg-[#F5F9FF] dark:hover:bg-slate-800/70'
+                )}
+              >
+                <NotesInteractiveRowCardBody
+                  number={chapterNum}
+                  label={chapter.name}
+                />
+              </Link>
+            );
+          })}
+        </div>
+      ) : (
+        <div
+          aria-disabled="true"
+          className="w-full min-h-[52px] sm:min-h-[54px] px-4 sm:px-5 py-3 bg-white dark:bg-slate-900/40 flex items-center justify-between gap-3 cursor-default select-none"
+        >
+          <span className="min-w-0 flex-1 text-[13.5px] sm:text-[14.5px] font-medium leading-snug tracking-[-0.01em] text-[#64748B] dark:text-slate-400">
+            {subject.name} chapter-wise notes
+          </span>
+          <span className="shrink-0 text-[10.5px] sm:text-[11px] font-semibold tracking-[0.06em] uppercase text-[#94A3B8] dark:text-slate-500 whitespace-nowrap">
+            COMING SOON
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function ClassDirectorySection({
   headingId,
   classId,
@@ -564,19 +718,11 @@ function ClassDirectorySection({
   onSwitchToClass: (cls: ClassId | null) => void;
 }) {
   return (
-    <section
-      aria-labelledby={headingId}
-      className="rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-5 lg:p-6 shadow-[0_1px_4px_rgba(15,36,77,0.04)] space-y-3.5 sm:space-y-4"
-    >
-      <div className="flex items-center gap-2.5 pb-3 border-b border-[#E2E8F0] dark:border-slate-800">
-        <VerticalAccentBar className="w-[3px] h-5" />
-        <h2
-          id={headingId}
-          className="text-[16px] sm:text-[19px] font-bold text-[#0F244D] dark:text-white tracking-[-0.015em] leading-snug"
-        >
-          CBSE {classNameLabel} Subject-Wise Notes
-        </h2>
-      </div>
+    <section aria-labelledby={headingId}>
+      <DirectorySectionHeaderBand
+        headingId={headingId}
+        title={`CBSE ${classNameLabel} Subject-Wise Notes`}
+      />
 
       <ClassSubjectSections
         classId={classId}
@@ -610,12 +756,14 @@ export function StudyResourcesView() {
   const [openedSubjectId, setOpenedSubjectId] = useState<string | null>(() => {
     const subjectFromUrl = searchParams.get('subject');
     if (!subjectFromUrl) return null;
+    const normalizedSubj = subjectFromUrl.trim().toLowerCase();
     const fromClass =
       normalizeClassId(searchParams.get('class')) ||
-      findSubjectClass(subjectFromUrl);
+      (normalizedSubj !== 'all' ? findSubjectClass(normalizedSubj) : null);
     if (!fromClass) return null;
+    if (normalizedSubj === 'all') return 'all';
     const validSubj = getSubjectsForClass(fromClass).find(
-      (s) => s.id === subjectFromUrl.toLowerCase()
+      (s) => s.id === normalizedSubj
     );
     return validSubj ? validSubj.id : null;
   });
@@ -628,10 +776,11 @@ export function StudyResourcesView() {
 
   useEffect(() => {
     const subjectFromUrl = searchParams.get('subject');
+    const normalizedSubj = subjectFromUrl?.trim().toLowerCase() || null;
     const highlightFromUrl = searchParams.get('highlight')?.trim().toLowerCase() || null;
     const resolvedClass =
       normalizeClassId(searchParams.get('class')) ||
-      (subjectFromUrl ? findSubjectClass(subjectFromUrl) : null) ||
+      (normalizedSubj && normalizedSubj !== 'all' ? findSubjectClass(normalizedSubj) : null) ||
       (highlightFromUrl ? findSubjectClass(highlightFromUrl) : null);
 
     const langParam = searchParams.get('lang')?.toLowerCase();
@@ -642,9 +791,11 @@ export function StudyResourcesView() {
     setLanguageFilter(nextLang);
     setHighlightedSubject(highlightFromUrl);
 
-    if (resolvedClass && subjectFromUrl) {
+    if (resolvedClass && normalizedSubj === 'all') {
+      setOpenedSubjectId('all');
+    } else if (resolvedClass && normalizedSubj) {
       const validSubj = getSubjectsForClass(resolvedClass).find(
-        (s) => s.id === subjectFromUrl.toLowerCase()
+        (s) => s.id === normalizedSubj
       );
       setOpenedSubjectId(validSubj ? validSubj.id : null);
     } else {
@@ -716,6 +867,13 @@ export function StudyResourcesView() {
     updateUrl(null, null, null, null);
   };
 
+  const handleShowAllSubjects = () => {
+    if (!selectedClass) return;
+    setOpenedSubjectId('all');
+    setHighlightedSubject(null);
+    updateUrl(selectedClass, 'all', languageFilter, null);
+  };
+
   const handleResetToClass = () => {
     setOpenedSubjectId(null);
     updateUrl(selectedClass, null, languageFilter, highlightedSubject);
@@ -731,8 +889,9 @@ export function StudyResourcesView() {
   const catalogSubjectsForActiveClass = selectedClass
     ? getCatalogSubjectsForClass(selectedClass)
     : [];
+  const isAllSubjectsChapterView = Boolean(currentClass && openedSubjectId === 'all');
   const currentSubject =
-    selectedClass && openedSubjectId
+    selectedClass && openedSubjectId && openedSubjectId !== 'all'
       ? subjectsForActiveClass.find((s) => s.id === openedSubjectId) || null
       : null;
   const activeChapterLanguage: NotesLanguage =
@@ -748,15 +907,17 @@ export function StudyResourcesView() {
   if (currentClass) {
     breadcrumbItems.push({
       label: currentClass.name,
-      onClick: currentSubject ? handleResetToClass : undefined,
+      onClick: currentSubject || isAllSubjectsChapterView ? handleResetToClass : undefined,
     });
   }
-  if (currentSubject) {
+  if (isAllSubjectsChapterView) {
+    breadcrumbItems.push({ label: 'All Subjects' });
+  } else if (currentSubject) {
     breadcrumbItems.push({ label: currentSubject.name });
   }
 
   return (
-    <div className="min-h-screen bg-[#F4F7FB] dark:bg-slate-950 text-[#0F244D] dark:text-slate-100 selection:bg-blue-100 selection:text-[#0F244D] pt-4 pb-24 sm:pt-6 sm:pb-20 overflow-x-hidden">
+    <div className="min-h-screen bg-white dark:bg-slate-950 text-[#0F244D] dark:text-slate-100 selection:bg-blue-100 selection:text-[#0F244D] pt-4 pb-24 sm:pt-6 sm:pb-20 overflow-x-hidden">
       <div className="max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-8 w-full space-y-4 sm:space-y-5">
         <StudyResourceBreadcrumb
           items={breadcrumbItems}
@@ -765,12 +926,12 @@ export function StudyResourcesView() {
 
         <NotesPromoBanner />
 
-        <main className="min-w-0 space-y-4 sm:space-y-5">
-            {!currentClass || !currentSubject ? (
+        <main className="w-full min-w-0 divide-y divide-[#F1F5F9] dark:divide-slate-800">
+            {!currentClass || (!currentSubject && !isAllSubjectsChapterView) ? (
               <>
                 <section
                   aria-labelledby="notes-overview-heading"
-                  className="rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 lg:p-6 shadow-[0_1px_4px_rgba(15,36,77,0.04)] space-y-2.5 min-w-0"
+                  className="pt-1 pb-5 sm:pb-6 space-y-2.5 min-w-0"
                 >
                   <h1
                     id="notes-overview-heading"
@@ -790,47 +951,56 @@ export function StudyResourcesView() {
                   />
                 </section>
 
-                <div className="w-full space-y-4 sm:space-y-6">
-                  {!currentClass ? (
-                    ALL_CATALOG_SUBJECT_GROUPS.map(({ cls, subjects }) => (
+                <div className="pt-5 sm:pt-6">
+                  <div className={cn(NOTES_UNIFIED_SHEET_CLASS, 'divide-y divide-[#EEF2F7] dark:divide-slate-800')}>
+                    {!currentClass ? (
+                      ALL_CATALOG_SUBJECT_GROUPS.map(({ cls, subjects }) => (
+                        <ClassDirectorySection
+                          key={cls.id}
+                          headingId={`notes-group-${cls.id}`}
+                          classId={cls.id}
+                          classNameLabel={cls.name}
+                          subjects={subjects}
+                          activeLanguage={activeChapterLanguage}
+                          highlightedSubject={highlightedSubject}
+                          onOpenSubject={handleOpenSubject}
+                          onSwitchToClass={handleSelectClass}
+                        />
+                      ))
+                    ) : (
                       <ClassDirectorySection
-                        key={cls.id}
-                        headingId={`notes-group-${cls.id}`}
-                        classId={cls.id}
-                        classNameLabel={cls.name}
-                        subjects={subjects}
+                        headingId="subject-wise-notes-heading"
+                        classId={currentClass.id}
+                        classNameLabel={currentClass.name}
+                        subjects={catalogSubjectsForActiveClass}
                         activeLanguage={activeChapterLanguage}
                         highlightedSubject={highlightedSubject}
                         onOpenSubject={handleOpenSubject}
                         onSwitchToClass={handleSelectClass}
                       />
-                    ))
-                  ) : (
-                    <ClassDirectorySection
-                      headingId="subject-wise-notes-heading"
-                      classId={currentClass.id}
-                      classNameLabel={currentClass.name}
-                      subjects={catalogSubjectsForActiveClass}
-                      activeLanguage={activeChapterLanguage}
-                      highlightedSubject={highlightedSubject}
-                      onOpenSubject={handleOpenSubject}
-                      onSwitchToClass={handleSelectClass}
-                    />
-                  )}
+                    )}
+                  </div>
                 </div>
               </>
-            ) : currentChapters.length > 0 ? (
-              <section aria-labelledby="chapter-notes-heading" className="space-y-4">
-                <div className="rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 lg:p-6 shadow-[0_1px_4px_rgba(15,36,77,0.04)] space-y-2.5 min-w-0">
+            ) : isAllSubjectsChapterView || currentChapters.length > 0 ? (
+              <section
+                aria-labelledby="chapter-notes-heading"
+                className="divide-y divide-[#F1F5F9] dark:divide-slate-800"
+              >
+                <div className="pt-1 pb-5 sm:pb-6 space-y-2.5 min-w-0">
                   <h1
                     id="chapter-notes-heading"
                     className="text-[20px] sm:text-[27px] lg:text-[31px] font-bold text-[#0F244D] dark:text-white tracking-[-0.025em] leading-[1.2]"
                   >
-                    CBSE {currentClass.name} {currentSubject.name} Notes
+                    {currentSubject
+                      ? `CBSE ${currentClass.name} ${currentSubject.name} Notes`
+                      : `CBSE ${currentClass.name} Chapter-Wise Notes`}
                   </h1>
 
                   <p className="text-[14.5px] sm:text-[15.5px] font-normal text-[#475569] dark:text-slate-400 leading-[1.55]">
-                    Select any chapter below to read detailed {activeChapterLanguage === 'hindi' ? 'Hindi' : 'English'} NCERT revision notes and exam summaries.
+                    {currentSubject
+                      ? `Select any chapter below to read detailed ${activeChapterLanguage === 'hindi' ? 'Hindi' : 'English'} NCERT revision notes and exam summaries.`
+                      : `Browse all ${currentClass.name} subjects and chapters below, or select a specific subject tab.`}
                   </p>
 
                   {catalogSubjectsForActiveClass.length > 0 && (
@@ -840,53 +1010,50 @@ export function StudyResourcesView() {
                       openedLanguage={activeChapterLanguage}
                       subjects={catalogSubjectsForActiveClass}
                       onOpenSubject={handleOpenSubject}
+                      onSelectAllSubjects={handleShowAllSubjects}
                     />
                   )}
                 </div>
 
-                <div className="rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-slate-900 divide-y divide-[#F1F5F9] dark:divide-slate-800 overflow-hidden shadow-[0_1px_4px_rgba(15,36,77,0.04)]">
-                  {currentChapters.map((chapter, idx) => {
-                    const chapterNum = Number(chapter.number) || idx + 1;
-                    const chapterHref = `/study-resources/${currentClass.id}/${currentSubject.id}/${chapter.slug}?lang=${activeChapterLanguage}`;
-                    return (
-                      <Link
-                        key={chapter.id}
-                        href={chapterHref}
-                        className={cn(
-                          'group min-h-[56px] px-4 py-3.5 sm:px-5 hover:bg-[#F5F9FF] dark:hover:bg-slate-800/50 transition-colors duration-150 flex items-center justify-between gap-3 sm:gap-4',
-                          FOCUS_RING
-                        )}
-                      >
-                        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-                          <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#0F244D] dark:bg-slate-100 text-white dark:text-[#0F244D] group-hover:bg-[#155EEF] dark:group-hover:bg-[#155EEF] dark:group-hover:text-white flex items-center justify-center text-[12px] sm:text-[13px] font-bold transition-colors duration-150 shrink-0 tabular-nums">
-                            {chapterNum}
-                          </span>
-                          <span className="text-[13.5px] sm:text-[14.5px] font-semibold text-[#0F244D] dark:text-slate-100 group-hover:text-[#155EEF] dark:group-hover:text-blue-400 transition-colors leading-snug">
-                            {chapter.name}
-                          </span>
-                        </div>
-
-                        <span className="inline-flex items-center gap-1 text-[10.5px] sm:text-[11px] font-bold tracking-[0.06em] uppercase text-[#155EEF] dark:text-blue-400 group-hover:text-[#0F244D] dark:group-hover:text-blue-300 transition-colors shrink-0 whitespace-nowrap">
-                          <span>READ NOTES</span>
-                          <ChevronRight className="w-3.5 h-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" />
-                        </span>
-                      </Link>
-                    );
-                  })}
+                <div className="pt-5 sm:pt-6">
+                  {isAllSubjectsChapterView ? (
+                    <div className={cn(NOTES_UNIFIED_SHEET_CLASS, 'divide-y divide-[#EEF2F7] dark:divide-slate-800')}>
+                      {catalogSubjectsForActiveClass.map((subj) => (
+                        <SubjectChaptersBlock
+                          key={subj.id}
+                          classId={currentClass.id}
+                          classNameLabel={currentClass.name}
+                          subject={subj}
+                          chapters={getChaptersForSubject(currentClass.id, subj.id)}
+                          activeLanguage={activeChapterLanguage}
+                        />
+                      ))}
+                    </div>
+                  ) : currentSubject ? (
+                    <div className={NOTES_UNIFIED_SHEET_CLASS}>
+                      <SubjectChaptersBlock
+                        classId={currentClass.id}
+                        classNameLabel={currentClass.name}
+                        subject={currentSubject}
+                        chapters={currentChapters}
+                        activeLanguage={activeChapterLanguage}
+                      />
+                    </div>
+                  ) : null}
                 </div>
               </section>
             ) : (
-              <section aria-labelledby="chapter-notes-placeholder-heading" className="space-y-4">
+              <section aria-labelledby="chapter-notes-placeholder-heading" className="pt-1 space-y-4">
                 <h1
                   id="chapter-notes-placeholder-heading"
                   className="text-[21px] sm:text-[25px] font-bold text-[#0F244D] dark:text-white tracking-[-0.02em]"
                 >
-                  CBSE {currentClass.name} {currentSubject.name} Notes
+                  CBSE {currentClass.name} {currentSubject?.name} Notes
                 </h1>
 
-                <div className="rounded-xl border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-slate-900 p-6 text-center space-y-3 shadow-[0_1px_2px_rgba(15,36,77,0.03)]">
+                <div className={cn(NOTES_UNIFIED_SHEET_CLASS, 'p-6 text-center space-y-3')}>
                   <p className="text-[14px] font-semibold text-[#0F244D] dark:text-white">
-                    Chapter-wise notes for {currentSubject.name} will be added shortly.
+                    Chapter-wise notes for {currentSubject?.name} will be added shortly.
                   </p>
                   <button
                     type="button"

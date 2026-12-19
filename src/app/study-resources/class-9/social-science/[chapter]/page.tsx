@@ -31,7 +31,7 @@ export default async function Class9SocialScienceChapterPage({ params }: Chapter
   const { chapter } = await params;
   const chapterIndex = CLASS_9_SOCIAL_SCIENCE_CHAPTERS.findIndex((c) => c.slug === chapter);
 
-  if (chapterIndex === -1) {
+  if (chapterIndex === -1 || CLASS_9_SOCIAL_SCIENCE_CHAPTERS[chapterIndex]?.hasNotes === false) {
     notFound();
   }
 

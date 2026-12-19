@@ -70,7 +70,8 @@ export const CLASS_9_SUBJECTS: SubjectItem[] = [
     image: '/images/books/class-9/maths.png',
     glowBg: 'radial-gradient(circle, rgba(21,94,239,0.16) 0%, rgba(21,94,239,0.02) 65%, transparent 75%)',
     badgeNumber: '09',
-    chapterCount: 12,
+    chapterCount: 14,
+    hasNotes: true,
     tags: ['Formula Sheet', 'Step Solutions', 'Cheat Sheet'],
     gradientBg: 'from-[#EFF6FF] via-[#F8FAFC] to-[#EFF6FF]',
     cardBgLight: '#F0F6FE',
@@ -86,7 +87,8 @@ export const CLASS_9_SUBJECTS: SubjectItem[] = [
     image: '/images/books/class-9/science.png',
     glowBg: 'radial-gradient(circle, rgba(22,163,74,0.16) 0%, rgba(22,163,74,0.02) 65%, transparent 75%)',
     badgeNumber: '09',
-    chapterCount: 15,
+    chapterCount: 0,
+    hasNotes: false,
     tags: ['Concept Diagrams', 'Lab Principles', 'Short Notes'],
     gradientBg: 'from-[#F0FDF4] via-[#F8FAFC] to-[#F0FDF4]',
     cardBgLight: '#F0FDF4',
@@ -102,7 +104,8 @@ export const CLASS_9_SUBJECTS: SubjectItem[] = [
     image: '/images/books/class-9/english.png',
     glowBg: 'radial-gradient(circle, rgba(217,119,6,0.16) 0%, rgba(217,119,6,0.02) 65%, transparent 75%)',
     badgeNumber: '09',
-    chapterCount: 9,
+    chapterCount: 0,
+    hasNotes: false,
     tags: ['Beehive Summaries', 'Characters', 'Key Quotes'],
     gradientBg: 'from-[#FFFBEB] via-[#F8FAFC] to-[#FFFBEB]',
     cardBgLight: '#FFFBEB',
@@ -118,7 +121,8 @@ export const CLASS_9_SUBJECTS: SubjectItem[] = [
     image: '/images/books/class-9/social-science.png',
     glowBg: 'radial-gradient(circle, rgba(124,58,237,0.16) 0%, rgba(124,58,237,0.02) 65%, transparent 75%)',
     badgeNumber: '09',
-    chapterCount: 12,
+    chapterCount: 0,
+    hasNotes: false,
     tags: ['Timeline Charts', 'Map Guides', 'Concept Notes'],
     gradientBg: 'from-[#FAF5FF] via-[#F8FAFC] to-[#FAF5FF]',
     cardBgLight: '#FAF5FF',
@@ -202,8 +206,20 @@ export const CLASS_12_CATALOG_SUBJECTS: SubjectItem[] = buildCatalogSubjects(
 );
 
 export function getSubjectsForClass(classId: ClassId): SubjectItem[] {
-  if (classId === 'class-12') return CLASS_12_SUBJECTS;
-  if (classId === 'class-9') return CLASS_9_SUBJECTS;
+  if (classId === 'class-12') {
+    return CLASS_12_SUBJECTS.filter(
+      (subj) =>
+        subj.hasNotes !== false &&
+        getChaptersForSubject('class-12', subj.id).length > 0
+    );
+  }
+  if (classId === 'class-9') {
+    return CLASS_9_SUBJECTS.filter(
+      (subj) =>
+        subj.hasNotes !== false &&
+        getChaptersForSubject('class-9', subj.id).length > 0
+    );
+  }
   return [];
 }
 
@@ -245,67 +261,31 @@ export interface ChapterItem {
   name: string;
   slug: string;
   supportingText: string;
+  hasNotes?: boolean;
 }
 
-export const CLASS_9_SCIENCE_CHAPTERS: ChapterItem[] = [
-  { id: '1', number: '01', name: 'Matter in Our Surroundings', slug: 'matter-in-our-surroundings', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '2', number: '02', name: 'Is Matter Around Us Pure?', slug: 'is-matter-around-us-pure', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '3', number: '03', name: 'Atoms and Molecules', slug: 'atoms-and-molecules', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '4', number: '04', name: 'Structure of the Atom', slug: 'structure-of-the-atom', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '5', number: '05', name: 'The Fundamental Unit of Life', slug: 'the-fundamental-unit-of-life', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '6', number: '06', name: 'Tissues', slug: 'tissues', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '7', number: '07', name: 'Diversity in Living Organisms', slug: 'diversity-in-living-organisms', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '8', number: '08', name: 'Motion', slug: 'motion', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '9', number: '09', name: 'Force and Laws of Motion', slug: 'force-and-laws-of-motion', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '10', number: '10', name: 'Gravitation', slug: 'gravitation', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '11', number: '11', name: 'Work and Energy', slug: 'work-and-energy', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '12', number: '12', name: 'Sound', slug: 'sound', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '13', number: '13', name: 'Why Do We Fall Ill?', slug: 'why-do-we-fall-ill', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '14', number: '14', name: 'Natural Resources', slug: 'natural-resources', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '15', number: '15', name: 'Improvement in Food Resources', slug: 'improvement-in-food-resources', supportingText: 'Chapter Notes • English / Hindi' },
-];
+export const CLASS_9_SCIENCE_CHAPTERS: ChapterItem[] = [];
 
 export const CLASS_9_MATHS_CHAPTERS: ChapterItem[] = [
-  { id: '1', number: '01', name: 'Number Systems', slug: 'number-systems', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '2', number: '02', name: 'Polynomials', slug: 'polynomials', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '3', number: '03', name: 'Coordinate Geometry', slug: 'coordinate-geometry', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '4', number: '04', name: 'Linear Equations in Two Variables', slug: 'linear-equations-in-two-variables', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '5', number: '05', name: 'Introduction to Euclid’s Geometry', slug: 'introduction-to-euclids-geometry', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '6', number: '06', name: 'Lines and Angles', slug: 'lines-and-angles', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '7', number: '07', name: 'Triangles', slug: 'triangles', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '8', number: '08', name: 'Quadrilaterals', slug: 'quadrilaterals', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '9', number: '09', name: 'Circles', slug: 'circles', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '10', number: '10', name: 'Heron’s Formula', slug: 'herons-formula', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '11', number: '11', name: 'Surface Areas and Volumes', slug: 'surface-areas-and-volumes', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '12', number: '12', name: 'Statistics', slug: 'statistics', supportingText: 'Chapter Notes • English / Hindi' },
+  { id: '1', number: '01', name: 'Orienting Yourself: The Use of Coordinates', slug: 'orienting-yourself-the-use-of-coordinates', supportingText: 'Chapter Notes • Coming Soon', hasNotes: false },
+  { id: '2', number: '02', name: 'Introduction to Linear Polynomials', slug: 'introduction-to-linear-polynomials', supportingText: 'Chapter Notes • Coming Soon', hasNotes: false },
+  { id: '3', number: '03', name: 'The World of Numbers', slug: 'the-world-of-numbers', supportingText: 'Chapter Notes • Coming Soon', hasNotes: false },
+  { id: '4', number: '04', name: 'Exploring Algebraic Identities', slug: 'exploring-algebraic-identities', supportingText: 'Chapter Notes • Coming Soon', hasNotes: false },
+  { id: '5', number: '05', name: 'I’m Up and Down, and Round and Round', slug: 'im-up-and-down-and-round-and-round', supportingText: 'Chapter Notes • Coming Soon', hasNotes: false },
+  { id: '6', number: '06', name: 'Measuring Space: Perimeter and Area', slug: 'measuring-space-perimeter-and-area', supportingText: 'Chapter Notes • Coming Soon', hasNotes: false },
+  { id: '7', number: '07', name: 'The Mathematics of Maybe: Introduction to Probability', slug: 'the-mathematics-of-maybe-introduction-to-probability', supportingText: 'Chapter Notes • Coming Soon', hasNotes: false },
+  { id: '8', number: '08', name: 'Predicting What Comes Next: Exploring Sequences and Progressions', slug: 'predicting-what-comes-next-exploring-sequences-and-progressions', supportingText: 'Chapter Notes • Coming Soon', hasNotes: false },
+  { id: '9', number: '09', name: 'Propositions and their Converses', slug: 'propositions-and-their-converses', supportingText: 'Chapter Notes • Coming Soon', hasNotes: false },
+  { id: '10', number: '10', name: 'How Quantities Combine: Understanding Data', slug: 'how-quantities-combine-understanding-data', supportingText: 'Chapter Notes • Coming Soon', hasNotes: false },
+  { id: '11', number: '11', name: 'The World of Algorithms', slug: 'the-world-of-algorithms', supportingText: 'Chapter Notes • Coming Soon', hasNotes: false },
+  { id: '12', number: '12', name: 'Quadrilaterals', slug: 'quadrilaterals', supportingText: 'Chapter Notes • Coming Soon', hasNotes: false },
+  { id: '13', number: '13', name: 'Two Variables, One Line', slug: 'two-variables-one-line', supportingText: 'Chapter Notes • Coming Soon', hasNotes: false },
+  { id: '14', number: '14', name: 'Math of Space: Surface Area and Volume', slug: 'math-of-space-surface-area-and-volume', supportingText: 'Chapter Notes • Coming Soon', hasNotes: false },
 ];
 
-export const CLASS_9_ENGLISH_CHAPTERS: ChapterItem[] = [
-  { id: '1', number: '01', name: 'The Fun They Had', slug: 'the-fun-they-had', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '2', number: '02', name: 'The Sound of Music', slug: 'the-sound-of-music', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '3', number: '03', name: 'The Little Girl', slug: 'the-little-girl', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '4', number: '04', name: 'A Truly Beautiful Mind', slug: 'a-truly-beautiful-mind', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '5', number: '05', name: 'The Snake and the Mirror', slug: 'the-snake-and-the-mirror', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '6', number: '06', name: 'My Childhood', slug: 'my-childhood', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '7', number: '07', name: 'Reach for the Top', slug: 'reach-for-the-top', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '8', number: '08', name: 'Kathmandu', slug: 'kathmandu', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '9', number: '09', name: 'If I Were You', slug: 'if-i-were-you', supportingText: 'Chapter Notes • English / Hindi' },
-];
+export const CLASS_9_ENGLISH_CHAPTERS: ChapterItem[] = [];
 
-export const CLASS_9_SOCIAL_SCIENCE_CHAPTERS: ChapterItem[] = [
-  { id: '1', number: '01', name: 'The French Revolution', slug: 'the-french-revolution', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '2', number: '02', name: 'Socialism in Europe and the Russian Revolution', slug: 'socialism-in-europe-and-the-russian-revolution', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '3', number: '03', name: 'Nazism and the Rise of Hitler', slug: 'nazism-and-the-rise-of-hitler', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '4', number: '04', name: 'India - Size and Location', slug: 'india-size-and-location', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '5', number: '05', name: 'Physical Features of India', slug: 'physical-features-of-india', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '6', number: '06', name: 'Drainage', slug: 'drainage', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '7', number: '07', name: 'What is Democracy? Why Democracy?', slug: 'what-is-democracy-why-democracy', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '8', number: '08', name: 'Electoral Politics', slug: 'electoral-politics', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '9', number: '09', name: 'Working of Institutions', slug: 'working-of-institutions', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '10', number: '10', name: 'The Story of Village Palampur', slug: 'the-story-of-village-palampur', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '11', number: '11', name: 'People as Resource', slug: 'people-as-resource', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '12', number: '12', name: 'Poverty as a Challenge', slug: 'poverty-as-a-challenge', supportingText: 'Chapter Notes • English / Hindi' },
-];
+export const CLASS_9_SOCIAL_SCIENCE_CHAPTERS: ChapterItem[] = [];
 
 export const CLASS_12_POLITICAL_SCIENCE_CHAPTERS: ChapterItem[] = [
   { id: '1', number: '01', name: 'The End of Bipolarity', slug: 'the-end-of-bipolarity', supportingText: 'Chapter Notes • English / Hindi' },

@@ -2,9 +2,6 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  Download,
-  Sparkles,
-  Check,
   CheckCircle2,
   ChevronDown,
   Lightbulb,
@@ -23,7 +20,9 @@ import {
   ChapterContentsBox,
   ChapterNumberedSectionBar,
   ChapterSinglePageBanner,
+  ChapterStudyKitOptions,
   type ChapterContentNavItem,
+  type StudyKitOptionType,
 } from '@/components/study-resources/chapter-reader-chrome';
 import { cn } from '@/lib/utils';
 
@@ -172,16 +171,27 @@ export function ChapterNotesReader({
     setActiveSection(id);
   };
 
-  const handleDownloadClick = (type: 'free' | 'premium') => {
-    if (type === 'free') {
+  const handleDownloadClick = (type: StudyKitOptionType) => {
+    if (type === 'short') {
       toast({
-        title: 'Free Revision PDF Preview Ready',
-        description: `Official printable PDF for ${className} ${subjectName} Chapter ${currentChapter.number} will download automatically upon syllabus release.`,
+        title: isHindi ? 'निःशुल्क अध्याय शॉर्ट नोट्स तैयार' : 'Chapter Short Notes Ready',
+        description: isHindi
+          ? `${classLabel} ${subjectLabel} अध्याय ${currentChapter.number} के त्वरित रिवीज़न शॉर्ट नोट्स (PDF) प्रीव्यू के लिए तैयार हैं।`
+          : `Free quick-revision short notes PDF for ${className} ${subjectName} Chapter ${currentChapter.number} is ready.`,
+      });
+    } else if (type === 'chapter-detailed') {
+      toast({
+        title: isHindi ? 'अध्याय विस्तृत नोट्स (सिंगल चैप्टर)' : 'Chapter Detailed Notes Selected',
+        description: isHindi
+          ? `${classLabel} ${subjectLabel} अध्याय ${currentChapter.number} के विस्तृत नोट्स एवं प्रश्न-उत्तर खरीदने के लिए चयनित हैं।`
+          : `Complete detailed study kit for ${className} ${subjectName} Chapter ${currentChapter.number} is selected for single-chapter purchase.`,
       });
     } else {
       toast({
-        title: 'Premium Full Study Kit',
-        description: `Complete study kit for Chapter ${currentChapter.number} with diagrams & formula sheets is verified and ready.`,
+        title: isHindi ? 'सम्पूर्ण पुस्तक नोट्स बंडल (सभी अध्याय)' : 'Complete Book Notes Selected',
+        description: isHindi
+          ? `${classLabel} ${subjectLabel} की पूरी किताब के सभी अध्यायों के विस्तृत नोट्स बंडल खरीदने के लिए चयनित हैं।`
+          : `Complete book detailed notes bundle covering all chapters of ${className} ${subjectName} is selected for purchase.`,
       });
     }
   };
@@ -213,7 +223,7 @@ export function ChapterNotesReader({
   const overviewParagraphs = isHindi ? data.overviewHi : data.overviewEn;
 
   return (
-    <div className="min-h-screen bg-[#F4F7FB] dark:bg-slate-950 text-[#0F244D] dark:text-slate-100 selection:bg-blue-100 selection:text-[#0F244D] pt-4 pb-20 sm:pt-6 overflow-x-hidden">
+    <div className="min-h-screen bg-white dark:bg-slate-950 text-[#0F244D] dark:text-slate-100 selection:bg-blue-100 selection:text-[#0F244D] pt-4 pb-20 sm:pt-6 overflow-x-hidden">
       <div className="max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-8 w-full">
         {/* ── 1. BREADCRUMB ── */}
         <StudyResourceBreadcrumb
@@ -226,8 +236,8 @@ export function ChapterNotesReader({
           ]}
         />
 
-        {/* ── 2. SINGLE UNIFIED NOTES PAGE SHEET ── */}
-        <article className="rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_4px_rgba(15,36,77,0.04)] overflow-hidden">
+        {/* ── 2. UNIFIED NOTES FLOW WITH MATCHING SOFT OUTLINE SHEET ── */}
+        <article className="space-y-4 sm:space-y-5">
           <ChapterSinglePageBanner
             eyebrow={headerEyebrow}
             title={chapterTitle}
@@ -236,7 +246,7 @@ export function ChapterNotesReader({
             isHindi={isHindi}
           />
 
-          <main className="p-5 sm:p-8 lg:p-10 space-y-7 sm:space-y-8">
+          <main className="rounded-[6px] border border-[#EEF2F7] dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-7">
             {/* Inline Contents Box at Page Start */}
             <ChapterContentsBox
               items={contentsItems}
@@ -246,7 +256,7 @@ export function ChapterNotesReader({
             />
 
             {/* Chapter Overview Intro directly beneath Contents */}
-            <section id="chapter-overview" className="space-y-3">
+            <section id="chapter-overview" className="space-y-3 pb-5 sm:pb-6 border-b border-[#F1F5F9] dark:border-slate-800">
               {overviewParagraphs.map((para, idx) => (
                 <p
                   key={idx}
@@ -277,7 +287,7 @@ export function ChapterNotesReader({
 
                   <div className="space-y-4">
                     {topic.summaryHi && (
-                      <p className="px-4 py-3 rounded-r-xl bg-[#F8FAFC] dark:bg-slate-800/50 border-y border-r border-[#E2E8F0] dark:border-slate-800 border-l-[3px] border-l-[#155EEF] text-[14.5px] sm:text-[15px] font-normal text-[#1E293B] dark:text-slate-200 leading-[1.72]">
+                      <p className="px-4 py-3 rounded-r-[5px] bg-[#FCFDFF] dark:bg-slate-800/50 border-y border-r border-[#EEF2F7] dark:border-slate-800 border-l-[3px] border-l-[#155EEF] text-[14.5px] sm:text-[15px] font-normal text-[#1E293B] dark:text-slate-200 leading-[1.72]">
                         {isHindi ? topic.summaryHi : topic.summaryEn}
                       </p>
                     )}
@@ -287,7 +297,7 @@ export function ChapterNotesReader({
                         {topic.keyStats.map((stat, sIdx) => (
                           <div
                             key={sIdx}
-                            className="rounded-xl p-3 bg-[#F8FAFC] dark:bg-slate-800/50 border border-[#E2E8F0] dark:border-slate-800 text-center"
+                            className="rounded-[5px] p-3 bg-[#FCFDFF] dark:bg-slate-800/50 border border-[#EEF2F7] dark:border-slate-800 text-center"
                           >
                             <span className="block text-[10.5px] sm:text-[11px] font-bold text-[#64748B] dark:text-slate-400 uppercase tracking-[0.05em] mb-1">
                               {isHindi ? stat.labelHi : stat.labelEn}
@@ -349,7 +359,7 @@ export function ChapterNotesReader({
                     )}
 
                     {topic.calloutBox && (
-                      <div className="rounded-xl border border-[#FDE68A] dark:border-amber-900/40 border-l-[3px] border-l-[#D97706] bg-[#FFFBEB]/70 dark:bg-amber-950/20 p-4 sm:p-5">
+                      <div className="rounded-[5px] border border-[#FDE68A] dark:border-amber-900/40 border-l-[3px] border-l-[#D97706] bg-[#FFFBEB] dark:bg-amber-950/20 p-4 sm:p-5">
                         <div className="flex items-center gap-2 text-[11px] sm:text-[11.5px] font-bold uppercase tracking-[0.06em] text-[#B45309] dark:text-amber-400 mb-1.5">
                           <Lightbulb className="w-4 h-4 text-[#D97706]" />
                           <span>
@@ -381,7 +391,7 @@ export function ChapterNotesReader({
                   : data.quickRevisionPointsEn
                 ).map((point, idx) => (
                   <li key={idx} className="flex items-start gap-3">
-                    <span className="w-6 h-6 rounded-full bg-[#EFF6FF] dark:bg-blue-950 text-[#155EEF] dark:text-blue-300 border border-[#BFDBFE] dark:border-blue-800 text-[11.5px] font-bold flex items-center justify-center shrink-0 mt-0.5 tabular-nums">
+                    <span className="w-6 h-6 rounded-full bg-[#FCFDFF] dark:bg-blue-950 text-[#0F244D] dark:text-blue-300 border border-[#E5EAF2] dark:border-blue-800 text-[11.5px] font-bold flex items-center justify-center shrink-0 mt-0.5 tabular-nums">
                       {idx + 1}
                     </span>
                     <p className="text-[15px] sm:text-[15.5px] font-normal text-[#334155] dark:text-slate-300 leading-[1.75] flex-1">
@@ -428,19 +438,19 @@ export function ChapterNotesReader({
                   return (
                     <div
                       key={q.id}
-                      className="rounded-xl border border-[#E2E8F0] dark:border-slate-800 overflow-hidden bg-white dark:bg-slate-900 transition-colors"
+                      className="rounded-[6px] border border-[#EEF2F7] dark:border-slate-800 overflow-hidden bg-white dark:bg-slate-900 transition-colors"
                     >
                       <button
                         type="button"
                         onClick={() => toggleQuestion(q.id)}
                         aria-expanded={isExpanded}
                         className={cn(
-                          'w-full text-left p-4 sm:p-5 flex items-start justify-between gap-4 hover:bg-[#F8FAFC] dark:hover:bg-slate-800/50 transition-colors cursor-pointer',
+                          'w-full text-left p-4 sm:p-5 flex items-start justify-between gap-4 hover:bg-[#FCFDFF] dark:hover:bg-slate-800/50 transition-colors cursor-pointer',
                           CHAPTER_FOCUS_RING
                         )}
                       >
                         <div className="flex items-start gap-3 min-w-0">
-                          <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#EFF6FF] text-[#155EEF] dark:bg-blue-950 dark:text-blue-300 border border-[#BFDBFE]/60 dark:border-blue-900 shrink-0 mt-0.5 tabular-nums">
+                          <span className="px-2 py-0.5 rounded-[4px] text-[11px] font-bold bg-[#EFF6FF] text-[#155EEF] dark:bg-blue-950 dark:text-blue-300 border border-[#BFDBFE]/60 dark:border-blue-900 shrink-0 mt-0.5 tabular-nums">
                             {q.marks}
                           </span>
                           <div className="min-w-0">
@@ -461,7 +471,7 @@ export function ChapterNotesReader({
                       </button>
 
                       {isExpanded && (
-                        <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-3 border-t border-[#F1F5F9] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-800/30">
+                        <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-3 border-t border-[#F1F5F9] dark:border-slate-800 bg-[#FCFDFF] dark:bg-slate-800/30">
                           <div className="font-bold text-[#155EEF] dark:text-blue-400 mb-1.5 flex items-center gap-1.5 text-[11.5px] uppercase tracking-[0.05em]">
                             <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                             <span>
@@ -484,162 +494,27 @@ export function ChapterNotesReader({
               <ChapterNumberedSectionBar
                 as="h2"
                 number={downloadNotesNumber}
-                title={isHindi ? 'नोट्स डाउनलोड (PDF)' : 'Download Notes'}
-                eyebrow="STUDY KIT"
+                title={isHindi ? 'नोट्स डाउनलोड एवं स्टडी किट' : 'Notes & Study Kit Options'}
+                eyebrow="3 STUDY OPTIONS"
               />
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 items-stretch">
-                {/* CARD 1: Free Revision Notes */}
-                <div className="bg-[#F8FAFC] dark:bg-slate-800/40 border border-[#E2E8F0] dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between transition-colors hover:border-[#BFDBFE]">
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-3">
-                      <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#64748B] dark:text-slate-400">
-                        Quick Revision
-                      </span>
-                    </div>
+              <p
+                className={cn(
+                  'mb-4 text-[13px] sm:text-[14px] text-[#64748B] dark:text-slate-400',
+                  isHindi && 'font-hindi'
+                )}
+              >
+                {isHindi
+                  ? 'केवल इस अध्याय के शॉर्ट नोट्स, इस अध्याय के विस्तृत नोट्स, या पूरी किताब के सभी अध्यायों के विस्तृत नोट्स चुनें।'
+                  : 'Choose short revision notes for this chapter, detailed notes for this chapter, or the complete book bundle for all chapters.'}
+              </p>
 
-                    <h3 className="text-[17px] sm:text-[18px] font-bold text-[#0F244D] dark:text-white">
-                      Free Revision Notes
-                    </h3>
-
-                    <p className="mt-1 text-[13px] text-[#64748B] dark:text-slate-400 leading-normal">
-                      {isHindi
-                        ? 'त्वरित रिवीजन के लिए संक्षिप्त एवं सटीक नोट्स।'
-                        : 'Short and focused notes for quick revision.'}
-                    </p>
-
-                    <ul className="mt-4 space-y-2.5 text-[13px] text-[#334155] dark:text-slate-300">
-                      <li className="flex items-center gap-2.5">
-                        <Check className="w-4 h-4 text-[#155EEF] shrink-0 stroke-[2.25]" />
-                        <span>
-                          {isHindi
-                            ? 'Essential concepts (मुख्य अवधारणाएं)'
-                            : 'Essential concepts'}
-                        </span>
-                      </li>
-                      <li className="flex items-center gap-2.5">
-                        <Check className="w-4 h-4 text-[#155EEF] shrink-0 stroke-[2.25]" />
-                        <span>
-                          {isHindi
-                            ? 'Key definitions (प्रमुख परिभाषाएं)'
-                            : 'Key definitions'}
-                        </span>
-                      </li>
-                      <li className="flex items-center gap-2.5">
-                        <Check className="w-4 h-4 text-[#155EEF] shrink-0 stroke-[2.25]" />
-                        <span>
-                          {isHindi
-                            ? 'Quick revision points (रिवीजन बिंदु)'
-                            : 'Quick revision points'}
-                        </span>
-                      </li>
-                    </ul>
-                  </div>
-
-                  <div className="pt-4 mt-5 border-t border-[#E2E8F0] dark:border-slate-700/60">
-                    <button
-                      type="button"
-                      id="download-free-pdf-btn"
-                      onClick={() => handleDownloadClick('free')}
-                      className={cn(
-                        'w-full h-11 rounded-xl border border-[#155EEF] bg-white dark:bg-slate-900 text-[#155EEF] hover:bg-[#EFF6FF] dark:hover:bg-blue-950/50 font-semibold text-[13px] transition-colors flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]',
-                        CHAPTER_FOCUS_RING
-                      )}
-                    >
-                      <Download className="w-4 h-4" />
-                      <span>Download Free PDF (Demo Preview)</span>
-                    </button>
-                    <p className="mt-2 text-center text-[11px] text-[#94A3B8] font-medium">
-                      PDF connection ready for official syllabus
-                    </p>
-                  </div>
-                </div>
-
-                {/* CARD 2: Premium Full Notes (RECOMMENDED) */}
-                <div className="bg-white dark:bg-slate-900 border-2 border-[#155EEF] rounded-2xl p-5 flex flex-col justify-between transition-colors shadow-[0_2px_10px_-4px_rgba(21,94,239,0.14)]">
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-3">
-                      <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#155EEF] dark:text-blue-400">
-                        Complete Study Kit
-                      </span>
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#EFF6FF] dark:bg-blue-950 text-[#155EEF] dark:text-blue-300 border border-[#BFDBFE] dark:border-blue-800 text-[10px] font-bold uppercase tracking-[0.06em]">
-                        RECOMMENDED
-                      </span>
-                    </div>
-
-                    <h3 className="text-[17px] sm:text-[18px] font-bold text-[#0F244D] dark:text-white">
-                      Premium Full Notes
-                    </h3>
-
-                    <p className="mt-1 text-[13px] text-[#64748B] dark:text-slate-400 leading-normal">
-                      {isHindi
-                        ? 'विस्तृत परीक्षा तैयारी हेतु सम्पूर्ण अध्याय नोट्स।'
-                        : 'Complete chapter notes for detailed preparation.'}
-                    </p>
-
-                    <ul className="mt-4 space-y-2.5 text-[13px] text-[#334155] dark:text-slate-300">
-                      <li className="flex items-center gap-2.5">
-                        <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.25]" />
-                        <span>
-                          {isHindi
-                            ? 'Detailed explanations (विस्तृत व्याख्या)'
-                            : 'Detailed explanations'}
-                        </span>
-                      </li>
-                      <li className="flex items-center gap-2.5">
-                        <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.25]" />
-                        <span>
-                          {isHindi
-                            ? 'Important examples (महत्वपूर्ण उदाहरण)'
-                            : 'Important examples'}
-                        </span>
-                      </li>
-                      <li className="flex items-center gap-2.5">
-                        <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.25]" />
-                        <span>
-                          {isHindi
-                            ? 'Diagrams & Mindmaps (आरेख व टाइमलाइन)'
-                            : 'Diagrams & mindmaps'}
-                        </span>
-                      </li>
-                      <li className="flex items-center gap-2.5">
-                        <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.25]" />
-                        <span>
-                          {isHindi
-                            ? 'Exam-focused points (परीक्षा केंद्रित बिंदु)'
-                            : 'Exam-focused points'}
-                        </span>
-                      </li>
-                      <li className="flex items-center gap-2.5">
-                        <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.25]" />
-                        <span>
-                          {isHindi
-                            ? 'Complete chapter coverage (सम्पूर्ण पाठ्यक्रम)'
-                            : 'Complete chapter coverage'}
-                        </span>
-                      </li>
-                    </ul>
-                  </div>
-
-                  <div className="pt-4 mt-5 border-t border-[#F1F5F9] dark:border-slate-800">
-                    <button
-                      type="button"
-                      id="download-premium-pdf-btn"
-                      onClick={() => handleDownloadClick('premium')}
-                      className={cn(
-                        'w-full h-11 rounded-xl bg-[#0F244D] hover:bg-[#155EEF] text-white font-semibold text-[13px] transition-colors flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]',
-                        CHAPTER_FOCUS_RING
-                      )}
-                    >
-                      <Sparkles className="w-4 h-4 text-[#FACC15]" />
-                      <span>Get Full Notes (Demo Preview)</span>
-                    </button>
-                    <p className="mt-2 text-center text-[11px] text-[#94A3B8] font-medium">
-                      PDF connection ready for official syllabus
-                    </p>
-                  </div>
-                </div>
-              </div>
+              <ChapterStudyKitOptions
+                isHindi={isHindi}
+                chapterNumber={currentChapter.number}
+                subjectName={subjectLabel}
+                onSelectOption={handleDownloadClick}
+              />
             </section>
           </main>
         </article>

@@ -13,7 +13,7 @@ export default function NotesPage() {
   return (
     <Suspense
       fallback={
-        <div aria-label="Loading CBSE Revision Notes" className="min-h-screen bg-[#F4F7FB] dark:bg-slate-950 flex items-center justify-center">
+        <div aria-label="Loading CBSE Revision Notes" className="min-h-screen bg-white dark:bg-slate-950 flex items-center justify-center">
           <div className="w-8 h-8 rounded-full border-2 border-[#0F244D] border-t-transparent animate-spin" />
         </div>
       }

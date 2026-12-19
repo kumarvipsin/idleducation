@@ -1,11 +1,15 @@
 'use client';
 
 import React from 'react';
-import { Download, Sparkles, Check, ArrowDown } from 'lucide-react';
+import { ArrowDown } from 'lucide-react';
+import {
+  ChapterStudyKitOptions,
+  type StudyKitOptionType,
+} from '@/components/study-resources/chapter-reader-chrome';
 
 interface Class12CentresOfPowerHindiNotesProps {
   onSwitchToEnglish?: () => void;
-  onDownloadClick?: (type: 'free' | 'premium') => void;
+  onDownloadClick?: (type: StudyKitOptionType) => void;
 }
 
 export function Class12CentresOfPowerHindiNotes({
@@ -16,7 +20,7 @@ export function Class12CentresOfPowerHindiNotes({
     <div className="space-y-6 sm:space-y-8 text-slate-900 font-hindi">
       
       {/* ── 1. CHAPTER MIND MAP (अध्याय का माइंड मैप: सब कुछ कैसे जुड़ा है) ── */}
-      <section id="mind-map" className="border-2 border-[#8B5CF6] bg-white rounded-2xl p-4 sm:p-6 lg:p-7 shadow-xs font-hindi">
+      <section id="mind-map" className="border-2 border-[#8B5CF6] bg-white rounded-[6px] p-4 sm:p-6 lg:p-7 shadow-xs font-hindi">
         <h2 className="text-center font-bold text-base sm:text-lg text-[#7C3AED] mb-5 sm:mb-6">
           अध्याय का माइंड मैप: सब कुछ कैसे जुड़ा है
         </h2>
@@ -27,7 +31,7 @@ export function Class12CentresOfPowerHindiNotes({
           {/* Left Column (Boxes 1, 2, 3) */}
           <div className="col-span-4 flex flex-col justify-between h-[230px]">
             {/* Box 1 (Purple) */}
-            <div className="border border-[#C084FC] bg-[#FAF5FF] rounded-xl p-3 relative shadow-2xs">
+            <div className="border border-[#C084FC] bg-[#FAF5FF] rounded-[5px] p-3 relative shadow-2xs">
               <div className="font-bold text-xs sm:text-sm text-[#6D28D9] mb-0.5">
                 1 · वैकल्पिक केंद्र क्यों
               </div>
@@ -37,7 +41,7 @@ export function Class12CentresOfPowerHindiNotes({
             </div>
 
             {/* Box 2 (Green) */}
-            <div className="border border-[#86EFAC] bg-[#F0FDF4] rounded-xl p-3 relative shadow-2xs">
+            <div className="border border-[#86EFAC] bg-[#F0FDF4] rounded-[5px] p-3 relative shadow-2xs">
               <div className="font-bold text-xs sm:text-sm text-[#15803D] mb-0.5">
                 2 · यूरोपीय संघ
               </div>
@@ -47,7 +51,7 @@ export function Class12CentresOfPowerHindiNotes({
             </div>
 
             {/* Box 3 (Orange) */}
-            <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-xl p-3 relative shadow-2xs">
+            <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-[5px] p-3 relative shadow-2xs">
               <div className="font-bold text-xs sm:text-sm text-[#C2410C] mb-0.5">
                 3 · आसियान
               </div>
@@ -78,7 +82,7 @@ export function Class12CentresOfPowerHindiNotes({
             </svg>
 
             {/* Central Node */}
-            <div className="bg-[#7C3AED] text-white font-bold text-sm sm:text-base text-center py-4 px-4 sm:px-6 rounded-2xl shadow-md z-10 leading-tight">
+            <div className="bg-[#7C3AED] text-white font-bold text-sm sm:text-base text-center py-4 px-4 sm:px-6 rounded-[6px] shadow-md z-10 leading-tight">
               <div>सत्ता के</div>
               <div>समकालीन केंद्र</div>
             </div>
@@ -87,7 +91,7 @@ export function Class12CentresOfPowerHindiNotes({
           {/* Right Column (Boxes 4, 5, 6) */}
           <div className="col-span-4 flex flex-col justify-between h-[230px]">
             {/* Box 4 (Purple) */}
-            <div className="border border-[#C084FC] bg-[#FAF5FF] rounded-xl p-3 relative shadow-2xs">
+            <div className="border border-[#C084FC] bg-[#FAF5FF] rounded-[5px] p-3 relative shadow-2xs">
               <div className="font-bold text-xs sm:text-sm text-[#6D28D9] mb-0.5">
                 4 · चीन का उदय
               </div>
@@ -97,7 +101,7 @@ export function Class12CentresOfPowerHindiNotes({
             </div>
 
             {/* Box 5 (Green) */}
-            <div className="border border-[#86EFAC] bg-[#F0FDF4] rounded-xl p-3 relative shadow-2xs">
+            <div className="border border-[#86EFAC] bg-[#F0FDF4] rounded-[5px] p-3 relative shadow-2xs">
               <div className="font-bold text-xs sm:text-sm text-[#15803D] mb-0.5">
                 5 · चीन की चुनौतियाँ
               </div>
@@ -107,7 +111,7 @@ export function Class12CentresOfPowerHindiNotes({
             </div>
 
             {/* Box 6 (Orange) */}
-            <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-xl p-3 relative shadow-2xs">
+            <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-[5px] p-3 relative shadow-2xs">
               <div className="font-bold text-xs sm:text-sm text-[#C2410C] mb-0.5">
                 6 · भारत–चीन संबंध
               </div>
@@ -120,31 +124,31 @@ export function Class12CentresOfPowerHindiNotes({
 
         {/* Mobile Mind Map Layout (<md) */}
         <div className="md:hidden space-y-3">
-          <div className="bg-[#7C3AED] text-white font-bold text-sm text-center py-3 px-4 rounded-xl shadow-xs mb-3">
+          <div className="bg-[#7C3AED] text-white font-bold text-sm text-center py-3 px-4 rounded-[5px] shadow-xs mb-3">
             सत्ता के समकालीन केंद्र
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div className="border border-[#C084FC] bg-[#FAF5FF] rounded-xl p-2.5">
+            <div className="border border-[#C084FC] bg-[#FAF5FF] rounded-[5px] p-2.5">
               <div className="font-bold text-xs text-[#6D28D9]">1 · वैकल्पिक केंद्र क्यों</div>
               <div className="text-[11px] text-slate-700 font-semibold">दो ध्रुवीयता के बाद नई शक्तियों का उदय</div>
             </div>
-            <div className="border border-[#86EFAC] bg-[#F0FDF4] rounded-xl p-2.5">
+            <div className="border border-[#86EFAC] bg-[#F0FDF4] rounded-[5px] p-2.5">
               <div className="font-bold text-xs text-[#15803D]">2 · यूरोपीय संघ</div>
               <div className="text-[11px] text-slate-700 font-semibold">युद्ध की राख से बना आर्थिक और राजनीतिक संगठन</div>
             </div>
-            <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-xl p-2.5">
+            <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-[5px] p-2.5">
               <div className="font-bold text-xs text-[#C2410C]">3 · आसियान</div>
               <div className="text-[11px] text-slate-700 font-semibold">‘आसियान शैली’ और तीन स्तंभों वाला समुदाय</div>
             </div>
-            <div className="border border-[#C084FC] bg-[#FAF5FF] rounded-xl p-2.5">
+            <div className="border border-[#C084FC] bg-[#FAF5FF] rounded-[5px] p-2.5">
               <div className="font-bold text-xs text-[#6D28D9]">4 · चीन का उदय</div>
               <div className="text-[11px] text-slate-700 font-semibold">खुले द्वार की नीति और आर्थिक महाशक्ति बनना</div>
             </div>
-            <div className="border border-[#86EFAC] bg-[#F0FDF4] rounded-xl p-2.5">
+            <div className="border border-[#86EFAC] bg-[#F0FDF4] rounded-[5px] p-2.5">
               <div className="font-bold text-xs text-[#15803D]">5 · चीन की चुनौतियाँ</div>
               <div className="text-[11px] text-slate-700 font-semibold">बेरोज़गारी, पर्यावरण और असमानता</div>
             </div>
-            <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-xl p-2.5">
+            <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-[5px] p-2.5">
               <div className="font-bold text-xs text-[#C2410C]">6 · भारत–चीन संबंध</div>
               <div className="text-[11px] text-slate-700 font-semibold">टकराव से व्यापार तक का सफ़र</div>
             </div>
@@ -164,7 +168,7 @@ export function Class12CentresOfPowerHindiNotes({
         ].map((pill) => (
           <span
             key={pill}
-            className="px-3.5 py-1 rounded-full text-xs font-semibold bg-[#E6F4EA] border border-[#A8DAB5] text-[#137333] shadow-2xs font-hindi"
+            className="px-3.5 py-1 rounded-[4px] text-xs font-semibold bg-[#E6F4EA] border border-[#A8DAB5] text-[#137333] shadow-2xs font-hindi"
           >
             {pill}
           </span>
@@ -174,7 +178,7 @@ export function Class12CentresOfPowerHindiNotes({
       {/* ── 3. SECTION 1: वैकल्पिक केंद्र क्यों उभरे? ── */}
       <section id="section-1" className="space-y-4 font-hindi">
         {/* Banner */}
-        <div className="bg-[#EEF2FF] border border-[#E0E7FF] rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
+        <div className="bg-[#EEF2FF] border border-[#E0E7FF] rounded-[5px] px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
           <span className="w-6 h-6 rounded-md bg-[#4F46E5] text-white flex items-center justify-center text-xs font-bold shrink-0 font-sans">
             1
           </span>
@@ -192,7 +196,7 @@ export function Class12CentresOfPowerHindiNotes({
       {/* ── 4. SECTION 2: यूरोपीय संघ ── */}
       <section id="section-2" className="space-y-4 font-hindi">
         {/* Banner */}
-        <div className="bg-[#EEF2FF] border border-[#E0E7FF] rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
+        <div className="bg-[#EEF2FF] border border-[#E0E7FF] rounded-[5px] px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
           <span className="w-6 h-6 rounded-md bg-[#4F46E5] text-white flex items-center justify-center text-xs font-bold shrink-0 font-sans">
             2
           </span>
@@ -207,8 +211,8 @@ export function Class12CentresOfPowerHindiNotes({
         </p>
 
         {/* DEFINITION 1 (Sky Blue Box) */}
-        <div className="border-2 border-[#38BDF8] bg-[#F0F9FF] rounded-xl p-4 sm:p-5 relative font-hindi">
-          <span className="absolute top-3.5 right-3.5 px-3 py-0.5 rounded-full text-xs font-semibold bg-[#0284C7] text-white shadow-2xs font-hindi">
+        <div className="border-2 border-[#38BDF8] bg-[#F0F9FF] rounded-[5px] p-4 sm:p-5 relative font-hindi">
+          <span className="absolute top-3.5 right-3.5 px-3 py-0.5 rounded-[4px] text-xs font-semibold bg-[#0284C7] text-white shadow-2xs font-hindi">
             याद रखें
           </span>
           <div className="text-[#0284C7] font-bold text-xs tracking-wider uppercase mb-1.5 font-hindi">
@@ -225,7 +229,7 @@ export function Class12CentresOfPowerHindiNotes({
         </p>
 
         {/* Table (प्रभाव का क्षेत्र vs यूरोपीय संघ की ताक़त) */}
-        <div className="rounded-xl overflow-hidden border border-slate-200 mt-4 shadow-2xs font-hindi">
+        <div className="rounded-[5px] overflow-hidden border border-slate-200 mt-4 shadow-2xs font-hindi">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-[#4F46E5] text-white text-xs sm:text-sm font-semibold">
@@ -257,7 +261,7 @@ export function Class12CentresOfPowerHindiNotes({
         </div>
 
         {/* Callout Box: सीमाएँ भी याद रखें (Rose/Pink border & bg) */}
-        <div className="border-2 border-[#FECDD3] bg-[#FFF1F2] rounded-2xl p-4 sm:p-5 mt-4 font-hindi">
+        <div className="border-2 border-[#FECDD3] bg-[#FFF1F2] rounded-[6px] p-4 sm:p-5 mt-4 font-hindi">
           <div className="text-[#E11D48] font-bold text-xs uppercase tracking-wider mb-1.5 font-hindi">
             सीमाएँ भी याद रखें
           </div>
@@ -270,7 +274,7 @@ export function Class12CentresOfPowerHindiNotes({
       {/* ── 5. SECTION 3: आसियान ── */}
       <section id="section-3" className="space-y-4 font-hindi">
         {/* Banner */}
-        <div className="bg-[#EEF2FF] border border-[#E0E7FF] rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
+        <div className="bg-[#EEF2FF] border border-[#E0E7FF] rounded-[5px] px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
           <span className="w-6 h-6 rounded-md bg-[#4F46E5] text-white flex items-center justify-center text-xs font-bold shrink-0 font-sans">
             3
           </span>
@@ -280,8 +284,8 @@ export function Class12CentresOfPowerHindiNotes({
         </div>
 
         {/* DEFINITION 2 */}
-        <div className="border-2 border-[#38BDF8] bg-[#F0F9FF] rounded-xl p-4 sm:p-5 relative font-hindi">
-          <span className="absolute top-3.5 right-3.5 px-3 py-0.5 rounded-full text-xs font-semibold bg-[#0284C7] text-white shadow-2xs font-hindi">
+        <div className="border-2 border-[#38BDF8] bg-[#F0F9FF] rounded-[5px] p-4 sm:p-5 relative font-hindi">
+          <span className="absolute top-3.5 right-3.5 px-3 py-0.5 rounded-[4px] text-xs font-semibold bg-[#0284C7] text-white shadow-2xs font-hindi">
             याद रखें
           </span>
           <div className="text-[#0284C7] font-bold text-xs tracking-wider uppercase mb-1.5 font-hindi">
@@ -300,7 +304,7 @@ export function Class12CentresOfPowerHindiNotes({
         {/* 3 Community Cards (with purple circular badges 1, 2, 3) */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 font-hindi">
           {/* Card 1 */}
-          <div className="border border-slate-200 rounded-xl p-4 bg-white shadow-2xs">
+          <div className="border border-slate-200 rounded-[5px] p-4 bg-white shadow-2xs">
             <div className="w-5 h-5 rounded-full bg-[#7C3AED] text-white text-xs font-bold flex items-center justify-center mb-2 font-sans">
               1
             </div>
@@ -313,7 +317,7 @@ export function Class12CentresOfPowerHindiNotes({
           </div>
 
           {/* Card 2 */}
-          <div className="border border-slate-200 rounded-xl p-4 bg-white shadow-2xs">
+          <div className="border border-slate-200 rounded-[5px] p-4 bg-white shadow-2xs">
             <div className="w-5 h-5 rounded-full bg-[#7C3AED] text-white text-xs font-bold flex items-center justify-center mb-2 font-sans">
               2
             </div>
@@ -326,7 +330,7 @@ export function Class12CentresOfPowerHindiNotes({
           </div>
 
           {/* Card 3 (spans full width on md+) */}
-          <div className="border border-slate-200 rounded-xl p-4 bg-white shadow-2xs md:col-span-2">
+          <div className="border border-slate-200 rounded-[5px] p-4 bg-white shadow-2xs md:col-span-2">
             <div className="w-5 h-5 rounded-full bg-[#7C3AED] text-white text-xs font-bold flex items-center justify-center mb-2 font-sans">
               3
             </div>
@@ -348,7 +352,7 @@ export function Class12CentresOfPowerHindiNotes({
       {/* ── 6. SECTION 4: चीन का आर्थिक उदय ── */}
       <section id="section-4" className="space-y-4 font-hindi">
         {/* Banner */}
-        <div className="bg-[#EEF2FF] border border-[#E0E7FF] rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
+        <div className="bg-[#EEF2FF] border border-[#E0E7FF] rounded-[5px] px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
           <span className="w-6 h-6 rounded-md bg-[#4F46E5] text-white flex items-center justify-center text-xs font-bold shrink-0 font-sans">
             4
           </span>
@@ -365,7 +369,7 @@ export function Class12CentresOfPowerHindiNotes({
         {/* Vertical Step Flow (5 Flow Nodes with down arrows ↓) */}
         <div className="space-y-2.5 max-w-2xl mx-auto my-6 font-hindi">
           {/* Step 1 */}
-          <div className="border border-[#818CF8] bg-[#EEF2FF] rounded-xl p-3 sm:p-3.5 text-center shadow-2xs">
+          <div className="border border-[#818CF8] bg-[#EEF2FF] rounded-[5px] p-3 sm:p-3.5 text-center shadow-2xs">
             <div className="font-bold text-xs sm:text-sm text-[#4338CA] mb-0.5 font-sans">
               1972
             </div>
@@ -379,7 +383,7 @@ export function Class12CentresOfPowerHindiNotes({
           </div>
 
           {/* Step 2 */}
-          <div className="border border-[#34D399] bg-[#ECFDF5] rounded-xl p-3 sm:p-3.5 text-center shadow-2xs">
+          <div className="border border-[#34D399] bg-[#ECFDF5] rounded-[5px] p-3 sm:p-3.5 text-center shadow-2xs">
             <div className="font-bold text-xs sm:text-sm text-[#059669] mb-0.5 font-sans">
               1973
             </div>
@@ -393,7 +397,7 @@ export function Class12CentresOfPowerHindiNotes({
           </div>
 
           {/* Step 3 */}
-          <div className="border border-[#818CF8] bg-[#EEF2FF] rounded-xl p-3 sm:p-3.5 text-center shadow-2xs">
+          <div className="border border-[#818CF8] bg-[#EEF2FF] rounded-[5px] p-3 sm:p-3.5 text-center shadow-2xs">
             <div className="font-bold text-xs sm:text-sm text-[#4338CA] mb-0.5 font-sans">
               1978
             </div>
@@ -407,7 +411,7 @@ export function Class12CentresOfPowerHindiNotes({
           </div>
 
           {/* Step 4 */}
-          <div className="border border-[#34D399] bg-[#ECFDF5] rounded-xl p-3 sm:p-3.5 text-center shadow-2xs">
+          <div className="border border-[#34D399] bg-[#ECFDF5] rounded-[5px] p-3 sm:p-3.5 text-center shadow-2xs">
             <div className="font-bold text-xs sm:text-sm text-[#059669] mb-0.5">
               क्रमिक निजीकरण
             </div>
@@ -421,7 +425,7 @@ export function Class12CentresOfPowerHindiNotes({
           </div>
 
           {/* Step 5 */}
-          <div className="border border-[#818CF8] bg-[#EEF2FF] rounded-xl p-3 sm:p-3.5 text-center shadow-2xs">
+          <div className="border border-[#818CF8] bg-[#EEF2FF] rounded-[5px] p-3 sm:p-3.5 text-center shadow-2xs">
             <div className="font-bold text-xs sm:text-sm text-[#4338CA] mb-0.5 font-sans">
               2001
             </div>
@@ -437,7 +441,7 @@ export function Class12CentresOfPowerHindiNotes({
         </p>
 
         {/* Callout Box: आम ग़लती (Rose/Pink border & bg) */}
-        <div className="border-2 border-[#FECDD3] bg-[#FFF1F2] rounded-2xl p-4 sm:p-5 mt-4 font-hindi">
+        <div className="border-2 border-[#FECDD3] bg-[#FFF1F2] rounded-[6px] p-4 sm:p-5 mt-4 font-hindi">
           <div className="text-[#E11D48] font-bold text-xs uppercase tracking-wider mb-1.5 font-hindi">
             आम ग़लती
           </div>
@@ -455,7 +459,7 @@ export function Class12CentresOfPowerHindiNotes({
       {/* ── 7. SECTION 5: भारत–चीन संबंध ── */}
       <section id="section-5" className="space-y-4 font-hindi">
         {/* Banner */}
-        <div className="bg-[#EEF2FF] border border-[#E0E7FF] rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
+        <div className="bg-[#EEF2FF] border border-[#E0E7FF] rounded-[5px] px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
           <span className="w-6 h-6 rounded-md bg-[#4F46E5] text-white flex items-center justify-center text-xs font-bold shrink-0 font-sans">
             5
           </span>
@@ -465,7 +469,7 @@ export function Class12CentresOfPowerHindiNotes({
         </div>
 
         {/* Table: दौर vs क्या हुआ */}
-        <div className="rounded-xl overflow-hidden border border-slate-200 mt-4 shadow-2xs font-hindi">
+        <div className="rounded-[5px] overflow-hidden border border-slate-200 mt-4 shadow-2xs font-hindi">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-[#4F46E5] text-white text-xs sm:text-sm font-semibold">
@@ -504,7 +508,7 @@ export function Class12CentresOfPowerHindiNotes({
       </section>
 
       {/* ── 8. QUICK RECAP CONTAINER (झटपट दोहराव) ── */}
-      <section id="quick-recap" className="border-2 border-[#10B981] bg-[#ECFDF5] rounded-2xl p-5 sm:p-6 shadow-2xs font-hindi">
+      <section id="quick-recap" className="border-2 border-[#10B981] bg-[#ECFDF5] rounded-[6px] p-5 sm:p-6 shadow-2xs font-hindi">
         <h3 className="text-[#059669] font-bold text-sm sm:text-base mb-3.5 font-hindi">
           झटपट दोहराव: परीक्षा से एक रात पहले पढ़ें
         </h3>
@@ -528,7 +532,7 @@ export function Class12CentresOfPowerHindiNotes({
       </section>
 
       {/* ── 9. PRACTICE QUESTIONS: 1 MARK (अभ्यास प्रश्न: 1 अंक) ── */}
-      <section id="practice-questions-1" className="border-2 border-[#FB923C] bg-white rounded-2xl p-5 sm:p-6 shadow-2xs font-hindi">
+      <section id="practice-questions-1" className="border-2 border-[#FB923C] bg-white rounded-[6px] p-5 sm:p-6 shadow-2xs font-hindi">
         <h3 className="text-[#EA580C] font-bold text-sm sm:text-base mb-4 font-hindi">
           अभ्यास प्रश्न: 1 अंक
         </h3>
@@ -548,7 +552,7 @@ export function Class12CentresOfPowerHindiNotes({
                 <span className="font-bold text-[#4F46E5] mr-1.5 font-sans">{idx + 1}.</span>
                 <span>{item.q}</span>
               </div>
-              <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0 shadow-2xs font-hindi">
+              <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-[4px] shrink-0 shadow-2xs font-hindi">
                 1 अंक
               </span>
             </div>
@@ -557,7 +561,7 @@ export function Class12CentresOfPowerHindiNotes({
       </section>
 
       {/* ── 10. PRACTICE QUESTIONS: 2 AND 4 MARKS (अभ्यास प्रश्न: 2 और 4 अंक) ── */}
-      <section id="practice-questions-2-4" className="border-2 border-[#FB923C] bg-white rounded-2xl p-5 sm:p-6 shadow-2xs font-hindi">
+      <section id="practice-questions-2-4" className="border-2 border-[#FB923C] bg-white rounded-[6px] p-5 sm:p-6 shadow-2xs font-hindi">
         <h3 className="text-[#EA580C] font-bold text-sm sm:text-base mb-4 font-hindi">
           अभ्यास प्रश्न: 2 और 4 अंक
         </h3>
@@ -576,7 +580,7 @@ export function Class12CentresOfPowerHindiNotes({
                 <span className="font-bold text-[#4F46E5] mr-1.5 font-sans">{idx + 1}.</span>
                 <span>{item.q}</span>
               </div>
-              <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0 shadow-2xs font-hindi">
+              <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-[4px] shrink-0 shadow-2xs font-hindi">
                 {item.marks}
               </span>
             </div>
@@ -585,7 +589,7 @@ export function Class12CentresOfPowerHindiNotes({
       </section>
 
       {/* ── 11. PRACTICE QUESTIONS: 6 MARKS (अभ्यास प्रश्न: 6 अंक) ── */}
-      <section id="practice-questions-6" className="border-2 border-[#FB923C] bg-white rounded-2xl p-5 sm:p-6 shadow-2xs font-hindi">
+      <section id="practice-questions-6" className="border-2 border-[#FB923C] bg-white rounded-[6px] p-5 sm:p-6 shadow-2xs font-hindi">
         <h3 className="text-[#EA580C] font-bold text-sm sm:text-base mb-4 font-hindi">
           अभ्यास प्रश्न: 6 अंक
         </h3>
@@ -600,7 +604,7 @@ export function Class12CentresOfPowerHindiNotes({
                 <span className="font-bold text-[#4F46E5] mr-1.5 font-sans">{idx + 1}.</span>
                 <span>{item.q}</span>
               </div>
-              <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0 shadow-2xs font-hindi">
+              <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-[4px] shrink-0 shadow-2xs font-hindi">
                 {item.marks}
               </span>
             </div>
@@ -609,7 +613,7 @@ export function Class12CentresOfPowerHindiNotes({
       </section>
 
       {/* ── 12. MULTIPLE CHOICE QUESTIONS (बहुविकल्पीय प्रश्न) ── */}
-      <section id="mcqs" className="border-2 border-[#FB923C] bg-white rounded-2xl p-5 sm:p-6 shadow-2xs font-hindi">
+      <section id="mcqs" className="border-2 border-[#FB923C] bg-white rounded-[6px] p-5 sm:p-6 shadow-2xs font-hindi">
         <h3 className="text-[#EA580C] font-bold text-sm sm:text-base mb-4 font-hindi">
           बहुविकल्पीय प्रश्न
         </h3>
@@ -642,7 +646,7 @@ export function Class12CentresOfPowerHindiNotes({
                   <span className="font-bold text-[#4F46E5] mr-1.5 font-sans">{idx + 1}.</span>
                   <span>{item.q}</span>
                 </div>
-                <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0 shadow-2xs font-hindi">
+                <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-[4px] shrink-0 shadow-2xs font-hindi">
                   1 अंक
                 </span>
               </div>
@@ -657,7 +661,7 @@ export function Class12CentresOfPowerHindiNotes({
       </section>
 
       {/* ── 13. ASSERTION AND REASON (अभिकथन एवं कारण) ── */}
-      <section id="assertion-reason" className="border-2 border-[#FB923C] bg-white rounded-2xl p-5 sm:p-6 shadow-2xs font-hindi">
+      <section id="assertion-reason" className="border-2 border-[#FB923C] bg-white rounded-[6px] p-5 sm:p-6 shadow-2xs font-hindi">
         <h3 className="text-[#EA580C] font-bold text-sm sm:text-base mb-1.5 font-hindi">
           अभिकथन एवं कारण
         </h3>
@@ -667,7 +671,7 @@ export function Class12CentresOfPowerHindiNotes({
 
         <div className="space-y-3 font-semibold">
           {/* Item 1 */}
-          <div className="border border-[#BAE6FD] bg-[#F0F9FF] rounded-xl p-3.5 sm:p-4 flex items-start justify-between gap-3 font-hindi">
+          <div className="border border-[#BAE6FD] bg-[#F0F9FF] rounded-[5px] p-3.5 sm:p-4 flex items-start justify-between gap-3 font-hindi">
             <div className="text-xs sm:text-[13.5px] space-y-1.5 text-slate-900">
               <div className="leading-snug">
                 <span className="font-bold text-[#4F46E5] mr-2 font-sans">1.</span>
@@ -677,13 +681,13 @@ export function Class12CentresOfPowerHindiNotes({
                 <strong className="font-bold text-[#0284C7]">कारण (R):</strong> आसियान बातचीत और सहयोग की ‘आसियान शैली’ पर चलता है।
               </div>
             </div>
-            <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0 shadow-2xs font-hindi">
+            <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-[4px] shrink-0 shadow-2xs font-hindi">
               1 अंक
             </span>
           </div>
 
           {/* Item 2 */}
-          <div className="border border-[#BAE6FD] bg-[#F0F9FF] rounded-xl p-3.5 sm:p-4 flex items-start justify-between gap-3 font-hindi">
+          <div className="border border-[#BAE6FD] bg-[#F0F9FF] rounded-[5px] p-3.5 sm:p-4 flex items-start justify-between gap-3 font-hindi">
             <div className="text-xs sm:text-[13.5px] space-y-1.5 text-slate-900">
               <div className="leading-snug">
                 <span className="font-bold text-[#4F46E5] mr-2 font-sans">2.</span>
@@ -693,7 +697,7 @@ export function Class12CentresOfPowerHindiNotes({
                 <strong className="font-bold text-[#0284C7]">कारण (R):</strong> सदस्य देश अपनी संप्रभुता छोड़ने को तैयार नहीं हैं।
               </div>
             </div>
-            <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0 shadow-2xs font-hindi">
+            <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-[4px] shrink-0 shadow-2xs font-hindi">
               1 अंक
             </span>
           </div>
@@ -701,7 +705,7 @@ export function Class12CentresOfPowerHindiNotes({
       </section>
 
       {/* ── 14. ANSWER KEY (उत्तर कुंजी) ── */}
-      <section id="answer-key" className="border-2 border-[#10B981] bg-[#ECFDF5] rounded-2xl p-4 sm:p-5 shadow-2xs font-hindi">
+      <section id="answer-key" className="border-2 border-[#10B981] bg-[#ECFDF5] rounded-[6px] p-4 sm:p-5 shadow-2xs font-hindi">
         <h3 className="text-[#059669] font-bold text-sm sm:text-base mb-2 font-hindi">
           उत्तर कुंजी
         </h3>
@@ -714,154 +718,15 @@ export function Class12CentresOfPowerHindiNotes({
         </div>
       </section>
 
-      {/* ── 15. STUDY KIT & PDF DOWNLOADS (8. अध्ययन किट एवं पीडीएफ डाउनलोड) ── */}
-      <section id="download-notes" className="pt-6 border-t border-slate-200 dark:border-slate-800 space-y-6 font-hindi">
-        {/* Eyebrow & Title */}
-        <div className="text-center max-w-xl mx-auto">
-          <div className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#155EEF] dark:text-blue-400 mb-1">
-            8. STUDY KIT &amp; PDF DOWNLOADS
-          </div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#062B67] dark:text-white tracking-tight font-hindi">
-            नोट्स डाउनलोड करें (Download Notes)
-          </h2>
-          <p className="mt-1.5 text-xs sm:text-sm text-[#5B6B86] dark:text-slate-400 font-hindi">
-            अपनी परीक्षा की तैयारी के लिए सबसे उपयुक्त नोट्स प्रारूप चुनें।
-          </p>
-        </div>
-
-        {/* 2 Comparison Cards (Clean, Flat, Minimal) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 pt-2 items-stretch font-hindi">
-          
-          {/* ── CARD 1: Free Revision Notes ── */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-none flex flex-col justify-between hover:border-blue-300 transition-all">
-            <div>
-              <div className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs mb-3 font-hindi">
-                त्वरित रिवीज़न (Quick Revision)
-              </div>
-              
-              <h3 className="text-lg sm:text-xl font-bold text-[#062B67] dark:text-white font-hindi">
-                निःशुल्क रिवीज़न नोट्स
-              </h3>
-              
-              <p className="mt-1 text-xs sm:text-sm text-[#5B6B86] dark:text-slate-400 leading-normal font-medium font-hindi">
-                त्वरित रिवीजन के लिए संक्षिप्त एवं सटीक नोट्स।
-              </p>
-
-              <ul className="mt-4 sm:mt-5 space-y-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 font-hindi">
-                <li className="flex items-center gap-2.5">
-                  <Check className="w-4 h-4 text-[#155EEF] shrink-0 stroke-[2.5]" />
-                  <span>मुख्य अवधारणाएं (यूरोपीय संघ, आसियान, चीन)</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <Check className="w-4 h-4 text-[#155EEF] shrink-0 stroke-[2.5]" />
-                  <span>प्रमुख संधियां व तिथियां (मास्ट्रिस्ट संधि, बैंकॉक घोषणा)</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <Check className="w-4 h-4 text-[#155EEF] shrink-0 stroke-[2.5]" />
-                  <span>त्वरित परीक्षा रिवीज़न बिंदु</span>
-                </li>
-              </ul>
-            </div>
-
-            <div className="pt-5 mt-5 border-t border-slate-100 dark:border-slate-800">
-              <button
-                type="button"
-                id="download-free-pdf-btn-ch2-hi"
-                onClick={() => onDownloadClick?.('free')}
-                className="w-full h-11 rounded-xl border border-[#155EEF] text-[#155EEF] hover:bg-blue-50 dark:hover:bg-blue-950/50 font-semibold text-xs sm:text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-none active:scale-[0.99] font-hindi"
-              >
-                <Download className="w-4 h-4" />
-                <span>निःशुल्क PDF डाउनलोड करें (डेमो प्रीव्यू) &rarr;</span>
-              </button>
-              <p className="mt-2 text-center text-[10px] sm:text-[11px] text-slate-400 font-medium font-hindi">
-                आधिकारिक पाठ्यक्रम अनुसार तैयार पीडीएफ
-              </p>
-            </div>
-          </div>
-
-          {/* ── CARD 2: Premium Full Notes (RECOMMENDED) ── */}
-          <div className="bg-white dark:bg-slate-900 border-2 border-[#155EEF] rounded-2xl p-5 sm:p-6 shadow-none flex flex-col justify-between relative mt-2 md:mt-0 transition-all font-hindi">
-            {/* Top Right Floating Badge */}
-            <div className="absolute -top-3.5 right-6 bg-[#155EEF] text-white text-[10.5px] sm:text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider font-hindi">
-              अनुशंसित (RECOMMENDED)
-            </div>
-
-            <div>
-              <div className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#F0F5FF] dark:bg-blue-950 text-[#155EEF] dark:text-blue-400 font-semibold text-xs mb-3 font-hindi">
-                संपूर्ण अध्ययन किट (Complete Study Kit)
-              </div>
-
-              <h3 className="text-lg sm:text-xl font-bold text-[#062B67] dark:text-white font-hindi">
-                प्रीमियम संपूर्ण नोट्स
-              </h3>
-
-              <p className="mt-1 text-xs sm:text-sm text-[#5B6B86] dark:text-slate-400 leading-normal font-medium font-hindi">
-                विस्तृत परीक्षा तैयारी हेतु सम्पूर्ण अध्याय नोट्स।
-              </p>
-
-              <ul className="mt-4 sm:mt-5 space-y-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 font-hindi">
-                <li className="flex items-center gap-2.5">
-                  <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
-                  <span>विस्तृत व्याख्या (EU, ASEAN, चीन व भारत-चीन संबंध)</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
-                  <span>महत्वपूर्ण टाइमलाइन फ्लोचार्ट्स एवं तालिकाएं</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
-                  <span>आरेख व माइंडमैप (अध्याय अवलोकन)</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
-                  <span>परीक्षा केंद्रित प्रश्न (1, 2, 4, 6 अंक + MCQ + अभिकथन)</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
-                  <span>सम्पूर्ण एनसीईआरटी पाठ्यक्रम कवरेज</span>
-                </li>
-              </ul>
-            </div>
-
-            <div className="pt-5 mt-5 border-t border-slate-100 dark:border-slate-800">
-              <button
-                type="button"
-                id="download-premium-pdf-btn-ch2-hi"
-                onClick={() => onDownloadClick?.('premium')}
-                className="w-full h-11 rounded-xl bg-[#155EEF] hover:bg-[#0052CC] text-white font-semibold text-xs sm:text-sm shadow-none transition-colors flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99] font-hindi"
-              >
-                <Sparkles className="w-4 h-4" />
-                <span>सम्पूर्ण नोट्स प्राप्त करें (डेमो प्रीव्यू) &rarr;</span>
-              </button>
-              <p className="mt-2 text-center text-[10px] sm:text-[11px] text-slate-400 font-medium font-hindi">
-                आधिकारिक पाठ्यक्रम अनुसार तैयार संपूर्ण किट
-              </p>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      {/* ── 16. BOTTOM SWITCHER ── */}
-      <section className="border border-slate-200 rounded-2xl bg-white p-3.5 sm:p-4 flex items-center justify-between flex-wrap gap-3 shadow-2xs font-hindi">
-        <span className="text-xs font-bold text-slate-500 tracking-wider uppercase font-hindi">
-          यही अध्याय पढ़ें:
-        </span>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={onSwitchToEnglish}
-            className="px-4 py-1.5 rounded-full text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer font-sans"
-          >
-            English Medium
-          </button>
-          <button
-            type="button"
-            className="px-4 py-1.5 rounded-full text-xs font-semibold bg-[#4F46E5] text-white shadow-2xs cursor-default font-hindi"
-          >
-            हिंदी माध्यम
-          </button>
-        </div>
+      {/* ── 15. STUDY KIT & NOTES OPTIONS ── */}
+      <section id="download-notes" className="pt-6 border-t border-slate-200 dark:border-slate-800 font-hindi">
+        <ChapterStudyKitOptions
+          showSectionHeader
+          isHindi={true}
+          chapterNumber="02"
+          subjectName="कक्षा 12 राजनीति विज्ञान"
+          onSelectOption={(type) => onDownloadClick?.(type)}
+        />
       </section>
 
     </div>

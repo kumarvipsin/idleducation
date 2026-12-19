@@ -1,11 +1,15 @@
 'use client';
 
 import React from 'react';
-import { Download, Sparkles, Check, HelpCircle } from 'lucide-react';
+import { HelpCircle } from 'lucide-react';
+import {
+  ChapterStudyKitOptions,
+  type StudyKitOptionType,
+} from '@/components/study-resources/chapter-reader-chrome';
 
 interface Class12SouthAsiaEnglishNotesProps {
   onSwitchToHindi?: () => void;
-  onDownloadClick?: (type: 'free' | 'premium') => void;
+  onDownloadClick?: (type: StudyKitOptionType) => void;
 }
 
 export function Class12SouthAsiaEnglishNotes({
@@ -16,7 +20,7 @@ export function Class12SouthAsiaEnglishNotes({
     <div className="space-y-6 sm:space-y-8 text-slate-900 font-sans">
       
       {/* ── 1. CHAPTER MIND MAP (how everything connects) ── */}
-      <section id="mind-map" className="border-2 border-[#8B5CF6] bg-white rounded-2xl p-4 sm:p-6 lg:p-7 shadow-xs">
+      <section id="mind-map" className="border-2 border-[#8B5CF6] bg-white rounded-[6px] p-4 sm:p-6 lg:p-7 shadow-xs">
         <h2 className="text-center font-bold text-base sm:text-lg text-[#7C3AED] mb-5 sm:mb-6">
           Chapter Mind Map: how everything connects
         </h2>
@@ -27,7 +31,7 @@ export function Class12SouthAsiaEnglishNotes({
           {/* Left Column (Boxes 1, 2, 3) */}
           <div className="col-span-4 flex flex-col justify-between h-[230px]">
             {/* Box 1 (Purple) */}
-            <div className="border border-[#C084FC] bg-[#FAF5FF] rounded-xl p-3 relative shadow-2xs">
+            <div className="border border-[#C084FC] bg-[#FAF5FF] rounded-[5px] p-3 relative shadow-2xs">
               <div className="font-bold text-xs sm:text-sm text-[#6D28D9] mb-0.5">
                 1 · What is South Asia
               </div>
@@ -37,7 +41,7 @@ export function Class12SouthAsiaEnglishNotes({
             </div>
 
             {/* Box 2 (Green) */}
-            <div className="border border-[#86EFAC] bg-[#F0FDF4] rounded-xl p-3 relative shadow-2xs">
+            <div className="border border-[#86EFAC] bg-[#F0FDF4] rounded-[5px] p-3 relative shadow-2xs">
               <div className="font-bold text-xs sm:text-sm text-[#15803D] mb-0.5">
                 2 · The path to democracy
               </div>
@@ -47,7 +51,7 @@ export function Class12SouthAsiaEnglishNotes({
             </div>
 
             {/* Box 3 (Orange) */}
-            <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-xl p-3 relative shadow-2xs">
+            <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-[5px] p-3 relative shadow-2xs">
               <div className="font-bold text-xs sm:text-sm text-[#C2410C] mb-0.5">
                 3 · Conflict and tension
               </div>
@@ -78,7 +82,7 @@ export function Class12SouthAsiaEnglishNotes({
             </svg>
 
             {/* Central Node */}
-            <div className="bg-[#7C3AED] text-white font-bold text-sm sm:text-base text-center py-4 px-4 sm:px-6 rounded-2xl shadow-md z-10 leading-tight">
+            <div className="bg-[#7C3AED] text-white font-bold text-sm sm:text-base text-center py-4 px-4 sm:px-6 rounded-[6px] shadow-md z-10 leading-tight">
               <div>Contemporary</div>
               <div>South Asia</div>
             </div>
@@ -87,7 +91,7 @@ export function Class12SouthAsiaEnglishNotes({
           {/* Right Column (Boxes 4, 5, 6) */}
           <div className="col-span-4 flex flex-col justify-between h-[230px]">
             {/* Box 4 (Purple) */}
-            <div className="border border-[#C084FC] bg-[#FAF5FF] rounded-xl p-3 relative shadow-2xs">
+            <div className="border border-[#C084FC] bg-[#FAF5FF] rounded-[5px] p-3 relative shadow-2xs">
               <div className="font-bold text-xs sm:text-sm text-[#6D28D9] mb-0.5">
                 4 · India–Pakistan
               </div>
@@ -97,7 +101,7 @@ export function Class12SouthAsiaEnglishNotes({
             </div>
 
             {/* Box 5 (Green) */}
-            <div className="border border-[#86EFAC] bg-[#F0FDF4] rounded-xl p-3 relative shadow-2xs">
+            <div className="border border-[#86EFAC] bg-[#F0FDF4] rounded-[5px] p-3 relative shadow-2xs">
               <div className="font-bold text-xs sm:text-sm text-[#15803D] mb-0.5">
                 5 · India and its neighbours
               </div>
@@ -107,7 +111,7 @@ export function Class12SouthAsiaEnglishNotes({
             </div>
 
             {/* Box 6 (Orange) */}
-            <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-xl p-3 relative shadow-2xs">
+            <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-[5px] p-3 relative shadow-2xs">
               <div className="font-bold text-xs sm:text-sm text-[#C2410C] mb-0.5">
                 6 · SAARC
               </div>
@@ -121,31 +125,31 @@ export function Class12SouthAsiaEnglishNotes({
 
         {/* Mobile Mind Map Stack (< md) */}
         <div className="md:hidden space-y-3">
-          <div className="bg-[#7C3AED] text-white font-bold text-sm text-center py-2.5 rounded-xl">
+          <div className="bg-[#7C3AED] text-white font-bold text-sm text-center py-2.5 rounded-[5px]">
             Contemporary South Asia
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-            <div className="border border-[#C084FC] bg-[#FAF5FF] rounded-lg p-2.5">
+            <div className="border border-[#C084FC] bg-[#FAF5FF] rounded-[5px] p-2.5">
               <span className="font-bold text-[#6D28D9] block">1 · What is South Asia</span>
               <span className="text-slate-700">Seven countries, a shared history, and different paths</span>
             </div>
-            <div className="border border-[#86EFAC] bg-[#F0FDF4] rounded-lg p-2.5">
+            <div className="border border-[#86EFAC] bg-[#F0FDF4] rounded-[5px] p-2.5">
               <span className="font-bold text-[#15803D] block">2 · The path to democracy</span>
               <span className="text-slate-700">Pakistan, Bangladesh, Nepal and Sri Lanka</span>
             </div>
-            <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-lg p-2.5">
+            <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-[5px] p-2.5">
               <span className="font-bold text-[#C2410C] block">3 · Conflict and tension</span>
               <span className="text-slate-700">Ethnic conflict and border disputes</span>
             </div>
-            <div className="border border-[#C084FC] bg-[#FAF5FF] rounded-lg p-2.5">
+            <div className="border border-[#C084FC] bg-[#FAF5FF] rounded-[5px] p-2.5">
               <span className="font-bold text-[#6D28D9] block">4 · India–Pakistan</span>
               <span className="text-slate-700">Kashmir, wars and attempts at dialogue</span>
             </div>
-            <div className="border border-[#86EFAC] bg-[#F0FDF4] rounded-lg p-2.5">
+            <div className="border border-[#86EFAC] bg-[#F0FDF4] rounded-[5px] p-2.5">
               <span className="font-bold text-[#15803D] block">5 · India and its neighbours</span>
               <span className="text-slate-700">Ties with Bangladesh, Nepal and Sri Lanka</span>
             </div>
-            <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-lg p-2.5">
+            <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-[5px] p-2.5">
               <span className="font-bold text-[#C2410C] block">6 · SAARC</span>
               <span className="text-slate-700">Regional cooperation and SAFTA</span>
             </div>
@@ -158,7 +162,7 @@ export function Class12SouthAsiaEnglishNotes({
         {['South Asia', 'SAARC', 'SAFTA', 'Indus Waters Treaty', 'LTTE', 'Maoists'].map((keyword) => (
           <span
             key={keyword}
-            className="px-3.5 py-1 rounded-full text-xs sm:text-sm font-medium bg-[#E6F4EA] text-[#065F46] border border-[#A7F3D0] shadow-2xs"
+            className="px-3.5 py-1 rounded-[4px] text-xs sm:text-sm font-medium bg-[#E6F4EA] text-[#065F46] border border-[#A7F3D0] shadow-2xs"
           >
             {keyword}
           </span>
@@ -168,7 +172,7 @@ export function Class12SouthAsiaEnglishNotes({
       {/* ── 3. SECTION 1: WHAT IS SOUTH ASIA? ── */}
       <section id="section-1" className="space-y-4">
         {/* Lavender Heading Banner */}
-        <div className="bg-[#EEF2FF] border border-[#C7D2FE] rounded-xl px-4 py-2.5 flex items-center gap-3">
+        <div className="bg-[#EEF2FF] border border-[#C7D2FE] rounded-[5px] px-4 py-2.5 flex items-center gap-3">
           <span className="w-7 h-7 rounded-full bg-[#4F46E5] text-white font-bold text-sm flex items-center justify-center shrink-0">
             1
           </span>
@@ -182,7 +186,7 @@ export function Class12SouthAsiaEnglishNotes({
         </p>
 
         {/* Countries & Political Experience Table */}
-        <div className="border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
+        <div className="border border-slate-200 rounded-[5px] overflow-hidden shadow-2xs">
           <table className="w-full text-left text-xs sm:text-sm">
             <thead>
               <tr className="bg-[#4F46E5] text-white">
@@ -229,7 +233,7 @@ export function Class12SouthAsiaEnglishNotes({
       {/* ── 4. SECTION 2: THE PATH TO DEMOCRACY ── */}
       <section id="section-2" className="space-y-4">
         {/* Lavender Heading Banner */}
-        <div className="bg-[#EEF2FF] border border-[#C7D2FE] rounded-xl px-4 py-2.5 flex items-center gap-3">
+        <div className="bg-[#EEF2FF] border border-[#C7D2FE] rounded-[5px] px-4 py-2.5 flex items-center gap-3">
           <span className="w-7 h-7 rounded-full bg-[#4F46E5] text-white font-bold text-sm flex items-center justify-center shrink-0">
             2
           </span>
@@ -242,7 +246,7 @@ export function Class12SouthAsiaEnglishNotes({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
           
           {/* Card 1: Pakistan */}
-          <div className="border border-slate-200 bg-white rounded-xl p-4 shadow-2xs space-y-1.5">
+          <div className="border border-slate-200 bg-white rounded-[5px] p-4 shadow-2xs space-y-1.5">
             <div className="flex items-center gap-2">
               <span className="w-5 h-5 rounded-full bg-[#7C3AED] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
                 1
@@ -257,7 +261,7 @@ export function Class12SouthAsiaEnglishNotes({
           </div>
 
           {/* Card 2: Bangladesh */}
-          <div className="border border-slate-200 bg-white rounded-xl p-4 shadow-2xs space-y-1.5">
+          <div className="border border-slate-200 bg-white rounded-[5px] p-4 shadow-2xs space-y-1.5">
             <div className="flex items-center gap-2">
               <span className="w-5 h-5 rounded-full bg-[#7C3AED] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
                 2
@@ -272,7 +276,7 @@ export function Class12SouthAsiaEnglishNotes({
           </div>
 
           {/* Card 3: Nepal */}
-          <div className="border border-slate-200 bg-white rounded-xl p-4 shadow-2xs space-y-1.5">
+          <div className="border border-slate-200 bg-white rounded-[5px] p-4 shadow-2xs space-y-1.5">
             <div className="flex items-center gap-2">
               <span className="w-5 h-5 rounded-full bg-[#7C3AED] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
                 3
@@ -287,7 +291,7 @@ export function Class12SouthAsiaEnglishNotes({
           </div>
 
           {/* Card 4: Sri Lanka */}
-          <div className="border border-slate-200 bg-white rounded-xl p-4 shadow-2xs space-y-1.5">
+          <div className="border border-slate-200 bg-white rounded-[5px] p-4 shadow-2xs space-y-1.5">
             <div className="flex items-center gap-2">
               <span className="w-5 h-5 rounded-full bg-[#7C3AED] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
                 4
@@ -304,7 +308,7 @@ export function Class12SouthAsiaEnglishNotes({
         </div>
 
         {/* EXAM TIP Callout Box */}
-        <div className="border border-[#FDE68A] bg-[#FEF3C7]/40 rounded-xl p-4 sm:p-5">
+        <div className="border border-[#FDE68A] bg-[#FEF3C7]/40 rounded-[5px] p-4 sm:p-5">
           <div className="text-[11px] font-bold text-[#B45309] uppercase tracking-wider mb-1">
             EXAM TIP
           </div>
@@ -317,7 +321,7 @@ export function Class12SouthAsiaEnglishNotes({
       {/* ── 5. SECTION 3: INDIA AND PAKISTAN ── */}
       <section id="section-3" className="space-y-4">
         {/* Lavender Heading Banner */}
-        <div className="bg-[#EEF2FF] border border-[#C7D2FE] rounded-xl px-4 py-2.5 flex items-center gap-3">
+        <div className="bg-[#EEF2FF] border border-[#C7D2FE] rounded-[5px] px-4 py-2.5 flex items-center gap-3">
           <span className="w-7 h-7 rounded-full bg-[#4F46E5] text-white font-bold text-sm flex items-center justify-center shrink-0">
             3
           </span>
@@ -331,7 +335,7 @@ export function Class12SouthAsiaEnglishNotes({
         </p>
 
         {/* WORTH NOTING Callout Box */}
-        <div className="border border-[#2DD4BF] bg-[#F0FDFA] rounded-xl p-4 sm:p-5 flex items-start gap-3">
+        <div className="border border-[#2DD4BF] bg-[#F0FDFA] rounded-[5px] p-4 sm:p-5 flex items-start gap-3">
           <div className="w-5 h-5 rounded-full bg-[#0D9488] text-white flex items-center justify-center shrink-0 mt-0.5">
             <HelpCircle className="w-3.5 h-3.5" />
           </div>
@@ -349,7 +353,7 @@ export function Class12SouthAsiaEnglishNotes({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
           
           {/* Left Box: Points of Conflict */}
-          <div className="border border-[#BAE6FD] bg-[#F0F9FF] rounded-xl p-4 sm:p-5 space-y-3">
+          <div className="border border-[#BAE6FD] bg-[#F0F9FF] rounded-[5px] p-4 sm:p-5 space-y-3">
             <h3 className="font-bold text-xs sm:text-sm text-[#0284C7]">
               Points of Conflict
             </h3>
@@ -374,7 +378,7 @@ export function Class12SouthAsiaEnglishNotes({
           </div>
 
           {/* Right Box: Attempts at Cooperation */}
-          <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-xl p-4 sm:p-5 space-y-3">
+          <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-[5px] p-4 sm:p-5 space-y-3">
             <h3 className="font-bold text-xs sm:text-sm text-[#D97706]">
               Attempts at Cooperation
             </h3>
@@ -400,7 +404,7 @@ export function Class12SouthAsiaEnglishNotes({
       {/* ── 6. SECTION 4: INDIA AND ITS OTHER NEIGHBOURS ── */}
       <section id="section-4" className="space-y-4">
         {/* Lavender Heading Banner */}
-        <div className="bg-[#EEF2FF] border border-[#C7D2FE] rounded-xl px-4 py-2.5 flex items-center gap-3">
+        <div className="bg-[#EEF2FF] border border-[#C7D2FE] rounded-[5px] px-4 py-2.5 flex items-center gap-3">
           <span className="w-7 h-7 rounded-full bg-[#4F46E5] text-white font-bold text-sm flex items-center justify-center shrink-0">
             4
           </span>
@@ -410,7 +414,7 @@ export function Class12SouthAsiaEnglishNotes({
         </div>
 
         {/* Table: Country | Cooperation | Points of Difference */}
-        <div className="border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
+        <div className="border border-slate-200 rounded-[5px] overflow-hidden shadow-2xs">
           <table className="w-full text-left text-xs sm:text-sm">
             <thead>
               <tr className="bg-[#4F46E5] text-white">
@@ -464,7 +468,7 @@ export function Class12SouthAsiaEnglishNotes({
       {/* ── 7. SECTION 5: SAARC AND REGIONAL COOPERATION ── */}
       <section id="section-5" className="space-y-4">
         {/* Lavender Heading Banner */}
-        <div className="bg-[#EEF2FF] border border-[#C7D2FE] rounded-xl px-4 py-2.5 flex items-center gap-3">
+        <div className="bg-[#EEF2FF] border border-[#C7D2FE] rounded-[5px] px-4 py-2.5 flex items-center gap-3">
           <span className="w-7 h-7 rounded-full bg-[#4F46E5] text-white font-bold text-sm flex items-center justify-center shrink-0">
             5
           </span>
@@ -474,8 +478,8 @@ export function Class12SouthAsiaEnglishNotes({
         </div>
 
         {/* Definition 1: SAARC */}
-        <div className="border border-[#38BDF8] bg-[#F0F9FF] rounded-xl p-4 sm:p-5 relative shadow-2xs">
-          <span className="absolute top-3.5 right-4 bg-[#0284C7] text-white text-[10px] sm:text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
+        <div className="border border-[#38BDF8] bg-[#F0F9FF] rounded-[5px] p-4 sm:p-5 relative shadow-2xs">
+          <span className="absolute top-3.5 right-4 bg-[#0284C7] text-white text-[10px] sm:text-[11px] font-semibold px-2.5 py-0.5 rounded-[4px]">
             Remember this
           </span>
           <div className="font-bold text-xs text-[#0284C7] uppercase tracking-wider mb-1">
@@ -487,8 +491,8 @@ export function Class12SouthAsiaEnglishNotes({
         </div>
 
         {/* Definition 2: SAFTA */}
-        <div className="border border-[#38BDF8] bg-[#F0F9FF] rounded-xl p-4 sm:p-5 relative shadow-2xs">
-          <span className="absolute top-3.5 right-4 bg-[#0284C7] text-white text-[10px] sm:text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
+        <div className="border border-[#38BDF8] bg-[#F0F9FF] rounded-[5px] p-4 sm:p-5 relative shadow-2xs">
+          <span className="absolute top-3.5 right-4 bg-[#0284C7] text-white text-[10px] sm:text-[11px] font-semibold px-2.5 py-0.5 rounded-[4px]">
             Remember this
           </span>
           <div className="font-bold text-xs text-[#0284C7] uppercase tracking-wider mb-1">
@@ -506,7 +510,7 @@ export function Class12SouthAsiaEnglishNotes({
       </section>
 
       {/* ── 8. QUICK RECAP: READ THIS THE NIGHT BEFORE THE EXAM ── */}
-      <section id="quick-recap" className="border-2 border-[#10B981] bg-[#ECFDF5] rounded-2xl p-5 sm:p-6 shadow-2xs">
+      <section id="quick-recap" className="border-2 border-[#10B981] bg-[#ECFDF5] rounded-[6px] p-5 sm:p-6 shadow-2xs">
         <h2 className="font-bold text-sm sm:text-base text-[#047857] mb-3">
           Quick Recap: read this the night before the exam
         </h2>
@@ -547,7 +551,7 @@ export function Class12SouthAsiaEnglishNotes({
       </section>
 
       {/* ── 9. PRACTICE QUESTIONS: 1 MARK ── */}
-      <section id="practice-questions-1" className="border-2 border-[#FB923C] bg-white rounded-2xl p-5 sm:p-6 shadow-2xs">
+      <section id="practice-questions-1" className="border-2 border-[#FB923C] bg-white rounded-[6px] p-5 sm:p-6 shadow-2xs">
         <h2 className="font-bold text-sm sm:text-base text-[#C2410C] mb-4">
           Practice Questions: 1 Mark
         </h2>
@@ -575,7 +579,7 @@ export function Class12SouthAsiaEnglishNotes({
       </section>
 
       {/* ── 10. PRACTICE QUESTIONS: 2 AND 4 MARKS ── */}
-      <section id="practice-questions-2-4" className="border-2 border-[#FB923C] bg-white rounded-2xl p-5 sm:p-6 shadow-2xs">
+      <section id="practice-questions-2-4" className="border-2 border-[#FB923C] bg-white rounded-[6px] p-5 sm:p-6 shadow-2xs">
         <h2 className="font-bold text-sm sm:text-base text-[#C2410C] mb-4">
           Practice Questions: 2 and 4 Marks
         </h2>
@@ -602,7 +606,7 @@ export function Class12SouthAsiaEnglishNotes({
       </section>
 
       {/* ── 11. PRACTICE QUESTIONS: 6 MARKS ── */}
-      <section id="practice-questions-6" className="border-2 border-[#FB923C] bg-white rounded-2xl p-5 sm:p-6 shadow-2xs">
+      <section id="practice-questions-6" className="border-2 border-[#FB923C] bg-white rounded-[6px] p-5 sm:p-6 shadow-2xs">
         <h2 className="font-bold text-sm sm:text-base text-[#C2410C] mb-4">
           Practice Questions: 6 Marks
         </h2>
@@ -625,7 +629,7 @@ export function Class12SouthAsiaEnglishNotes({
       </section>
 
       {/* ── 12. MULTIPLE CHOICE QUESTIONS (MCQs) ── */}
-      <section id="mcqs" className="border-2 border-[#FB923C] bg-white rounded-2xl p-5 sm:p-6 shadow-2xs space-y-5">
+      <section id="mcqs" className="border-2 border-[#FB923C] bg-white rounded-[6px] p-5 sm:p-6 shadow-2xs space-y-5">
         <h2 className="font-bold text-sm sm:text-base text-[#C2410C]">
           Multiple Choice Questions
         </h2>
@@ -722,7 +726,7 @@ export function Class12SouthAsiaEnglishNotes({
       </section>
 
       {/* ── 13. ASSERTION AND REASON ── */}
-      <section id="assertion-reason" className="border-2 border-[#FB923C] bg-white rounded-2xl p-5 sm:p-6 shadow-2xs space-y-4">
+      <section id="assertion-reason" className="border-2 border-[#FB923C] bg-white rounded-[6px] p-5 sm:p-6 shadow-2xs space-y-4">
         <div>
           <h2 className="font-bold text-sm sm:text-base text-[#C2410C]">
             Assertion and Reason
@@ -733,7 +737,7 @@ export function Class12SouthAsiaEnglishNotes({
         </div>
 
         {/* Question 1 */}
-        <div className="border border-[#BAE6FD] bg-[#F0F9FF] rounded-xl p-4 relative space-y-2">
+        <div className="border border-[#BAE6FD] bg-[#F0F9FF] rounded-[5px] p-4 relative space-y-2">
           <div className="flex items-center justify-between gap-2">
             <span className="font-bold text-[#4F46E5] text-xs sm:text-sm">1.</span>
             <span className="bg-[#F97316] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-md">
@@ -751,7 +755,7 @@ export function Class12SouthAsiaEnglishNotes({
         </div>
 
         {/* Question 2 */}
-        <div className="border border-[#BAE6FD] bg-[#F0F9FF] rounded-xl p-4 relative space-y-2">
+        <div className="border border-[#BAE6FD] bg-[#F0F9FF] rounded-[5px] p-4 relative space-y-2">
           <div className="flex items-center justify-between gap-2">
             <span className="font-bold text-[#4F46E5] text-xs sm:text-sm">2.</span>
             <span className="bg-[#F97316] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-md">
@@ -770,7 +774,7 @@ export function Class12SouthAsiaEnglishNotes({
       </section>
 
       {/* ── 14. ANSWER KEY ── */}
-      <section id="answer-key" className="border-2 border-[#10B981] bg-[#ECFDF5] rounded-2xl p-4 sm:p-5 shadow-2xs">
+      <section id="answer-key" className="border-2 border-[#10B981] bg-[#ECFDF5] rounded-[6px] p-4 sm:p-5 shadow-2xs">
         <h2 className="font-bold text-xs sm:text-sm text-[#047857] mb-1.5">
           Answer Key
         </h2>
@@ -779,154 +783,15 @@ export function Class12SouthAsiaEnglishNotes({
         </div>
       </section>
 
-      {/* ── 15. STUDY KIT & PDF DOWNLOADS (CONSISTENT SECTION) ── */}
-      <section id="download-notes" className="pt-6 border-t border-slate-200 dark:border-slate-800 space-y-6">
-        <div>
-          <div className="flex items-center gap-2 mb-2">
-            <span className="h-2 w-2 rounded-full bg-[#155EEF]" />
-            <span className="text-xs font-bold uppercase tracking-wider text-[#155EEF]">
-              Study Kit & PDF Downloads
-            </span>
-          </div>
-          <h2 className="text-xl sm:text-2xl font-extrabold text-[#062B67] dark:text-white tracking-tight">
-            Download Chapter 3 Notes PDF
-          </h2>
-          <p className="text-xs sm:text-sm text-[#5B6B86] dark:text-slate-400 mt-1">
-            Choose free revision summary or unlock complete high-scoring study materials.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 items-stretch">
-          
-          {/* Card 1: Free Revision Notes */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-none flex flex-col justify-between transition-all">
-            <div>
-              <div className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs mb-3">
-                Free Revision Kit
-              </div>
-
-              <h3 className="text-lg sm:text-xl font-bold text-[#062B67] dark:text-white">
-                Basic Revision Notes
-              </h3>
-
-              <p className="mt-1 text-xs sm:text-sm text-[#5B6B86] dark:text-slate-400 leading-normal font-medium">
-                Essential points, quick recap bullets, and mind map for rapid exam revision.
-              </p>
-
-              <ul className="mt-4 sm:mt-5 space-y-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-                <li className="flex items-center gap-2.5">
-                  <Check className="w-4 h-4 text-[#155EEF] shrink-0 stroke-[2.5]" />
-                  <span>Key Concepts (South Asia, Democracy, SAARC, SAFTA)</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <Check className="w-4 h-4 text-[#155EEF] shrink-0 stroke-[2.5]" />
-                  <span>Important Treaties & Dates (Indus Waters Treaty, 1985 SAARC)</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <Check className="w-4 h-4 text-[#155EEF] shrink-0 stroke-[2.5]" />
-                  <span>Exam Night Quick Recap Summary</span>
-                </li>
-              </ul>
-            </div>
-
-            <div className="pt-5 mt-5 border-t border-slate-100 dark:border-slate-800">
-              <button
-                type="button"
-                id="download-free-pdf-btn-ch3"
-                onClick={() => onDownloadClick?.('free')}
-                className="w-full h-11 rounded-xl border border-[#155EEF] text-[#155EEF] hover:bg-blue-50 dark:hover:bg-blue-950/50 font-semibold text-xs sm:text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-none active:scale-[0.99]"
-              >
-                <Download className="w-4 h-4" />
-                <span>Download Free PDF Notes &rarr;</span>
-              </button>
-              <p className="mt-2 text-center text-[10px] sm:text-[11px] text-slate-400 font-medium">
-                100% Free • Direct Download
-              </p>
-            </div>
-          </div>
-
-          {/* Card 2: Premium Full Notes (RECOMMENDED) */}
-          <div className="bg-white dark:bg-slate-900 border-2 border-[#155EEF] rounded-2xl p-5 sm:p-6 shadow-none flex flex-col justify-between relative mt-2 md:mt-0 transition-all">
-            <div className="absolute -top-3.5 right-6 bg-[#155EEF] text-white text-[10.5px] sm:text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
-              RECOMMENDED
-            </div>
-
-            <div>
-              <div className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#F0F5FF] dark:bg-blue-950 text-[#155EEF] dark:text-blue-400 font-semibold text-xs mb-3">
-                Complete Exam Kit
-              </div>
-
-              <h3 className="text-lg sm:text-xl font-bold text-[#062B67] dark:text-white">
-                Premium Full Notes
-              </h3>
-
-              <p className="mt-1 text-xs sm:text-sm text-[#5B6B86] dark:text-slate-400 leading-normal font-medium">
-                Comprehensive chapter guide with detailed Q&A for scoring maximum marks.
-              </p>
-
-              <ul className="mt-4 sm:mt-5 space-y-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-                <li className="flex items-center gap-2.5">
-                  <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
-                  <span>In-depth explanations (Democracy, Conflicts & Relations)</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
-                  <span>Comprehensive Comparison Tables & Flow Diagrams</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
-                  <span>High-yield Mind Map & Summary Charts</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
-                  <span>Model Exam Questions (1, 2, 4, 6 Marks + MCQs + Assertion)</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
-                  <span>Complete NCERT Syllabus Coverage & Topper Answers</span>
-                </li>
-              </ul>
-            </div>
-
-            <div className="pt-5 mt-5 border-t border-slate-100 dark:border-slate-800">
-              <button
-                type="button"
-                id="download-premium-pdf-btn-ch3"
-                onClick={() => onDownloadClick?.('premium')}
-                className="w-full h-11 rounded-xl bg-[#155EEF] hover:bg-[#0052CC] text-white font-semibold text-xs sm:text-sm shadow-none transition-colors flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]"
-              >
-                <Sparkles className="w-4 h-4" />
-                <span>Get Full Study Kit &rarr;</span>
-              </button>
-              <p className="mt-2 text-center text-[10px] sm:text-[11px] text-slate-400 font-medium">
-                Instant access to complete printable edition
-              </p>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      {/* ── 16. BOTTOM SWITCHER ── */}
-      <section className="border border-slate-200 rounded-2xl bg-white p-3.5 sm:p-4 flex items-center justify-between flex-wrap gap-3 shadow-2xs">
-        <span className="text-xs font-bold text-slate-500 tracking-wider uppercase">
-          READ THIS CHAPTER IN:
-        </span>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            className="px-4 py-1.5 rounded-full text-xs font-semibold bg-[#4F46E5] text-white shadow-2xs cursor-default font-sans"
-          >
-            English Medium
-          </button>
-          <button
-            type="button"
-            onClick={onSwitchToHindi}
-            className="px-4 py-1.5 rounded-full text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer font-hindi"
-          >
-            हिंदी माध्यम
-          </button>
-        </div>
+      {/* ── 15. STUDY KIT & NOTES OPTIONS ── */}
+      <section id="download-notes" className="pt-6 border-t border-slate-200 dark:border-slate-800">
+        <ChapterStudyKitOptions
+          showSectionHeader
+          isHindi={false}
+          chapterNumber="03"
+          subjectName="Class 12 Political Science"
+          onSelectOption={(type) => onDownloadClick?.(type)}
+        />
       </section>
 
     </div>
