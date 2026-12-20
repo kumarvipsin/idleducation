@@ -1,8 +1,22 @@
 'use client';
 
 import React from 'react';
-import { HelpCircle } from 'lucide-react';
 import {
+  CHAPTER_PROSE_CLASS,
+  CHAPTER_STRONG_CLASS,
+  CHAPTER_TABLE_HEAD,
+  CHAPTER_TABLE_WRAPPER,
+  ChapterAnswerKeyCard,
+  ChapterAssertionReasonList,
+  ChapterDefinitionBox,
+  ChapterExamTipBox,
+  ChapterKeywordTags,
+  ChapterMcqList,
+  ChapterMindMapDiagram,
+  ChapterNumberedFeatureCards,
+  ChapterNumberedSectionBar,
+  ChapterPracticeQuestionList,
+  ChapterQuickRecapCard,
   ChapterStudyKitOptions,
   type StudyKitOptionType,
 } from '@/components/study-resources/chapter-reader-chrome';
@@ -12,216 +26,126 @@ interface Class12SouthAsiaEnglishNotesProps {
   onDownloadClick?: (type: StudyKitOptionType) => void;
 }
 
+const CHAPTER_KEYWORDS = [
+  'South Asia',
+  'SAARC',
+  'SAFTA',
+  'Indus Waters Treaty',
+  'LTTE',
+  'Maoists',
+] as const;
+
+const MIND_MAP_NODES = [
+  {
+    title: '1 · What is South Asia',
+    desc: 'Seven countries, a shared history, and different paths',
+  },
+  {
+    title: '2 · The path to democracy',
+    desc: 'Pakistan, Bangladesh, Nepal and Sri Lanka',
+  },
+  {
+    title: '3 · Conflict and tension',
+    desc: 'Ethnic conflict and border disputes',
+  },
+  {
+    title: '4 · India–Pakistan',
+    desc: 'Kashmir, wars and attempts at dialogue',
+  },
+  {
+    title: '5 · India and its neighbours',
+    desc: 'Ties with Bangladesh, Nepal and Sri Lanka',
+  },
+  {
+    title: '6 · SAARC',
+    desc: 'Regional cooperation and SAFTA',
+  },
+] as const;
+
 export function Class12SouthAsiaEnglishNotes({
   onSwitchToHindi,
   onDownloadClick,
 }: Class12SouthAsiaEnglishNotesProps) {
   return (
-    <div className="space-y-6 sm:space-y-8 text-slate-900 font-sans">
-      
-      {/* ── 1. CHAPTER MIND MAP (how everything connects) ── */}
-      <section id="mind-map" className="border-2 border-[#8B5CF6] bg-white rounded-[6px] p-4 sm:p-6 lg:p-7 shadow-xs">
-        <h2 className="text-center font-bold text-base sm:text-lg text-[#7C3AED] mb-5 sm:mb-6">
-          Chapter Mind Map: how everything connects
-        </h2>
-
-        {/* Desktop Mind Map Diagram (md+) */}
-        <div className="hidden md:grid md:grid-cols-12 gap-2 sm:gap-4 items-center relative min-h-[250px]">
-          
-          {/* Left Column (Boxes 1, 2, 3) */}
-          <div className="col-span-4 flex flex-col justify-between h-[230px]">
-            {/* Box 1 (Purple) */}
-            <div className="border border-[#C084FC] bg-[#FAF5FF] rounded-[5px] p-3 relative shadow-2xs">
-              <div className="font-bold text-xs sm:text-sm text-[#6D28D9] mb-0.5">
-                1 · What is South Asia
-              </div>
-              <div className="text-xs text-slate-700 font-medium leading-snug">
-                Seven countries, a shared history, and different paths
-              </div>
-            </div>
-
-            {/* Box 2 (Green) */}
-            <div className="border border-[#86EFAC] bg-[#F0FDF4] rounded-[5px] p-3 relative shadow-2xs">
-              <div className="font-bold text-xs sm:text-sm text-[#15803D] mb-0.5">
-                2 · The path to democracy
-              </div>
-              <div className="text-xs text-slate-700 font-medium leading-snug">
-                Pakistan, Bangladesh, Nepal and Sri Lanka
-              </div>
-            </div>
-
-            {/* Box 3 (Orange) */}
-            <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-[5px] p-3 relative shadow-2xs">
-              <div className="font-bold text-xs sm:text-sm text-[#C2410C] mb-0.5">
-                3 · Conflict and tension
-              </div>
-              <div className="text-xs text-slate-700 font-medium leading-snug">
-                Ethnic conflict and border disputes
-              </div>
-            </div>
-          </div>
-
-          {/* Center Connector & Core Node (Cols 5-8) */}
-          <div className="col-span-4 h-[230px] flex items-center justify-center relative px-2">
-            {/* SVG Connecting Lines between Left, Center, and Right */}
-            <svg
-              className="absolute inset-0 w-full h-full pointer-events-none"
-              viewBox="0 0 200 230"
-              preserveAspectRatio="none"
-              fill="none"
-            >
-              {/* Left branches to center */}
-              <path d="M 0 38 H 40 V 115 H 55" stroke="#8B5CF6" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M 0 115 H 55" stroke="#22C55E" strokeWidth="2.5" strokeLinecap="round" />
-              <path d="M 0 192 H 40 V 115 H 55" stroke="#F59E0B" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-
-              {/* Right branches from center */}
-              <path d="M 145 115 H 160 V 38 H 200" stroke="#8B5CF6" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M 145 115 H 200" stroke="#22C55E" strokeWidth="2.5" strokeLinecap="round" />
-              <path d="M 145 115 H 160 V 192 H 200" stroke="#F59E0B" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-
-            {/* Central Node */}
-            <div className="bg-[#7C3AED] text-white font-bold text-sm sm:text-base text-center py-4 px-4 sm:px-6 rounded-[6px] shadow-md z-10 leading-tight">
-              <div>Contemporary</div>
-              <div>South Asia</div>
-            </div>
-          </div>
-
-          {/* Right Column (Boxes 4, 5, 6) */}
-          <div className="col-span-4 flex flex-col justify-between h-[230px]">
-            {/* Box 4 (Purple) */}
-            <div className="border border-[#C084FC] bg-[#FAF5FF] rounded-[5px] p-3 relative shadow-2xs">
-              <div className="font-bold text-xs sm:text-sm text-[#6D28D9] mb-0.5">
-                4 · India–Pakistan
-              </div>
-              <div className="text-xs text-slate-700 font-medium leading-snug">
-                Kashmir, wars and attempts at dialogue
-              </div>
-            </div>
-
-            {/* Box 5 (Green) */}
-            <div className="border border-[#86EFAC] bg-[#F0FDF4] rounded-[5px] p-3 relative shadow-2xs">
-              <div className="font-bold text-xs sm:text-sm text-[#15803D] mb-0.5">
-                5 · India and its neighbours
-              </div>
-              <div className="text-xs text-slate-700 font-medium leading-snug">
-                Ties with Bangladesh, Nepal and Sri Lanka
-              </div>
-            </div>
-
-            {/* Box 6 (Orange) */}
-            <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-[5px] p-3 relative shadow-2xs">
-              <div className="font-bold text-xs sm:text-sm text-[#C2410C] mb-0.5">
-                6 · SAARC
-              </div>
-              <div className="text-xs text-slate-700 font-medium leading-snug">
-                Regional cooperation and SAFTA
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-        {/* Mobile Mind Map Stack (< md) */}
-        <div className="md:hidden space-y-3">
-          <div className="bg-[#7C3AED] text-white font-bold text-sm text-center py-2.5 rounded-[5px]">
-            Contemporary South Asia
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-            <div className="border border-[#C084FC] bg-[#FAF5FF] rounded-[5px] p-2.5">
-              <span className="font-bold text-[#6D28D9] block">1 · What is South Asia</span>
-              <span className="text-slate-700">Seven countries, a shared history, and different paths</span>
-            </div>
-            <div className="border border-[#86EFAC] bg-[#F0FDF4] rounded-[5px] p-2.5">
-              <span className="font-bold text-[#15803D] block">2 · The path to democracy</span>
-              <span className="text-slate-700">Pakistan, Bangladesh, Nepal and Sri Lanka</span>
-            </div>
-            <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-[5px] p-2.5">
-              <span className="font-bold text-[#C2410C] block">3 · Conflict and tension</span>
-              <span className="text-slate-700">Ethnic conflict and border disputes</span>
-            </div>
-            <div className="border border-[#C084FC] bg-[#FAF5FF] rounded-[5px] p-2.5">
-              <span className="font-bold text-[#6D28D9] block">4 · India–Pakistan</span>
-              <span className="text-slate-700">Kashmir, wars and attempts at dialogue</span>
-            </div>
-            <div className="border border-[#86EFAC] bg-[#F0FDF4] rounded-[5px] p-2.5">
-              <span className="font-bold text-[#15803D] block">5 · India and its neighbours</span>
-              <span className="text-slate-700">Ties with Bangladesh, Nepal and Sri Lanka</span>
-            </div>
-            <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-[5px] p-2.5">
-              <span className="font-bold text-[#C2410C] block">6 · SAARC</span>
-              <span className="text-slate-700">Regional cooperation and SAFTA</span>
-            </div>
-          </div>
-        </div>
+    <div className="space-y-8 sm:space-y-10 text-[#1E293B] dark:text-slate-100 font-sans">
+      {/* ── 1. CHAPTER MIND MAP ── */}
+      <section id="mind-map">
+        <ChapterMindMapDiagram
+          heading="Chapter Mind Map: how everything connects"
+          centerLines={['Contemporary', 'South Asia']}
+          centerMobileTitle="Contemporary South Asia"
+          nodes={MIND_MAP_NODES}
+        />
       </section>
 
       {/* ── 2. KEYWORD PILLS ── */}
-      <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 pt-1">
-        {['South Asia', 'SAARC', 'SAFTA', 'Indus Waters Treaty', 'LTTE', 'Maoists'].map((keyword) => (
-          <span
-            key={keyword}
-            className="px-3.5 py-1 rounded-[4px] text-xs sm:text-sm font-medium bg-[#E6F4EA] text-[#065F46] border border-[#A7F3D0] shadow-2xs"
-          >
-            {keyword}
-          </span>
-        ))}
-      </div>
+      <section aria-label="Key chapter terms">
+        <ChapterKeywordTags tags={CHAPTER_KEYWORDS} label="Key chapter terms" />
+      </section>
 
       {/* ── 3. SECTION 1: WHAT IS SOUTH ASIA? ── */}
-      <section id="section-1" className="space-y-4">
-        {/* Lavender Heading Banner */}
-        <div className="bg-[#EEF2FF] border border-[#C7D2FE] rounded-[5px] px-4 py-2.5 flex items-center gap-3">
-          <span className="w-7 h-7 rounded-full bg-[#4F46E5] text-white font-bold text-sm flex items-center justify-center shrink-0">
-            1
-          </span>
-          <h2 className="text-base sm:text-lg font-bold text-[#312E81]">
-            What Is South Asia?
-          </h2>
-        </div>
+      <section id="section-1" className="space-y-4 sm:space-y-5">
+        <ChapterNumberedSectionBar
+          as="h2"
+          number={1}
+          title="What Is South Asia?"
+        />
 
-        <p className="text-xs sm:text-sm text-slate-800 leading-relaxed font-medium">
-          South Asia is generally understood to comprise <strong className="font-bold text-slate-900">seven countries</strong>: <strong className="font-bold text-slate-900">India, Pakistan, Bangladesh, Nepal, Bhutan, Sri Lanka and the Maldives</strong>. The Himalayas to the north and the Indian Ocean to the south make this region one geographical unit. These countries share a common history, but their political paths diverged after independence.
+        <p className={CHAPTER_PROSE_CLASS}>
+          South Asia is generally understood to comprise <strong className={CHAPTER_STRONG_CLASS}>seven countries</strong>:{' '}
+          <strong className={CHAPTER_STRONG_CLASS}>India, Pakistan, Bangladesh, Nepal, Bhutan, Sri Lanka and the Maldives</strong>. The Himalayas to the north and the Indian Ocean to the south make this region one geographical unit. These countries share a common history, but their political paths diverged after independence.
         </p>
 
-        {/* Countries & Political Experience Table */}
-        <div className="border border-slate-200 rounded-[5px] overflow-hidden shadow-2xs">
-          <table className="w-full text-left text-xs sm:text-sm">
+        <div className={CHAPTER_TABLE_WRAPPER}>
+          <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-[#4F46E5] text-white">
-                <th className="py-2.5 px-4 font-bold w-1/3">Country</th>
-                <th className="py-2.5 px-4 font-bold">Political Experience</th>
+              <tr className={CHAPTER_TABLE_HEAD}>
+                <th className="py-3 px-4 sm:px-5 w-1/3">
+                  Country
+                </th>
+                <th className="py-3 px-4 sm:px-5">
+                  Political Experience
+                </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 bg-white">
-              <tr className="hover:bg-slate-50/60 transition-colors">
-                <td className="py-3 px-4 font-medium text-slate-900 align-top">India, Sri Lanka</td>
-                <td className="py-3 px-4 text-slate-800 leading-relaxed">
+            <tbody className="divide-y divide-[#E2E8F0] dark:divide-slate-800 text-[15px] sm:text-[16px] leading-[1.68] font-normal text-[#1E293B] dark:text-slate-200 bg-white dark:bg-slate-900">
+              <tr className="even:bg-[#FAFCFF] dark:even:bg-slate-800/35">
+                <td className="py-3.5 px-4 sm:px-5 font-semibold text-[#0F244D] dark:text-blue-200 align-top">
+                  India, Sri Lanka
+                </td>
+                <td className="py-3.5 px-4 sm:px-5">
                   A democratic system has continued since independence
                 </td>
               </tr>
-              <tr className="hover:bg-slate-50/60 transition-colors">
-                <td className="py-3 px-4 font-medium text-slate-900 align-top">Pakistan, Bangladesh</td>
-                <td className="py-3 px-4 text-slate-800 leading-relaxed">
+              <tr className="even:bg-[#FAFCFF] dark:even:bg-slate-800/35">
+                <td className="py-3.5 px-4 sm:px-5 font-semibold text-[#0F244D] dark:text-blue-200 align-top">
+                  Pakistan, Bangladesh
+                </td>
+                <td className="py-3.5 px-4 sm:px-5">
                   Repeated shifts between democratic and military rule
                 </td>
               </tr>
-              <tr className="hover:bg-slate-50/60 transition-colors">
-                <td className="py-3 px-4 font-medium text-slate-900 align-top">Nepal</td>
-                <td className="py-3 px-4 text-slate-800 leading-relaxed">
+              <tr className="even:bg-[#FAFCFF] dark:even:bg-slate-800/35">
+                <td className="py-3.5 px-4 sm:px-5 font-semibold text-[#0F244D] dark:text-blue-200 align-top">
+                  Nepal
+                </td>
+                <td className="py-3.5 px-4 sm:px-5">
                   A long struggle from monarchy towards democracy
                 </td>
               </tr>
-              <tr className="hover:bg-slate-50/60 transition-colors">
-                <td className="py-3 px-4 font-medium text-slate-900 align-top">Bhutan</td>
-                <td className="py-3 px-4 text-slate-800 leading-relaxed">
+              <tr className="even:bg-[#FAFCFF] dark:even:bg-slate-800/35">
+                <td className="py-3.5 px-4 sm:px-5 font-semibold text-[#0F244D] dark:text-blue-200 align-top">
+                  Bhutan
+                </td>
+                <td className="py-3.5 px-4 sm:px-5">
                   A monarchy that has gradually moved towards democracy
                 </td>
               </tr>
-              <tr className="hover:bg-slate-50/60 transition-colors">
-                <td className="py-3 px-4 font-medium text-slate-900 align-top">Maldives</td>
-                <td className="py-3 px-4 text-slate-800 leading-relaxed">
+              <tr className="even:bg-[#FAFCFF] dark:even:bg-slate-800/35">
+                <td className="py-3.5 px-4 sm:px-5 font-semibold text-[#0F244D] dark:text-blue-200 align-top">
+                  Maldives
+                </td>
+                <td className="py-3.5 px-4 sm:px-5">
                   From a sultanate to a republic, and then multi-party democracy
                 </td>
               </tr>
@@ -231,232 +155,187 @@ export function Class12SouthAsiaEnglishNotes({
       </section>
 
       {/* ── 4. SECTION 2: THE PATH TO DEMOCRACY ── */}
-      <section id="section-2" className="space-y-4">
-        {/* Lavender Heading Banner */}
-        <div className="bg-[#EEF2FF] border border-[#C7D2FE] rounded-[5px] px-4 py-2.5 flex items-center gap-3">
-          <span className="w-7 h-7 rounded-full bg-[#4F46E5] text-white font-bold text-sm flex items-center justify-center shrink-0">
-            2
-          </span>
-          <h2 className="text-base sm:text-lg font-bold text-[#312E81]">
-            The Path to Democracy
-          </h2>
-        </div>
+      <section id="section-2" className="space-y-4 sm:space-y-5">
+        <ChapterNumberedSectionBar
+          as="h2"
+          number={2}
+          title="The Path to Democracy"
+        />
 
-        {/* 4 Cards Grid (Pakistan, Bangladesh, Nepal, Sri Lanka) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
-          
-          {/* Card 1: Pakistan */}
-          <div className="border border-slate-200 bg-white rounded-[5px] p-4 shadow-2xs space-y-1.5">
-            <div className="flex items-center gap-2">
-              <span className="w-5 h-5 rounded-full bg-[#7C3AED] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
-                1
-              </span>
-              <h3 className="font-semibold text-xs sm:text-sm text-slate-900">
-                Pakistan
-              </h3>
-            </div>
-            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed pl-7">
-              Military rule returned repeatedly because of the influence of the army, religious organisations and the landowning class, and weak democratic institutions.
-            </p>
-          </div>
+        <ChapterNumberedFeatureCards
+          items={[
+            {
+              title: 'Pakistan',
+              desc: 'Military rule returned repeatedly because of the influence of the army, religious organisations and the landowning class, and weak democratic institutions.',
+            },
+            {
+              title: 'Bangladesh',
+              desc: (
+                <>
+                  Became an independent nation by separating from Pakistan in{' '}
+                  <strong className={CHAPTER_STRONG_CLASS}>1971</strong>; went through spells of military rule later, before multi-party democracy returned.
+                </>
+              ),
+            },
+            {
+              title: 'Nepal',
+              desc: (
+                <>
+                  Monarchy continued for a long time; a democratic transition took place in{' '}
+                  <strong className={CHAPTER_STRONG_CLASS}>2006</strong> after movements by the people and the Maoists.
+                </>
+              ),
+            },
+            {
+              title: 'Sri Lanka',
+              desc: (
+                <>
+                  Democracy survived, but the Sinhala–Tamil ethnic conflict turned into a long civil war; the{' '}
+                  <strong className={CHAPTER_STRONG_CLASS}>LTTE was defeated in 2009</strong>.
+                </>
+              ),
+            },
+          ]}
+        />
 
-          {/* Card 2: Bangladesh */}
-          <div className="border border-slate-200 bg-white rounded-[5px] p-4 shadow-2xs space-y-1.5">
-            <div className="flex items-center gap-2">
-              <span className="w-5 h-5 rounded-full bg-[#7C3AED] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
-                2
-              </span>
-              <h3 className="font-semibold text-xs sm:text-sm text-slate-900">
-                Bangladesh
-              </h3>
-            </div>
-            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed pl-7">
-              Became an independent nation by separating from Pakistan in <strong className="font-bold text-slate-900">1971</strong>; went through spells of military rule later, before multi-party democracy returned.
-            </p>
-          </div>
-
-          {/* Card 3: Nepal */}
-          <div className="border border-slate-200 bg-white rounded-[5px] p-4 shadow-2xs space-y-1.5">
-            <div className="flex items-center gap-2">
-              <span className="w-5 h-5 rounded-full bg-[#7C3AED] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
-                3
-              </span>
-              <h3 className="font-semibold text-xs sm:text-sm text-slate-900">
-                Nepal
-              </h3>
-            </div>
-            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed pl-7">
-              Monarchy continued for a long time; a democratic transition took place in <strong className="font-bold text-slate-900">2006</strong> after movements by the people and the Maoists.
-            </p>
-          </div>
-
-          {/* Card 4: Sri Lanka */}
-          <div className="border border-slate-200 bg-white rounded-[5px] p-4 shadow-2xs space-y-1.5">
-            <div className="flex items-center gap-2">
-              <span className="w-5 h-5 rounded-full bg-[#7C3AED] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
-                4
-              </span>
-              <h3 className="font-semibold text-xs sm:text-sm text-slate-900">
-                Sri Lanka
-              </h3>
-            </div>
-            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed pl-7">
-              Democracy survived, but the Sinhala–Tamil ethnic conflict turned into a long civil war; the <strong className="font-bold text-slate-900">LTTE was defeated in 2009</strong>.
-            </p>
-          </div>
-
-        </div>
-
-        {/* EXAM TIP Callout Box */}
-        <div className="border border-[#FDE68A] bg-[#FEF3C7]/40 rounded-[5px] p-4 sm:p-5">
-          <div className="text-[11px] font-bold text-[#B45309] uppercase tracking-wider mb-1">
-            EXAM TIP
-          </div>
-          <p className="text-xs sm:text-sm text-slate-800 leading-relaxed font-medium">
-            For any question on “experiences of democracy in South Asia”, be sure to write that <strong className="font-bold text-slate-900">ordinary people across the region support democracy</strong>, whatever form of government their own country has had: this is the chapter’s main conclusion.
-          </p>
-        </div>
+        <ChapterExamTipBox label="EXAM TIP" tone="gold">
+          For any question on “experiences of democracy in South Asia”, be sure to write that{' '}
+          <strong className={CHAPTER_STRONG_CLASS}>ordinary people across the region support democracy</strong>, whatever form of government their own country has had: this is the chapter’s main conclusion.
+        </ChapterExamTipBox>
       </section>
 
       {/* ── 5. SECTION 3: INDIA AND PAKISTAN ── */}
-      <section id="section-3" className="space-y-4">
-        {/* Lavender Heading Banner */}
-        <div className="bg-[#EEF2FF] border border-[#C7D2FE] rounded-[5px] px-4 py-2.5 flex items-center gap-3">
-          <span className="w-7 h-7 rounded-full bg-[#4F46E5] text-white font-bold text-sm flex items-center justify-center shrink-0">
-            3
-          </span>
-          <h2 className="text-base sm:text-lg font-bold text-[#312E81]">
-            India and Pakistan
-          </h2>
-        </div>
+      <section id="section-3" className="space-y-4 sm:space-y-5">
+        <ChapterNumberedSectionBar
+          as="h2"
+          number={3}
+          title="India and Pakistan"
+        />
 
-        <p className="text-xs sm:text-sm text-slate-800 leading-relaxed font-medium">
-          The dispute over <strong className="font-bold text-slate-900">Kashmir</strong> began right after Partition, and remains the biggest knot in relations between the two countries to this day. The two countries fought wars in <strong className="font-bold text-slate-900">1947–48, 1965 and 1971</strong>, and the <strong className="font-bold text-slate-900">Kargil conflict took place in 1999</strong>.
+        <p className={CHAPTER_PROSE_CLASS}>
+          The dispute over <strong className={CHAPTER_STRONG_CLASS}>Kashmir</strong> began right after Partition, and remains the biggest knot in relations between the two countries to this day. The two countries fought wars in{' '}
+          <strong className={CHAPTER_STRONG_CLASS}>1947–48, 1965 and 1971</strong>, and the{' '}
+          <strong className={CHAPTER_STRONG_CLASS}>Kargil conflict took place in 1999</strong>.
         </p>
 
-        {/* WORTH NOTING Callout Box */}
-        <div className="border border-[#2DD4BF] bg-[#F0FDFA] rounded-[5px] p-4 sm:p-5 flex items-start gap-3">
-          <div className="w-5 h-5 rounded-full bg-[#0D9488] text-white flex items-center justify-center shrink-0 mt-0.5">
-            <HelpCircle className="w-3.5 h-3.5" />
-          </div>
-          <div className="space-y-1">
-            <div className="text-[11px] font-bold text-[#0F766E] uppercase tracking-wider">
-              WORTH NOTING
-            </div>
-            <p className="text-xs sm:text-sm text-slate-800 leading-relaxed font-medium">
-              The <strong className="font-bold text-slate-900">Indus Waters Treaty (1960)</strong> is the region’s most successful example of cooperation: it has held continuously despite wars and tension. When the exam asks for “an example of cooperation”, this is the strongest answer.
-            </p>
-          </div>
-        </div>
+        <ChapterExamTipBox label="WORTH NOTING" tone="navy">
+          The <strong className={CHAPTER_STRONG_CLASS}>Indus Waters Treaty (1960)</strong> is the region’s most successful example of cooperation: it has held continuously despite wars and tension. When the exam asks for “an example of cooperation”, this is the strongest answer.
+        </ChapterExamTipBox>
 
-        {/* 2 Comparison Boxes: Points of Conflict vs Attempts at Cooperation */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
-          
-          {/* Left Box: Points of Conflict */}
-          <div className="border border-[#BAE6FD] bg-[#F0F9FF] rounded-[5px] p-4 sm:p-5 space-y-3">
-            <h3 className="font-bold text-xs sm:text-sm text-[#0284C7]">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="rounded-[6px] border border-[#E2E8F0] dark:border-slate-700 border-t-2 border-t-[#0F244D] bg-[#FAFCFF] dark:bg-slate-800/40 p-4 sm:p-5 space-y-3">
+            <h3 className="font-bold text-[16px] sm:text-[17px] text-[#0F244D] dark:text-white">
               Points of Conflict
             </h3>
-            <ul className="space-y-2 text-xs sm:text-sm text-slate-800">
-              <li className="flex items-start gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#0284C7] shrink-0 mt-1.5" />
+            <ul className="space-y-2.5 text-[15px] sm:text-[16px] text-[#1E293B] dark:text-slate-200 font-normal leading-[1.68]">
+              <li className="flex items-start gap-2.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#0F244D] dark:bg-blue-300 shrink-0 mt-2.5" />
                 <span>The Kashmir dispute</span>
               </li>
-              <li className="flex items-start gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#0284C7] shrink-0 mt-1.5" />
+              <li className="flex items-start gap-2.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#0F244D] dark:bg-blue-300 shrink-0 mt-2.5" />
                 <span>Control over the Siachen Glacier</span>
               </li>
-              <li className="flex items-start gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#0284C7] shrink-0 mt-1.5" />
+              <li className="flex items-start gap-2.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#0F244D] dark:bg-blue-300 shrink-0 mt-2.5" />
                 <span>Cross-border terrorism</span>
               </li>
-              <li className="flex items-start gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#0284C7] shrink-0 mt-1.5" />
+              <li className="flex items-start gap-2.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#0F244D] dark:bg-blue-300 shrink-0 mt-2.5" />
                 <span>Sharing of river waters</span>
               </li>
             </ul>
           </div>
 
-          {/* Right Box: Attempts at Cooperation */}
-          <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-[5px] p-4 sm:p-5 space-y-3">
-            <h3 className="font-bold text-xs sm:text-sm text-[#D97706]">
+          <div className="rounded-[6px] border border-[#DCE6F7] dark:border-slate-700 border-t-2 border-t-[#155EEF] bg-[#F5F8FF] dark:bg-slate-800/60 p-4 sm:p-5 space-y-3">
+            <h3 className="font-bold text-[16px] sm:text-[17px] text-[#0F244D] dark:text-blue-200">
               Attempts at Cooperation
             </h3>
-            <ul className="space-y-2 text-xs sm:text-sm text-slate-800">
-              <li className="flex items-start gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#D97706] shrink-0 mt-1.5" />
-                <span>The <strong className="font-bold text-slate-900">1960 Indus Waters Treaty</strong>: has held despite tensions</span>
+            <ul className="space-y-2.5 text-[15px] sm:text-[16px] text-[#1E293B] dark:text-slate-200 font-normal leading-[1.68]">
+              <li className="flex items-start gap-2.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#155EEF] shrink-0 mt-2.5" />
+                <span>
+                  The <strong className={CHAPTER_STRONG_CLASS}>1960 Indus Waters Treaty</strong>: has held despite tensions
+                </span>
               </li>
-              <li className="flex items-start gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#D97706] shrink-0 mt-1.5" />
+              <li className="flex items-start gap-2.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#155EEF] shrink-0 mt-2.5" />
                 <span>Confidence-building steps such as bus services and trade</span>
               </li>
-              <li className="flex items-start gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#D97706] shrink-0 mt-1.5" />
+              <li className="flex items-start gap-2.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#155EEF] shrink-0 mt-2.5" />
                 <span>Summit talks and people-to-people contact</span>
               </li>
             </ul>
           </div>
-
         </div>
       </section>
 
       {/* ── 6. SECTION 4: INDIA AND ITS OTHER NEIGHBOURS ── */}
-      <section id="section-4" className="space-y-4">
-        {/* Lavender Heading Banner */}
-        <div className="bg-[#EEF2FF] border border-[#C7D2FE] rounded-[5px] px-4 py-2.5 flex items-center gap-3">
-          <span className="w-7 h-7 rounded-full bg-[#4F46E5] text-white font-bold text-sm flex items-center justify-center shrink-0">
-            4
-          </span>
-          <h2 className="text-base sm:text-lg font-bold text-[#312E81]">
-            India and Its Other Neighbours
-          </h2>
-        </div>
+      <section id="section-4" className="space-y-4 sm:space-y-5">
+        <ChapterNumberedSectionBar
+          as="h2"
+          number={4}
+          title="India and Its Other Neighbours"
+        />
 
-        {/* Table: Country | Cooperation | Points of Difference */}
-        <div className="border border-slate-200 rounded-[5px] overflow-hidden shadow-2xs">
-          <table className="w-full text-left text-xs sm:text-sm">
+        <div className={CHAPTER_TABLE_WRAPPER}>
+          <table className="w-full min-w-[540px] text-left border-collapse">
             <thead>
-              <tr className="bg-[#4F46E5] text-white">
-                <th className="py-2.5 px-4 font-bold w-1/4">Country</th>
-                <th className="py-2.5 px-4 font-bold w-5/12">Cooperation</th>
-                <th className="py-2.5 px-4 font-bold w-1/3">Points of Difference</th>
+              <tr className={CHAPTER_TABLE_HEAD}>
+                <th className="py-3 px-4 sm:px-5 w-1/4">
+                  Country
+                </th>
+                <th className="py-3 px-4 sm:px-5 w-5/12">
+                  Cooperation
+                </th>
+                <th className="py-3 px-4 sm:px-5 w-1/3">
+                  Points of Difference
+                </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 bg-white">
-              <tr className="hover:bg-slate-50/60 transition-colors">
-                <td className="py-3 px-4 font-medium text-slate-900 align-top">Bangladesh</td>
-                <td className="py-3 px-4 text-slate-800 leading-relaxed align-top">
+            <tbody className="divide-y divide-[#E2E8F0] dark:divide-slate-800 text-[15px] sm:text-[16px] leading-[1.68] font-normal text-[#1E293B] dark:text-slate-200 bg-white dark:bg-slate-900">
+              <tr className="even:bg-[#FAFCFF] dark:even:bg-slate-800/35">
+                <td className="py-3.5 px-4 sm:px-5 font-semibold text-[#0F244D] dark:text-blue-200 align-top">
+                  Bangladesh
+                </td>
+                <td className="py-3.5 px-4 sm:px-5 align-top">
                   India’s support in 1971; partnership on disaster management and the environment
                 </td>
-                <td className="py-3 px-4 text-slate-800 leading-relaxed align-top">
+                <td className="py-3.5 px-4 sm:px-5 align-top">
                   Sharing of river waters, illegal migration, border disputes
                 </td>
               </tr>
-              <tr className="hover:bg-slate-50/60 transition-colors">
-                <td className="py-3 px-4 font-medium text-slate-900 align-top">Nepal</td>
-                <td className="py-3 px-4 text-slate-800 leading-relaxed align-top">
+              <tr className="even:bg-[#FAFCFF] dark:even:bg-slate-800/35">
+                <td className="py-3.5 px-4 sm:px-5 font-semibold text-[#0F244D] dark:text-blue-200 align-top">
+                  Nepal
+                </td>
+                <td className="py-3.5 px-4 sm:px-5 align-top">
                   An open border, deep social–cultural ties, trade
                 </td>
-                <td className="py-3 px-4 text-slate-800 leading-relaxed align-top">
+                <td className="py-3.5 px-4 sm:px-5 align-top">
                   Periodic differences over trade and security
                 </td>
               </tr>
-              <tr className="hover:bg-slate-50/60 transition-colors">
-                <td className="py-3 px-4 font-medium text-slate-900 align-top">Sri Lanka</td>
-                <td className="py-3 px-4 text-slate-800 leading-relaxed align-top">
-                  The <strong className="font-bold text-slate-900">1987 India–Sri Lanka Accord</strong> and the peacekeeping force; economic cooperation
+              <tr className="even:bg-[#FAFCFF] dark:even:bg-slate-800/35">
+                <td className="py-3.5 px-4 sm:px-5 font-semibold text-[#0F244D] dark:text-blue-200 align-top">
+                  Sri Lanka
                 </td>
-                <td className="py-3 px-4 text-slate-800 leading-relaxed align-top">
+                <td className="py-3.5 px-4 sm:px-5 align-top">
+                  The <strong className={CHAPTER_STRONG_CLASS}>1987 India–Sri Lanka Accord</strong> and the peacekeeping force; economic cooperation
+                </td>
+                <td className="py-3.5 px-4 sm:px-5 align-top">
                   Differences over India’s role on the Tamil question
                 </td>
               </tr>
-              <tr className="hover:bg-slate-50/60 transition-colors">
-                <td className="py-3 px-4 font-medium text-slate-900 align-top">Bhutan, Maldives</td>
-                <td className="py-3 px-4 text-slate-800 leading-relaxed align-top">
+              <tr className="even:bg-[#FAFCFF] dark:even:bg-slate-800/35">
+                <td className="py-3.5 px-4 sm:px-5 font-semibold text-[#0F244D] dark:text-blue-200 align-top">
+                  Bhutan, Maldives
+                </td>
+                <td className="py-3.5 px-4 sm:px-5 align-top">
                   Friendly relations with India; cooperation on development and security
                 </td>
-                <td className="py-3 px-4 text-slate-800 leading-relaxed align-top">
+                <td className="py-3.5 px-4 sm:px-5 align-top">
                   No major dispute
                 </td>
               </tr>
@@ -466,125 +345,67 @@ export function Class12SouthAsiaEnglishNotes({
       </section>
 
       {/* ── 7. SECTION 5: SAARC AND REGIONAL COOPERATION ── */}
-      <section id="section-5" className="space-y-4">
-        {/* Lavender Heading Banner */}
-        <div className="bg-[#EEF2FF] border border-[#C7D2FE] rounded-[5px] px-4 py-2.5 flex items-center gap-3">
-          <span className="w-7 h-7 rounded-full bg-[#4F46E5] text-white font-bold text-sm flex items-center justify-center shrink-0">
-            5
-          </span>
-          <h2 className="text-base sm:text-lg font-bold text-[#312E81]">
-            SAARC and Regional Cooperation
-          </h2>
-        </div>
+      <section id="section-5" className="space-y-4 sm:space-y-5">
+        <ChapterNumberedSectionBar
+          as="h2"
+          number={5}
+          title="SAARC and Regional Cooperation"
+        />
 
-        {/* Definition 1: SAARC */}
-        <div className="border border-[#38BDF8] bg-[#F0F9FF] rounded-[5px] p-4 sm:p-5 relative shadow-2xs">
-          <span className="absolute top-3.5 right-4 bg-[#0284C7] text-white text-[10px] sm:text-[11px] font-semibold px-2.5 py-0.5 rounded-[4px]">
-            Remember this
-          </span>
-          <div className="font-bold text-xs text-[#0284C7] uppercase tracking-wider mb-1">
-            DEFINITION 1
-          </div>
-          <p className="text-xs sm:text-sm text-slate-800 leading-relaxed pr-24 font-medium">
-            <strong className="font-bold text-slate-900">SAARC</strong>: the South Asian Association for Regional Cooperation, whose charter was signed in <strong className="font-bold text-slate-900">December 1985</strong>. It is a platform for economic, social and cultural cooperation among the countries of the region.
-          </p>
-        </div>
+        <ChapterDefinitionBox label="DEFINITION 1" badge="Remember this">
+          <strong className={CHAPTER_STRONG_CLASS}>SAARC</strong>: the South Asian Association for Regional Cooperation, whose charter was signed in{' '}
+          <strong className={CHAPTER_STRONG_CLASS}>December 1985</strong>. It is a platform for economic, social and cultural cooperation among the countries of the region.
+        </ChapterDefinitionBox>
 
-        {/* Definition 2: SAFTA */}
-        <div className="border border-[#38BDF8] bg-[#F0F9FF] rounded-[5px] p-4 sm:p-5 relative shadow-2xs">
-          <span className="absolute top-3.5 right-4 bg-[#0284C7] text-white text-[10px] sm:text-[11px] font-semibold px-2.5 py-0.5 rounded-[4px]">
-            Remember this
-          </span>
-          <div className="font-bold text-xs text-[#0284C7] uppercase tracking-wider mb-1">
-            DEFINITION 2
-          </div>
-          <p className="text-xs sm:text-sm text-slate-800 leading-relaxed pr-24 font-medium">
-            <strong className="font-bold text-slate-900">SAFTA</strong>: the South Asian Free Trade Area, signed at the 12th SAARC summit in <strong className="font-bold text-slate-900">January 2004</strong>. Its aim is to create a free-trade area within the region by lowering tariffs on trade.
-          </p>
-        </div>
+        <ChapterDefinitionBox label="DEFINITION 2" badge="Remember this">
+          <strong className={CHAPTER_STRONG_CLASS}>SAFTA</strong>: the South Asian Free Trade Area, signed at the 12th SAARC summit in{' '}
+          <strong className={CHAPTER_STRONG_CLASS}>January 2004</strong>. Its aim is to create a free-trade area within the region by lowering tariffs on trade.
+        </ChapterDefinitionBox>
 
-        {/* SAARC Concluding Note */}
-        <p className="text-xs sm:text-sm text-slate-800 leading-relaxed font-medium">
+        <p className={CHAPTER_PROSE_CLASS}>
           SAARC’s success has been limited, because political differences among member states, especially between India and Pakistan, have repeatedly come in the way of cooperation. Even so, it remains an important platform for dialogue.
         </p>
       </section>
 
       {/* ── 8. QUICK RECAP: READ THIS THE NIGHT BEFORE THE EXAM ── */}
-      <section id="quick-recap" className="border-2 border-[#10B981] bg-[#ECFDF5] rounded-[6px] p-5 sm:p-6 shadow-2xs">
-        <h2 className="font-bold text-sm sm:text-base text-[#047857] mb-3">
-          Quick Recap: read this the night before the exam
-        </h2>
-        <ul className="space-y-2 text-xs sm:text-sm text-slate-800 leading-relaxed font-medium">
-          <li className="flex items-start gap-2.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] shrink-0 mt-2" />
-            <span>The seven countries of South Asia: India, Pakistan, Bangladesh, Nepal, Bhutan, Sri Lanka, Maldives</span>
-          </li>
-          <li className="flex items-start gap-2.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] shrink-0 mt-2" />
-            <span>Democracy continued in India and Sri Lanka; Pakistan and Bangladesh saw spells of military rule</span>
-          </li>
-          <li className="flex items-start gap-2.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] shrink-0 mt-2" />
-            <span>Bangladesh became independent in 1971; Nepal’s democratic transition came in 2006</span>
-          </li>
-          <li className="flex items-start gap-2.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] shrink-0 mt-2" />
-            <span>Ethnic conflict in Sri Lanka; the LTTE was defeated in 2009</span>
-          </li>
-          <li className="flex items-start gap-2.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] shrink-0 mt-2" />
-            <span>India–Pakistan wars in 1947–48, 1965, 1971, and Kargil in 1999</span>
-          </li>
-          <li className="flex items-start gap-2.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] shrink-0 mt-2" />
-            <span>The Indus Waters Treaty, 1960: held despite tensions, the best example of cooperation</span>
-          </li>
-          <li className="flex items-start gap-2.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] shrink-0 mt-2" />
-            <span>The SAARC charter, December 1985; SAFTA, January 2004</span>
-          </li>
-          <li className="flex items-start gap-2.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] shrink-0 mt-2" />
-            <span>Ordinary people across the region support democracy: the chapter’s main conclusion</span>
-          </li>
-        </ul>
+      <section id="quick-recap">
+        <ChapterQuickRecapCard
+          heading="Quick Recap: read this the night before the exam"
+          points={[
+            'The seven countries of South Asia: India, Pakistan, Bangladesh, Nepal, Bhutan, Sri Lanka, Maldives',
+            'Democracy continued in India and Sri Lanka; Pakistan and Bangladesh saw spells of military rule',
+            'Bangladesh became independent in 1971; Nepal’s democratic transition came in 2006',
+            'Ethnic conflict in Sri Lanka; the LTTE was defeated in 2009',
+            'India–Pakistan wars in 1947–48, 1965, 1971, and Kargil in 1999',
+            'The Indus Waters Treaty, 1960: held despite tensions, the best example of cooperation',
+            'The SAARC charter, December 1985; SAFTA, January 2004',
+            'Ordinary people across the region support democracy: the chapter’s main conclusion',
+          ]}
+        />
       </section>
 
       {/* ── 9. PRACTICE QUESTIONS: 1 MARK ── */}
-      <section id="practice-questions-1" className="border-2 border-[#FB923C] bg-white rounded-[6px] p-5 sm:p-6 shadow-2xs">
-        <h2 className="font-bold text-sm sm:text-base text-[#C2410C] mb-4">
-          Practice Questions: 1 Mark
-        </h2>
-        <div className="space-y-3">
-          {[
-            'Which seven countries are generally counted as South Asia?',
-            'When was the SAARC charter signed?',
-            'In which year was SAFTA signed?',
-            'In which year did Bangladesh become independent?',
-            'In which year was the Indus Waters Treaty signed?',
-            'In which year did the democratic transition in Nepal take place?',
-            'When was the LTTE defeated in Sri Lanka?',
-            'In which year did the Kargil conflict take place?',
-          ].map((question, idx) => (
-            <div key={idx} className="flex items-start justify-between gap-4 py-1.5 border-b border-slate-100 last:border-b-0">
-              <span className="text-xs sm:text-sm font-medium text-slate-800">
-                <strong className="text-[#4F46E5] font-bold">{idx + 1}.</strong> {question}
-              </span>
-              <span className="shrink-0 bg-[#F97316] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-md">
-                1 Mark
-              </span>
-            </div>
-          ))}
-        </div>
+      <section id="practice-questions-1">
+        <ChapterPracticeQuestionList
+          heading="Practice Questions: 1 Mark"
+          items={[
+            { q: 'Which seven countries are generally counted as South Asia?', marks: '1 Mark' },
+            { q: 'When was the SAARC charter signed?', marks: '1 Mark' },
+            { q: 'In which year was SAFTA signed?', marks: '1 Mark' },
+            { q: 'In which year did Bangladesh become independent?', marks: '1 Mark' },
+            { q: 'In which year was the Indus Waters Treaty signed?', marks: '1 Mark' },
+            { q: 'In which year did the democratic transition in Nepal take place?', marks: '1 Mark' },
+            { q: 'When was the LTTE defeated in Sri Lanka?', marks: '1 Mark' },
+            { q: 'In which year did the Kargil conflict take place?', marks: '1 Mark' },
+          ]}
+        />
       </section>
 
       {/* ── 10. PRACTICE QUESTIONS: 2 AND 4 MARKS ── */}
-      <section id="practice-questions-2-4" className="border-2 border-[#FB923C] bg-white rounded-[6px] p-5 sm:p-6 shadow-2xs">
-        <h2 className="font-bold text-sm sm:text-base text-[#C2410C] mb-4">
-          Practice Questions: 2 and 4 Marks
-        </h2>
-        <div className="space-y-3">
-          {[
+      <section id="practice-questions-2-4">
+        <ChapterPracticeQuestionList
+          heading="Practice Questions: 2 and 4 Marks"
+          items={[
             { q: 'Why has the path to democracy been difficult in Pakistan? Give any two reasons.', marks: '2 Marks' },
             { q: 'Why is the Indus Waters Treaty considered a good example of cooperation?', marks: '2 Marks' },
             { q: 'Briefly describe the ethnic conflict in Sri Lanka.', marks: '2 Marks' },
@@ -592,199 +413,97 @@ export function Class12SouthAsiaEnglishNotes({
             { q: 'Write the points of cooperation and difference in India’s relations with Bangladesh and Nepal.', marks: '4 Marks' },
             { q: 'Compare the democratic experiences of the countries of South Asia.', marks: '4 Marks' },
             { q: 'Why has SAARC’s success been limited?', marks: '4 Marks' },
-          ].map((item, idx) => (
-            <div key={idx} className="flex items-start justify-between gap-4 py-1.5 border-b border-slate-100 last:border-b-0">
-              <span className="text-xs sm:text-sm font-medium text-slate-800">
-                <strong className="text-[#4F46E5] font-bold">{idx + 1}.</strong> {item.q}
-              </span>
-              <span className="shrink-0 bg-[#F97316] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-md">
-                {item.marks}
-              </span>
-            </div>
-          ))}
-        </div>
+          ]}
+        />
       </section>
 
       {/* ── 11. PRACTICE QUESTIONS: 6 MARKS ── */}
-      <section id="practice-questions-6" className="border-2 border-[#FB923C] bg-white rounded-[6px] p-5 sm:p-6 shadow-2xs">
-        <h2 className="font-bold text-sm sm:text-base text-[#C2410C] mb-4">
-          Practice Questions: 6 Marks
-        </h2>
-        <div className="space-y-3">
-          {[
-            'Describe in detail the experience of democracy in South Asia.',
-            'Explain both the conflict and cooperation aspects of India–Pakistan relations.',
-            'Throw light on the aims and achievements of SAARC and SAFTA.',
-          ].map((question, idx) => (
-            <div key={idx} className="flex items-start justify-between gap-4 py-1.5 border-b border-slate-100 last:border-b-0">
-              <span className="text-xs sm:text-sm font-medium text-slate-800">
-                <strong className="text-[#4F46E5] font-bold">{idx + 1}.</strong> {question}
-              </span>
-              <span className="shrink-0 bg-[#F97316] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-md">
-                6 Marks
-              </span>
-            </div>
-          ))}
-        </div>
+      <section id="practice-questions-6">
+        <ChapterPracticeQuestionList
+          heading="Practice Questions: 6 Marks"
+          items={[
+            { q: 'Describe in detail the experience of democracy in South Asia.', marks: '6 Marks' },
+            { q: 'Explain both the conflict and cooperation aspects of India–Pakistan relations.', marks: '6 Marks' },
+            { q: 'Throw light on the aims and achievements of SAARC and SAFTA.', marks: '6 Marks' },
+          ]}
+        />
       </section>
 
       {/* ── 12. MULTIPLE CHOICE QUESTIONS (MCQs) ── */}
-      <section id="mcqs" className="border-2 border-[#FB923C] bg-white rounded-[6px] p-5 sm:p-6 shadow-2xs space-y-5">
-        <h2 className="font-bold text-sm sm:text-base text-[#C2410C]">
-          Multiple Choice Questions
-        </h2>
-
-        {/* MCQ 1 */}
-        <div className="space-y-2 border-b border-slate-100 pb-4">
-          <div className="flex items-start justify-between gap-4">
-            <span className="text-xs sm:text-sm font-medium text-slate-800">
-              <strong className="text-[#4F46E5] font-bold">1.</strong> The SAARC charter was signed in:
-            </span>
-            <span className="shrink-0 bg-[#F97316] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-md">
-              1 Mark
-            </span>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs sm:text-sm text-slate-700 pl-4">
-            <span>(a) 1971</span>
-            <span>(b) 1985</span>
-            <span>(c) 1999</span>
-            <span>(d) 2004</span>
-          </div>
-        </div>
-
-        {/* MCQ 2 */}
-        <div className="space-y-2 border-b border-slate-100 pb-4">
-          <div className="flex items-start justify-between gap-4">
-            <span className="text-xs sm:text-sm font-medium text-slate-800">
-              <strong className="text-[#4F46E5] font-bold">2.</strong> SAFTA was signed at which SAARC summit?
-            </span>
-            <span className="shrink-0 bg-[#F97316] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-md">
-              1 Mark
-            </span>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs sm:text-sm text-slate-700 pl-4">
-            <span>(a) 10th</span>
-            <span>(b) 11th</span>
-            <span>(c) 12th</span>
-            <span>(d) 14th</span>
-          </div>
-        </div>
-
-        {/* MCQ 3 */}
-        <div className="space-y-2 border-b border-slate-100 pb-4">
-          <div className="flex items-start justify-between gap-4">
-            <span className="text-xs sm:text-sm font-medium text-slate-800">
-              <strong className="text-[#4F46E5] font-bold">3.</strong> In which year was the Indus Waters Treaty signed?
-            </span>
-            <span className="shrink-0 bg-[#F97316] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-md">
-              1 Mark
-            </span>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs sm:text-sm text-slate-700 pl-4">
-            <span>(a) 1947</span>
-            <span>(b) 1960</span>
-            <span>(c) 1971</span>
-            <span>(d) 1985</span>
-          </div>
-        </div>
-
-        {/* MCQ 4 */}
-        <div className="space-y-2 border-b border-slate-100 pb-4">
-          <div className="flex items-start justify-between gap-4">
-            <span className="text-xs sm:text-sm font-medium text-slate-800">
-              <strong className="text-[#4F46E5] font-bold">4.</strong> Bangladesh became independent in:
-            </span>
-            <span className="shrink-0 bg-[#F97316] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-md">
-              1 Mark
-            </span>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs sm:text-sm text-slate-700 pl-4">
-            <span>(a) 1965</span>
-            <span>(b) 1971</span>
-            <span>(c) 1975</span>
-            <span>(d) 1987</span>
-          </div>
-        </div>
-
-        {/* MCQ 5 */}
-        <div className="space-y-2">
-          <div className="flex items-start justify-between gap-4">
-            <span className="text-xs sm:text-sm font-medium text-slate-800">
-              <strong className="text-[#4F46E5] font-bold">5.</strong> The LTTE was defeated in Sri Lanka in:
-            </span>
-            <span className="shrink-0 bg-[#F97316] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-md">
-              1 Mark
-            </span>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs sm:text-sm text-slate-700 pl-4">
-            <span>(a) 1987</span>
-            <span>(b) 1999</span>
-            <span>(c) 2006</span>
-            <span>(d) 2009</span>
-          </div>
-        </div>
+      <section id="mcqs">
+        <ChapterMcqList
+          heading="Multiple Choice Questions"
+          markLabel="1 Mark"
+          items={[
+            {
+              q: 'The SAARC charter was signed in:',
+              options: ['(a) 1971', '(b) 1985', '(c) 1999', '(d) 2004'],
+            },
+            {
+              q: 'SAFTA was signed at which SAARC summit?',
+              options: ['(a) 10th', '(b) 11th', '(c) 12th', '(d) 14th'],
+            },
+            {
+              q: 'In which year was the Indus Waters Treaty signed?',
+              options: ['(a) 1947', '(b) 1960', '(c) 1971', '(d) 1985'],
+            },
+            {
+              q: 'Bangladesh became independent in:',
+              options: ['(a) 1965', '(b) 1971', '(c) 1975', '(d) 1987'],
+            },
+            {
+              q: 'The LTTE was defeated in Sri Lanka in:',
+              options: ['(a) 1987', '(b) 1999', '(c) 2006', '(d) 2009'],
+            },
+          ]}
+        />
       </section>
 
       {/* ── 13. ASSERTION AND REASON ── */}
-      <section id="assertion-reason" className="border-2 border-[#FB923C] bg-white rounded-[6px] p-5 sm:p-6 shadow-2xs space-y-4">
-        <div>
-          <h2 className="font-bold text-sm sm:text-base text-[#C2410C]">
-            Assertion and Reason
-          </h2>
-          <p className="text-[11px] sm:text-xs text-slate-600 mt-1 font-medium">
-            Options: <strong className="font-semibold text-slate-800">(a)</strong> Both true, R correctly explains A · <strong className="font-semibold text-slate-800">(b)</strong> Both true, R does not explain A · <strong className="font-semibold text-slate-800">(c)</strong> A true, R false · <strong className="font-semibold text-slate-800">(d)</strong> A false, R true.
-          </p>
-        </div>
-
-        {/* Question 1 */}
-        <div className="border border-[#BAE6FD] bg-[#F0F9FF] rounded-[5px] p-4 relative space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-bold text-[#4F46E5] text-xs sm:text-sm">1.</span>
-            <span className="bg-[#F97316] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-md">
-              1 Mark
-            </span>
-          </div>
-          <div className="text-xs sm:text-sm text-slate-800 space-y-1 font-medium pl-3">
-            <div>
-              <strong className="text-[#0284C7] font-bold">Assertion (A):</strong> The Indus Waters Treaty is an example of India–Pakistan cooperation.
-            </div>
-            <div>
-              <strong className="text-[#0284C7] font-bold">Reason (R):</strong> The treaty has held despite wars and tension.
-            </div>
-          </div>
-        </div>
-
-        {/* Question 2 */}
-        <div className="border border-[#BAE6FD] bg-[#F0F9FF] rounded-[5px] p-4 relative space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-bold text-[#4F46E5] text-xs sm:text-sm">2.</span>
-            <span className="bg-[#F97316] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-md">
-              1 Mark
-            </span>
-          </div>
-          <div className="text-xs sm:text-sm text-slate-800 space-y-1 font-medium pl-3">
-            <div>
-              <strong className="text-[#0284C7] font-bold">Assertion (A):</strong> Democracy has looked the same in every South Asian country.
-            </div>
-            <div>
-              <strong className="text-[#0284C7] font-bold">Reason (R):</strong> Pakistan and Bangladesh went through spells of military rule.
-            </div>
-          </div>
-        </div>
+      <section id="assertion-reason">
+        <ChapterAssertionReasonList
+          heading="Assertion and Reason"
+          optionsGuide={
+            <>
+              Options: <strong className={CHAPTER_STRONG_CLASS}>(a)</strong> Both true, R correctly explains A ·{' '}
+              <strong className={CHAPTER_STRONG_CLASS}>(b)</strong> Both true, R does not explain A ·{' '}
+              <strong className={CHAPTER_STRONG_CLASS}>(c)</strong> A true, R false ·{' '}
+              <strong className={CHAPTER_STRONG_CLASS}>(d)</strong> A false, R true.
+            </>
+          }
+          assertionLabel="Assertion (A):"
+          reasonLabel="Reason (R):"
+          markLabel="1 Mark"
+          items={[
+            {
+              a: 'The Indus Waters Treaty is an example of India–Pakistan cooperation.',
+              r: 'The treaty has held despite wars and tension.',
+            },
+            {
+              a: 'Democracy has looked the same in every South Asian country.',
+              r: 'Pakistan and Bangladesh went through spells of military rule.',
+            },
+          ]}
+        />
       </section>
 
       {/* ── 14. ANSWER KEY ── */}
-      <section id="answer-key" className="border-2 border-[#10B981] bg-[#ECFDF5] rounded-[6px] p-4 sm:p-5 shadow-2xs">
-        <h2 className="font-bold text-xs sm:text-sm text-[#047857] mb-1.5">
-          Answer Key
-        </h2>
-        <div className="text-xs sm:text-sm text-slate-800 leading-relaxed font-medium">
-          <strong className="text-[#047857] font-bold">MCQ 1–5:</strong> (b) (c) (b) (b) (d) · <strong className="text-[#047857] font-bold">Assertion–Reason:</strong> 1(a) · 2(d): Assertion false, experiences have differed
-        </div>
+      <section id="answer-key">
+        <ChapterAnswerKeyCard heading="Answer Key">
+          <span>
+            <strong className={CHAPTER_STRONG_CLASS}>MCQ 1–5:</strong>{' '}
+            (b) (c) (b) (b) (d)
+          </span>
+          <span className="text-[#94A3B8]" aria-hidden="true">·</span>
+          <span>
+            <strong className={CHAPTER_STRONG_CLASS}>Assertion–Reason:</strong>{' '}
+            1(a) · 2(d): Assertion false, experiences have differed
+          </span>
+        </ChapterAnswerKeyCard>
       </section>
 
       {/* ── 15. STUDY KIT & NOTES OPTIONS ── */}
-      <section id="download-notes" className="pt-6 border-t border-slate-200 dark:border-slate-800">
+      <section id="download-notes" className="pt-6 border-t border-[#E2E8F0] dark:border-slate-800">
         <ChapterStudyKitOptions
           showSectionHeader
           isHindi={false}
@@ -793,7 +512,6 @@ export function Class12SouthAsiaEnglishNotes({
           onSelectOption={(type) => onDownloadClick?.(type)}
         />
       </section>
-
     </div>
   );
 }

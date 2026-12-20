@@ -3,6 +3,21 @@
 import React from 'react';
 import { ArrowDown } from 'lucide-react';
 import {
+  CHAPTER_PROSE_CLASS,
+  CHAPTER_STRONG_CLASS,
+  CHAPTER_TABLE_HEAD,
+  CHAPTER_TABLE_WRAPPER,
+  ChapterAnswerKeyCard,
+  ChapterAssertionReasonList,
+  ChapterDefinitionBox,
+  ChapterExamTipBox,
+  ChapterKeywordTags,
+  ChapterMcqList,
+  ChapterMindMapDiagram,
+  ChapterNumberedFeatureCards,
+  ChapterNumberedSectionBar,
+  ChapterPracticeQuestionList,
+  ChapterQuickRecapCard,
   ChapterStudyKitOptions,
   type StudyKitOptionType,
 } from '@/components/study-resources/chapter-reader-chrome';
@@ -12,248 +27,138 @@ interface Class12CentresOfPowerEnglishNotesProps {
   onDownloadClick?: (type: StudyKitOptionType) => void;
 }
 
+const CHAPTER_KEYWORDS = [
+  'Maastricht Treaty',
+  'Euro',
+  'ASEAN Way',
+  'ARF',
+  'Open Door Policy',
+  'Special Economic Zones',
+] as const;
+
+const MIND_MAP_NODES = [
+  {
+    title: '1 · Why alternative centres',
+    desc: 'New powers rise after bipolarity ends',
+  },
+  {
+    title: '2 · The European Union',
+    desc: 'An economic and political union built out of the ashes of war',
+  },
+  {
+    title: '3 · ASEAN',
+    desc: 'The “ASEAN Way” and a community with three pillars',
+  },
+  {
+    title: '4 · The rise of China',
+    desc: 'The Open Door Policy and becoming an economic superpower',
+  },
+  {
+    title: '5 · China’s challenges',
+    desc: 'Unemployment, environment and inequality',
+  },
+  {
+    title: '6 · India–China relations',
+    desc: 'From conflict to trade',
+  },
+] as const;
+
 export function Class12CentresOfPowerEnglishNotes({
   onSwitchToHindi,
   onDownloadClick,
 }: Class12CentresOfPowerEnglishNotesProps) {
   return (
-    <div className="space-y-6 sm:space-y-8 text-slate-900 font-sans">
-      
-      {/* ── 1. CHAPTER MIND MAP (ORIGINAL COLORS) ── */}
-      <section id="mind-map" className="border-2 border-[#8B5CF6] bg-white rounded-[6px] p-4 sm:p-6 lg:p-7 shadow-xs">
-        <h2 className="text-center font-bold text-base sm:text-lg text-[#7C3AED] mb-5 sm:mb-6">
-          Chapter Mind Map: how everything connects
-        </h2>
-
-        {/* Desktop Mind Map Diagram (md+) */}
-        <div className="hidden md:grid md:grid-cols-12 gap-2 sm:gap-4 items-center relative min-h-[250px]">
-          
-          {/* Left Column (Boxes 1, 2, 3) */}
-          <div className="col-span-4 flex flex-col justify-between h-[230px]">
-            {/* Box 1 (Purple) */}
-            <div className="border border-[#C084FC] bg-[#FAF5FF] rounded-[5px] p-3 relative shadow-2xs">
-              <div className="font-bold text-xs sm:text-sm text-[#6D28D9] mb-0.5">
-                1 · Why alternative centres
-              </div>
-              <div className="text-xs text-slate-700 font-semibold leading-snug">
-                New powers rise after bipolarity ends
-              </div>
-            </div>
-
-            {/* Box 2 (Green) */}
-            <div className="border border-[#86EFAC] bg-[#F0FDF4] rounded-[5px] p-3 relative shadow-2xs">
-              <div className="font-bold text-xs sm:text-sm text-[#15803D] mb-0.5">
-                2 · The European Union
-              </div>
-              <div className="text-xs text-slate-700 font-semibold leading-snug">
-                An economic and political union built out of the ashes of war
-              </div>
-            </div>
-
-            {/* Box 3 (Orange) */}
-            <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-[5px] p-3 relative shadow-2xs">
-              <div className="font-bold text-xs sm:text-sm text-[#C2410C] mb-0.5">
-                3 · ASEAN
-              </div>
-              <div className="text-xs text-slate-700 font-semibold leading-snug">
-                The “ASEAN Way” and a community with three pillars
-              </div>
-            </div>
-          </div>
-
-          {/* Center Connector & Core Node (Cols 5-8) */}
-          <div className="col-span-4 h-[230px] flex items-center justify-center relative px-2">
-            {/* SVG Connecting Lines between Left, Center, and Right */}
-            <svg
-              className="absolute inset-0 w-full h-full pointer-events-none"
-              viewBox="0 0 200 230"
-              preserveAspectRatio="none"
-              fill="none"
-            >
-              {/* Left branches to center */}
-              <path d="M 0 38 H 40 V 115 H 55" stroke="#8B5CF6" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M 0 115 H 55" stroke="#22C55E" strokeWidth="2.5" strokeLinecap="round" />
-              <path d="M 0 192 H 40 V 115 H 55" stroke="#F59E0B" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-
-              {/* Right branches from center */}
-              <path d="M 145 115 H 160 V 38 H 200" stroke="#8B5CF6" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M 145 115 H 200" stroke="#22C55E" strokeWidth="2.5" strokeLinecap="round" />
-              <path d="M 145 115 H 160 V 192 H 200" stroke="#F59E0B" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-
-            {/* Central Node */}
-            <div className="bg-[#7C3AED] text-white font-bold text-sm sm:text-base text-center py-4 px-4 sm:px-6 rounded-[6px] shadow-md z-10 leading-tight">
-              <div>Contemporary</div>
-              <div>Centres of</div>
-              <div>Power</div>
-            </div>
-          </div>
-
-          {/* Right Column (Boxes 4, 5, 6) */}
-          <div className="col-span-4 flex flex-col justify-between h-[230px]">
-            {/* Box 4 (Purple) */}
-            <div className="border border-[#C084FC] bg-[#FAF5FF] rounded-[5px] p-3 relative shadow-2xs">
-              <div className="font-bold text-xs sm:text-sm text-[#6D28D9] mb-0.5">
-                4 · The rise of China
-              </div>
-              <div className="text-xs text-slate-700 font-semibold leading-snug">
-                The Open Door Policy and becoming an economic superpower
-              </div>
-            </div>
-
-            {/* Box 5 (Green) */}
-            <div className="border border-[#86EFAC] bg-[#F0FDF4] rounded-[5px] p-3 relative shadow-2xs">
-              <div className="font-bold text-xs sm:text-sm text-[#15803D] mb-0.5">
-                5 · China’s challenges
-              </div>
-              <div className="text-xs text-slate-700 font-semibold leading-snug">
-                Unemployment, environment and inequality
-              </div>
-            </div>
-
-            {/* Box 6 (Orange) */}
-            <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-[5px] p-3 relative shadow-2xs">
-              <div className="font-bold text-xs sm:text-sm text-[#C2410C] mb-0.5">
-                6 · India–China relations
-              </div>
-              <div className="text-xs text-slate-700 font-semibold leading-snug">
-                From conflict to trade
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Mobile Mind Map Layout (<md) */}
-        <div className="md:hidden space-y-3">
-          <div className="bg-[#7C3AED] text-white font-bold text-sm text-center py-3 px-4 rounded-[5px] shadow-xs mb-3">
-            Contemporary Centres of Power
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div className="border border-[#C084FC] bg-[#FAF5FF] rounded-[5px] p-2.5">
-              <div className="font-bold text-xs text-[#6D28D9]">1 · Why alternative centres</div>
-              <div className="text-[11px] text-slate-700 font-semibold">New powers rise after bipolarity ends</div>
-            </div>
-            <div className="border border-[#86EFAC] bg-[#F0FDF4] rounded-[5px] p-2.5">
-              <div className="font-bold text-xs text-[#15803D]">2 · The European Union</div>
-              <div className="text-[11px] text-slate-700 font-semibold">An economic and political union built out of the ashes of war</div>
-            </div>
-            <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-[5px] p-2.5">
-              <div className="font-bold text-xs text-[#C2410C]">3 · ASEAN</div>
-              <div className="text-[11px] text-slate-700 font-semibold">The “ASEAN Way” and a community with three pillars</div>
-            </div>
-            <div className="border border-[#C084FC] bg-[#FAF5FF] rounded-[5px] p-2.5">
-              <div className="font-bold text-xs text-[#6D28D9]">4 · The rise of China</div>
-              <div className="text-[11px] text-slate-700 font-semibold">The Open Door Policy and becoming an economic superpower</div>
-            </div>
-            <div className="border border-[#86EFAC] bg-[#F0FDF4] rounded-[5px] p-2.5">
-              <div className="font-bold text-xs text-[#15803D]">5 · China’s challenges</div>
-              <div className="text-[11px] text-slate-700 font-semibold">Unemployment, environment and inequality</div>
-            </div>
-            <div className="border border-[#FED7AA] bg-[#FFFBEB] rounded-[5px] p-2.5">
-              <div className="font-bold text-xs text-[#C2410C]">6 · India–China relations</div>
-              <div className="text-[11px] text-slate-700 font-semibold">From conflict to trade</div>
-            </div>
-          </div>
-        </div>
+    <div className="space-y-8 sm:space-y-10 text-[#1E293B] dark:text-slate-100 font-sans">
+      {/* ── 1. CHAPTER MIND MAP ── */}
+      <section id="mind-map">
+        <ChapterMindMapDiagram
+          heading="Chapter Mind Map: how everything connects"
+          centerLines={['Contemporary', 'Centres of', 'Power']}
+          centerMobileTitle="Contemporary Centres of Power"
+          nodes={MIND_MAP_NODES}
+        />
       </section>
 
-      {/* ── 2. KEYWORD PILLS ROW (ORIGINAL MINT-GREEN) ── */}
-      <section className="flex items-center flex-wrap gap-2 sm:gap-2.5">
-        {[
-          'Maastricht Treaty',
-          'Euro',
-          'ASEAN Way',
-          'ARF',
-          'Open Door Policy',
-          'Special Economic Zones',
-        ].map((pill) => (
-          <span
-            key={pill}
-            className="px-3.5 py-1 rounded-[4px] text-xs font-semibold bg-[#E6F4EA] border border-[#A8DAB5] text-[#137333] shadow-2xs"
-          >
-            {pill}
-          </span>
-        ))}
+      {/* ── 2. KEYWORD PILLS ROW ── */}
+      <section aria-label="Key chapter terms">
+        <ChapterKeywordTags tags={CHAPTER_KEYWORDS} label="Key chapter terms" />
       </section>
 
       {/* ── 3. SECTION 1: WHY DID ALTERNATIVE CENTRES OF POWER EMERGE? ── */}
-      <section id="section-1" className="space-y-4">
-        {/* Banner */}
-        <div className="bg-[#EEF2FF] border border-[#E0E7FF] rounded-[5px] px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
-          <span className="w-6 h-6 rounded-md bg-[#4F46E5] text-white flex items-center justify-center text-xs font-bold shrink-0">
-            1
-          </span>
-          <h3 className="text-[#4F46E5] font-bold text-base sm:text-lg tracking-tight">
-            Why Did Alternative Centres of Power Emerge?
-          </h3>
-        </div>
+      <section id="section-1" className="space-y-4 sm:space-y-5">
+        <ChapterNumberedSectionBar
+          as="h2"
+          number={1}
+          title="Why Did Alternative Centres of Power Emerge?"
+        />
 
-        {/* Paragraph (IDL Blog Typography) */}
-        <p className="text-slate-900 font-semibold text-sm sm:text-base leading-[1.82]">
-          After the end of the bipolar world, the question arose: what could be an alternative to American dominance? One answer was <strong className="font-black text-slate-950">regional organisations</strong>. In Europe the <strong className="font-black text-slate-950">European Union</strong> and in Asia <strong className="font-black text-slate-950">ASEAN</strong> emerged as such alternatives, while <strong className="font-black text-slate-950">China</strong> carved out this position through the strength of its economy.
+        <p className={CHAPTER_PROSE_CLASS}>
+          After the end of the bipolar world, the question arose: what could be an alternative to American dominance? One answer was{' '}
+          <strong className={CHAPTER_STRONG_CLASS}>regional organisations</strong>. In Europe the{' '}
+          <strong className={CHAPTER_STRONG_CLASS}>European Union</strong> and in Asia{' '}
+          <strong className={CHAPTER_STRONG_CLASS}>ASEAN</strong> emerged as such alternatives, while{' '}
+          <strong className={CHAPTER_STRONG_CLASS}>China</strong> carved out this position through the strength of its economy.
         </p>
       </section>
 
       {/* ── 4. SECTION 2: THE EUROPEAN UNION ── */}
-      <section id="section-2" className="space-y-4">
-        {/* Banner */}
-        <div className="bg-[#EEF2FF] border border-[#E0E7FF] rounded-[5px] px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
-          <span className="w-6 h-6 rounded-md bg-[#4F46E5] text-white flex items-center justify-center text-xs font-bold shrink-0">
-            2
-          </span>
-          <h3 className="text-[#4F46E5] font-bold text-base sm:text-lg tracking-tight">
-            The European Union
-          </h3>
-        </div>
+      <section id="section-2" className="space-y-4 sm:space-y-5">
+        <ChapterNumberedSectionBar
+          as="h2"
+          number={2}
+          title="The European Union"
+        />
 
-        {/* Paragraph */}
-        <p className="text-slate-900 font-semibold text-sm sm:text-base leading-[1.82]">
-          Europe lay devastated after the Second World War. The US gave assistance under the <strong className="font-black text-slate-950">Marshall Plan</strong>, and the <strong className="font-black text-slate-950">Council of Europe</strong> was set up in 1949. Economic cooperation grew gradually, and this process sped up after the collapse of the Soviet bloc.
+        <p className={CHAPTER_PROSE_CLASS}>
+          Europe lay devastated after the Second World War. The US gave assistance under the{' '}
+          <strong className={CHAPTER_STRONG_CLASS}>Marshall Plan</strong>, and the{' '}
+          <strong className={CHAPTER_STRONG_CLASS}>Council of Europe</strong> was set up in 1949. Economic cooperation grew gradually, and this process sped up after the collapse of the Soviet bloc.
         </p>
 
-        {/* DEFINITION 1 (Sky Blue Box) */}
-        <div className="border-2 border-[#38BDF8] bg-[#F0F9FF] rounded-[5px] p-4 sm:p-5 relative">
-          <span className="absolute top-3.5 right-3.5 px-3 py-0.5 rounded-[4px] text-xs font-semibold bg-[#0284C7] text-white shadow-2xs">
-            Remember this
-          </span>
-          <div className="text-[#0284C7] font-bold text-xs tracking-wider uppercase mb-1.5">
-            DEFINITION 1
-          </div>
-          <p className="text-slate-900 font-semibold text-sm sm:text-base leading-[1.82] pr-20 sm:pr-24">
-            The <strong className="font-black text-slate-950">European Union</strong> was established by the <strong className="font-black text-slate-950">Maastricht Treaty of 7 February 1992</strong>. It extended economic cooperation to a common foreign and security policy and common citizenship.
-          </p>
-        </div>
+        <ChapterDefinitionBox label="DEFINITION 1" badge="Remember this">
+          The <strong className={CHAPTER_STRONG_CLASS}>European Union</strong> was established by the{' '}
+          <strong className={CHAPTER_STRONG_CLASS}>Maastricht Treaty of 7 February 1992</strong>. It extended economic cooperation to a common foreign and security policy and common citizenship.
+        </ChapterDefinitionBox>
 
-        {/* Nation-state resemblance paragraph */}
-        <p className="text-slate-900 font-semibold text-sm sm:text-base leading-[1.82]">
-          The Union has its own <strong className="font-black text-slate-950">flag, anthem, founding day, and a common currency: the euro</strong>. In this sense it is not merely an economic organisation but has come to resemble a <strong className="font-black text-slate-950">nation-state</strong>.
+        <p className={CHAPTER_PROSE_CLASS}>
+          The Union has its own <strong className={CHAPTER_STRONG_CLASS}>flag, anthem, founding day, and a common currency: the euro</strong>. In this sense it is not merely an economic organisation but has come to resemble a{' '}
+          <strong className={CHAPTER_STRONG_CLASS}>nation-state</strong>.
         </p>
 
-        {/* Table (Area of Influence vs Strength) */}
-        <div className="rounded-[5px] overflow-hidden border border-slate-200 mt-4 shadow-2xs">
+        <div className={CHAPTER_TABLE_WRAPPER}>
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-[#4F46E5] text-white text-xs sm:text-sm font-semibold">
-                <th className="px-4 py-3 w-[28%] border-r border-[#6366F1]/40">Area of Influence</th>
-                <th className="px-4 py-3">Strength of the European Union</th>
+              <tr className={CHAPTER_TABLE_HEAD}>
+                <th className="px-4 py-3 sm:px-5 w-[28%]">
+                  Area of Influence
+                </th>
+                <th className="px-4 py-3 sm:px-5">
+                  Strength of the European Union
+                </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 text-xs sm:text-sm text-slate-900 font-semibold bg-white">
-              <tr>
-                <td className="px-4 py-3 font-bold text-slate-700 border-r border-slate-200">Economic</td>
-                <td className="px-4 py-3">
+            <tbody className="divide-y divide-[#E2E8F0] dark:divide-slate-800 text-[15px] sm:text-[16px] leading-[1.68] font-normal text-[#1E293B] dark:text-slate-200 bg-white dark:bg-slate-900">
+              <tr className="even:bg-[#FAFCFF] dark:even:bg-slate-800/35">
+                <td className="px-4 py-3.5 sm:px-5 font-semibold text-[#0F244D] dark:text-blue-200 align-top">
+                  Economic
+                </td>
+                <td className="px-4 py-3.5 sm:px-5">
                   Among the largest economies in the world; its currency, the euro, challenges the dollar; a large share of world trade
                 </td>
               </tr>
-              <tr>
-                <td className="px-4 py-3 font-bold text-slate-700 border-r border-slate-200">Political–diplomatic</td>
-                <td className="px-4 py-3">
+              <tr className="even:bg-[#FAFCFF] dark:even:bg-slate-800/35">
+                <td className="px-4 py-3.5 sm:px-5 font-semibold text-[#0F244D] dark:text-blue-200 align-top">
+                  Political–diplomatic
+                </td>
+                <td className="px-4 py-3.5 sm:px-5">
                   France is a permanent member of the Security Council; several members are non-permanent members, giving it capacity to shape American policies
                 </td>
               </tr>
-              <tr>
-                <td className="px-4 py-3 font-bold text-slate-700 border-r border-slate-200">Military</td>
-                <td className="px-4 py-3">
+              <tr className="even:bg-[#FAFCFF] dark:even:bg-slate-800/35">
+                <td className="px-4 py-3.5 sm:px-5 font-semibold text-[#0F244D] dark:text-blue-200 align-top">
+                  Military
+                </td>
+                <td className="px-4 py-3.5 sm:px-5">
                   The second-largest defence spender after the US; France and Britain hold nuclear weapons
                 </td>
               </tr>
@@ -261,245 +166,198 @@ export function Class12CentresOfPowerEnglishNotes({
           </table>
         </div>
 
-        {/* Callout Box: REMEMBER ITS LIMITS TOO (Rose/Pink border & bg) */}
-        <div className="border-2 border-[#FECDD3] bg-[#FFF1F2] rounded-[6px] p-4 sm:p-5 mt-4">
-          <div className="text-[#E11D48] font-bold text-xs uppercase tracking-wider mb-1.5">
-            REMEMBER ITS LIMITS TOO
-          </div>
-          <p className="text-slate-900 font-semibold text-xs sm:text-sm leading-[1.8]">
-            The European Union has its own weaknesses. Member states are not willing to give up their <strong className="font-black text-slate-950">sovereignty</strong>; some have not adopted the euro; and the <strong className="font-black text-slate-950">attempt in 2003 to create a common constitution failed</strong>. So members often take different positions on foreign and defence policy.
-          </p>
-        </div>
+        <ChapterExamTipBox label="REMEMBER ITS LIMITS TOO" tone="gold">
+          The European Union has its own weaknesses. Member states are not willing to give up their{' '}
+          <strong className={CHAPTER_STRONG_CLASS}>sovereignty</strong>; some have not adopted the euro; and the{' '}
+          <strong className={CHAPTER_STRONG_CLASS}>attempt in 2003 to create a common constitution failed</strong>. So members often take different positions on foreign and defence policy.
+        </ChapterExamTipBox>
       </section>
 
       {/* ── 5. SECTION 3: ASEAN ── */}
-      <section id="section-3" className="space-y-4">
-        {/* Banner */}
-        <div className="bg-[#EEF2FF] border border-[#E0E7FF] rounded-[5px] px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
-          <span className="w-6 h-6 rounded-md bg-[#4F46E5] text-white flex items-center justify-center text-xs font-bold shrink-0">
-            3
-          </span>
-          <h3 className="text-[#4F46E5] font-bold text-base sm:text-lg tracking-tight">
-            ASEAN
-          </h3>
-        </div>
+      <section id="section-3" className="space-y-4 sm:space-y-5">
+        <ChapterNumberedSectionBar
+          as="h2"
+          number={3}
+          title="ASEAN"
+        />
 
-        {/* DEFINITION 2 */}
-        <div className="border-2 border-[#38BDF8] bg-[#F0F9FF] rounded-[5px] p-4 sm:p-5 relative">
-          <span className="absolute top-3.5 right-3.5 px-3 py-0.5 rounded-[4px] text-xs font-semibold bg-[#0284C7] text-white shadow-2xs">
-            Remember this
-          </span>
-          <div className="text-[#0284C7] font-bold text-xs tracking-wider uppercase mb-1.5">
-            DEFINITION 2
-          </div>
-          <p className="text-slate-900 font-semibold text-sm sm:text-base leading-[1.82] pr-20 sm:pr-24">
-            <strong className="font-black text-slate-950">ASEAN</strong> was established in <strong className="font-black text-slate-950">1967 by the Bangkok Declaration</strong>, by five countries: Indonesia, Malaysia, the Philippines, Singapore and Thailand. Its aims were economic growth, social progress, cultural development, and peace in the region.
-          </p>
-        </div>
+        <ChapterDefinitionBox label="DEFINITION 2" badge="Remember this">
+          <strong className={CHAPTER_STRONG_CLASS}>ASEAN</strong> was established in{' '}
+          <strong className={CHAPTER_STRONG_CLASS}>1967 by the Bangkok Declaration</strong>, by five countries: Indonesia, Malaysia, the Philippines, Singapore and Thailand. Its aims were economic growth, social progress, cultural development, and peace in the region.
+        </ChapterDefinitionBox>
 
-        {/* ASEAN Way Paragraph */}
-        <p className="text-slate-900 font-semibold text-sm sm:text-base leading-[1.82]">
-          ASEAN’s way of working is called the <strong className="font-black text-slate-950">“ASEAN Way”</strong>: informal, non-confrontational, and based on cooperative dialogue.
+        <p className={CHAPTER_PROSE_CLASS}>
+          ASEAN’s way of working is called the <strong className={CHAPTER_STRONG_CLASS}>“ASEAN Way”</strong>: informal, non-confrontational, and based on cooperative dialogue.
         </p>
 
-        {/* 3 Community Cards (with purple circular badges 1, 2, 3) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-          {/* Card 1 */}
-          <div className="border border-slate-200 rounded-[5px] p-4 bg-white shadow-2xs">
-            <div className="w-5 h-5 rounded-full bg-[#7C3AED] text-white text-xs font-bold flex items-center justify-center mb-2">
-              1
-            </div>
-            <div className="font-bold text-slate-900 text-sm mb-1">
-              ASEAN Security Community
-            </div>
-            <div className="text-xs sm:text-[13.5px] text-slate-700 font-semibold leading-relaxed">
-              Ensures regional disputes do not escalate to armed conflict: emphasis on peaceful resolution.
-            </div>
-          </div>
+        <ChapterNumberedFeatureCards
+          spanLastIfOdd
+          items={[
+            {
+              title: 'ASEAN Security Community',
+              desc: 'Ensures regional disputes do not escalate to armed conflict: emphasis on peaceful resolution.',
+            },
+            {
+              title: 'ASEAN Economic Community',
+              desc: 'A common market and production base; easier movement of investment, labour and capital.',
+            },
+            {
+              title: 'ASEAN Socio-Cultural Community',
+              desc: 'Building cooperation and a shared identity among the region’s people.',
+            },
+          ]}
+        />
 
-          {/* Card 2 */}
-          <div className="border border-slate-200 rounded-[5px] p-4 bg-white shadow-2xs">
-            <div className="w-5 h-5 rounded-full bg-[#7C3AED] text-white text-xs font-bold flex items-center justify-center mb-2">
-              2
-            </div>
-            <div className="font-bold text-slate-900 text-sm mb-1">
-              ASEAN Economic Community
-            </div>
-            <div className="text-xs sm:text-[13.5px] text-slate-700 font-semibold leading-relaxed">
-              A common market and production base; easier movement of investment, labour and capital.
-            </div>
-          </div>
-
-          {/* Card 3 (spans full width on md+) */}
-          <div className="border border-slate-200 rounded-[5px] p-4 bg-white shadow-2xs md:col-span-2">
-            <div className="w-5 h-5 rounded-full bg-[#7C3AED] text-white text-xs font-bold flex items-center justify-center mb-2">
-              3
-            </div>
-            <div className="font-bold text-slate-900 text-sm mb-1">
-              ASEAN Socio-Cultural Community
-            </div>
-            <div className="text-xs sm:text-[13.5px] text-slate-700 font-semibold leading-relaxed">
-              Building cooperation and a shared identity among the region’s people.
-            </div>
-          </div>
-        </div>
-
-        {/* ARF Paragraph */}
-        <p className="text-slate-900 font-semibold text-sm sm:text-base leading-[1.82]">
-          The <strong className="font-black text-slate-950">ASEAN Regional Forum (ARF)</strong> was set up in <strong className="font-black text-slate-950">1994</strong> as a platform for dialogue on security and foreign-policy issues. ASEAN’s real strength lies in <strong className="font-black text-slate-950">dialogue and cooperation</strong>, not military power. India too has signed free-trade agreements with ASEAN countries such as Singapore and Thailand.
+        <p className={CHAPTER_PROSE_CLASS}>
+          The <strong className={CHAPTER_STRONG_CLASS}>ASEAN Regional Forum (ARF)</strong> was set up in{' '}
+          <strong className={CHAPTER_STRONG_CLASS}>1994</strong> as a platform for dialogue on security and foreign-policy issues. ASEAN’s real strength lies in{' '}
+          <strong className={CHAPTER_STRONG_CLASS}>dialogue and cooperation</strong>, not military power. India too has signed free-trade agreements with ASEAN countries such as Singapore and Thailand.
         </p>
       </section>
 
       {/* ── 6. SECTION 4: CHINA'S ECONOMIC RISE ── */}
-      <section id="section-4" className="space-y-4">
-        {/* Banner */}
-        <div className="bg-[#EEF2FF] border border-[#E0E7FF] rounded-[5px] px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
-          <span className="w-6 h-6 rounded-md bg-[#4F46E5] text-white flex items-center justify-center text-xs font-bold shrink-0">
-            4
-          </span>
-          <h3 className="text-[#4F46E5] font-bold text-base sm:text-lg tracking-tight">
-            China’s Economic Rise
-          </h3>
-        </div>
+      <section id="section-4" className="space-y-4 sm:space-y-5">
+        <ChapterNumberedSectionBar
+          as="h2"
+          number={4}
+          title="China’s Economic Rise"
+        />
 
-        {/* Paragraph */}
-        <p className="text-slate-900 font-semibold text-sm sm:text-base leading-[1.82]">
+        <p className={CHAPTER_PROSE_CLASS}>
           China opened up its economy gradually and deliberately, not in one sudden move, unlike what Russia did after the Soviet collapse.
         </p>
 
-        {/* Vertical Step Flow (5 Flow Nodes with down arrows ↓) */}
-        <div className="space-y-2.5 max-w-2xl mx-auto my-6">
-          {/* Step 1 */}
-          <div className="border border-[#818CF8] bg-[#EEF2FF] rounded-[5px] p-3 sm:p-3.5 text-center shadow-2xs">
-            <div className="font-bold text-xs sm:text-sm text-[#4338CA] mb-0.5">
+        {/* Vertical Step Flow (5 Flow Nodes in clean IDL Navy/Blue sequence) */}
+        <div className="space-y-2 max-w-2xl mx-auto my-5">
+          <div className="rounded-[6px] border border-[#DCE6F7] dark:border-slate-700 border-l-[3px] border-l-[#155EEF] bg-[#F5F8FF] dark:bg-slate-800/60 p-3.5 sm:p-4 text-center">
+            <div className="font-bold text-[14px] sm:text-[15px] text-[#0F244D] dark:text-blue-300 mb-0.5">
               1972
             </div>
-            <div className="text-xs sm:text-[13.5px] text-slate-800 font-semibold leading-snug">
+            <div className="text-[15px] sm:text-[16px] text-[#1E293B] dark:text-slate-200 font-normal leading-snug">
               Normalised relations with the US, ending political isolation
             </div>
           </div>
 
-          <div className="flex justify-center text-[#6366F1]">
-            <ArrowDown className="w-4 h-4 stroke-[2.5]" />
+          <div className="flex justify-center text-[#155EEF]/75 dark:text-blue-400" aria-hidden="true">
+            <ArrowDown className="w-4 h-4 stroke-[2]" />
           </div>
 
-          {/* Step 2 */}
-          <div className="border border-[#34D399] bg-[#ECFDF5] rounded-[5px] p-3 sm:p-3.5 text-center shadow-2xs">
-            <div className="font-bold text-xs sm:text-sm text-[#059669] mb-0.5">
+          <div className="rounded-[6px] border border-[#E2E8F0] dark:border-slate-700 border-l-[3px] border-l-[#0F244D] bg-white dark:bg-slate-900 p-3.5 sm:p-4 text-center">
+            <div className="font-bold text-[14px] sm:text-[15px] text-[#0F244D] dark:text-blue-200 mb-0.5">
               1973
             </div>
-            <div className="text-xs sm:text-[13.5px] text-slate-800 font-semibold leading-snug">
-              Zhou Enlai proposed the <strong className="font-black text-slate-950">Four Modernisations</strong>: agriculture, industry, science &amp; technology, and the military
+            <div className="text-[15px] sm:text-[16px] text-[#1E293B] dark:text-slate-200 font-normal leading-snug">
+              Zhou Enlai proposed the <strong className={CHAPTER_STRONG_CLASS}>Four Modernisations</strong>: agriculture, industry, science &amp; technology, and the military
             </div>
           </div>
 
-          <div className="flex justify-center text-[#10B981]">
-            <ArrowDown className="w-4 h-4 stroke-[2.5]" />
+          <div className="flex justify-center text-[#155EEF]/75 dark:text-blue-400" aria-hidden="true">
+            <ArrowDown className="w-4 h-4 stroke-[2]" />
           </div>
 
-          {/* Step 3 */}
-          <div className="border border-[#818CF8] bg-[#EEF2FF] rounded-[5px] p-3 sm:p-3.5 text-center shadow-2xs">
-            <div className="font-bold text-xs sm:text-sm text-[#4338CA] mb-0.5">
+          <div className="rounded-[6px] border border-[#DCE6F7] dark:border-slate-700 border-l-[3px] border-l-[#155EEF] bg-[#F5F8FF] dark:bg-slate-800/60 p-3.5 sm:p-4 text-center">
+            <div className="font-bold text-[14px] sm:text-[15px] text-[#0F244D] dark:text-blue-300 mb-0.5">
               1978
             </div>
-            <div className="text-xs sm:text-[13.5px] text-slate-800 font-semibold leading-snug">
-              Deng Xiaoping announced the <strong className="font-black text-slate-950">“Open Door” policy</strong>
+            <div className="text-[15px] sm:text-[16px] text-[#1E293B] dark:text-slate-200 font-normal leading-snug">
+              Deng Xiaoping announced the <strong className={CHAPTER_STRONG_CLASS}>“Open Door” policy</strong>
             </div>
           </div>
 
-          <div className="flex justify-center text-[#6366F1]">
-            <ArrowDown className="w-4 h-4 stroke-[2.5]" />
+          <div className="flex justify-center text-[#155EEF]/75 dark:text-blue-400" aria-hidden="true">
+            <ArrowDown className="w-4 h-4 stroke-[2]" />
           </div>
 
-          {/* Step 4 */}
-          <div className="border border-[#34D399] bg-[#ECFDF5] rounded-[5px] p-3 sm:p-3.5 text-center shadow-2xs">
-            <div className="font-bold text-xs sm:text-sm text-[#059669] mb-0.5">
+          <div className="rounded-[6px] border border-[#E2E8F0] dark:border-slate-700 border-l-[3px] border-l-[#0F244D] bg-white dark:bg-slate-900 p-3.5 sm:p-4 text-center">
+            <div className="font-bold text-[14px] sm:text-[15px] text-[#0F244D] dark:text-blue-200 mb-0.5">
               Gradual privatisation
             </div>
-            <div className="text-xs sm:text-[13.5px] text-slate-800 font-semibold leading-snug">
+            <div className="text-[15px] sm:text-[16px] text-[#1E293B] dark:text-slate-200 font-normal leading-snug">
               Agriculture first, then industry: this raised rural income and savings
             </div>
           </div>
 
-          <div className="flex justify-center text-[#10B981]">
-            <ArrowDown className="w-4 h-4 stroke-[2.5]" />
+          <div className="flex justify-center text-[#155EEF]/75 dark:text-blue-400" aria-hidden="true">
+            <ArrowDown className="w-4 h-4 stroke-[2]" />
           </div>
 
-          {/* Step 5 */}
-          <div className="border border-[#818CF8] bg-[#EEF2FF] rounded-[5px] p-3 sm:p-3.5 text-center shadow-2xs">
-            <div className="font-bold text-xs sm:text-sm text-[#4338CA] mb-0.5">
+          <div className="rounded-[6px] border border-[#F3E2B3] dark:border-amber-700/50 border-l-[3px] border-l-[#D97706] bg-[#FFFDF5] dark:bg-amber-950/20 p-3.5 sm:p-4 text-center">
+            <div className="font-bold text-[14px] sm:text-[15px] text-[#92400E] dark:text-amber-300 mb-0.5">
               2001
             </div>
-            <div className="text-xs sm:text-[13.5px] text-slate-800 font-semibold leading-snug">
+            <div className="text-[15px] sm:text-[16px] text-[#1E293B] dark:text-slate-200 font-normal leading-snug">
               Membership of the World Trade Organisation (WTO)
             </div>
           </div>
         </div>
 
-        {/* SEZs Paragraph */}
-        <p className="text-slate-900 font-semibold text-sm sm:text-base leading-[1.82]">
-          <strong className="font-black text-slate-950">Special Economic Zones (SEZs)</strong> were created to bring in foreign capital and technology, offering special concessions to foreign investors. This is why China became the fastest-growing economy in the world.
+        <p className={CHAPTER_PROSE_CLASS}>
+          <strong className={CHAPTER_STRONG_CLASS}>Special Economic Zones (SEZs)</strong> were created to bring in foreign capital and technology, offering special concessions to foreign investors. This is why China became the fastest-growing economy in the world.
         </p>
 
-        {/* Callout Box: COMMON MISTAKE (Rose/Pink border & bg) */}
-        <div className="border-2 border-[#FECDD3] bg-[#FFF1F2] rounded-[6px] p-4 sm:p-5 mt-4">
-          <div className="text-[#E11D48] font-bold text-xs uppercase tracking-wider mb-1.5">
-            COMMON MISTAKE
-          </div>
-          <p className="text-slate-900 font-semibold text-xs sm:text-sm leading-[1.8]">
-            Do not write that China adopted “shock therapy”. China opened its markets in a <strong className="font-black text-slate-950">gradual and controlled</strong> manner and kept political control firmly with the Communist Party: the exact opposite of Russia’s sudden leap.
-          </p>
-        </div>
+        <ChapterExamTipBox label="COMMON MISTAKE" tone="gold">
+          Do not write that China adopted “shock therapy”. China opened its markets in a{' '}
+          <strong className={CHAPTER_STRONG_CLASS}>gradual and controlled</strong> manner and kept political control firmly with the Communist Party: the exact opposite of Russia’s sudden leap.
+        </ChapterExamTipBox>
 
-        {/* Costs Paragraph */}
-        <p className="text-slate-900 font-semibold text-sm sm:text-base leading-[1.82] mt-2">
-          But this rise has also come at a cost: <strong className="font-black text-slate-950">unemployment</strong>, growing <strong className="font-black text-slate-950">inequality</strong> between rural–urban and coastal–inland regions, <strong className="font-black text-slate-950">environmental damage</strong>, and <strong className="font-black text-slate-950">corruption</strong>.
+        <p className={CHAPTER_PROSE_CLASS}>
+          But this rise has also come at a cost: <strong className={CHAPTER_STRONG_CLASS}>unemployment</strong>, growing{' '}
+          <strong className={CHAPTER_STRONG_CLASS}>inequality</strong> between rural–urban and coastal–inland regions,{' '}
+          <strong className={CHAPTER_STRONG_CLASS}>environmental damage</strong>, and{' '}
+          <strong className={CHAPTER_STRONG_CLASS}>corruption</strong>.
         </p>
       </section>
 
       {/* ── 7. SECTION 5: INDIA–CHINA RELATIONS ── */}
-      <section id="section-5" className="space-y-4">
-        {/* Banner */}
-        <div className="bg-[#EEF2FF] border border-[#E0E7FF] rounded-[5px] px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
-          <span className="w-6 h-6 rounded-md bg-[#4F46E5] text-white flex items-center justify-center text-xs font-bold shrink-0">
-            5
-          </span>
-          <h3 className="text-[#4F46E5] font-bold text-base sm:text-lg tracking-tight">
-            India–China Relations
-          </h3>
-        </div>
+      <section id="section-5" className="space-y-4 sm:space-y-5">
+        <ChapterNumberedSectionBar
+          as="h2"
+          number={5}
+          title="India–China Relations"
+        />
 
-        {/* Table: Period vs What Happened */}
-        <div className="rounded-[5px] overflow-hidden border border-slate-200 mt-4 shadow-2xs">
+        <div className={CHAPTER_TABLE_WRAPPER}>
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-[#4F46E5] text-white text-xs sm:text-sm font-semibold">
-                <th className="px-4 py-3 w-[26%] border-r border-[#6366F1]/40">Period</th>
-                <th className="px-4 py-3">What Happened</th>
+              <tr className={CHAPTER_TABLE_HEAD}>
+                <th className="px-4 py-3 sm:px-5 w-[26%]">
+                  Period
+                </th>
+                <th className="px-4 py-3 sm:px-5">
+                  What Happened
+                </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 text-xs sm:text-sm text-slate-900 font-semibold bg-white">
-              <tr>
-                <td className="px-4 py-3 font-bold text-slate-700 border-r border-slate-200">1962</td>
-                <td className="px-4 py-3">
+            <tbody className="divide-y divide-[#E2E8F0] dark:divide-slate-800 text-[15px] sm:text-[16px] leading-[1.68] font-normal text-[#1E293B] dark:text-slate-200 bg-white dark:bg-slate-900">
+              <tr className="even:bg-[#FAFCFF] dark:even:bg-slate-800/35">
+                <td className="px-4 py-3.5 sm:px-5 font-semibold text-[#0F244D] dark:text-blue-200 align-top">
+                  1962
+                </td>
+                <td className="px-4 py-3.5 sm:px-5">
                   War over the border dispute: created lasting distrust in relations
                 </td>
               </tr>
-              <tr>
-                <td className="px-4 py-3 font-bold text-slate-700 border-r border-slate-200">After 1976</td>
-                <td className="px-4 py-3">
+              <tr className="even:bg-[#FAFCFF] dark:even:bg-slate-800/35">
+                <td className="px-4 py-3.5 sm:px-5 font-semibold text-[#0F244D] dark:text-blue-200 align-top">
+                  After 1976
+                </td>
+                <td className="px-4 py-3.5 sm:px-5">
                   Diplomatic relations restored; dialogue begins
                 </td>
               </tr>
-              <tr>
-                <td className="px-4 py-3 font-bold text-slate-700 border-r border-slate-200">Since 1988</td>
-                <td className="px-4 py-3">
+              <tr className="even:bg-[#FAFCFF] dark:even:bg-slate-800/35">
+                <td className="px-4 py-3.5 sm:px-5 font-semibold text-[#0F244D] dark:text-blue-200 align-top">
+                  Since 1988
+                </td>
+                <td className="px-4 py-3.5 sm:px-5">
                   High-level visits improve relations; the border dispute is set aside to allow cooperation in other areas
                 </td>
               </tr>
-              <tr>
-                <td className="px-4 py-3 font-bold text-slate-700 border-r border-slate-200">Today</td>
-                <td className="px-4 py-3">
+              <tr className="even:bg-[#FAFCFF] dark:even:bg-slate-800/35">
+                <td className="px-4 py-3.5 sm:px-5 font-semibold text-[#0F244D] dark:text-blue-200 align-top">
+                  Today
+                </td>
+                <td className="px-4 py-3.5 sm:px-5">
                   Trade has grown rapidly; but the border dispute and trade imbalance remain major challenges
                 </td>
               </tr>
@@ -508,13 +366,11 @@ export function Class12CentresOfPowerEnglishNotes({
         </div>
       </section>
 
-      {/* ── 8. QUICK RECAP CONTAINER (ORIGINAL EMERALD GREEN) ── */}
-      <section id="quick-recap" className="border-2 border-[#10B981] bg-[#ECFDF5] rounded-[6px] p-5 sm:p-6 shadow-2xs">
-        <h3 className="text-[#059669] font-bold text-sm sm:text-base mb-3.5">
-          Quick Recap: read this the night before the exam
-        </h3>
-        <ul className="space-y-2.5 text-xs sm:text-sm text-slate-900 font-semibold">
-          {[
+      {/* ── 8. QUICK RECAP CONTAINER ── */}
+      <section id="quick-recap">
+        <ChapterQuickRecapCard
+          heading="Quick Recap: read this the night before the exam"
+          points={[
             'The European Union was established by the Maastricht Treaty of 7 February 1992; common currency is the euro',
             'The EU’s influence is threefold: economic, political-diplomatic and military',
             'Its limits: member states are unwilling to give up sovereignty; the 2003 common constitution failed',
@@ -523,51 +379,32 @@ export function Class12CentresOfPowerEnglishNotes({
             'The ARF was set up in 1994; ASEAN’s strength is dialogue, not military power',
             'China: 1978 Open Door Policy, gradual privatisation, SEZs, WTO in 2001',
             'China’s path was gradual, not a sudden leap like Russia’s shock therapy',
-          ].map((point, idx) => (
-            <li key={idx} className="flex items-start gap-2.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] mt-1.5 shrink-0" />
-              <span className="leading-relaxed">{point}</span>
-            </li>
-          ))}
-        </ul>
+          ]}
+        />
       </section>
 
-      {/* ── 9. PRACTICE QUESTIONS: 1 MARK (ORIGINAL ORANGE) ── */}
-      <section id="practice-questions-1" className="border-2 border-[#FB923C] bg-white rounded-[6px] p-5 sm:p-6 shadow-2xs">
-        <h3 className="text-[#EA580C] font-bold text-sm sm:text-base mb-4">
-          Practice Questions: 1 Mark
-        </h3>
-        <div className="space-y-3 font-semibold">
-          {[
-            { q: 'When was the Maastricht Treaty signed?' },
-            { q: 'What is the European Union’s common currency?' },
-            { q: 'When was ASEAN established, and by which declaration?' },
-            { q: 'Who were the five founding members of ASEAN?' },
-            { q: 'In which year was the ARF established?' },
-            { q: 'Who announced the “Open Door” policy, and when?' },
-            { q: 'When did China become a member of the WTO?' },
-            { q: 'What are Special Economic Zones (SEZs)?' },
-          ].map((item, idx) => (
-            <div key={idx} className="flex items-center justify-between gap-3 text-xs sm:text-sm">
-              <div className="text-slate-900 leading-snug">
-                <span className="font-bold text-[#4F46E5] mr-1.5">{idx + 1}.</span>
-                <span>{item.q}</span>
-              </div>
-              <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-[4px] shrink-0 shadow-2xs">
-                1 Mark
-              </span>
-            </div>
-          ))}
-        </div>
+      {/* ── 9. PRACTICE QUESTIONS: 1 MARK ── */}
+      <section id="practice-questions-1">
+        <ChapterPracticeQuestionList
+          heading="Practice Questions: 1 Mark"
+          items={[
+            { q: 'When was the Maastricht Treaty signed?', marks: '1 Mark' },
+            { q: 'What is the European Union’s common currency?', marks: '1 Mark' },
+            { q: 'When was ASEAN established, and by which declaration?', marks: '1 Mark' },
+            { q: 'Who were the five founding members of ASEAN?', marks: '1 Mark' },
+            { q: 'In which year was the ARF established?', marks: '1 Mark' },
+            { q: 'Who announced the “Open Door” policy, and when?', marks: '1 Mark' },
+            { q: 'When did China become a member of the WTO?', marks: '1 Mark' },
+            { q: 'What are Special Economic Zones (SEZs)?', marks: '1 Mark' },
+          ]}
+        />
       </section>
 
-      {/* ── 10. PRACTICE QUESTIONS: 2 AND 4 MARKS (ORIGINAL ORANGE) ── */}
-      <section id="practice-questions-2-4" className="border-2 border-[#FB923C] bg-white rounded-[6px] p-5 sm:p-6 shadow-2xs">
-        <h3 className="text-[#EA580C] font-bold text-sm sm:text-base mb-4">
-          Practice Questions: 2 and 4 Marks
-        </h3>
-        <div className="space-y-3 font-semibold">
-          {[
+      {/* ── 10. PRACTICE QUESTIONS: 2 AND 4 MARKS ── */}
+      <section id="practice-questions-2-4">
+        <ChapterPracticeQuestionList
+          heading="Practice Questions: 2 and 4 Marks"
+          items={[
             { q: 'What is meant by the “ASEAN Way”?', marks: '2 Marks' },
             { q: 'What were the Four Modernisations?', marks: '2 Marks' },
             { q: 'Why is the European Union described as resembling a “nation-state”?', marks: '2 Marks' },
@@ -575,51 +412,28 @@ export function Class12CentresOfPowerEnglishNotes({
             { q: 'Explain the three pillars of the ASEAN Community.', marks: '4 Marks' },
             { q: 'Give reasons for China’s economic success.', marks: '4 Marks' },
             { q: 'Write four problems arising from China’s economic rise.', marks: '4 Marks' },
-          ].map((item, idx) => (
-            <div key={idx} className="flex items-center justify-between gap-3 text-xs sm:text-sm">
-              <div className="text-slate-900 leading-snug">
-                <span className="font-bold text-[#4F46E5] mr-1.5">{idx + 1}.</span>
-                <span>{item.q}</span>
-              </div>
-              <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-[4px] shrink-0 shadow-2xs">
-                {item.marks}
-              </span>
-            </div>
-          ))}
-        </div>
+          ]}
+        />
       </section>
 
-      {/* ── 11. PRACTICE QUESTIONS: 6 MARKS (ORIGINAL ORANGE) ── */}
-      <section id="practice-questions-6" className="border-2 border-[#FB923C] bg-white rounded-[6px] p-5 sm:p-6 shadow-2xs">
-        <h3 className="text-[#EA580C] font-bold text-sm sm:text-base mb-4">
-          Practice Questions: 6 Marks
-        </h3>
-        <div className="space-y-3 font-semibold">
-          {[
+      {/* ── 11. PRACTICE QUESTIONS: 6 MARKS ── */}
+      <section id="practice-questions-6">
+        <ChapterPracticeQuestionList
+          heading="Practice Questions: 6 Marks"
+          items={[
             { q: 'How did the European Union become an influential regional organisation? Also mention its limitations.', marks: '6 Marks' },
             { q: 'In what sequence did China open up its economy? Compare it with Russia’s shock therapy.', marks: '6 Marks' },
             { q: 'Describe the development of India–China relations.', marks: '6 Marks' },
-          ].map((item, idx) => (
-            <div key={idx} className="flex items-center justify-between gap-3 text-xs sm:text-sm">
-              <div className="text-slate-900 leading-snug">
-                <span className="font-bold text-[#4F46E5] mr-1.5">{idx + 1}.</span>
-                <span>{item.q}</span>
-              </div>
-              <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-[4px] shrink-0 shadow-2xs">
-                {item.marks}
-              </span>
-            </div>
-          ))}
-        </div>
+          ]}
+        />
       </section>
 
-      {/* ── 12. MULTIPLE CHOICE QUESTIONS (ORIGINAL ORANGE) ── */}
-      <section id="mcqs" className="border-2 border-[#FB923C] bg-white rounded-[6px] p-5 sm:p-6 shadow-2xs">
-        <h3 className="text-[#EA580C] font-bold text-sm sm:text-base mb-4">
-          Multiple Choice Questions
-        </h3>
-        <div className="space-y-4 font-semibold">
-          {[
+      {/* ── 12. MULTIPLE CHOICE QUESTIONS ── */}
+      <section id="mcqs">
+        <ChapterMcqList
+          heading="Multiple Choice Questions"
+          markLabel="1 Mark"
+          items={[
             {
               q: 'Which treaty established the European Union?',
               options: ['(a) Treaty of Rome', '(b) Maastricht Treaty', '(c) Warsaw Pact', '(d) Treaty of Paris'],
@@ -640,87 +454,55 @@ export function Class12CentresOfPowerEnglishNotes({
               q: 'China joined the WTO in:',
               options: ['(a) 1991', '(b) 1995', '(c) 2001', '(d) 2005'],
             },
-          ].map((item, idx) => (
-            <div key={idx} className="space-y-1.5 border-b border-slate-100 last:border-0 pb-3 last:pb-0">
-              <div className="flex items-center justify-between gap-3 text-xs sm:text-sm">
-                <div className="text-slate-900 leading-snug">
-                  <span className="font-bold text-[#4F46E5] mr-1.5">{idx + 1}.</span>
-                  <span>{item.q}</span>
-                </div>
-                <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-[4px] shrink-0 shadow-2xs">
-                  1 Mark
-                </span>
-              </div>
-              <div className="flex items-center flex-wrap gap-x-5 gap-y-1 text-xs sm:text-[13px] text-slate-600 pl-4 font-medium">
-                {item.options.map((opt, oIdx) => (
-                  <span key={oIdx}>{opt}</span>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
+          ]}
+        />
       </section>
 
-      {/* ── 13. ASSERTION AND REASON (ORIGINAL ORANGE / SKY BLUE) ── */}
-      <section id="assertion-reason" className="border-2 border-[#FB923C] bg-white rounded-[6px] p-5 sm:p-6 shadow-2xs">
-        <h3 className="text-[#EA580C] font-bold text-sm sm:text-base mb-1.5">
-          Assertion and Reason
-        </h3>
-        <p className="text-xs text-slate-700 font-semibold mb-4 leading-relaxed">
-          Options: <strong className="font-semibold text-slate-800">(a)</strong> Both true, R correctly explains A · <strong className="font-semibold text-slate-800">(b)</strong> Both true, R does not explain A · <strong className="font-semibold text-slate-800">(c)</strong> A true, R false · <strong className="font-semibold text-slate-800">(d)</strong> A false, R true.
-        </p>
-
-        <div className="space-y-3 font-semibold">
-          {/* Item 1 */}
-          <div className="border border-[#BAE6FD] bg-[#F0F9FF] rounded-[5px] p-3.5 sm:p-4 flex items-start justify-between gap-3">
-            <div className="text-xs sm:text-[13.5px] space-y-1.5 text-slate-900">
-              <div className="leading-snug">
-                <span className="font-bold text-[#4F46E5] mr-2">1.</span>
-                <strong className="font-bold text-[#0284C7]">Assertion (A):</strong> ASEAN’s strength lies in its military power.
-              </div>
-              <div className="leading-snug pl-5 text-slate-800 font-medium">
-                <strong className="font-bold text-[#0284C7]">Reason (R):</strong> ASEAN functions on the “ASEAN Way” of dialogue and cooperation.
-              </div>
-            </div>
-            <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-[4px] shrink-0 shadow-2xs">
-              1 Mark
-            </span>
-          </div>
-
-          {/* Item 2 */}
-          <div className="border border-[#BAE6FD] bg-[#F0F9FF] rounded-[5px] p-3.5 sm:p-4 flex items-start justify-between gap-3">
-            <div className="text-xs sm:text-[13.5px] space-y-1.5 text-slate-900">
-              <div className="leading-snug">
-                <span className="font-bold text-[#4F46E5] mr-2">2.</span>
-                <strong className="font-bold text-[#0284C7]">Assertion (A):</strong> The European Union’s foreign policy is not always unanimous.
-              </div>
-              <div className="leading-snug pl-5 text-slate-800 font-medium">
-                <strong className="font-bold text-[#0284C7]">Reason (R):</strong> Member states are unwilling to give up their sovereignty.
-              </div>
-            </div>
-            <span className="bg-[#EA580C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-[4px] shrink-0 shadow-2xs">
-              1 Mark
-            </span>
-          </div>
-        </div>
+      {/* ── 13. ASSERTION AND REASON ── */}
+      <section id="assertion-reason">
+        <ChapterAssertionReasonList
+          heading="Assertion and Reason"
+          optionsGuide={
+            <>
+              Options: <strong className={CHAPTER_STRONG_CLASS}>(a)</strong> Both true, R correctly explains A ·{' '}
+              <strong className={CHAPTER_STRONG_CLASS}>(b)</strong> Both true, R does not explain A ·{' '}
+              <strong className={CHAPTER_STRONG_CLASS}>(c)</strong> A true, R false ·{' '}
+              <strong className={CHAPTER_STRONG_CLASS}>(d)</strong> A false, R true.
+            </>
+          }
+          assertionLabel="Assertion (A):"
+          reasonLabel="Reason (R):"
+          markLabel="1 Mark"
+          items={[
+            {
+              a: 'ASEAN’s strength lies in its military power.',
+              r: 'ASEAN functions on the “ASEAN Way” of dialogue and cooperation.',
+            },
+            {
+              a: 'The European Union’s foreign policy is not always unanimous.',
+              r: 'Member states are unwilling to give up their sovereignty.',
+            },
+          ]}
+        />
       </section>
 
-      {/* ── 14. ANSWER KEY (ORIGINAL EMERALD GREEN) ── */}
-      <section id="answer-key" className="border-2 border-[#10B981] bg-[#ECFDF5] rounded-[6px] p-4 sm:p-5 shadow-2xs">
-        <h3 className="text-[#059669] font-bold text-sm sm:text-base mb-2">
-          Answer Key
-        </h3>
-        <div className="text-xs sm:text-[13.5px] text-slate-900 font-semibold leading-relaxed flex items-center flex-wrap gap-x-2 gap-y-1">
-          <span className="font-bold text-emerald-800">MCQ 1–5</span>
-          <span>(b) (b) (c) (b) (c)</span>
-          <span className="text-emerald-500 font-bold">·</span>
-          <span className="font-bold text-emerald-800">Assertion–Reason</span>
-          <span>1(d): Assertion false, strength is dialogue · 2(a)</span>
-        </div>
+      {/* ── 14. ANSWER KEY ── */}
+      <section id="answer-key">
+        <ChapterAnswerKeyCard heading="Answer Key">
+          <span>
+            <strong className={CHAPTER_STRONG_CLASS}>MCQ 1–5:</strong>{' '}
+            (b) (b) (c) (b) (c)
+          </span>
+          <span className="text-[#94A3B8]" aria-hidden="true">·</span>
+          <span>
+            <strong className={CHAPTER_STRONG_CLASS}>Assertion–Reason:</strong>{' '}
+            1(d): Assertion false, strength is dialogue · 2(a)
+          </span>
+        </ChapterAnswerKeyCard>
       </section>
 
       {/* ── 15. STUDY KIT & NOTES OPTIONS ── */}
-      <section id="download-notes" className="pt-6 border-t border-slate-200 dark:border-slate-800">
+      <section id="download-notes" className="pt-6 border-t border-[#E2E8F0] dark:border-slate-800">
         <ChapterStudyKitOptions
           showSectionHeader
           isHindi={false}
@@ -729,7 +511,6 @@ export function Class12CentresOfPowerEnglishNotes({
           onSelectOption={(type) => onDownloadClick?.(type)}
         />
       </section>
-
     </div>
   );
 }

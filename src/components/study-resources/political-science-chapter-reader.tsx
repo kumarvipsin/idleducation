@@ -57,7 +57,7 @@ const POLSCI_CHAPTER_CONFIGS: Record<string, PolSciChapterConfig> = {
       { id: 'mcqs', label: 'Multiple Choice Questions (MCQ)' },
       { id: 'assertion-reason', label: 'Assertion and Reason' },
       { id: 'answer-key', label: 'Official Answer Key' },
-      { id: 'download-notes', label: 'Study Kit & PDF Downloads' },
+      { id: 'download-notes', label: 'Download Notes' },
     ],
     tocHi: [
       { id: 'mind-map', label: 'अध्याय का माइंड मैप (अवलोकन)' },
@@ -74,7 +74,7 @@ const POLSCI_CHAPTER_CONFIGS: Record<string, PolSciChapterConfig> = {
       { id: 'mcqs', label: 'बहुविकल्पीय प्रश्न (MCQ)' },
       { id: 'assertion-reason', label: 'अभिकथन और कारण' },
       { id: 'answer-key', label: 'उत्तर कुंजी (Answer Key)' },
-      { id: 'download-notes', label: 'स्टडी किट एवं पीडीएफ डाउनलोड' },
+      { id: 'download-notes', label: 'नोट्स डाउनलोड' },
     ],
   },
   'contemporary-centres-of-power': {
@@ -95,7 +95,7 @@ const POLSCI_CHAPTER_CONFIGS: Record<string, PolSciChapterConfig> = {
       { id: 'mcqs', label: 'Multiple Choice Questions (MCQ)' },
       { id: 'assertion-reason', label: 'Assertion and Reason' },
       { id: 'answer-key', label: 'Official Answer Key' },
-      { id: 'download-notes', label: 'Study Kit & PDF Downloads' },
+      { id: 'download-notes', label: 'Download Notes' },
     ],
     tocHi: [
       { id: 'mind-map', label: 'अध्याय का माइंड मैप (अवलोकन)' },
@@ -111,7 +111,7 @@ const POLSCI_CHAPTER_CONFIGS: Record<string, PolSciChapterConfig> = {
       { id: 'mcqs', label: 'बहुविकल्पीय प्रश्न (MCQ)' },
       { id: 'assertion-reason', label: 'अभिकथन और कारण' },
       { id: 'answer-key', label: 'उत्तर कुंजी (Answer Key)' },
-      { id: 'download-notes', label: 'स्टडी किट एवं पीडीएफ डाउनलोड' },
+      { id: 'download-notes', label: 'नोट्स डाउनलोड' },
     ],
   },
   'contemporary-south-asia': {
@@ -132,7 +132,7 @@ const POLSCI_CHAPTER_CONFIGS: Record<string, PolSciChapterConfig> = {
       { id: 'mcqs', label: 'Multiple Choice Questions (MCQ)' },
       { id: 'assertion-reason', label: 'Assertion and Reason' },
       { id: 'answer-key', label: 'Official Answer Key' },
-      { id: 'download-notes', label: 'Study Kit & PDF Downloads' },
+      { id: 'download-notes', label: 'Download Notes' },
     ],
     tocHi: [
       { id: 'mind-map', label: 'अध्याय का माइंड मैप (अवलोकन)' },
@@ -148,7 +148,7 @@ const POLSCI_CHAPTER_CONFIGS: Record<string, PolSciChapterConfig> = {
       { id: 'mcqs', label: 'बहुविकल्पीय प्रश्न (MCQ)' },
       { id: 'assertion-reason', label: 'अभिकथन और कारण' },
       { id: 'answer-key', label: 'उत्तर कुंजी (Answer Key)' },
-      { id: 'download-notes', label: 'स्टडी किट एवं पीडीएफ डाउनलोड' },
+      { id: 'download-notes', label: 'नोट्स डाउनलोड' },
     ],
   },
 };
@@ -259,7 +259,7 @@ export function PoliticalScienceChapterReader({
   const chapterTitle = isHindi ? config.titleHi : config.titleEn;
 
   return (
-    <div className="min-h-screen bg-white dark:bg-slate-950 text-[#0F244D] dark:text-slate-100 selection:bg-blue-100 selection:text-[#0F244D] pt-4 pb-20 sm:pt-6 overflow-x-hidden">
+    <div className="min-h-screen bg-[#F8FAFC] dark:bg-slate-950 text-[#0F244D] dark:text-slate-100 selection:bg-blue-100 selection:text-[#0F244D] pt-4 pb-20 sm:pt-6 overflow-x-hidden">
       <div className="max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-8 w-full">
         {/* ── 1. BREADCRUMBS ── */}
         <StudyResourceBreadcrumb
@@ -273,7 +273,7 @@ export function PoliticalScienceChapterReader({
         />
 
         {/* ── 2. UNIFIED NOTES FLOW WITH MATCHING SOFT OUTLINE SHEET ── */}
-        <article className="space-y-4 sm:space-y-5">
+        <article className="space-y-3.5 sm:space-y-5">
           <ChapterSinglePageBanner
             eyebrow={headerEyebrow}
             title={chapterTitle}
@@ -282,7 +282,7 @@ export function PoliticalScienceChapterReader({
             isHindi={isHindi}
           />
 
-          <main className="rounded-[6px] border border-[#EEF2F7] dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-7">
+          <main className="rounded-[6px] border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-7 lg:p-9 space-y-6 sm:space-y-8">
             <ChapterContentsBox
               items={contentsItems}
               activeSection={activeSection}

@@ -4,7 +4,6 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
   CheckCircle2,
   ChevronDown,
-  Lightbulb,
 } from 'lucide-react';
 import { type ChapterItem } from '@/lib/study-resources-data';
 import {
@@ -16,8 +15,13 @@ import { useToast } from '@/hooks/use-toast';
 import { StudyResourceBreadcrumb } from '@/components/study-resources/study-resource-breadcrumb';
 import {
   CHAPTER_FOCUS_RING,
+  CHAPTER_MARKS_PILL,
+  CHAPTER_PROSE_CLASS,
+  CHAPTER_QA_CARD,
+  CHAPTER_STRONG_CLASS,
   ChapterAccentBar,
   ChapterContentsBox,
+  ChapterExamTipBox,
   ChapterNumberedSectionBar,
   ChapterSinglePageBanner,
   ChapterStudyKitOptions,
@@ -223,7 +227,7 @@ export function ChapterNotesReader({
   const overviewParagraphs = isHindi ? data.overviewHi : data.overviewEn;
 
   return (
-    <div className="min-h-screen bg-white dark:bg-slate-950 text-[#0F244D] dark:text-slate-100 selection:bg-blue-100 selection:text-[#0F244D] pt-4 pb-20 sm:pt-6 overflow-x-hidden">
+    <div className="min-h-screen bg-[#F8FAFC] dark:bg-slate-950 text-[#0F244D] dark:text-slate-100 selection:bg-blue-100 selection:text-[#0F244D] pt-4 pb-20 sm:pt-6 overflow-x-hidden">
       <div className="max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-8 w-full">
         {/* ── 1. BREADCRUMB ── */}
         <StudyResourceBreadcrumb
@@ -237,7 +241,7 @@ export function ChapterNotesReader({
         />
 
         {/* ── 2. UNIFIED NOTES FLOW WITH MATCHING SOFT OUTLINE SHEET ── */}
-        <article className="space-y-4 sm:space-y-5">
+        <article className="space-y-3.5 sm:space-y-5">
           <ChapterSinglePageBanner
             eyebrow={headerEyebrow}
             title={chapterTitle}
@@ -246,7 +250,7 @@ export function ChapterNotesReader({
             isHindi={isHindi}
           />
 
-          <main className="rounded-[6px] border border-[#EEF2F7] dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-7">
+          <main className="rounded-[6px] border border-[#E2E8F0] dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-7 lg:p-9 space-y-6 sm:space-y-8">
             {/* Inline Contents Box at Page Start */}
             <ChapterContentsBox
               items={contentsItems}
@@ -256,14 +260,14 @@ export function ChapterNotesReader({
             />
 
             {/* Chapter Overview Intro directly beneath Contents */}
-            <section id="chapter-overview" className="space-y-3 pb-5 sm:pb-6 border-b border-[#F1F5F9] dark:border-slate-800">
+            <section id="chapter-overview" className="space-y-3.5 pb-6 border-b border-[#E2E8F0] dark:border-slate-800">
               {overviewParagraphs.map((para, idx) => (
                 <p
                   key={idx}
-                  className="text-[15px] sm:text-[16px] font-normal text-[#334155] dark:text-slate-300 leading-[1.82]"
+                  className={CHAPTER_PROSE_CLASS}
                 >
                   {idx === 0 && (
-                    <strong className="font-bold text-[#0F244D] dark:text-white mr-1.5">
+                    <strong className={cn(CHAPTER_STRONG_CLASS, 'mr-1.5')}>
                       {chapterTitle}:
                     </strong>
                   )}
@@ -287,22 +291,22 @@ export function ChapterNotesReader({
 
                   <div className="space-y-4">
                     {topic.summaryHi && (
-                      <p className="px-4 py-3 rounded-r-[5px] bg-[#FCFDFF] dark:bg-slate-800/50 border-y border-r border-[#EEF2F7] dark:border-slate-800 border-l-[3px] border-l-[#155EEF] text-[14.5px] sm:text-[15px] font-normal text-[#1E293B] dark:text-slate-200 leading-[1.72]">
+                      <p className={cn(CHAPTER_PROSE_CLASS, 'px-4 py-3.5 rounded-[6px] bg-[#F5F8FF] dark:bg-slate-800/60 border border-[#DCE6F7] dark:border-slate-700 border-l-[3px] border-l-[#155EEF]')}>
                         {isHindi ? topic.summaryHi : topic.summaryEn}
                       </p>
                     )}
 
                     {topic.keyStats && topic.keyStats.length > 0 && (
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                         {topic.keyStats.map((stat, sIdx) => (
                           <div
                             key={sIdx}
-                            className="rounded-[5px] p-3 bg-[#FCFDFF] dark:bg-slate-800/50 border border-[#EEF2F7] dark:border-slate-800 text-center"
+                            className="rounded-[6px] p-3.5 bg-[#FAFCFF] dark:bg-slate-800/60 border border-[#E2E8F0] dark:border-slate-700 text-center"
                           >
-                            <span className="block text-[10.5px] sm:text-[11px] font-bold text-[#64748B] dark:text-slate-400 uppercase tracking-[0.05em] mb-1">
+                            <span className="block text-[10.5px] sm:text-[11px] font-bold text-[#475569] dark:text-slate-400 uppercase tracking-[0.05em] mb-1">
                               {isHindi ? stat.labelHi : stat.labelEn}
                             </span>
-                            <span className="block text-[15px] sm:text-[16px] font-bold text-[#0F244D] dark:text-blue-400">
+                            <span className="block text-[15px] sm:text-[16px] font-bold text-[#0F244D] dark:text-blue-300">
                               {stat.value}
                             </span>
                           </div>
@@ -311,15 +315,15 @@ export function ChapterNotesReader({
                     )}
 
                     {((isHindi ? topic.bulletPointsHi : topic.bulletPointsEn) || []).length > 0 && (
-                      <ul className="space-y-2.5 pl-1">
+                      <ul className="space-y-3 pl-1">
                         {((isHindi ? topic.bulletPointsHi : topic.bulletPointsEn) || []).map(
                           (point, pIdx) => (
                             <li key={pIdx} className="flex items-start gap-3">
                               <span
                                 aria-hidden="true"
-                                className="w-1.5 h-1.5 rounded-full bg-[#155EEF] dark:bg-blue-400 mt-2.5 shrink-0"
+                                className="w-1.5 h-1.5 rounded-full bg-[#155EEF] dark:bg-blue-400 mt-3 shrink-0"
                               />
-                              <p className="text-[15px] sm:text-[15.5px] font-normal text-[#334155] dark:text-slate-300 leading-[1.78] flex-1">
+                              <p className={cn(CHAPTER_PROSE_CLASS, 'flex-1')}>
                                 {point}
                               </p>
                             </li>
@@ -336,18 +340,18 @@ export function ChapterNotesReader({
                             id={`${topic.id}-sub-${sIdx}`}
                             className="pl-1 sm:pl-2 space-y-2.5"
                           >
-                            <h3 className="flex items-center gap-2.5 text-[15.5px] sm:text-[16.5px] font-bold text-[#0F244D] dark:text-white">
+                            <h3 className="flex items-center gap-2.5 text-[16px] sm:text-[17px] font-bold text-[#0F244D] dark:text-white">
                               <ChapterAccentBar className="w-[3px] h-4" />
                               <span>{isHindi ? sub.subtitleHi : sub.subtitleEn}</span>
                             </h3>
-                            <ul className="space-y-2 pl-3">
+                            <ul className="space-y-2.5 pl-3">
                               {(isHindi ? sub.pointsHi : sub.pointsEn).map((p, pIdx) => (
                                 <li key={pIdx} className="flex items-start gap-2.5">
                                   <span
                                     aria-hidden="true"
-                                    className="w-1.5 h-1.5 rounded-full bg-[#64748B] dark:bg-slate-400 mt-2.5 shrink-0"
+                                    className="w-1.5 h-1.5 rounded-full bg-[#64748B] dark:bg-slate-400 mt-3 shrink-0"
                                   />
-                                  <p className="text-[14.5px] sm:text-[15px] font-normal text-[#334155] dark:text-slate-300 leading-[1.75] flex-1">
+                                  <p className={cn(CHAPTER_PROSE_CLASS, 'flex-1')}>
                                     {p}
                                   </p>
                                 </li>
@@ -359,17 +363,11 @@ export function ChapterNotesReader({
                     )}
 
                     {topic.calloutBox && (
-                      <div className="rounded-[5px] border border-[#FDE68A] dark:border-amber-900/40 border-l-[3px] border-l-[#D97706] bg-[#FFFBEB] dark:bg-amber-950/20 p-4 sm:p-5">
-                        <div className="flex items-center gap-2 text-[11px] sm:text-[11.5px] font-bold uppercase tracking-[0.06em] text-[#B45309] dark:text-amber-400 mb-1.5">
-                          <Lightbulb className="w-4 h-4 text-[#D97706]" />
-                          <span>
-                            {isHindi ? topic.calloutBox.titleHi : topic.calloutBox.titleEn}
-                          </span>
-                        </div>
-                        <p className="text-[14.5px] sm:text-[15px] font-normal text-[#334155] dark:text-slate-200 leading-[1.72]">
-                          {isHindi ? topic.calloutBox.contentHi : topic.calloutBox.contentEn}
-                        </p>
-                      </div>
+                      <ChapterExamTipBox
+                        label={isHindi ? topic.calloutBox.titleHi : topic.calloutBox.titleEn}
+                      >
+                        {isHindi ? topic.calloutBox.contentHi : topic.calloutBox.contentEn}
+                      </ChapterExamTipBox>
                     )}
                   </div>
                 </section>
@@ -385,16 +383,16 @@ export function ChapterNotesReader({
                 eyebrow={`${data.quickRevisionPointsHi.length} ${isHindi ? 'मुख्य बिंदु' : 'Key Points'}`}
               />
 
-              <ul className="space-y-2.5 pl-1">
+              <ul className="space-y-3 pl-1">
                 {(isHindi
                   ? data.quickRevisionPointsHi
                   : data.quickRevisionPointsEn
                 ).map((point, idx) => (
                   <li key={idx} className="flex items-start gap-3">
-                    <span className="w-6 h-6 rounded-full bg-[#FCFDFF] dark:bg-blue-950 text-[#0F244D] dark:text-blue-300 border border-[#E5EAF2] dark:border-blue-800 text-[11.5px] font-bold flex items-center justify-center shrink-0 mt-0.5 tabular-nums">
+                    <span className="w-6 h-6 rounded-[4px] bg-[#F1F5FF] dark:bg-slate-800 text-[#0F244D] dark:text-blue-300 border border-[#DBEAFE] dark:border-slate-700 text-[11.5px] font-bold flex items-center justify-center shrink-0 mt-1 tabular-nums">
                       {idx + 1}
                     </span>
-                    <p className="text-[15px] sm:text-[15.5px] font-normal text-[#334155] dark:text-slate-300 leading-[1.75] flex-1">
+                    <p className={cn(CHAPTER_PROSE_CLASS, 'flex-1')}>
                       {point}
                     </p>
                   </li>
@@ -432,53 +430,53 @@ export function ChapterNotesReader({
                 }
               />
 
-              <div className="space-y-3">
+              <div className={cn(CHAPTER_QA_CARD, 'divide-y divide-[#E2E8F0] dark:divide-slate-800 p-0 overflow-hidden')}>
                 {data.boardQuestions.map((q) => {
                   const isExpanded = !!expandedQuestions[q.id];
                   return (
                     <div
                       key={q.id}
-                      className="rounded-[6px] border border-[#EEF2F7] dark:border-slate-800 overflow-hidden bg-white dark:bg-slate-900 transition-colors"
+                      className="transition-colors"
                     >
                       <button
                         type="button"
                         onClick={() => toggleQuestion(q.id)}
                         aria-expanded={isExpanded}
                         className={cn(
-                          'w-full text-left p-4 sm:p-5 flex items-start justify-between gap-4 hover:bg-[#FCFDFF] dark:hover:bg-slate-800/50 transition-colors cursor-pointer',
+                          'w-full text-left p-4 sm:p-5 flex items-start justify-between gap-4 hover:bg-[#FAFCFF] dark:hover:bg-slate-800/50 transition-colors cursor-pointer',
                           CHAPTER_FOCUS_RING
                         )}
                       >
                         <div className="flex items-start gap-3 min-w-0">
-                          <span className="px-2 py-0.5 rounded-[4px] text-[11px] font-bold bg-[#EFF6FF] text-[#155EEF] dark:bg-blue-950 dark:text-blue-300 border border-[#BFDBFE]/60 dark:border-blue-900 shrink-0 mt-0.5 tabular-nums">
+                          <span className={cn(CHAPTER_MARKS_PILL, 'mt-0.5')}>
                             {q.marks}
                           </span>
                           <div className="min-w-0">
-                            <span className="block text-[11px] font-semibold uppercase tracking-[0.04em] text-[#64748B] dark:text-slate-400 mb-0.5">
+                            <span className="block text-[11px] font-semibold uppercase tracking-[0.04em] text-[#475569] dark:text-slate-400 mb-0.5">
                               {isHindi ? q.typeHi : q.typeEn}
                             </span>
-                            <span className="block text-[15px] sm:text-[15.5px] font-bold text-[#0F244D] dark:text-white leading-snug">
+                            <span className="block text-[15.5px] sm:text-[16.5px] font-semibold text-[#0F244D] dark:text-white leading-snug">
                               {isHindi ? q.questionHi : q.questionEn}
                             </span>
                           </div>
                         </div>
                         <ChevronDown
                           className={cn(
-                            'w-4 h-4 text-[#64748B] shrink-0 mt-1 transition-transform duration-150',
+                            'w-4 h-4 text-[#475569] shrink-0 mt-1 transition-transform duration-150',
                             isExpanded && 'rotate-180 text-[#155EEF]'
                           )}
                         />
                       </button>
 
                       {isExpanded && (
-                        <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-3 border-t border-[#F1F5F9] dark:border-slate-800 bg-[#FCFDFF] dark:bg-slate-800/30">
-                          <div className="font-bold text-[#155EEF] dark:text-blue-400 mb-1.5 flex items-center gap-1.5 text-[11.5px] uppercase tracking-[0.05em]">
-                            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                        <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-3.5 border-t border-[#E2E8F0] dark:border-slate-800 bg-[#FAFCFF] dark:bg-slate-800/40">
+                          <div className="font-bold text-[#0F244D] dark:text-blue-300 mb-1.5 flex items-center gap-1.5 text-[11.5px] uppercase tracking-[0.06em]">
+                            <CheckCircle2 className="w-4 h-4 text-[#155EEF]" />
                             <span>
                               {isHindi ? 'आदर्श उत्तर (Model Answer):' : 'Model Answer'}
                             </span>
                           </div>
-                          <div className="text-[14.5px] sm:text-[15px] font-normal leading-[1.78] text-[#334155] dark:text-slate-200 whitespace-pre-line">
+                          <div className={cn(CHAPTER_PROSE_CLASS, 'whitespace-pre-line')}>
                             {isHindi ? q.answerHi : q.answerEn}
                           </div>
                         </div>
@@ -494,8 +492,7 @@ export function ChapterNotesReader({
               <ChapterNumberedSectionBar
                 as="h2"
                 number={downloadNotesNumber}
-                title={isHindi ? 'नोट्स डाउनलोड एवं स्टडी किट' : 'Notes & Study Kit Options'}
-                eyebrow="3 STUDY OPTIONS"
+                title={isHindi ? 'नोट्स डाउनलोड करें' : 'Download Notes'}
               />
 
               <p
@@ -505,8 +502,8 @@ export function ChapterNotesReader({
                 )}
               >
                 {isHindi
-                  ? 'केवल इस अध्याय के शॉर्ट नोट्स, इस अध्याय के विस्तृत नोट्स, या पूरी किताब के सभी अध्यायों के विस्तृत नोट्स चुनें।'
-                  : 'Choose short revision notes for this chapter, detailed notes for this chapter, or the complete book bundle for all chapters.'}
+                  ? 'अपनी तैयारी के लिए शॉर्ट नोट्स, विस्तृत नोट्स या पूरी किताब चुनें।'
+                  : 'Pick short revision notes, detailed chapter notes, or the full book.'}
               </p>
 
               <ChapterStudyKitOptions
