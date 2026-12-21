@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Dancing+Script:wght@600;700&family=Noto+Sans+Devanagari:wght@500;600;700;800&family=Source+Code+Pro:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600;1,700&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Dancing+Script:wght@600;700&family=Noto+Sans+Devanagari:wght@500;600;700;800&family=Poppins:wght@400;500;600;700;800&family=Source+Code+Pro:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600;1,700&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -32,11 +32,16 @@
     --chart-5: 27 87% 67%;
     --radius: 0.5rem;
     /* ── Corner Radius Scale (Issue #3) – 5 steps ────────────────── */
-    --radius-sm:   0.375rem;   /*  6px – inputs, small badges          */
-    --radius-md:   0.625rem;   /* 10px – buttons, chips                */
-    --radius-lg:   0.875rem;   /* 14px – cards, modals                 */
-    --radius-xl:   1.25rem;    /* 20px – panels, hero containers       */
-    --radius-full: 9999px;     /* pill – rounded badges, tags          */
+    --radius-sm: 0.375rem;
+    /*  6px – inputs, small badges          */
+    --radius-md: 0.625rem;
+    /* 10px – buttons, chips                */
+    --radius-lg: 0.875rem;
+    /* 14px – cards, modals                 */
+    --radius-xl: 1.25rem;
+    /* 20px – panels, hero containers       */
+    --radius-full: 9999px;
+    /* pill – rounded badges, tags          */
     --sidebar-background: 220 15% 96%;
     --sidebar-foreground: 222 47% 11%;
     --sidebar-primary: 222 84% 20%;
@@ -48,6 +53,7 @@
     --purple: 222 84% 20%;
     --purple-foreground: 210 40% 98%;
   }
+
   .dark {
     --background: 222 47% 11%;
     --foreground: 210 40% 98%;
@@ -118,7 +124,12 @@
   }
 
   /* Headings: Crisp, bold Super Admin typography across entire website */
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     @apply text-foreground;
     font-family: var(--font-sans), 'Plus Jakarta Sans', sans-serif;
     font-weight: 800;
@@ -145,7 +156,9 @@
     letter-spacing: -0.01em;
   }
 
-  h4, h5, h6 {
+  h4,
+  h5,
+  h6 {
     font-weight: 700;
     line-height: 1.35;
     letter-spacing: 0.005em;
@@ -157,12 +170,14 @@
     letter-spacing: 0.005em;
   }
 
-  strong, b {
+  strong,
+  b {
     font-weight: 700;
   }
 
   /* Smooth crisp bold UI controls & tables */
-  button, [role="button"] {
+  button,
+  [role="button"] {
     font-family: var(--font-sans), 'Plus Jakarta Sans', sans-serif;
     font-weight: 700;
     letter-spacing: 0.01em;
@@ -186,10 +201,84 @@
   }
 
   /* Inputs & form elements */
-  input, textarea, select {
+  input,
+  textarea,
+  select {
     font-family: var(--font-sans), 'Plus Jakarta Sans', sans-serif;
     font-weight: 500;
     letter-spacing: 0.002em;
+  }
+
+  /* Scoped editorial typography matching IDL Education CBSE Notes aesthetic */
+  .notes-editorial-scope,
+  .notes-editorial-scope :where(*) {
+    font-family: var(--font-poppins), 'Poppins', var(--font-sans), sans-serif;
+    font-feature-settings: normal;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .notes-editorial-scope {
+    font-size: 15px;
+    line-height: 1.66;
+    letter-spacing: 0;
+    word-spacing: normal;
+    color: #273244;
+    font-synthesis-weight: auto;
+  }
+
+  .notes-editorial-scope :where(h1, h2) {
+    font-family: var(--font-poppins), 'Poppins', var(--font-sans), sans-serif;
+    font-weight: 700;
+    letter-spacing: 0;
+    word-spacing: normal;
+    line-height: 1.34;
+    text-wrap: normal;
+    color: #0b224d;
+  }
+
+  .notes-editorial-scope :where(h3) {
+    font-family: var(--font-poppins), 'Poppins', var(--font-sans), sans-serif;
+    font-weight: 600;
+    letter-spacing: 0;
+    word-spacing: normal;
+    line-height: 1.48;
+    text-wrap: normal;
+    color: #0f2952;
+  }
+
+  .notes-editorial-scope :where(p, li) {
+    font-family: var(--font-poppins), 'Poppins', var(--font-sans), sans-serif;
+    font-weight: 500;
+    letter-spacing: 0;
+    word-spacing: normal;
+    line-height: 1.66;
+    color: #273244;
+  }
+
+  .notes-editorial-scope :where(strong, b) {
+    font-weight: 700;
+    letter-spacing: 0;
+    color: #0b224d;
+  }
+
+  .notes-editorial-scope :where(button, input, textarea) {
+    font-family: var(--font-poppins), 'Poppins', var(--font-sans), sans-serif;
+    font-weight: 500;
+    letter-spacing: 0;
+    word-spacing: normal;
+  }
+
+  .dark .notes-editorial-scope {
+    color: #d1d5db;
+  }
+
+  .dark .notes-editorial-scope :where(h1, h2, h3, strong, b) {
+    color: #f3f4f6;
+  }
+
+  .dark .notes-editorial-scope :where(p, li) {
+    color: #d1d5db;
   }
 
   /* =====================================================================
@@ -198,14 +287,22 @@
      Use these token names everywhere instead of arbitrary px values.
      ===================================================================== */
   :root {
-    --text-xs:   0.6875rem;   /* 11px  – badges, captions, helper text   */
-    --text-sm:   0.8125rem;   /* 13px  – secondary labels, card subtitles */
-    --text-base: 1rem;        /* 16px  – body copy                        */
-    --text-md:   1.125rem;    /* 18px  – card titles, UI labels           */
-    --text-lg:   1.375rem;    /* 22px  – sub-headings, section intros     */
-    --text-xl:   1.75rem;     /* 28px  – section headings                 */
-    --text-2xl:  2.25rem;     /* 36px  – page titles                      */
-    --text-3xl:  3rem;        /* 48px  – hero headings                    */
+    --text-xs: 0.6875rem;
+    /* 11px  – badges, captions, helper text   */
+    --text-sm: 0.8125rem;
+    /* 13px  – secondary labels, card subtitles */
+    --text-base: 1rem;
+    /* 16px  – body copy                        */
+    --text-md: 1.125rem;
+    /* 18px  – card titles, UI labels           */
+    --text-lg: 1.375rem;
+    /* 22px  – sub-headings, section intros     */
+    --text-xl: 1.75rem;
+    /* 28px  – section headings                 */
+    --text-2xl: 2.25rem;
+    /* 36px  – page titles                      */
+    --text-3xl: 3rem;
+    /* 48px  – hero headings                    */
   }
 
   /* =====================================================================
@@ -213,56 +310,72 @@
      10 tokens → well under the target of ≤12 distinct colours.
      ===================================================================== */
   :root {
-    --color-text-primary:   #0B224D;   /* IDL navy   — primary headings    */
-    --color-text-secondary: #173568;   /* IDL blue   — secondary headings  */
-    --color-text-accent:    #155EEF;   /* IDL vivid  — links, highlights   */
-    --color-text-orange:    #FF6B21;   /* IDL orange — CTAs, badges        */
-    --color-text-body:      #334E75;   /* slate-blue — body copy           */
-    --color-text-muted:     #475E82;   /* slate-navy — captions, helpers   */
-    --color-text-disabled:  #94A3B8;   /* slate-400  — disabled states     */
-    --color-text-inverse:   #FFFFFF;   /* white      — on dark backgrounds */
-    --color-text-success:   #059669;   /* emerald-600 – success states     */
-    --color-text-danger:    #DC2626;   /* red-600    — error / warning     */
+    --color-text-primary: #0B224D;
+    /* IDL navy   — primary headings    */
+    --color-text-secondary: #173568;
+    /* IDL blue   — secondary headings  */
+    --color-text-accent: #155EEF;
+    /* IDL vivid  — links, highlights   */
+    --color-text-orange: #FF6B21;
+    /* IDL orange — CTAs, badges        */
+    --color-text-body: #334E75;
+    /* slate-blue — body copy           */
+    --color-text-muted: #475E82;
+    /* slate-navy — captions, helpers   */
+    --color-text-disabled: #94A3B8;
+    /* slate-400  — disabled states     */
+    --color-text-inverse: #FFFFFF;
+    /* white      — on dark backgrounds */
+    --color-text-success: #059669;
+    /* emerald-600 – success states     */
+    --color-text-danger: #DC2626;
+    /* red-600    — error / warning     */
   }
 
   .dark {
-    --color-text-primary:   #E2E8F0;
+    --color-text-primary: #E2E8F0;
     --color-text-secondary: #93C5FD;
-    --color-text-accent:    #60A5FA;
-    --color-text-orange:    #FB923C;
-    --color-text-body:      #CBD5E1;
-    --color-text-muted:     #94A3B8;
-    --color-text-disabled:  #64748B;
-    --color-text-inverse:   #0B1F4B;
-    --color-text-success:   #34D399;
-    --color-text-danger:    #F87171;
+    --color-text-accent: #60A5FA;
+    --color-text-orange: #FB923C;
+    --color-text-body: #CBD5E1;
+    --color-text-muted: #94A3B8;
+    --color-text-disabled: #64748B;
+    --color-text-inverse: #0B1F4B;
+    --color-text-success: #34D399;
+    --color-text-danger: #F87171;
   }
 }
 
 @layer components {
-  .parallax > use {
+  .parallax>use {
     animation: wave 25s cubic-bezier(0.55, 0.5, 0.45, 0.5) infinite;
   }
-  .parallax > use:nth-child(1) {
+
+  .parallax>use:nth-child(1) {
     animation-delay: -2s;
     animation-duration: 7s;
   }
-  .parallax > use:nth-child(2) {
+
+  .parallax>use:nth-child(2) {
     animation-delay: -3s;
     animation-duration: 10s;
   }
-  .parallax > use:nth-child(3) {
+
+  .parallax>use:nth-child(3) {
     animation-delay: -4s;
     animation-duration: 13s;
   }
-  .parallax > use:nth-child(4) {
+
+  .parallax>use:nth-child(4) {
     animation-delay: -5s;
     animation-duration: 20s;
   }
+
   @keyframes wave {
     0% {
       transform: translate3d(-90px, 0, 0);
     }
+
     100% {
       transform: translate3d(85px, 0, 0);
     }
@@ -272,12 +385,13 @@
     animation: fade-in-up 0.6s ease-out forwards;
     opacity: 0;
   }
-  
+
   @keyframes fade-in-up {
     from {
       opacity: 0;
       transform: translateY(10px);
     }
+
     to {
       opacity: 1;
       transform: translateY(0);
@@ -293,6 +407,7 @@
     from {
       transform: translateX(50%);
     }
+
     to {
       transform: translateX(-50%);
     }
@@ -303,9 +418,26 @@
   }
 
   @keyframes ring {
-    0%, 100% { transform: rotate(0); }
-    10%, 30%, 50%, 70%, 90% { transform: rotate(-10deg); }
-    20%, 40%, 60%, 80% { transform: rotate(10deg); }
+
+    0%,
+    100% {
+      transform: rotate(0);
+    }
+
+    10%,
+    30%,
+    50%,
+    70%,
+    90% {
+      transform: rotate(-10deg);
+    }
+
+    20%,
+    40%,
+    60%,
+    80% {
+      transform: rotate(10deg);
+    }
   }
 
   .animate-marquee-scroll {
@@ -330,6 +462,7 @@
     0% {
       transform: translateX(0);
     }
+
     100% {
       transform: translateX(-50%);
     }
@@ -343,6 +476,7 @@
     from {
       transform: translateX(0);
     }
+
     to {
       transform: translateX(-100%);
     }
@@ -352,31 +486,44 @@
     from {
       transform: translateX(-100%);
     }
+
     to {
       transform: translateX(0);
     }
   }
-  
+
   .animate-tilt {
     animation: tilt 10s infinite linear;
   }
 
   @keyframes tilt {
-    0%, 100% {
+
+    0%,
+    100% {
       transform: rotate(0deg);
     }
+
     25% {
       transform: rotate(1deg);
     }
+
     75% {
       transform: rotate(-1deg);
     }
   }
-  
+
   @keyframes float {
-    0% { transform: translateY(0px); }
-    50% { transform: translateY(-10px); }
-    100% { transform: translateY(0px); }
+    0% {
+      transform: translateY(0px);
+    }
+
+    50% {
+      transform: translateY(-10px);
+    }
+
+    100% {
+      transform: translateY(0px);
+    }
   }
 
   .animate-float {
@@ -387,6 +534,7 @@
     from {
       stroke-dashoffset: 260;
     }
+
     to {
       stroke-dashoffset: 0;
     }
@@ -429,8 +577,23 @@
    and clean heading word-spacing across every public & admin page.
    ========================================================================== */
 body,
-h1, h2, h3, h4, h5, h6,
-p, a, span, li, button, label, th, td, input, textarea, select {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+a,
+span,
+li,
+button,
+label,
+th,
+td,
+input,
+textarea,
+select {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -450,12 +613,16 @@ p, a, span, li, button, label, th, td, input, textarea, select {
   -moz-osx-font-smoothing: auto;
 }
 
-h1, h2 {
+h1,
+h2 {
   font-weight: 800;
   word-spacing: 0.03em;
 }
 
-h3, h4, h5, h6 {
+h3,
+h4,
+h5,
+h6 {
   word-spacing: 0.025em;
 }
 
@@ -474,30 +641,51 @@ h4.font-medium {
 }
 
 @media print {
-  header, footer, nav, button, .print-hidden {
+
+  header,
+  footer,
+  nav,
+  button,
+  .print-hidden {
     display: none !important;
   }
-  main, .print-container {
+
+  main,
+  .print-container {
     margin: 0 !important;
     padding: 0 !important;
     width: 100% !important;
   }
+
   .container {
     max-width: none !important;
     padding: 0 !important;
   }
-  .shadow-none, .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl, .shadow-2xl {
+
+  .shadow-none,
+  .shadow-sm,
+  .shadow-md,
+  .shadow-lg,
+  .shadow-xl,
+  .shadow-2xl {
     box-shadow: none !important;
   }
-  .border, .border-t, .border-b, .border-l, .border-r {
+
+  .border,
+  .border-t,
+  .border-b,
+  .border-l,
+  .border-r {
     border-color: #eee !important;
   }
 }
 
 /* Liquid UI (Glassmorphism) Styles */
 :root {
-  --gradient-start: #0f2027; /* default deep teal */
-  --gradient-end: #203a43;   /* default dark cyan */
+  --gradient-start: #0f2027;
+  /* default deep teal */
+  --gradient-end: #203a43;
+  /* default dark cyan */
 }
 
 .liquid-bg {
@@ -512,29 +700,30 @@ h4.font-medium {
 }
 
 .liquid-card {
-  background: rgba(255,255,255,0.12);
-  border: 1px solid rgba(255,255,255,0.18);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 1rem;
   backdrop-filter: blur(12px);
-  box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
   padding: 1.5rem;
   width: 100%;
   max-width: 960px;
 }
 
 .liquid-input {
-  background: rgba(255,255,255,0.08) !important;
-  border: 1px solid rgba(255,255,255,0.2) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
   color: #fff !important;
   border-radius: 0.5rem !important;
   padding: 0.5rem 0.75rem !important;
   transition: background 0.2s, border-color 0.2s;
 }
+
 .liquid-input:focus {
-  background: rgba(255,255,255,0.12) !important;
-  border-color: rgba(255,255,255,0.4) !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.4) !important;
   outline: none !important;
-  box-shadow: 0 0 0 3px rgba(255,255,255,0.1) !important;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1) !important;
 }
 
 .liquid-btn {
@@ -546,10 +735,12 @@ h4.font-medium {
   font-weight: 600;
   transition: transform 0.2s, box-shadow 0.2s;
 }
+
 .liquid-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
+
 .liquid-btn:active {
   transform: translateY(0);
 }
@@ -564,12 +755,12 @@ body.is-idl-stars-page #whatsapp-floating-btn,
 html:has([data-landing-page="true"]) #whatsapp-floating-btn,
 html:has([data-page="free-courses"]) #whatsapp-floating-btn,
 html:has([data-page="idl-stars"]) #whatsapp-floating-btn,
-[data-landing-page="true"] ~ * #whatsapp-floating-btn,
-[data-landing-page="true"] ~ #whatsapp-floating-btn,
-[data-page="free-courses"] ~ * #whatsapp-floating-btn,
-[data-page="free-courses"] ~ #whatsapp-floating-btn,
-[data-page="idl-stars"] ~ * #whatsapp-floating-btn,
-[data-page="idl-stars"] ~ #whatsapp-floating-btn {
+[data-landing-page="true"]~* #whatsapp-floating-btn,
+[data-landing-page="true"]~#whatsapp-floating-btn,
+[data-page="free-courses"]~* #whatsapp-floating-btn,
+[data-page="free-courses"]~#whatsapp-floating-btn,
+[data-page="idl-stars"]~* #whatsapp-floating-btn,
+[data-page="idl-stars"]~#whatsapp-floating-btn {
   display: none !important;
   opacity: 0 !important;
   visibility: hidden !important;
@@ -656,8 +847,8 @@ body:has([data-radix-dialog-content]) [data-nextjs-dev-tools-button] {
   opacity: 0;
   visibility: hidden;
   transition: grid-template-rows 140ms cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 140ms cubic-bezier(0.22, 1, 0.36, 1),
-              visibility 140ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 140ms cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
 
@@ -666,8 +857,8 @@ body:has([data-radix-dialog-content]) [data-nextjs-dev-tools-button] {
   opacity: 1;
   visibility: visible;
   transition: grid-template-rows 160ms cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 160ms cubic-bezier(0.22, 1, 0.36, 1),
-              visibility 0s;
+    opacity 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s;
   pointer-events: auto;
 }
 
@@ -677,6 +868,7 @@ body:has([data-radix-dialog-content]) [data-nextjs-dev-tools-button] {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .mobile-accordion-grid,
   .mobile-accordion-grid[data-open="true"],
   .mobile-accordion-chevron {
@@ -696,9 +888,11 @@ body:has([data-radix-dialog-content]) [data-nextjs-dev-tools-button] {
   0% {
     box-shadow: 0 0 0 0 rgba(29, 78, 216, 0.5);
   }
+
   50% {
     box-shadow: 0 0 20px 5px rgba(29, 78, 216, 0.45);
   }
+
   100% {
     box-shadow: 0 4px 16px rgba(29, 78, 216, 0.32);
   }
@@ -709,14 +903,17 @@ body:has([data-radix-dialog-content]) [data-nextjs-dev-tools-button] {
     opacity: 0;
     transform: scale(0.3) rotate(0deg);
   }
+
   40% {
     opacity: 1;
     transform: scale(1.15) rotate(12deg);
   }
+
   75% {
     opacity: 0.85;
     transform: scale(1) rotate(18deg);
   }
+
   100% {
     opacity: 0;
     transform: scale(0.5) rotate(25deg);
@@ -727,9 +924,11 @@ body:has([data-radix-dialog-content]) [data-nextjs-dev-tools-button] {
   0% {
     transform: scale(0.92);
   }
+
   50% {
     transform: scale(1.1);
   }
+
   100% {
     transform: scale(1);
   }
@@ -748,6 +947,7 @@ body:has([data-radix-dialog-content]) [data-nextjs-dev-tools-button] {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .animate-ai-trigger-glow,
   .animate-ai-sparkle,
   .animate-ai-icon-activate {
@@ -777,7 +977,7 @@ body:has([data-radix-dialog-content]) [data-nextjs-dev-tools-button] {
    ───────────────────────────────────────────────────────────── */
 .idl-hemisphere-pod {
   background: radial-gradient(circle at 50% 40%, #FFFFFF 30%, #F8FBFE 55%, #EDF4FD 80%, #DFEAF8 100%);
-  box-shadow: 
+  box-shadow:
     0 14px 28px -6px rgba(6, 43, 103, 0.05),
     0 4px 12px rgba(6, 43, 103, 0.015),
     inset 0 2px 5px rgba(255, 255, 255, 0.95),
@@ -786,7 +986,7 @@ body:has([data-radix-dialog-content]) [data-nextjs-dev-tools-button] {
 
 .dark .idl-hemisphere-pod {
   background: radial-gradient(circle at 50% 40%, #1e293b 25%, #151f30 52%, #0f172a 80%, #090e1a 100%);
-  box-shadow: 
+  box-shadow:
     0 14px 28px -6px rgba(0, 0, 0, 0.45),
     0 4px 12px rgba(0, 0, 0, 0.2),
     inset 0 2px 5px rgba(255, 255, 255, 0.08),
@@ -794,7 +994,7 @@ body:has([data-radix-dialog-content]) [data-nextjs-dev-tools-button] {
 }
 
 .idl-hemisphere-pod:hover {
-  box-shadow: 
+  box-shadow:
     0 20px 38px -6px rgba(6, 43, 103, 0.08),
     0 6px 16px rgba(6, 43, 103, 0.025),
     inset 0 2px 5px rgba(255, 255, 255, 1),
@@ -802,7 +1002,7 @@ body:has([data-radix-dialog-content]) [data-nextjs-dev-tools-button] {
 }
 
 .dark .idl-hemisphere-pod:hover {
-  box-shadow: 
+  box-shadow:
     0 20px 38px -6px rgba(0, 0, 0, 0.55),
     0 6px 16px rgba(0, 0, 0, 0.3),
     inset 0 2px 5px rgba(255, 255, 255, 0.12),
@@ -816,6 +1016,7 @@ body:has([data-radix-dialog-content]) [data-nextjs-dev-tools-button] {
   0% {
     transform: translateY(0);
   }
+
   100% {
     transform: translateY(-50%);
   }
@@ -962,6 +1163,7 @@ button[role="combobox"].border-b[data-state="open"],
 }
 
 @media print {
+
   body.admission-preview-open,
   body.admission-preview-page {
     background: #ffffff !important;
@@ -969,7 +1171,7 @@ button[role="combobox"].border-b[data-state="open"],
     padding: 0 !important;
   }
 
-  body.admission-preview-open > *:not([data-radix-portal]) {
+  body.admission-preview-open>*:not([data-radix-portal]) {
     display: none !important;
   }
 
@@ -1003,7 +1205,7 @@ button[role="combobox"].border-b[data-state="open"],
     background: #ffffff !important;
   }
 
-  body.admission-preview-open [data-preview-dialog="true"] > button,
+  body.admission-preview-open [data-preview-dialog="true"]>button,
   body.admission-preview-open [data-preview-toolbar="true"] {
     display: none !important;
   }

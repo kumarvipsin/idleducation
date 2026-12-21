@@ -1,4 +1,8 @@
-export type ClassId = 'class-9' | 'class-10' | 'class-11' | 'class-12';
+export type ClassId =
+  | 'class-9'
+  | 'class-10'
+  | 'class-11'
+  | 'class-12';
 
 export interface ClassItem {
   id: ClassId;
@@ -28,14 +32,14 @@ export const CLASSES: ClassItem[] = [
     name: 'Class 11',
     classNumber: '11',
     badge: 'Senior Secondary',
-    description: 'Foundational senior secondary curriculum notes, core concepts, and revision guides.',
+    description: 'Foundational senior secondary curriculum notes across Science, Commerce, and Humanities.',
   },
   {
     id: 'class-12',
     name: 'Class 12',
     classNumber: '12',
     badge: 'Board Exam Prep',
-    description: 'Advanced senior secondary board revision notes, key concepts, and structured study material.',
+    description: 'Advanced senior secondary board revision notes across Science, Commerce, and Humanities.',
   },
 ];
 
@@ -87,7 +91,7 @@ export const CLASS_9_SUBJECTS: SubjectItem[] = [
     image: '/images/books/class-9/science.png',
     glowBg: 'radial-gradient(circle, rgba(22,163,74,0.16) 0%, rgba(22,163,74,0.02) 65%, transparent 75%)',
     badgeNumber: '09',
-    chapterCount: 0,
+    chapterCount: 13,
     hasNotes: false,
     tags: ['Concept Diagrams', 'Lab Principles', 'Short Notes'],
     gradientBg: 'from-[#F0FDF4] via-[#F8FAFC] to-[#F0FDF4]',
@@ -190,6 +194,7 @@ const SENIOR_SECONDARY_SUBJECT_ORDER: CatalogSubjectSpec[] = [
   { id: 'political-science', name: 'Political Science', stream: 'humanities' },
   { id: 'history', name: 'History', stream: 'humanities' },
   { id: 'geography', name: 'Geography', stream: 'humanities' },
+  { id: 'english', name: 'English', stream: 'humanities' },
 ];
 
 export const CLASS_10_SUBJECTS: SubjectItem[] = buildCatalogSubjects(
@@ -264,7 +269,21 @@ export interface ChapterItem {
   hasNotes?: boolean;
 }
 
-export const CLASS_9_SCIENCE_CHAPTERS: ChapterItem[] = [];
+export const CLASS_9_SCIENCE_CHAPTERS: ChapterItem[] = [
+  { id: '1', number: '01', name: 'Exploration: Entering the World of Secondary Science', slug: 'exploration-entering-the-world-of-secondary-science', supportingText: 'Chapter Notes • Coming Soon', hasNotes: false },
+  { id: '2', number: '02', name: 'Cell: The Building Block of Life', slug: 'cell-the-building-block-of-life', supportingText: 'Chapter Notes • Coming Soon', hasNotes: false },
+  { id: '3', number: '03', name: 'Tissues in Action', slug: 'tissues-in-action', supportingText: 'Chapter Notes • Coming Soon', hasNotes: false },
+  { id: '4', number: '04', name: 'Describing Motion Around Us', slug: 'describing-motion-around-us', supportingText: 'Chapter Notes • Coming Soon', hasNotes: false },
+  { id: '5', number: '05', name: 'Exploring Mixtures and Their Separation', slug: 'exploring-mixtures-and-their-separation', supportingText: 'Chapter Notes • Coming Soon', hasNotes: false },
+  { id: '6', number: '06', name: 'How Forces Affect Motion', slug: 'how-forces-affect-motion', supportingText: 'Chapter Notes • Coming Soon', hasNotes: false },
+  { id: '7', number: '07', name: 'Work, Energy, and Simple Machines', slug: 'work-energy-and-simple-machines', supportingText: 'Chapter Notes • Coming Soon', hasNotes: false },
+  { id: '8', number: '08', name: 'Journey Inside the Atom', slug: 'journey-inside-the-atom', supportingText: 'Chapter Notes • Coming Soon', hasNotes: false },
+  { id: '9', number: '09', name: 'Atomic Foundations of Matter', slug: 'atomic-foundations-of-matter', supportingText: 'Chapter Notes • Coming Soon', hasNotes: false },
+  { id: '10', number: '10', name: 'Sound Waves: Characteristics and Applications', slug: 'sound-waves-characteristics-and-applications', supportingText: 'Chapter Notes • Coming Soon', hasNotes: false },
+  { id: '11', number: '11', name: 'Reproduction: How Life Continues', slug: 'reproduction-how-life-continues', supportingText: 'Chapter Notes • Coming Soon', hasNotes: false },
+  { id: '12', number: '12', name: 'Patterns in Life: Diversity and Classification', slug: 'patterns-in-life-diversity-and-classification', supportingText: 'Chapter Notes • Coming Soon', hasNotes: false },
+  { id: '13', number: '13', name: 'Earth as a System: Energy, Matter, and Life', slug: 'earth-as-a-system-energy-matter-and-life', supportingText: 'Chapter Notes • Coming Soon', hasNotes: false },
+];
 
 export const CLASS_9_MATHS_CHAPTERS: ChapterItem[] = [
   { id: '1', number: '01', name: 'Orienting Yourself: The Use of Coordinates', slug: 'orienting-yourself-the-use-of-coordinates', supportingText: 'Chapter Notes • Coming Soon', hasNotes: false },
