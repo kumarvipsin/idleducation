@@ -11,8 +11,10 @@ import {
   getChaptersForSubject,
   normalizeClassId,
 } from '@/lib/study-resources-data';
+import { getNotesChapterPdfDoc } from '@/lib/notes-pdf-data';
 import { NotesClassDirectory } from '@/components/study-resources/notes-class-directory';
 import { NotesSubjectDirectory } from '@/components/study-resources/notes-subject-directory';
+import { NotesChapterPdfView } from '@/components/study-resources/notes-chapter-pdf-view';
 
 type NotesLanguage = 'english' | 'hindi';
 type LanguageFilter = NotesLanguage | null;
@@ -30,6 +32,25 @@ function findSubjectClass(subjectId: string): ClassId | null {
     }
   }
   return null;
+}
+
+function resolveChapterFromParams(
+  cls: ClassId | null,
+  subjId: string | null,
+  rawChapter: string | null
+): ChapterItem | null {
+  if (!cls || !subjId || !rawChapter) return null;
+  const clean = rawChapter.trim().toLowerCase();
+  const chapters = getChaptersForSubject(cls, subjId);
+  return (
+    chapters.find(
+      (c) =>
+        c.slug.toLowerCase() === clean ||
+        c.id.toLowerCase() === clean ||
+        String(Number(c.number)) === clean ||
+        c.number.toLowerCase() === clean
+    ) || null
+  );
 }
 
 export function StudyResourcesView() {
@@ -63,6 +84,10 @@ export function StudyResourcesView() {
     return validSubj ? validSubj.id : null;
   });
 
+  const [selectedChapterParam, setSelectedChapterParam] = useState<string | null>(
+    () => searchParams.get('chapter')
+  );
+
   const [languageFilter, setLanguageFilter] = useState<LanguageFilter>(() => {
     const l = searchParams.get('lang')?.toLowerCase();
     if (l === 'english' || l === 'hindi') return l;
@@ -85,6 +110,7 @@ export function StudyResourcesView() {
     setSelectedClass(resolvedClass);
     setLanguageFilter(nextLang);
     setHighlightedSubject(highlightFromUrl);
+    setSelectedChapterParam(searchParams.get('chapter'));
 
     if (resolvedClass && normalizedSubj === 'all') {
       setOpenedSubjectId('all');
@@ -102,6 +128,7 @@ export function StudyResourcesView() {
     (
       cls: ClassId | null,
       subj: string | null,
+      chapterSlug: string | null,
       lang: LanguageFilter,
       highlight: string | null
     ) => {
@@ -111,6 +138,9 @@ export function StudyResourcesView() {
       }
       if (subj) {
         params.set('subject', subj);
+      }
+      if (cls && subj && chapterSlug) {
+        params.set('chapter', chapterSlug);
       }
       if (highlight && !subj) {
         params.set('highlight', highlight);
@@ -130,29 +160,51 @@ export function StudyResourcesView() {
     clsId: ClassId,
     lang: NotesLanguage
   ) => {
-    const isSameSubject = openedSubjectId === subjectId && selectedClass === clsId;
+    const isSameSubject =
+      openedSubjectId === subjectId && selectedClass === clsId && !selectedChapterParam;
     setSelectedClass(clsId);
     setOpenedSubjectId(subjectId);
+    setSelectedChapterParam(null);
     setHighlightedSubject(subjectId);
     setLanguageFilter(lang);
-    updateUrl(clsId, subjectId, lang, null);
+    updateUrl(clsId, subjectId, null, lang, null);
     if (!isSameSubject) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
+  const handleLanguageChange = (nextLang: NotesLanguage) => {
+    setLanguageFilter(nextLang);
+    updateUrl(selectedClass, openedSubjectId, selectedChapterParam, nextLang, highlightedSubject);
+  };
+
+  const handleOpenChapter = (chapter: ChapterItem) => {
+    if (!selectedClass || !openedSubjectId || openedSubjectId === 'all') return;
+    setSelectedChapterParam(chapter.slug);
+    updateUrl(selectedClass, openedSubjectId, chapter.slug, languageFilter, null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleBackToSubjectChapters = () => {
+    setSelectedChapterParam(null);
+    updateUrl(selectedClass, openedSubjectId, null, languageFilter, null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleResetFilters = () => {
     setSelectedClass(null);
     setOpenedSubjectId(null);
+    setSelectedChapterParam(null);
     setHighlightedSubject(null);
     setLanguageFilter(null);
-    updateUrl(null, null, null, null);
+    updateUrl(null, null, null, null, null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleResetToClass = () => {
     setOpenedSubjectId(null);
-    updateUrl(selectedClass, null, languageFilter, highlightedSubject);
+    setSelectedChapterParam(null);
+    updateUrl(selectedClass, null, null, languageFilter, highlightedSubject);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -173,6 +225,35 @@ export function StudyResourcesView() {
       ? getChaptersForSubject(currentClass.id, currentSubject.id)
       : [];
 
+  const activeChapterObj = resolveChapterFromParams(
+    currentClass?.id || null,
+    currentSubject?.id || null,
+    selectedChapterParam
+  );
+
+  const activeNotesPdfDoc =
+    currentClass && currentSubject && activeChapterObj
+      ? getNotesChapterPdfDoc(currentClass.id, currentSubject.id, activeChapterObj.slug)
+      : null;
+
+  // Step 3: Chapter PDF Notes Page (Mirrors NCERT Solutions Step 3)
+  if (currentClass && currentSubject && activeChapterObj && activeNotesPdfDoc) {
+    return (
+      <NotesChapterPdfView
+        key={`${currentClass.id}-${currentSubject.id}-${activeChapterObj.slug}-${activeChapterLanguage}`}
+        classItem={currentClass}
+        subject={currentSubject}
+        chapter={activeChapterObj}
+        notesDoc={activeNotesPdfDoc}
+        initialLanguage={activeChapterLanguage}
+        onBackToAllNotes={handleResetFilters}
+        onBackToClass={handleResetToClass}
+        onBackToSubjectChapters={handleBackToSubjectChapters}
+      />
+    );
+  }
+
+  // Step 1: Class 9–12 Subject Directory Page
   if (!currentClass || !currentSubject) {
     return (
       <NotesClassDirectory
@@ -185,12 +266,15 @@ export function StudyResourcesView() {
     );
   }
 
+  // Step 2: Subject Chapter Name Directory Page
   return (
     <NotesSubjectDirectory
       classItem={currentClass}
       subject={currentSubject}
       chapters={currentChapters}
       activeLanguage={activeChapterLanguage}
+      onLanguageChange={handleLanguageChange}
+      onSelectChapter={handleOpenChapter}
       onBackToAllNotes={handleResetFilters}
       onBackToClass={handleResetToClass}
     />

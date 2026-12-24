@@ -147,7 +147,7 @@ export const CLASS_12_SUBJECTS: SubjectItem[] = [
     image: '/images/books/class-12/political-science.png',
     glowBg: 'radial-gradient(circle, rgba(124,58,237,0.16) 0%, rgba(124,58,237,0.02) 65%, transparent 75%)',
     badgeNumber: '12',
-    chapterCount: 3,
+    chapterCount: 1,
     tags: ['World Politics', 'Key Events', 'Analytical Notes'],
     gradientBg: 'from-[#FAF5FF] via-[#F8FAFC] to-[#FAF5FF]',
     cardBgLight: '#FAF5FF',
@@ -286,7 +286,7 @@ export const CLASS_9_SCIENCE_CHAPTERS: ChapterItem[] = [
 ];
 
 export const CLASS_9_MATHS_CHAPTERS: ChapterItem[] = [
-  { id: '1', number: '01', name: 'Orienting Yourself: The Use of Coordinates', slug: 'orienting-yourself-the-use-of-coordinates', supportingText: 'Chapter Notes • Coming Soon', hasNotes: false },
+  { id: '1', number: '01', name: 'Orienting Yourself: The Use of Coordinates', slug: 'orienting-yourself-the-use-of-coordinates', supportingText: 'Sample Chapter Notes • English / Hindi', hasNotes: true },
   { id: '2', number: '02', name: 'Introduction to Linear Polynomials', slug: 'introduction-to-linear-polynomials', supportingText: 'Chapter Notes • Coming Soon', hasNotes: false },
   { id: '3', number: '03', name: 'The World of Numbers', slug: 'the-world-of-numbers', supportingText: 'Chapter Notes • Coming Soon', hasNotes: false },
   { id: '4', number: '04', name: 'Exploring Algebraic Identities', slug: 'exploring-algebraic-identities', supportingText: 'Chapter Notes • Coming Soon', hasNotes: false },
@@ -307,9 +307,7 @@ export const CLASS_9_ENGLISH_CHAPTERS: ChapterItem[] = [];
 export const CLASS_9_SOCIAL_SCIENCE_CHAPTERS: ChapterItem[] = [];
 
 export const CLASS_12_POLITICAL_SCIENCE_CHAPTERS: ChapterItem[] = [
-  { id: '1', number: '01', name: 'The End of Bipolarity', slug: 'the-end-of-bipolarity', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '2', number: '02', name: 'Contemporary Centres of Power', slug: 'contemporary-centres-of-power', supportingText: 'Chapter Notes • English / Hindi' },
-  { id: '3', number: '03', name: 'Contemporary South Asia', slug: 'contemporary-south-asia', supportingText: 'Chapter Notes • English / Hindi' },
+  { id: '1', number: '01', name: 'The End of Bipolarity', slug: 'the-end-of-bipolarity', supportingText: 'Sample Chapter Notes • English / Hindi', hasNotes: true },
 ];
 
 export function getChaptersForSubject(classId: string, subjectId: string): ChapterItem[] {

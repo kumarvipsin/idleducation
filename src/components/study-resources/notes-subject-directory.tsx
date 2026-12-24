@@ -6,6 +6,7 @@ import type {
   SubjectItem,
   ChapterItem,
 } from '@/lib/study-resources-data';
+import { hasNotesPdfForChapter } from '@/lib/notes-pdf-data';
 import { EditorialSubjectDirectory } from '@/components/study-resources/editorial-subject-directory';
 
 type NotesLanguage = 'english' | 'hindi';
@@ -15,6 +16,8 @@ export function NotesSubjectDirectory({
   subject,
   chapters,
   activeLanguage,
+  onLanguageChange,
+  onSelectChapter,
   onBackToAllNotes,
   onBackToClass,
 }: {
@@ -22,6 +25,8 @@ export function NotesSubjectDirectory({
   subject: SubjectItem;
   chapters: ChapterItem[];
   activeLanguage: NotesLanguage;
+  onLanguageChange: (lang: NotesLanguage) => void;
+  onSelectChapter: (chapter: ChapterItem) => void;
   onBackToAllNotes: () => void;
   onBackToClass: () => void;
 }) {
@@ -32,10 +37,11 @@ export function NotesSubjectDirectory({
       subject={subject}
       chapters={chapters}
       activeLanguage={activeLanguage}
-      isChapterEnabled={(chapter) => chapter.hasNotes !== false && subject.hasNotes !== false}
-      getChapterHref={(chapter) =>
-        `/study-resources/${classItem.id}/${subject.id}/${chapter.slug}?lang=${activeLanguage}`
+      onLanguageChange={onLanguageChange}
+      isChapterEnabled={(chapter) =>
+        hasNotesPdfForChapter(classItem.id, subject.id, chapter.slug)
       }
+      onSelectChapter={onSelectChapter}
       onBackToRoot={onBackToAllNotes}
       onBackToClass={onBackToClass}
     />

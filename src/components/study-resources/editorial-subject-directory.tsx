@@ -154,6 +154,7 @@ export function EditorialSubjectDirectory({
   subject,
   chapters,
   activeLanguage = 'english',
+  onLanguageChange,
   isChapterEnabled,
   getChapterHref,
   onSelectChapter,
@@ -165,6 +166,7 @@ export function EditorialSubjectDirectory({
   subject: SubjectItem;
   chapters: ChapterItem[];
   activeLanguage?: NotesLanguage;
+  onLanguageChange?: (lang: NotesLanguage) => void;
   isChapterEnabled: (chapter: ChapterItem) => boolean;
   getChapterHref?: (chapter: ChapterItem) => string;
   onSelectChapter?: (chapter: ChapterItem) => void;
@@ -258,10 +260,44 @@ export function EditorialSubjectDirectory({
         {isNcert ? 'chapter by chapter using the links provided in the table below.' : `for ${subject.name} chapter by chapter using the links provided in the table below.`}
       </p>
 
+      {/* Clean Standalone Language Buttons (Matches PYQ Step 2 — No Box, No Label) */}
+      {onLanguageChange && (
+        <div
+          role="group"
+          aria-label={`Select ${resourceTypeWord} language`}
+          className="mt-5 flex items-center gap-2"
+        >
+          {(['english', 'hindi'] as const).map((lang) => {
+            const isSelected = activeLanguage === lang;
+            return (
+              <button
+                key={lang}
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => onLanguageChange(lang)}
+                className={cn(
+                  'h-8 min-w-[78px] px-4 rounded-full text-[12.5px] font-[600] whitespace-nowrap transition-colors cursor-pointer flex items-center justify-center border',
+                  lang === 'hindi' && 'font-hindi',
+                  isSelected
+                    ? isNcert
+                      ? 'bg-[#123B82] text-white border-[#123B82] shadow-sm'
+                      : 'bg-[#006B72] text-white border-[#006B72] shadow-sm'
+                    : isNcert
+                      ? 'bg-white dark:bg-slate-900 text-[#334155] dark:text-slate-200 border-[#DCE6F5] dark:border-slate-700 hover:border-[#123B82] hover:text-[#123B82]'
+                      : 'bg-white dark:bg-slate-900 text-[#334155] dark:text-slate-200 border-[#DCE6F5] dark:border-slate-700 hover:border-[#006B72] hover:text-[#006B72]'
+                )}
+              >
+                {lang === 'hindi' ? 'हिन्दी' : 'English'}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {/* ── CHAPTER-WISE DIRECTORY TABLE ── */}
       <div
         id="subject-chapters-table"
-        className="scroll-mt-36 my-5 sm:my-6 overflow-hidden rounded-[6px] border border-[#9EB3CE] dark:border-slate-700 bg-white dark:bg-slate-900"
+        className="scroll-mt-36 mt-4 mb-5 sm:mb-6 overflow-hidden rounded-[6px] border border-[#9EB3CE] dark:border-slate-700 bg-white dark:bg-slate-900"
       >
         <div className="bg-[#0B224D] dark:bg-slate-800 px-4 sm:px-5 py-3 text-center">
           <h1 className="text-[14.5px] sm:text-[15.5px] font-[600] text-white tracking-[0.01em] leading-snug">

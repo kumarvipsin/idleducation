@@ -98,7 +98,7 @@ export function scrollToEditorialAnchor(id: string) {
   window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
 }
 
-type BannerVariant = 'notes' | 'solutions';
+type BannerVariant = 'notes' | 'solutions' | 'pyq';
 
 const BANNER_THEMES: Record<
   BannerVariant,
@@ -118,7 +118,153 @@ const BANNER_THEMES: Record<
     bottomGlowClass: 'bg-[radial-gradient(circle,rgba(147,197,253,0.22)_0%,transparent_70%)]',
     badgeTextClass: 'text-[#0B224D]',
   },
+  pyq: {
+    bgClass: 'bg-[linear-gradient(135deg,#241654_0%,#39247D_54%,#5738B5_100%)]',
+    bottomGlowClass: 'bg-[radial-gradient(circle,rgba(196,181,253,0.22)_0%,transparent_70%)]',
+    badgeTextClass: 'text-[#241654]',
+  },
 };
+
+function PyqBannerArtwork() {
+  return (
+    <>
+      {/* Back Question Paper Sheet */}
+      <g transform="translate(88, 28) rotate(-8)">
+        <rect x="0" y="0" width="122" height="150" rx="8" fill="#DDD6FE" />
+        <rect x="14" y="16" width="54" height="6" rx="3" fill="#7C3AED" fillOpacity="0.45" />
+        <rect x="14" y="30" width="88" height="4" rx="2" fill="#8B5CF6" fillOpacity="0.3" />
+        <rect x="14" y="40" width="76" height="4" rx="2" fill="#8B5CF6" fillOpacity="0.3" />
+      </g>
+
+      {/* Main Front Board Exam Question Paper */}
+      <g transform="translate(64, 42) rotate(3)">
+        <rect
+          x="0"
+          y="6"
+          width="148"
+          height="146"
+          rx="8"
+          fill="#1E1045"
+          fillOpacity="0.48"
+        />
+        <rect x="0" y="0" width="148" height="146" rx="8" fill="#FFFFFF" />
+
+        {/* Header Bar */}
+        <path
+          d="M0,8 C0,3.6 3.6,0 8,0 L140,0 C144.4,0 148,3.6 148,8 L148,30 L0,30 Z"
+          fill="#241654"
+        />
+        <rect x="12" y="10" width="44" height="10" rx="3" fill="#FACC15" />
+        <text
+          x="34"
+          y="17.5"
+          textAnchor="middle"
+          fill="#241654"
+          fontSize="6.5"
+          fontWeight="800"
+          fontFamily="sans-serif"
+        >
+          SET 1
+        </text>
+        <text
+          x="136"
+          y="17.8"
+          textAnchor="end"
+          fill="#FFFFFF"
+          fontSize="8"
+          fontWeight="700"
+          fontFamily="sans-serif"
+        >
+          2025
+        </text>
+
+        {/* Question Rows */}
+        <rect x="14" y="42" width="18" height="9" rx="3" fill="#EDE9FE" />
+        <text
+          x="23"
+          y="48.5"
+          textAnchor="middle"
+          fill="#4C1D95"
+          fontSize="5.8"
+          fontWeight="700"
+          fontFamily="sans-serif"
+        >
+          Q1
+        </text>
+        <rect x="38" y="44" width="94" height="4.5" rx="2.25" fill="#94A3B8" />
+        <rect x="14" y="57" width="110" height="4" rx="2" fill="#CBD5E1" />
+
+        <rect x="14" y="72" width="18" height="9" rx="3" fill="#EDE9FE" />
+        <text
+          x="23"
+          y="78.5"
+          textAnchor="middle"
+          fill="#4C1D95"
+          fontSize="5.8"
+          fontWeight="700"
+          fontFamily="sans-serif"
+        >
+          Q2
+        </text>
+        <rect x="38" y="74" width="84" height="4.5" rx="2.25" fill="#94A3B8" />
+        <rect x="14" y="87" width="102" height="4" rx="2" fill="#CBD5E1" />
+
+        <rect x="14" y="102" width="18" height="9" rx="3" fill="#FEF3C7" />
+        <text
+          x="23"
+          y="108.5"
+          textAnchor="middle"
+          fill="#92400E"
+          fontSize="5.8"
+          fontWeight="700"
+          fontFamily="sans-serif"
+        >
+          Q3
+        </text>
+        <rect x="38" y="104" width="90" height="4.5" rx="2.25" fill="#94A3B8" />
+        <rect x="14" y="117" width="76" height="4" rx="2" fill="#CBD5E1" />
+
+        {/* Marks Strip */}
+        <rect x="14" y="129" width="120" height="7" rx="3.5" fill="#F1F5F9" />
+        <rect x="14" y="129" width="46" height="7" rx="3.5" fill="#6D28D9" />
+      </g>
+
+      {/* Floating Year Pill (Top Left) */}
+      <g transform="translate(18, 30) rotate(-6)">
+        <rect x="0" y="0" width="68" height="30" rx="8" fill="#FFFFFF" />
+        <rect x="8" y="8" width="52" height="14" rx="4" fill="#EDE9FE" />
+        <text
+          x="34"
+          y="17.8"
+          textAnchor="middle"
+          fill="#4C1D95"
+          fontSize="8.5"
+          fontWeight="800"
+          fontFamily="sans-serif"
+        >
+          PYQ PDF
+        </text>
+      </g>
+
+      {/* Floating Golden Time/Exam Seal (Bottom Right) */}
+      <g transform="translate(196, 126)">
+        <circle cx="24" cy="24" r="22" fill="#FACC15" />
+        <circle cx="24" cy="24" r="17" fill="#241654" />
+        <circle cx="24" cy="24" r="10.5" fill="none" stroke="#FACC15" strokeWidth="2.2" />
+        <line x1="24" y1="24" x2="24" y2="17.5" stroke="#FACC15" strokeWidth="2.2" strokeLinecap="round" />
+        <line x1="24" y1="24" x2="28.5" y2="26.5" stroke="#FACC15" strokeWidth="2.2" strokeLinecap="round" />
+      </g>
+
+      {/* Accent Pen */}
+      <g transform="translate(178, 30) rotate(28)">
+        <rect x="0" y="0" width="48" height="8" rx="3" fill="#FACC15" />
+        <rect x="34" y="0" width="14" height="8" rx="2" fill="#1E1045" />
+        <polygon points="0,0 -9,4 0,8" fill="#FEF3C7" />
+        <polygon points="-6,2.7 -9,4 -6,5.3" fill="#0F172A" />
+      </g>
+    </>
+  );
+}
 
 function SolutionsBannerArtwork() {
   return (
@@ -493,7 +639,13 @@ export function TealEditorialGraphicBanner({
               stroke="rgba(250,204,21,0.28)"
               strokeWidth="1.5"
             />
-            {variant === 'solutions' ? <SolutionsBannerArtwork /> : <NotesBannerArtwork />}
+            {variant === 'solutions' ? (
+              <SolutionsBannerArtwork />
+            ) : variant === 'pyq' ? (
+              <PyqBannerArtwork />
+            ) : (
+              <NotesBannerArtwork />
+            )}
           </svg>
         </div>
       </div>

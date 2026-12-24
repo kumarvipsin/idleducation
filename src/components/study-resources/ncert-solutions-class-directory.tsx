@@ -97,27 +97,46 @@ export function NcertSolutionsClassDirectory() {
   const [selectedChapterParam, setSelectedChapterParam] = useState<string | null>(
     () => searchParams.get('chapter')
   );
+  const [selectedLanguage, setSelectedLanguage] = useState<'english' | 'hindi'>(() =>
+    searchParams.get('lang')?.toLowerCase() === 'hindi' ? 'hindi' : 'english'
+  );
 
   useEffect(() => {
     const cls = normalizeClassId(searchParams.get('class'));
     const subj = resolveSubjectFromParams(cls, searchParams.get('subject'));
     const ch = searchParams.get('chapter');
+    const langParam = searchParams.get('lang')?.toLowerCase();
     setSelectedClassId(cls);
     setSelectedSubjectId(subj);
     setSelectedChapterParam(ch);
+    setSelectedLanguage(langParam === 'hindi' ? 'hindi' : 'english');
   }, [searchParams]);
 
   const updateUrl = useCallback(
-    (cls: ClassId | null, subj: string | null, chapterSlug: string | null) => {
+    (
+      cls: ClassId | null,
+      subj: string | null,
+      chapterSlug: string | null,
+      lang: 'english' | 'hindi' = 'english'
+    ) => {
       const params = new URLSearchParams();
       if (cls) params.set('class', cls.replace('class-', ''));
       if (cls && subj) params.set('subject', subj);
       if (cls && subj && chapterSlug) params.set('chapter', chapterSlug);
+      if (cls && subj && lang === 'hindi') params.set('lang', 'hindi');
       const query = params.toString();
       const nextUrl = query ? `${pathname}?${query}` : pathname;
       window.history.pushState(null, '', nextUrl);
     },
     [pathname]
+  );
+
+  const handleLanguageChange = useCallback(
+    (nextLang: 'english' | 'hindi') => {
+      setSelectedLanguage(nextLang);
+      updateUrl(selectedClassId, selectedSubjectId, selectedChapterParam, nextLang);
+    },
+    [selectedClassId, selectedSubjectId, selectedChapterParam, updateUrl]
   );
 
   const handleResetAll = useCallback(() => {
@@ -208,7 +227,7 @@ export function NcertSolutionsClassDirectory() {
     );
   }
 
-  // Step 2: Subject Chapter Name Directory Page (Matching Notes Step 2)
+  // Step 2: Subject Chapter Name Directory Page (Matching Notes & PYQ Step 2)
   if (activeClassObj && activeSubjectObj) {
     return (
       <EditorialSubjectDirectory
@@ -216,7 +235,10 @@ export function NcertSolutionsClassDirectory() {
         classItem={activeClassObj}
         subject={activeSubjectObj}
         chapters={subjectChapters}
+        activeLanguage={selectedLanguage}
+        onLanguageChange={handleLanguageChange}
         isChapterEnabled={(chapter) =>
+          selectedLanguage === 'english' &&
           hasNcertSolutionsForChapter(activeClassObj.id, activeSubjectObj.id, chapter.slug)
         }
         onSelectChapter={handleOpenChapter}

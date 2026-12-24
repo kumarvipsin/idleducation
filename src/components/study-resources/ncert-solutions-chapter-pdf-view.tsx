@@ -1,8 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useRef } from 'react';
 import Link from 'next/link';
-import { Download } from 'lucide-react';
 import type {
   ClassItem,
   SubjectItem,
@@ -16,6 +15,14 @@ import {
   EditorialDirectoryShell,
   type EditorialJumpLink,
 } from '@/components/study-resources/editorial-directory-chrome';
+import {
+  EditorialPdfDocumentViewer,
+  type PdfDocPage,
+} from '@/components/study-resources/editorial-pdf-document-viewer';
+import {
+  NotesDownloadOptionsCards,
+  type NotesSelectionPayload,
+} from '@/components/study-resources/notes-download-options-cards';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
@@ -37,15 +44,47 @@ export function NcertSolutionsChapterPdfView({
   onBackToSubjectChapters: () => void;
 }) {
   const { toast } = useToast();
-  const [downloading, setDownloading] = useState(false);
+  const downloadTriggerRef = useRef<(() => void) | null>(null);
 
   const chapterNum = Number(chapter.number) || 1;
   const pdfFileName = `NCERT-Solutions-${classItem.name.replace(/\s+/g, '-')}-${subject.name.replace(/\s+/g, '-')}-Chapter-${chapterNum}.pdf`;
 
+  const pdfPages: PdfDocPage[] = solutionDoc.pages.map((pageBlock) => ({
+    title: pageBlock.exerciseTitle,
+    pageNumber: pageBlock.pageNumber,
+    questions: pageBlock.questions,
+  }));
+
+  const handleSolutionOption = ({ tier, language }: NotesSelectionPayload) => {
+    const langLabel = language === 'hindi' ? 'Hindi' : 'English';
+
+    if (tier === 'short') {
+      downloadTriggerRef.current?.();
+      return;
+    }
+
+    if (tier === 'chapter-detailed') {
+      toast({
+        title: 'Chapter Extra Q&A Pack Selected',
+        description: `${classItem.name} ${subject.name} Chapter ${chapterNum} (${langLabel}) — NCERT + PYQs & teacher-made topic questions selected for purchase.`,
+      });
+      return;
+    }
+
+    toast({
+      title: 'Full Book Q&A Bundle Selected',
+      description: `All chapters of ${classItem.name} ${subject.name} (${langLabel}) — NCERT + PYQs & teacher-made topic questions selected for purchase.`,
+    });
+  };
+
   const jumpLinks: EditorialJumpLink[] = [
     {
       id: 'ncert-pdf-viewer',
-      label: `Download Chapter ${chapterNum} PDF`,
+      label: `Chapter ${chapterNum} Solutions Preview`,
+    },
+    {
+      id: 'download-solutions-options',
+      label: 'Download Options',
     },
     {
       id: 'chapter-solution-faq',
@@ -62,133 +101,6 @@ export function NcertSolutionsChapterPdfView({
       onClick: onBackToAllSolutions,
     },
   ];
-
-  const handleDownloadPdf = async () => {
-    if (downloading) return;
-    setDownloading(true);
-    try {
-      const { jsPDF } = await import('jspdf');
-      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-      const pageWidth = pdf.internal.pageSize.getWidth();
-      const pageHeight = pdf.internal.pageSize.getHeight();
-      const marginX = 16;
-      const contentWidth = pageWidth - marginX * 2;
-
-      solutionDoc.pages.forEach((pageBlock, pageIndex) => {
-        if (pageIndex > 0) {
-          pdf.addPage();
-        }
-
-        // Top IDL navy bar + subtle gold highlight line
-        pdf.setFillColor(11, 34, 77);
-        pdf.rect(0, 0, pageWidth, 18, 'F');
-        pdf.setFillColor(250, 204, 21);
-        pdf.rect(0, 18, pageWidth, 1.2, 'F');
-
-        pdf.setTextColor(255, 255, 255);
-        pdf.setFont('helvetica', 'bold');
-        pdf.setFontSize(12);
-        pdf.text('IDL EDUCATION', marginX, 11.5);
-
-        pdf.setFont('helvetica', 'normal');
-        pdf.setFontSize(9.5);
-        pdf.text(
-          `NCERT Solutions | ${classItem.name} ${subject.name} | Chapter ${chapterNum}`,
-          pageWidth - marginX,
-          11.5,
-          { align: 'right' }
-        );
-
-        let cursorY = 28;
-
-        // Chapter subtitle line
-        pdf.setTextColor(11, 34, 77);
-        pdf.setFont('helvetica', 'bold');
-        pdf.setFontSize(13);
-        pdf.text(`Chapter ${chapterNum}: ${chapter.name}`, marginX, cursorY);
-        cursorY += 7;
-
-        // Exercise title + Page label
-        pdf.setFontSize(11);
-        pdf.setTextColor(21, 94, 239);
-        pdf.text(pageBlock.exerciseTitle, marginX, cursorY);
-        pdf.setTextColor(71, 94, 130);
-        pdf.text(`Page: ${pageBlock.pageNumber}`, pageWidth - marginX, cursorY, {
-          align: 'right',
-        });
-        cursorY += 4;
-
-        pdf.setDrawColor(203, 213, 225);
-        pdf.line(marginX, cursorY, pageWidth - marginX, cursorY);
-        cursorY += 7;
-
-        const addPageOverflow = () => {
-          pdf.addPage();
-          cursorY = 20;
-        };
-
-        pageBlock.questions.forEach((item) => {
-          const qLines = pdf.splitTextToSize(`${item.number}. ${item.question}`, contentWidth);
-          if (cursorY + qLines.length * 5.2 > pageHeight - 20) {
-            addPageOverflow();
-          }
-          pdf.setTextColor(15, 36, 77);
-          pdf.setFont('helvetica', 'bold');
-          pdf.setFontSize(10.5);
-          pdf.text(qLines, marginX, cursorY);
-          cursorY += qLines.length * 5.2 + 2;
-
-          if (cursorY + 6 > pageHeight - 20) {
-            addPageOverflow();
-          }
-          pdf.setTextColor(21, 94, 239);
-          pdf.setFont('helvetica', 'bold');
-          pdf.setFontSize(10);
-          pdf.text('Solution:', marginX, cursorY);
-          cursorY += 5.5;
-
-          item.solutionParagraphs.forEach((para) => {
-            const pLines = pdf.splitTextToSize(para, contentWidth);
-            if (cursorY + pLines.length * 4.8 > pageHeight - 18) {
-              addPageOverflow();
-            }
-            pdf.setTextColor(39, 50, 68);
-            pdf.setFont('helvetica', 'normal');
-            pdf.setFontSize(10);
-            pdf.text(pLines, marginX, cursorY);
-            cursorY += pLines.length * 4.8 + 2.5;
-          });
-
-          cursorY += 3.5;
-        });
-
-        // Page footer
-        pdf.setFontSize(8.5);
-        pdf.setTextColor(100, 116, 139);
-        pdf.text(
-          `IDL Education — NCERT Solutions for ${classItem.name} ${subject.name} Chapter ${chapterNum}`,
-          pageWidth / 2,
-          pageHeight - 10,
-          { align: 'center' }
-        );
-      });
-
-      pdf.save(pdfFileName);
-      toast({
-        title: 'PDF Downloaded',
-        description: `${pdfFileName} saved to your device.`,
-      });
-    } catch (err) {
-      console.error('Failed to generate NCERT Solutions PDF:', err);
-      toast({
-        variant: 'destructive',
-        title: 'Download Failed',
-        description: 'Could not generate PDF right now. Please try again.',
-      });
-    } finally {
-      setDownloading(false);
-    }
-  };
 
   const breadcrumbs = [
     { label: 'Home', href: '/' },
@@ -220,7 +132,7 @@ export function NcertSolutionsChapterPdfView({
         NCERT Solutions for {classItem.name} {subject.name} Chapter {chapterNum} – {chapter.name}
       </h1>
 
-      {/* ── INTRO PARAGRAPH 1 (Screenshot 1) ── */}
+      {/* ── INTRO PARAGRAPH 1 ── */}
       <p className={cn('mt-4', EDITORIAL_PARAGRAPH_CLASS)}>
         <strong className="font-[700] text-[#0B224D] dark:text-white">
           NCERT Solutions for {classItem.name} {subject.name} Chapter {chapterNum} {chapter.name}
@@ -236,7 +148,7 @@ export function NcertSolutionsChapterPdfView({
         ensures learners understand both final answers and underlying concepts clearly.
       </p>
 
-      {/* ── INTRO PARAGRAPH 2 (Screenshot 2) ── */}
+      {/* ── INTRO PARAGRAPH 2 ── */}
       <p className={cn('mt-4', EDITORIAL_PARAGRAPH_CLASS)}>
         {solutionDoc.introSummary} Practising with these{' '}
         <button
@@ -253,93 +165,40 @@ export function NcertSolutionsChapterPdfView({
         helps learners build lasting fundamentals for higher classes in line with current CBSE syllabus guidelines.
       </p>
 
-      {/* ── CENTERED PDF SECTION HEADER + DOWNLOAD PDF BUTTON ── */}
-      <section id="ncert-pdf-viewer" className="scroll-mt-36 mt-7">
-        <h2 className="text-[19px] sm:text-[22px] font-[700] text-[#0B224D] dark:text-white leading-[1.35] text-center">
-          NCERT Solutions {classItem.name} {subject.name} Chapter {chapterNum} – Free PDF Download
-        </h2>
+      {/* ── FULL-WIDTH NCERT SOLUTIONS PDF PREVIEW (Download lives in Card 1 below) ── */}
+      <EditorialPdfDocumentViewer
+        sectionId="ncert-pdf-viewer"
+        className="mt-7"
+        heading={`${classItem.name} ${subject.name} Chapter ${chapterNum} – NCERT Solutions Preview`}
+        showDownloadButton={false}
+        fileName={pdfFileName}
+        sheetHeaderTitle={`NCERT Solutions for ${classItem.name} ${subject.name} Chapter ${chapterNum}`}
+        sheetHeaderSubtitle={chapter.name}
+        pdfHeaderRightLabel={`NCERT Solutions | ${classItem.name} ${subject.name} | Chapter ${chapterNum}`}
+        pdfChapterTitle={`Chapter ${chapterNum}: ${chapter.name}`}
+        pdfFooterLabel={`IDL Education — NCERT Solutions for ${classItem.name} ${subject.name} Chapter ${chapterNum}`}
+        pages={pdfPages}
+        fullBleedClassName="-mx-5 sm:-mx-8"
+        downloadTriggerRef={downloadTriggerRef}
+      />
 
-        <div className="mt-4 flex justify-center">
-          <button
-            type="button"
-            onClick={handleDownloadPdf}
-            disabled={downloading}
-            className="inline-flex items-center justify-center gap-2 h-10 px-6 rounded-[6px] bg-[#155EEF] hover:bg-[#0E44B8] disabled:opacity-65 text-white text-[14px] font-[600] shadow-sm transition-colors cursor-pointer"
-          >
-            <span>{downloading ? 'Preparing PDF...' : 'Download PDF'}</span>
-            <Download className="w-4 h-4 shrink-0" />
-          </button>
-        </div>
-
-        {/* ── EMBEDDED SCROLLABLE PDF VIEWER FRAME ── */}
-        <div className="mt-5 rounded-[6px] border border-[#CBD5E1] dark:border-slate-700 bg-[#E6ECF5] dark:bg-slate-800/80 overflow-hidden shadow-[0_1px_4px_rgba(11,34,77,0.06)]">
-          {/* Scrollable A4 Document Pages */}
-          <div className="max-h-[560px] sm:max-h-[650px] overflow-y-auto p-3 sm:p-5 space-y-5">
-            {solutionDoc.pages.map((pageBlock) => (
-              <article
-                key={`${pageBlock.exerciseTitle}-${pageBlock.pageNumber}`}
-                className="bg-white text-[#1E293B] border border-[#CBD5E1] rounded-[3px] shadow-sm overflow-hidden"
-              >
-                {/* IDL Education Brand Accent Bar */}
-                <div className="h-[5px] w-full bg-[linear-gradient(to_right,#0B224D_0%,#155EEF_65%,#FACC15_100%)]" />
-
-                {/* A4 Sheet Header with IDL Logo + Chapter Title */}
-                <div className="px-5 sm:px-8 pt-4 pb-3 border-b border-[#E2E8F0] flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-2.5 shrink-0">
-                    <img
-                      src="/idllogo.png"
-                      alt="IDL Education"
-                      className="h-9 sm:h-11 w-auto object-contain"
-                    />
-                  </div>
-                  <div className="text-right min-w-0">
-                    <div className="text-[12px] sm:text-[13.5px] font-[700] text-[#0B224D] leading-snug">
-                      NCERT Solutions for {classItem.name} {subject.name} Chapter {chapterNum}
-                    </div>
-                    <div className="text-[11px] sm:text-[12.5px] font-[600] text-[#475E82] truncate">
-                      {chapter.name}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Exercise Heading + Page Number */}
-                <div className="px-5 sm:px-8 pt-4 pb-2 flex items-center justify-between border-b border-[#F1F5F9]">
-                  <span className="text-[16px] sm:text-[18px] font-[700] text-[#0B224D]">
-                    {pageBlock.exerciseTitle}
-                  </span>
-                  <span className="text-[13px] sm:text-[14px] font-[700] text-[#155EEF]">
-                    Page: {pageBlock.pageNumber}
-                  </span>
-                </div>
-
-                {/* Questions & Solutions */}
-                <div className="px-5 sm:px-8 py-4 sm:py-5 space-y-5 text-[13.5px] sm:text-[14.5px] leading-[1.68] text-[#1E293B]">
-                  {pageBlock.questions.map((qItem) => (
-                    <div key={qItem.number}>
-                      <p className="font-[700] text-[#0B224D] leading-[1.55]">
-                        {qItem.number}. {qItem.question}
-                      </p>
-                      <p className="mt-1.5 font-[600] text-[#155EEF]">
-                        Solution:
-                      </p>
-                      <div className="mt-1 space-y-1.5 text-[#334155]">
-                        {qItem.solutionParagraphs.map((para, pIdx) => (
-                          <p key={pIdx} className="leading-[1.66] text-[#334155] font-[400]">
-                            {para}
-                          </p>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
+      {/* ── THREE-CARD SOLUTIONS OPTIONS (Free NCERT / NCERT + Extra PYQs & Topic Qs / Full Book) ── */}
+      <section
+        id="download-solutions-options"
+        className="scroll-mt-36 mt-9 pt-7 border-t border-[#E5ECF6] dark:border-slate-800"
+      >
+        <NotesDownloadOptionsCards
+          variant="ncert-solutions"
+          selectedLanguage="english"
+          availableLanguages={['english']}
+          chapterNumber={chapter.number}
+          subjectName={`${classItem.name} ${subject.name}`}
+          onSelectOption={handleSolutionOption}
+        />
       </section>
 
-      {/* ── FREQUENTLY ASKED QUESTIONS (Screenshot 4) ── */}
-      <section id="chapter-solution-faq" className="scroll-mt-36 mt-8">
+      {/* ── FREQUENTLY ASKED QUESTIONS ── */}
+      <section id="chapter-solution-faq" className="scroll-mt-36 mt-9">
         <h2 className={cn('mb-4', EDITORIAL_HEADING_CLASS)}>
           Frequently Asked Questions on NCERT Solutions for {classItem.name} {subject.name} Chapter {chapterNum}
         </h2>
