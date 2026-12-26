@@ -177,6 +177,61 @@ export interface TPreviousYearQuestion {
   createdAt: string;
 }
 
+export type PyqPaperLanguage = 'english' | 'hindi' | 'bilingual';
+export type PyqPublishStatus = 'draft' | 'published';
+
+export interface PyqFileMetadata {
+  fileName?: string;
+  mimeType?: string;
+  sizeBytes?: number;
+}
+
+/**
+ * Normalized PYQ Firestore record stored in `pyqPapers`.
+ * One document represents one downloadable question paper / set.
+ */
+export interface TPyqPaperRecord {
+  id: string;
+  uniqueKey: string;
+  className: string;
+  classSlug: string;
+  subjectName: string;
+  subjectSlug: string;
+  language: PyqPaperLanguage;
+  year: number;
+  examType: string;
+  examTypeLabel: string;
+  setName: string;
+  setSlug: string;
+  displayTitle: string;
+  pdfUrl: string;
+  storagePath: string | null;
+  fileMetadata?: PyqFileMetadata | null;
+  status: PyqPublishStatus;
+  sortOrder: number;
+  legacyDocId?: string | null;
+  needsVerification?: boolean;
+  verificationNotes?: string[];
+  createdAt: string;
+  updatedAt: string;
+  createdBy?: string | null;
+}
+
+export interface PyqIndexSubjectSummary {
+  subjectName: string;
+  subjectSlug: string;
+  paperCount: number;
+  years: number[];
+  languages: PyqPaperLanguage[];
+}
+
+export interface PyqIndexClassGroup {
+  exam: string;
+  classSlug: string;
+  heading: string;
+  subjects: PyqIndexSubjectSummary[];
+}
+
 export interface TFreeCourseVideo {
   title: string;
   youtubeLink: string;

@@ -76,3 +76,41 @@ export async function getSignedUrl(filePath: string): Promise<string> {
     throw new Error(`Could not generate signed URL for '${filePath}'.`);
   }
 }
+
+/**
+ * Extracts the GCS object name from a full public GCS URL or returns the normalized path.
+ * Returns null for non-GCS external or local relative URLs.
+ */
+export function extractGcsObjectPath(filePathOrUrl: string): string | null {
+  if (!filePathOrUrl || typeof filePathOrUrl !== 'string') return null;
+  const trimmed = filePathOrUrl.trim();
+  const gcsUrlPrefix = `https://storage.googleapis.com/${bucketName}/`;
+  if (trimmed.startsWith(gcsUrlPrefix)) {
+    const withoutQuery = trimmed.substring(gcsUrlPrefix.length).split('?')[0];
+    return decodeURIComponent(withoutQuery);
+  }
+  if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith('/')) {
+    return null;
+  }
+  return trimmed.replace(/^\/+/, '');
+}
+
+/**
+ * Safely deletes an object from Google Cloud Storage.
+ * Treats missing objects (404) as already deleted so cleanup is idempotent.
+ */
+export async function deleteFileFromGCS(filePathOrUrl: string): Promise<boolean> {
+  const objectPath = extractGcsObjectPath(filePathOrUrl);
+  if (!objectPath) return false;
+
+  const storage = await getStorageClient();
+  const bucket = storage.bucket(bucketName);
+
+  try {
+    await bucket.file(objectPath).delete({ ignoreNotFound: true });
+    return true;
+  } catch (error) {
+    console.error(`Error deleting GCS file '${objectPath}':`, error);
+    throw new Error(`Could not delete file '${objectPath}'.`);
+  }
+}

@@ -333,7 +333,7 @@ export function EditorialPdfDocumentViewer({
   }
 
   return (
-    <section id={sectionId} className={cn('scroll-mt-36', className)}>
+    <section id={sectionId} className={cn('scroll-mt-[148px] sm:scroll-mt-[156px]', className)}>
       {heading && (
         headerRightSlot ? (
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -379,7 +379,7 @@ export function EditorialPdfDocumentViewer({
       {/* ── FULL-WIDTH EMBEDDED PDF VIEWER FRAME (Edge-to-Edge, Ultra-Thin Vertical Scroll, No Horizontal Scroll) ── */}
       <div
         className={cn(
-          showDownloadButton ? 'mt-5' : 'mt-3.5',
+          showDownloadButton ? 'mt-5' : 'mt-4',
           'overflow-hidden border-y border-[#CBD5E1] dark:border-slate-700 bg-[#E6ECF5] dark:bg-slate-800/80',
           fullBleedClassName ? fullBleedClassName : 'border-x rounded-[6px]'
         )}
@@ -400,7 +400,7 @@ export function EditorialPdfDocumentViewer({
               <div className="h-[5px] w-full bg-[linear-gradient(to_right,#0B224D_0%,#155EEF_65%,#FACC15_100%)]" />
 
               {/* Sheet Header with IDL Logo + Title */}
-              <div className="px-4 sm:px-8 pt-4 pb-3 border-b border-[#E2E8F0] flex items-center justify-between gap-4">
+              <div className="px-4 sm:px-8 pt-4 pb-3 border-b border-[#E2E8F0] flex items-center justify-between gap-3 sm:gap-4">
                 <div className="flex items-center gap-2.5 shrink-0">
                   <img
                     src="/idllogo.png"
@@ -409,7 +409,7 @@ export function EditorialPdfDocumentViewer({
                   />
                 </div>
                 <div className="text-right min-w-0">
-                  <div className="text-[12px] sm:text-[13.5px] font-[700] text-[#0B224D] leading-snug">
+                  <div className="text-[12px] sm:text-[13.5px] font-[700] text-[#0B224D] leading-snug break-words">
                     {sheetHeaderTitle}
                   </div>
                   <div className="text-[11px] sm:text-[12.5px] font-[600] text-[#475E82] truncate">
@@ -420,7 +420,7 @@ export function EditorialPdfDocumentViewer({
 
               {/* Section / Exercise Bar + Page Number */}
               <div className="px-4 sm:px-8 pt-4 pb-2 flex items-center justify-between gap-3 border-b border-[#F1F5F9]">
-                <span className="text-[15.5px] sm:text-[18px] font-[700] text-[#0B224D] leading-snug">
+                <span className="min-w-0 break-words text-[15.5px] sm:text-[18px] font-[700] text-[#0B224D] leading-snug">
                   {pageBlock.title}
                 </span>
                 <span className="text-[12.5px] sm:text-[14px] font-[700] text-[#155EEF] whitespace-nowrap shrink-0">
@@ -430,18 +430,18 @@ export function EditorialPdfDocumentViewer({
 
               {/* Questions & Solutions Content (NCERT Solutions) */}
               {pageBlock.questions && pageBlock.questions.length > 0 && (
-                <div className="px-4 sm:px-8 py-4 sm:py-5 space-y-5 text-[13.5px] sm:text-[14.5px] leading-[1.68] text-[#1E293B]">
+                <div className="px-4 sm:px-8 py-4 sm:py-5 space-y-5 text-[13.5px] sm:text-[14.5px] leading-[1.68] text-[#1E293B] min-w-0 break-words">
                   {pageBlock.questions.map((qItem) => (
-                    <div key={qItem.number}>
-                      <p className="font-[700] text-[#0B224D] leading-[1.55]">
+                    <div key={qItem.number} className="min-w-0">
+                      <p className="font-[700] text-[#0B224D] leading-[1.55] break-words">
                         {qItem.number}. {qItem.question}
                       </p>
                       <p className="mt-1.5 font-[600] text-[#155EEF]">
                         Solution:
                       </p>
-                      <div className="mt-1 space-y-1.5 text-[#334155]">
+                      <div className="mt-1 space-y-1.5 text-[#334155] min-w-0">
                         {qItem.solutionParagraphs.map((para, pIdx) => (
-                          <p key={pIdx} className="leading-[1.66] text-[#334155] font-[400]">
+                          <p key={pIdx} className="leading-[1.66] text-[#334155] font-[400] break-words">
                             {para}
                           </p>
                         ))}
@@ -453,27 +453,27 @@ export function EditorialPdfDocumentViewer({
 
               {/* Structured Notes Content (CBSE Notes PDF View) */}
               {pageBlock.noteBlocks && pageBlock.noteBlocks.length > 0 && (
-                <div className="px-4 sm:px-8 py-4 sm:py-5 space-y-5 text-[13.5px] sm:text-[14.5px] leading-[1.68] text-[#1E293B]">
+                <div className="px-4 sm:px-8 py-4 sm:py-5 space-y-5 text-[13.5px] sm:text-[14.5px] leading-[1.68] text-[#1E293B] min-w-0 break-words">
                   {pageBlock.noteBlocks.map((block, bIdx) => (
-                    <div key={`${block.heading}-${bIdx}`} className="space-y-2">
-                      <h3 className="text-[15px] sm:text-[16.5px] font-[700] text-[#0B224D] leading-[1.4]">
+                    <div key={`${block.heading}-${bIdx}`} className="space-y-2 min-w-0">
+                      <h3 className="text-[15px] sm:text-[16.5px] font-[700] text-[#0B224D] leading-[1.4] break-words">
                         {block.heading}
                       </h3>
                       {block.subheading && (
-                        <p className="text-[13px] sm:text-[13.5px] font-[600] text-[#155EEF] leading-[1.45]">
+                        <p className="text-[13px] sm:text-[13.5px] font-[600] text-[#155EEF] leading-[1.45] break-words">
                           {block.subheading}
                         </p>
                       )}
                       {block.paragraphs &&
                         block.paragraphs.map((para, pIdx) => (
-                          <p key={pIdx} className="leading-[1.68] text-[#334155] font-[400]">
+                          <p key={pIdx} className="leading-[1.68] text-[#334155] font-[400] break-words">
                             {para}
                           </p>
                         ))}
                       {block.bullets && block.bullets.length > 0 && (
                         <ul className="list-disc pl-5 space-y-1.5 text-[#334155] marker:text-[#155EEF]">
                           {block.bullets.map((bullet, bulletIdx) => (
-                            <li key={bulletIdx} className="leading-[1.65] font-[400]">
+                            <li key={bulletIdx} className="leading-[1.65] font-[400] break-words">
                               {bullet}
                             </li>
                           ))}

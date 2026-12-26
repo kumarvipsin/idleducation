@@ -38,7 +38,9 @@ export async function getSignedUrlForPdf(publicUrl: string) {
         !publicUrl.startsWith('teachers/') &&
         !publicUrl.startsWith('hero-slides/') &&
         !publicUrl.startsWith('books/') &&
-        !publicUrl.startsWith('courses/')) {
+        !publicUrl.startsWith('courses/') &&
+        !publicUrl.startsWith('pyq/') &&
+        !publicUrl.startsWith('previous-year-questions/')) {
         return { success: true, url: publicUrl };
     }
 

@@ -143,6 +143,38 @@ service cloud.firestore {
     }
 
     /**
+     * @description Normalized Previous Year Question Papers (one doc = one paper/set).
+     * Students may read only published papers; admins manage drafts and published records.
+     * @path /pyqPapers/{paperId}
+     */
+    match /pyqPapers/{paperId} {
+      allow get, list: if resource.data.status == 'published' || isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.status in ['draft', 'published']
+        && request.resource.data.language in ['english', 'hindi', 'bilingual']
+        && request.resource.data.year is int
+        && request.resource.data.classSlug is string
+        && request.resource.data.subjectSlug is string
+        && request.resource.data.examType is string
+        && request.resource.data.pdfUrl is string;
+      allow update: if isAdmin()
+        && resource != null
+        && request.resource.data.status in ['draft', 'published']
+        && request.resource.data.language in ['english', 'hindi', 'bilingual']
+        && request.resource.data.year is int;
+      allow delete: if isAdmin() && resource != null;
+    }
+
+    /**
+     * @description Legacy nested PYQ collection retained for backward compatibility and migration backup.
+     * @path /previousYearQuestions/{docId}
+     */
+    match /previousYearQuestions/{docId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
      * @description User progress tracking. Highly sensitive private data.
      * @path /users/{userId}/userProgress/{userProgressId}
      * @allow (all) if auth.uid == userId

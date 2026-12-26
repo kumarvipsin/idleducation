@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { CLASSES, type ClassId } from '@/lib/study-resources-data';
 import {
@@ -12,6 +12,11 @@ import {
   buildClassDirectoryGroups,
 } from '@/components/study-resources/editorial-directory-chrome';
 import { cn } from '@/lib/utils';
+import {
+  NotesChangeLanguageButton,
+  NotesHindiFallbackNotice,
+  type NotesLanguage,
+} from '@/components/study-resources/notes-language-controls';
 
 const CLASS_DIRECTORY_GROUPS = buildClassDirectoryGroups('CBSE Notes');
 
@@ -40,13 +45,98 @@ const IMPORTANCE_POINTS = [
 
 export function NotesClassDirectory({
   selectedClassId,
+  activeLanguage = 'english',
+  onLanguageChange,
   onSelectSubject,
   onResetClassFilter,
 }: {
   selectedClassId: ClassId | null;
+  activeLanguage?: NotesLanguage;
+  onLanguageChange?: (lang: NotesLanguage) => void;
   onSelectSubject: (subjectId: string, classId: ClassId) => void;
   onResetClassFilter: () => void;
 }) {
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  // On mobile (< 768px), dock floating WhatsApp and AI widgets in the open right space
+  // beside the footer Follow IDL row so they never overlap Notes text, links, or FAQs.
+  const syncFloatingWidgets = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    const waBtn = document.getElementById('whatsapp-floating-btn');
+    const aiBtn = document.getElementById('idl-ai-floating-btn');
+    const resetInline = (el: HTMLElement | null) => {
+      if (!el) return;
+      el.style.removeProperty('position');
+      el.style.removeProperty('top');
+      el.style.removeProperty('right');
+      el.style.removeProperty('bottom');
+    };
+
+    if (window.innerWidth >= 768) {
+      resetInline(waBtn);
+      resetInline(aiBtn);
+      return;
+    }
+
+    const footerEl = document.querySelector('footer');
+    const socialAnchor = footerEl?.querySelector(
+      '[data-footer-social-slot]'
+    ) as HTMLElement | null;
+    const anchorEl = socialAnchor || footerEl;
+    if (!anchorEl) return;
+
+    const r = anchorEl.getBoundingClientRect();
+    const targetTop = Math.round(
+      window.scrollY + r.bottom - (socialAnchor ? 48 : 88)
+    );
+
+    if (waBtn) {
+      waBtn.style.position = 'absolute';
+      waBtn.style.top = `${targetTop}px`;
+      waBtn.style.right = '16px';
+      waBtn.style.bottom = 'auto';
+    }
+    if (aiBtn) {
+      aiBtn.style.position = 'absolute';
+      aiBtn.style.top = `${targetTop + 10}px`;
+      aiBtn.style.right = '74px';
+      aiBtn.style.bottom = 'auto';
+    }
+  }, []);
+
+  useEffect(() => {
+    syncFloatingWidgets();
+    const rafId = window.requestAnimationFrame(syncFloatingWidgets);
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(syncFloatingWidgets)
+        : null;
+    const footerEl = document.querySelector('footer');
+    if (resizeObserver && rootRef.current) resizeObserver.observe(rootRef.current);
+    if (resizeObserver && footerEl) resizeObserver.observe(footerEl);
+
+    const mutationObserver = new MutationObserver(syncFloatingWidgets);
+    mutationObserver.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener('resize', syncFloatingWidgets);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      resizeObserver?.disconnect();
+      mutationObserver?.disconnect();
+      window.removeEventListener('resize', syncFloatingWidgets);
+      [
+        document.getElementById('whatsapp-floating-btn'),
+        document.getElementById('idl-ai-floating-btn'),
+      ].forEach((el) => {
+        if (!el) return;
+        el.style.removeProperty('position');
+        el.style.removeProperty('top');
+        el.style.removeProperty('right');
+        el.style.removeProperty('bottom');
+      });
+    };
+  }, [syncFloatingWidgets]);
+
   const visibleGroups = selectedClassId
     ? CLASS_DIRECTORY_GROUPS.filter((g) => g.classId === selectedClassId)
     : CLASS_DIRECTORY_GROUPS;
@@ -65,11 +155,26 @@ export function NotesClassDirectory({
   ];
 
   return (
-    <EditorialDirectoryShell
+    <div ref={rootRef}>
+      <EditorialDirectoryShell
       navAriaLabel="Notes sections"
       jumpLinks={JUMP_LINKS}
       breadcrumbs={breadcrumbs}
+      breadcrumbRightAction={
+        onLanguageChange ? (
+          <NotesChangeLanguageButton
+            language={activeLanguage}
+            onChange={onLanguageChange}
+          />
+        ) : undefined
+      }
     >
+      {activeLanguage === 'hindi' && (
+        <NotesHindiFallbackNotice
+          message="Hindi directory text is not yet available. Showing English subject links; your Hindi selection will carry forward to chapter notes."
+          className="mb-4"
+        />
+      )}
       {/* Intro Paragraph 1 */}
       <p className={EDITORIAL_PARAGRAPH_CLASS}>
         <strong className="font-[700] text-[#0B224D] dark:text-white">
@@ -99,12 +204,12 @@ export function NotesClassDirectory({
       </p>
 
       {/* Intro Paragraph 3 */}
-      <p className={cn('mt-4', EDITORIAL_PARAGRAPH_CLASS)}>
+      <p className={cn('mt-3.5 sm:mt-4', EDITORIAL_PARAGRAPH_CLASS)}>
         Consistent effort paired with smart revision makes all the difference in annual and board examinations. Building a steady study routine, revisiting previous chapters before starting new topics, and using clear subject summaries keeps concepts sharp. To support learners across every stage, IDL Education provides organised chapter-wise CBSE Notes for Classes 9, 10, 11 and 12—helping turn steady preparation into strong exam results.
       </p>
 
       {/* ── MAIN CLASS DIRECTORY SECTION ── */}
-      <section id="cbse-notes-links" className="scroll-mt-36 mt-7">
+      <section id="cbse-notes-links" className="scroll-mt-36 mt-7 sm:mt-8">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h1 className={EDITORIAL_HEADING_CLASS}>
             {activeClassObj
@@ -123,7 +228,7 @@ export function NotesClassDirectory({
           )}
         </div>
 
-        <p className={cn('mt-2.5', EDITORIAL_PARAGRAPH_CLASS)}>
+        <p className={cn('mt-2.5 sm:mt-3', EDITORIAL_PARAGRAPH_CLASS)}>
           Following prescribed NCERT textbooks across CBSE schools helps students stay focused on core exam competencies outlined in the{' '}
           <Link href="/resources/ncert-solutions" className={EDITORIAL_LINK_ACCENT_CLASS}>
             CBSE Syllabus
@@ -132,20 +237,20 @@ export function NotesClassDirectory({
         </p>
 
         {/* Class 9 -> Class 12 Bulleted Lists (with Science, Commerce & Humanities in Classes 11–12) */}
-        <div className="mt-5 space-y-5">
+        <div className="mt-5 sm:mt-6 space-y-5 sm:space-y-6">
           {visibleGroups.map((group) => (
             <div key={group.classId}>
-              <h2 className="text-[16px] sm:text-[17px] font-[700] text-[#0B224D] dark:text-white leading-[1.4] tracking-[0] mb-2">
+              <h2 className="text-[16.5px] sm:text-[17.5px] font-[700] text-[#0B224D] dark:text-white leading-[1.4] tracking-[0] mb-2.5">
                 {group.heading}
               </h2>
-              <ul className="list-disc pl-7 space-y-1.5 text-[14.5px] sm:text-[15px] font-[500] leading-[1.64] marker:text-[#0B224D] dark:marker:text-slate-400">
+              <ul className="list-disc pl-5 sm:pl-6 space-y-2 text-[14.5px] sm:text-[15px] font-[500] leading-[1.58] marker:text-[#0B224D] dark:marker:text-slate-400">
                 {group.links.map((item) => (
-                  <li key={`${group.classId}-${item.label}`}>
+                  <li key={`${group.classId}-${item.label}`} className="min-w-0">
                     <button
                       type="button"
                       onClick={() => onSelectSubject(item.subjectId, group.classId)}
                       className={cn(
-                        'text-left font-[500] cursor-pointer',
+                        'text-left font-[500] leading-[1.52] break-words cursor-pointer',
                         EDITORIAL_LINK_ACCENT_CLASS
                       )}
                     >
@@ -159,20 +264,22 @@ export function NotesClassDirectory({
         </div>
 
         {/* Post-list transition paragraph */}
-        <p className={cn('mt-5', EDITORIAL_PARAGRAPH_CLASS)}>
+        <p className={cn('mt-5 sm:mt-6', EDITORIAL_PARAGRAPH_CLASS)}>
           Having organised notes ready during revision helps students refresh key definitions, historical timelines, and essential formulas quickly in one place—saving precious time right before exams.
         </p>
       </section>
 
       {/* ── IMPORTANCE OF CBSE NOTES ── */}
-      <section id="importance-of-cbse-notes" className="scroll-mt-36 mt-7">
-        <h2 className={cn('mb-3', EDITORIAL_HEADING_CLASS)}>
+      <section id="importance-of-cbse-notes" className="scroll-mt-36 mt-8 sm:mt-9">
+        <h2 className={cn('mb-3 sm:mb-3.5', EDITORIAL_HEADING_CLASS)}>
           Importance of CBSE Notes
         </h2>
 
-        <ol className="list-decimal pl-6 space-y-2 text-[14.5px] sm:text-[15px] font-[500] leading-[1.66] text-[#273244] dark:text-slate-300 marker:text-[#0B224D] marker:font-[600]">
+        <ol className="list-decimal pl-5 sm:pl-6 space-y-2.5 text-[14.5px] sm:text-[15px] font-[500] leading-[1.66] text-[#273244] dark:text-slate-300 marker:text-[#0B224D] marker:font-[600]">
           {IMPORTANCE_POINTS.map((point, idx) => (
-            <li key={idx}>{point}</li>
+            <li key={idx} className="min-w-0">
+              {point}
+            </li>
           ))}
         </ol>
 
@@ -186,35 +293,35 @@ export function NotesClassDirectory({
       </section>
 
       {/* ── FREQUENTLY ASKED QUESTIONS ── */}
-      <section id="faq-cbse-notes" className="scroll-mt-36 mt-7">
-        <h2 className={cn('mb-4', EDITORIAL_HEADING_CLASS)}>
+      <section id="faq-cbse-notes" className="scroll-mt-36 mt-8 sm:mt-9">
+        <h2 className={cn('mb-4 sm:mb-5', EDITORIAL_HEADING_CLASS)}>
           Frequently Asked Questions on CBSE Notes
         </h2>
 
-        <div className="space-y-5">
-          <div className="grid grid-cols-[26px_1fr] gap-x-3">
-            <span className="text-[14.5px] sm:text-[15px] font-[600] text-[#475E82] dark:text-slate-400">
+        <div className="space-y-6">
+          <div className="grid grid-cols-[28px_minmax(0,1fr)] gap-x-2.5 sm:gap-x-3 items-start">
+            <span className="whitespace-nowrap text-[15px] sm:text-[15.5px] font-[600] leading-[1.5] tabular-nums text-[#475E82] dark:text-slate-400">
               Q1
             </span>
-            <div>
-              <h3 className="text-[14.5px] sm:text-[15px] font-[600] text-[#0F2952] dark:text-white leading-[1.48] tracking-[0]">
+            <div className="min-w-0">
+              <h3 className="w-full [text-wrap:wrap] text-[15px] sm:text-[15.5px] font-[600] text-[#0F2952] dark:text-white leading-[1.5] tracking-[0]">
                 Where can I get class-wise CBSE Notes?
               </h3>
-              <p className={cn('mt-1.5', EDITORIAL_PARAGRAPH_CLASS)}>
+              <p className={cn('mt-1.5 w-full', EDITORIAL_PARAGRAPH_CLASS)}>
                 Students can access class-wise notes for Classes 9 to 12 directly by selecting any subject link listed above. Notes are arranged for Maths, Science, English and Social Studies in Classes 9 and 10, and across Science, Commerce and Humanities streams (Maths, Physics, Chemistry, Biology, Accountancy, Economics, Business Studies, Political Science, History, Geography and English) in Classes 11 and 12.
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-[26px_1fr] gap-x-3">
-            <span className="text-[14.5px] sm:text-[15px] font-[600] text-[#475E82] dark:text-slate-400">
+          <div className="grid grid-cols-[28px_minmax(0,1fr)] gap-x-2.5 sm:gap-x-3 items-start">
+            <span className="whitespace-nowrap text-[15px] sm:text-[15.5px] font-[600] leading-[1.5] tabular-nums text-[#475E82] dark:text-slate-400">
               Q2
             </span>
-            <div>
-              <h3 className="text-[14.5px] sm:text-[15px] font-[600] text-[#0F2952] dark:text-white leading-[1.48] tracking-[0]">
+            <div className="min-w-0">
+              <h3 className="w-full [text-wrap:wrap] text-[15px] sm:text-[15.5px] font-[600] text-[#0F2952] dark:text-white leading-[1.5] tracking-[0]">
                 Do CBSE Notes help in my revision?
               </h3>
-              <p className={cn('mt-1.5', EDITORIAL_PARAGRAPH_CLASS)}>
+              <p className={cn('mt-1.5 w-full', EDITORIAL_PARAGRAPH_CLASS)}>
                 Yes, concise notes are ideal for quick revision. Reviewing these chapter summaries allows{' '}
                 <Link href="/resources/notes" className={EDITORIAL_LINK_ACCENT_CLASS}>
                   CBSE
@@ -224,15 +331,15 @@ export function NotesClassDirectory({
             </div>
           </div>
 
-          <div className="grid grid-cols-[26px_1fr] gap-x-3">
-            <span className="text-[14.5px] sm:text-[15px] font-[600] text-[#475E82] dark:text-slate-400">
+          <div className="grid grid-cols-[28px_minmax(0,1fr)] gap-x-2.5 sm:gap-x-3 items-start">
+            <span className="whitespace-nowrap text-[15px] sm:text-[15.5px] font-[600] leading-[1.5] tabular-nums text-[#475E82] dark:text-slate-400">
               Q3
             </span>
-            <div>
-              <h3 className="text-[14.5px] sm:text-[15px] font-[600] text-[#0F2952] dark:text-white leading-[1.48] tracking-[0]">
+            <div className="min-w-0">
+              <h3 className="w-full [text-wrap:wrap] text-[15px] sm:text-[15.5px] font-[600] text-[#0F2952] dark:text-white leading-[1.5] tracking-[0]">
                 Does studying from CBSE Notes help to score well in the annual exam?
               </h3>
-              <p className={cn('mt-1.5', EDITORIAL_PARAGRAPH_CLASS)}>
+              <p className={cn('mt-1.5 w-full', EDITORIAL_PARAGRAPH_CLASS)}>
                 Structured chapter summaries provide a clear overview of the entire syllabus. Students who study consistently throughout the academic year as well as learners seeking clearer concept reinforcement before finals can both rely on these notes to prepare effectively.
               </p>
             </div>
@@ -240,5 +347,6 @@ export function NotesClassDirectory({
         </div>
       </section>
     </EditorialDirectoryShell>
+    </div>
   );
 }

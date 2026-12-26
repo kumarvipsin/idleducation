@@ -93,8 +93,12 @@ export function buildClassDirectoryGroups(resourcePrefix: string): ClassDirector
 export function scrollToEditorialAnchor(id: string) {
   const el = document.getElementById(id);
   if (!el) return;
-  const offset = 136;
-  const top = el.getBoundingClientRect().top + window.scrollY - offset;
+  const headerEl = document.querySelector('header');
+  const stickyNav = document.querySelector('[data-editorial-sticky-nav]');
+  const headerH = headerEl ? headerEl.getBoundingClientRect().height : 75;
+  const navH = stickyNav ? stickyNav.getBoundingClientRect().height : 58;
+  const gap = 12;
+  const top = el.getBoundingClientRect().top + window.scrollY - (headerH + navH + gap);
   window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
 }
 
@@ -594,13 +598,13 @@ export function TealEditorialGraphicBanner({
         />
       </div>
 
-      <div className="relative z-10 grid grid-cols-12 items-center min-h-[185px] sm:min-h-[240px] px-5 sm:px-9 py-5 gap-2">
+      <div className="relative z-10 grid grid-cols-12 items-center min-h-[168px] sm:min-h-[228px] px-4 sm:px-8 py-4 sm:py-5 gap-2 sm:gap-4">
         {/* Left Title Lockup */}
         <div className="col-span-6 sm:col-span-6 flex flex-col items-center justify-center">
           <div className="text-center">
             <div
               className={cn(
-                'text-[42px] sm:text-[58px] font-[800] tracking-[-0.02em] leading-[0.96] text-white',
+                'text-[36px] sm:text-[54px] font-[800] tracking-[-0.02em] leading-[0.96] text-white',
                 primaryTitleClassName
               )}
             >
@@ -608,11 +612,11 @@ export function TealEditorialGraphicBanner({
             </div>
             <div
               aria-hidden="true"
-              className="mx-auto mt-2 h-[3px] w-12 rounded-full bg-[#FACC15]"
+              className="mx-auto mt-2 h-[3px] w-10 sm:w-12 rounded-full bg-[#FACC15]"
             />
             <div
               className={cn(
-                'mt-2 inline-block rounded-[4px] bg-white font-[800] text-[17px] sm:text-[24px] tracking-[0.03em] px-5 sm:px-7 py-0.5 sm:py-1 shadow-sm',
+                'mt-2 inline-block rounded-[4px] bg-white font-[800] text-[15px] sm:text-[22px] tracking-[0.03em] px-4 sm:px-6 py-0.5 sm:py-1 shadow-sm',
                 theme.badgeTextClass,
                 badgeTitleClassName
               )}
@@ -626,7 +630,7 @@ export function TealEditorialGraphicBanner({
         <div className="col-span-6 sm:col-span-6 flex items-center justify-center relative">
           <svg
             viewBox="0 0 280 210"
-            className="w-full max-w-[215px] sm:max-w-[270px] h-auto"
+            className="w-full max-w-[175px] sm:max-w-[260px] h-auto"
             aria-hidden="true"
           >
             {/* Soft Halo Backdrop */}
@@ -657,15 +661,17 @@ export function EditorialDirectoryShell({
   navAriaLabel,
   jumpLinks,
   breadcrumbs,
+  breadcrumbRightAction,
   children,
 }: {
   navAriaLabel: string;
   jumpLinks: readonly EditorialJumpLink[];
   breadcrumbs?: StudyResourceBreadcrumbItem[];
+  breadcrumbRightAction?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
-    <div className="notes-editorial-scope min-h-screen bg-[#F5F7FB] dark:bg-slate-950 text-[#273244] dark:text-slate-200 selection:bg-[#DBEAFE] selection:text-[#0B224D] pt-2.5 pb-8 sm:pt-4 sm:pb-10">
+    <div className="notes-editorial-scope min-h-screen bg-[#F5F7FB] dark:bg-slate-950 text-[#273244] dark:text-slate-200 selection:bg-[#DBEAFE] selection:text-[#0B224D] pt-2.5 pb-20 sm:pt-5 sm:pb-12 overflow-x-clip">
       {/* Right-edge floating Back-to-Top button */}
       <button
         type="button"
@@ -676,36 +682,42 @@ export function EditorialDirectoryShell({
         <ChevronUp className="w-4 h-4 stroke-[2.2]" />
       </button>
 
-      <div className="max-w-[790px] mx-auto">
+      <div className="max-w-[820px] mx-auto sm:px-4">
         {breadcrumbs && breadcrumbs.length > 0 && (
           <StudyResourceBreadcrumb
             items={breadcrumbs}
+            rightAction={breadcrumbRightAction}
             className="px-4 sm:px-0.5 mb-2.5 sm:mb-3 text-[#475E82]"
             lastItemClassName="font-[600] text-[#0B224D] dark:text-white"
           />
         )}
 
-        <div className="bg-white dark:bg-slate-900 sm:rounded-[6px] border-x sm:border border-[#E5ECF6] dark:border-slate-800 px-5 sm:px-8 pt-4 sm:pt-5 pb-8 sm:pb-10">
-          {/* Top Blue-Grey Single-Line Pill Jump Bar */}
-          <nav
-            aria-label={navAriaLabel}
-            className="sticky top-[75px] z-20 bg-[#F0F5FB] dark:bg-slate-800/95 border border-[#E1EBF7] dark:border-slate-700 rounded-[6px] px-3 sm:px-3.5 py-2 sm:py-2.5 mb-5"
+        <div className="bg-white dark:bg-slate-900 sm:rounded-[8px] border-y border-x-0 sm:border border-[#E5ECF6] dark:border-slate-800 px-5 sm:px-8 pt-4 sm:pt-6 pb-9 sm:pb-10">
+          {/* Top Blue-Grey Single-Line Pill Jump Bar inside opaque sticky band so scrolled headings never peek beside/behind it */}
+          <div
+            data-editorial-sticky-nav
+            className="sticky top-[75px] z-30 -mx-5 sm:-mx-8 px-5 sm:px-8 pt-1.5 pb-1.5 sm:pt-2 sm:pb-2 -mt-1.5 mb-2.5 sm:mb-3.5 bg-white dark:bg-slate-900"
           >
-            <div className="flex items-center flex-nowrap gap-2 overflow-x-auto no-scrollbar py-0.5">
-              {jumpLinks.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={item.onClick ?? (() => scrollToEditorialAnchor(item.id))}
-                  className="rounded-full bg-white dark:bg-slate-900 border border-[#DCE6F5] dark:border-slate-700 px-3 sm:px-3.5 py-1.5 text-[12px] sm:text-[12.5px] font-[500] text-[#1E355E] dark:text-slate-200 hover:text-[#155EEF] hover:border-[#B6CEF2] dark:hover:text-blue-400 shadow-[0_1px_2px_rgba(11,34,77,0.03)] whitespace-nowrap shrink-0 transition-colors cursor-pointer"
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-          </nav>
+            <nav
+              aria-label={navAriaLabel}
+              className="bg-[#F0F5FB] dark:bg-slate-800/95 border border-[#E1EBF7] dark:border-slate-700 rounded-[6px] px-2 sm:px-3 py-1.5 sm:py-2"
+            >
+              <div className="flex items-center flex-nowrap gap-2 overflow-x-auto no-scrollbar touch-pan-x snap-x snap-proximity pr-1">
+                {jumpLinks.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={item.onClick ?? (() => scrollToEditorialAnchor(item.id))}
+                    className="snap-start inline-flex items-center min-h-[32px] rounded-full bg-white dark:bg-slate-900 border border-[#DCE6F5] dark:border-slate-700 px-3 sm:px-3.5 py-1 text-[12px] sm:text-[12.5px] font-[500] leading-none text-[#1E355E] dark:text-slate-200 hover:text-[#155EEF] hover:border-[#B6CEF2] dark:hover:text-blue-400 shadow-[0_1px_2px_rgba(11,34,77,0.03)] whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </nav>
+          </div>
 
-          <div>{children}</div>
+          <div className="min-w-0">{children}</div>
         </div>
       </div>
     </div>

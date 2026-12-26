@@ -1,7 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { ChevronRight } from 'lucide-react';
 import type {
   ClassItem,
   SubjectItem,
@@ -155,6 +156,8 @@ export function EditorialSubjectDirectory({
   chapters,
   activeLanguage = 'english',
   onLanguageChange,
+  breadcrumbRightAction,
+  topNotice,
   isChapterEnabled,
   getChapterHref,
   onSelectChapter,
@@ -167,6 +170,8 @@ export function EditorialSubjectDirectory({
   chapters: ChapterItem[];
   activeLanguage?: NotesLanguage;
   onLanguageChange?: (lang: NotesLanguage) => void;
+  breadcrumbRightAction?: React.ReactNode;
+  topNotice?: React.ReactNode;
   isChapterEnabled: (chapter: ChapterItem) => boolean;
   getChapterHref?: (chapter: ChapterItem) => string;
   onSelectChapter?: (chapter: ChapterItem) => void;
@@ -222,12 +227,96 @@ export function EditorialSubjectDirectory({
   const _unusedLang = activeLanguage;
   void _unusedLang;
 
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  // On mobile (< 768px), dock floating WhatsApp and AI widgets beside the footer Follow IDL row
+  // so they never overlap chapter titles, text, or FAQs on Notes or NCERT Solutions subject pages.
+  const syncFloatingWidgets = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    const waBtn = document.getElementById('whatsapp-floating-btn');
+    const aiBtn = document.getElementById('idl-ai-floating-btn');
+    const resetInline = (el: HTMLElement | null) => {
+      if (!el) return;
+      el.style.removeProperty('position');
+      el.style.removeProperty('top');
+      el.style.removeProperty('right');
+      el.style.removeProperty('bottom');
+    };
+
+    if (window.innerWidth >= 768) {
+      resetInline(waBtn);
+      resetInline(aiBtn);
+      return;
+    }
+
+    const footerEl = document.querySelector('footer');
+    const socialAnchor = footerEl?.querySelector(
+      '[data-footer-social-slot]'
+    ) as HTMLElement | null;
+    const anchorEl = socialAnchor || footerEl;
+    if (!anchorEl) return;
+
+    const r = anchorEl.getBoundingClientRect();
+    const targetTop = Math.round(
+      window.scrollY + r.bottom - (socialAnchor ? 48 : 88)
+    );
+
+    if (waBtn) {
+      waBtn.style.position = 'absolute';
+      waBtn.style.top = `${targetTop}px`;
+      waBtn.style.right = '16px';
+      waBtn.style.bottom = 'auto';
+    }
+    if (aiBtn) {
+      aiBtn.style.position = 'absolute';
+      aiBtn.style.top = `${targetTop + 10}px`;
+      aiBtn.style.right = '74px';
+      aiBtn.style.bottom = 'auto';
+    }
+  }, []);
+
+  useEffect(() => {
+    syncFloatingWidgets();
+    const rafId = window.requestAnimationFrame(syncFloatingWidgets);
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(syncFloatingWidgets)
+        : null;
+    const footerEl = document.querySelector('footer');
+    if (resizeObserver && rootRef.current) resizeObserver.observe(rootRef.current);
+    if (resizeObserver && footerEl) resizeObserver.observe(footerEl);
+
+    const mutationObserver = new MutationObserver(syncFloatingWidgets);
+    mutationObserver.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener('resize', syncFloatingWidgets);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      resizeObserver?.disconnect();
+      mutationObserver?.disconnect();
+      window.removeEventListener('resize', syncFloatingWidgets);
+      [
+        document.getElementById('whatsapp-floating-btn'),
+        document.getElementById('idl-ai-floating-btn'),
+      ].forEach((el) => {
+        if (!el) return;
+        el.style.removeProperty('position');
+        el.style.removeProperty('top');
+        el.style.removeProperty('right');
+        el.style.removeProperty('bottom');
+      });
+    };
+  }, [syncFloatingWidgets]);
+
   return (
-    <EditorialDirectoryShell
+    <div ref={rootRef}>
+      <EditorialDirectoryShell
       navAriaLabel={`${resourceTypeWord} subject navigation`}
       jumpLinks={jumpLinks}
       breadcrumbs={breadcrumbs}
+      breadcrumbRightAction={breadcrumbRightAction}
     >
+      {topNotice}
       {/* ── INTRODUCTORY EDITORIAL PARAGRAPHS ── */}
       <p className={EDITORIAL_PARAGRAPH_CLASS}>
         <strong className="font-[700] text-[#0B224D] dark:text-white">
@@ -246,7 +335,7 @@ export function EditorialSubjectDirectory({
         provided at IDL Education.
       </p>
 
-      <p className={cn('mt-4', EDITORIAL_PARAGRAPH_CLASS)}>
+      <p className={cn('mt-3.5 sm:mt-4', EDITORIAL_PARAGRAPH_CLASS)}>
         Students can access{' '}
         <button
           type="button"
@@ -276,15 +365,17 @@ export function EditorialSubjectDirectory({
                 aria-pressed={isSelected}
                 onClick={() => onLanguageChange(lang)}
                 className={cn(
-                  'h-8 min-w-[78px] px-4 rounded-full text-[12.5px] font-[600] whitespace-nowrap transition-colors cursor-pointer flex items-center justify-center border',
+                  isNcert
+                    ? 'h-8 min-w-[78px] px-4 rounded-full text-[12.5px] font-[600] whitespace-nowrap transition-colors cursor-pointer flex items-center justify-center border'
+                    : 'h-[34px] min-w-[76px] px-3.5 rounded-[7px] text-[13px] leading-none whitespace-nowrap transition-colors duration-150 cursor-pointer inline-flex items-center justify-center border focus:outline-none focus-visible:ring-2 focus-visible:ring-[#155EEF]/35 focus-visible:ring-offset-1',
                   lang === 'hindi' && 'font-hindi',
                   isSelected
                     ? isNcert
                       ? 'bg-[#123B82] text-white border-[#123B82] shadow-sm'
-                      : 'bg-[#006B72] text-white border-[#006B72] shadow-sm'
+                      : 'bg-[#0B224D] dark:bg-blue-600 text-white border-[#0B224D] dark:border-blue-500 font-[600] shadow-[0_1px_2px_rgba(11,34,77,0.12)]'
                     : isNcert
                       ? 'bg-white dark:bg-slate-900 text-[#334155] dark:text-slate-200 border-[#DCE6F5] dark:border-slate-700 hover:border-[#123B82] hover:text-[#123B82]'
-                      : 'bg-white dark:bg-slate-900 text-[#334155] dark:text-slate-200 border-[#DCE6F5] dark:border-slate-700 hover:border-[#006B72] hover:text-[#006B72]'
+                      : 'bg-[#F5F8FC] dark:bg-slate-800/80 text-[#1E355E] dark:text-slate-200 border-[#DCE6F5] dark:border-slate-700 font-[500] hover:bg-[#EAF1FB] hover:border-[#BDD0EC] hover:text-[#0B224D]'
                 )}
               >
                 {lang === 'hindi' ? 'हिन्दी' : 'English'}
@@ -297,29 +388,37 @@ export function EditorialSubjectDirectory({
       {/* ── CHAPTER-WISE DIRECTORY TABLE ── */}
       <div
         id="subject-chapters-table"
-        className="scroll-mt-36 mt-4 mb-5 sm:mb-6 overflow-hidden rounded-[6px] border border-[#9EB3CE] dark:border-slate-700 bg-white dark:bg-slate-900"
+        className="scroll-mt-[148px] sm:scroll-mt-[156px] mt-4 sm:mt-5 mb-6 sm:mb-7 overflow-hidden rounded-[10px] border border-[#E6ECF5] dark:border-slate-800 bg-white dark:bg-slate-900"
       >
-        <div className="bg-[#0B224D] dark:bg-slate-800 px-4 sm:px-5 py-3 text-center">
-          <h1 className="text-[14.5px] sm:text-[15.5px] font-[600] text-white tracking-[0.01em] leading-snug">
+        <div className="bg-[#F7F9FC] dark:bg-slate-800/55 border-b border-[#E8EEF6] dark:border-slate-700/70 px-4 sm:px-5 py-3.5 text-left">
+          <h1 className="text-[15.5px] sm:text-[16.5px] font-[700] text-[#0B224D] dark:text-white tracking-[-0.005em] leading-[1.35] [text-wrap:wrap]">
             {tableHeading}
           </h1>
         </div>
 
         {chapters.length > 0 ? (
-          <div className="divide-y divide-[#AEBFD6] dark:divide-slate-700 bg-[#F4F8FF] dark:bg-slate-800/45">
+          <div className="divide-y divide-[#EEF2F8] dark:divide-slate-800/70 bg-white dark:bg-slate-900">
             {chapters.map((chapter, idx) => {
               const chapterNum = Number(chapter.number) || idx + 1;
               const enabled = isChapterEnabled(chapter);
               const href = getChapterHref ? getChapterHref(chapter) : undefined;
+              const enabledRowClass =
+                'group w-full min-h-[50px] text-left flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 text-[14.5px] sm:text-[15px] font-[500] leading-[1.52] text-[#155EEF] dark:text-blue-400 hover:bg-[#F5F8FD] dark:hover:bg-slate-800/60 hover:text-[#0E44B8] focus:outline-none focus-visible:bg-[#F3F7FD] focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[#155EEF]/30 transition-colors duration-150';
 
               if (enabled && href) {
                 return (
                   <Link
                     key={chapter.id}
                     href={href}
-                    className="block px-4 sm:px-5 py-3 text-[14px] sm:text-[14.5px] font-[500] text-[#155EEF] dark:text-blue-400 hover:bg-[#E8F0FE] dark:hover:bg-slate-800 hover:text-[#0E44B8] transition-colors"
+                    className={enabledRowClass}
                   >
-                    Chapter {chapterNum} – {chapter.name}
+                    <span className="min-w-0 flex-1 break-words [text-wrap:wrap]">
+                      Chapter {chapterNum} – {chapter.name}
+                    </span>
+                    <ChevronRight
+                      className="w-4 h-4 shrink-0 text-[#7B97C4] group-hover:text-[#155EEF] group-hover:translate-x-0.5 transition-all duration-150"
+                      aria-hidden="true"
+                    />
                   </Link>
                 );
               }
@@ -330,9 +429,15 @@ export function EditorialSubjectDirectory({
                     key={chapter.id}
                     type="button"
                     onClick={() => onSelectChapter(chapter)}
-                    className="w-full text-left block px-4 sm:px-5 py-3 text-[14px] sm:text-[14.5px] font-[500] text-[#155EEF] dark:text-blue-400 hover:bg-[#E8F0FE] dark:hover:bg-slate-800 hover:text-[#0E44B8] transition-colors cursor-pointer"
+                    className={cn(enabledRowClass, 'cursor-pointer')}
                   >
-                    Chapter {chapterNum} – {chapter.name}
+                    <span className="min-w-0 flex-1 break-words [text-wrap:wrap]">
+                      Chapter {chapterNum} – {chapter.name}
+                    </span>
+                    <ChevronRight
+                      className="w-4 h-4 shrink-0 text-[#7B97C4] group-hover:text-[#155EEF] group-hover:translate-x-0.5 transition-all duration-150"
+                      aria-hidden="true"
+                    />
                   </button>
                 );
               }
@@ -341,15 +446,17 @@ export function EditorialSubjectDirectory({
                 <div
                   key={chapter.id}
                   aria-disabled="true"
-                  className="px-4 sm:px-5 py-3 text-[14px] sm:text-[14.5px] font-[500] text-[#64748B] dark:text-slate-400 select-none cursor-default"
+                  className="min-h-[50px] flex items-center px-4 sm:px-5 py-3.5 text-[14.5px] sm:text-[15px] font-[500] leading-[1.52] text-[#5B6B82] dark:text-slate-400 select-none cursor-default"
                 >
-                  Chapter {chapterNum} – {chapter.name}
+                  <span className="min-w-0 flex-1 break-words [text-wrap:wrap]">
+                    Chapter {chapterNum} – {chapter.name}
+                  </span>
                 </div>
               );
             })}
           </div>
         ) : (
-          <div className="bg-[#F4F8FF] dark:bg-slate-800/45 px-4 sm:px-5 py-5 flex flex-wrap items-center justify-between gap-3">
+          <div className="bg-white dark:bg-slate-900 px-4 sm:px-5 py-5 flex flex-wrap items-center justify-between gap-3">
             <span className="text-[14px] sm:text-[14.5px] font-[500] text-[#475E82] dark:text-slate-300">
               Chapter-wise {lowerResourceWord} for {classItem.name} {subject.name} will be published soon.
             </span>
@@ -377,7 +484,7 @@ export function EditorialSubjectDirectory({
         .
       </p>
 
-      <p className={cn('mt-4', EDITORIAL_PARAGRAPH_CLASS)}>
+      <p className={cn('mt-3.5 sm:mt-4', EDITORIAL_PARAGRAPH_CLASS)}>
         With an aim to make {isNcert ? 'exercise practice' : 'revision'} clear and approachable, we at{' '}
         <strong className="font-[700] text-[#0B224D] dark:text-white">
           IDL Education
@@ -394,22 +501,25 @@ export function EditorialSubjectDirectory({
       </p>
 
       {/* ── FREQUENTLY ASKED QUESTIONS ── */}
-      <section id="subject-faq" className="scroll-mt-36 mt-7">
-        <h2 className={cn('mb-4', EDITORIAL_HEADING_CLASS)}>
+      <section id="subject-faq" className="scroll-mt-[148px] sm:scroll-mt-[156px] mt-8 sm:mt-9">
+        <h2 className={cn('mb-4 sm:mb-5', EDITORIAL_HEADING_CLASS)}>
           {faqHeadingLabel}
         </h2>
 
-        <div className="space-y-5">
+        <div className="space-y-6">
           {faqs.map((item, idx) => (
-            <div key={idx} className="grid grid-cols-[26px_1fr] gap-x-3">
-              <span className="text-[14.5px] sm:text-[15px] font-[600] text-[#475E82] dark:text-slate-400">
+            <div
+              key={idx}
+              className="grid grid-cols-[28px_minmax(0,1fr)] gap-x-2.5 sm:gap-x-3 items-start"
+            >
+              <span className="whitespace-nowrap text-[15px] sm:text-[15.5px] font-[600] leading-[1.5] tabular-nums text-[#475E82] dark:text-slate-400">
                 Q{idx + 1}
               </span>
-              <div>
-                <h3 className="text-[14.5px] sm:text-[15px] font-[600] text-[#0F2952] dark:text-white leading-[1.48] tracking-[0]">
+              <div className="min-w-0">
+                <h3 className="w-full [text-wrap:wrap] text-[15px] sm:text-[15.5px] font-[600] text-[#0F2952] dark:text-white leading-[1.5] tracking-[0]">
                   {item.q}
                 </h3>
-                <p className={cn('mt-1.5', EDITORIAL_PARAGRAPH_CLASS)}>
+                <p className={cn('mt-1.5 w-full', EDITORIAL_PARAGRAPH_CLASS)}>
                   {item.a}
                 </p>
               </div>
@@ -418,5 +528,6 @@ export function EditorialSubjectDirectory({
         </div>
       </section>
     </EditorialDirectoryShell>
+    </div>
   );
 }

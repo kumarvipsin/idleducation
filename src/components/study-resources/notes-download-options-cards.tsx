@@ -20,6 +20,7 @@ export interface NotesDownloadOptionsCardsProps {
   chapterNumber?: string | number;
   subjectName?: string;
   showSectionHeader?: boolean;
+  showCardLanguageToggle?: boolean;
   onSelectOption: (payload: NotesSelectionPayload) => void;
   className?: string;
 }
@@ -335,15 +336,18 @@ export function NotesDownloadOptionsCards({
   chapterNumber,
   subjectName,
   showSectionHeader = true,
+  showCardLanguageToggle = true,
   onSelectOption,
   className,
 }: NotesDownloadOptionsCardsProps) {
   const isSectionHindi = selectedLanguage === 'hindi';
   const showLanguageToggle =
-    availableLanguages.includes('english') && availableLanguages.includes('hindi');
+    showCardLanguageToggle &&
+    availableLanguages.includes('english') &&
+    availableLanguages.includes('hindi');
 
-  // Each card maintains its own language independently.
-  // Top PDF preview toggle only syncs Card 1 ('short'), never overwriting Cards 2 or 3.
+  // When per-card toggles are shown, each card maintains its own language independently
+  // and top preview syncs Card 1 ('short') only. When hidden, all cards follow selectedLanguage.
   const [cardLanguages, setCardLanguages] = useState<Record<StudyKitOptionType, NotesLanguage>>({
     short: selectedLanguage,
     'chapter-detailed': selectedLanguage,
@@ -355,10 +359,24 @@ export function NotesDownloadOptionsCards({
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   useEffect(() => {
-    setCardLanguages((prev) =>
-      prev.short === selectedLanguage ? prev : { ...prev, short: selectedLanguage }
-    );
-  }, [selectedLanguage]);
+    setCardLanguages((prev) => {
+      if (!showCardLanguageToggle) {
+        if (
+          prev.short === selectedLanguage &&
+          prev['chapter-detailed'] === selectedLanguage &&
+          prev['full-book'] === selectedLanguage
+        ) {
+          return prev;
+        }
+        return {
+          short: selectedLanguage,
+          'chapter-detailed': selectedLanguage,
+          'full-book': selectedLanguage,
+        };
+      }
+      return prev.short === selectedLanguage ? prev : { ...prev, short: selectedLanguage };
+    });
+  }, [selectedLanguage, showCardLanguageToggle]);
 
   const scrollToCardIndex = useCallback((index: number, behavior: ScrollBehavior = 'smooth') => {
     const track = trackRef.current;
@@ -458,11 +476,11 @@ export function NotesDownloadOptionsCards({
         {/* Soft Left & Right Edge Fade */}
         <div
           aria-hidden="true"
-          className="pointer-events-none hidden sm:block absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-white dark:from-slate-900 to-transparent z-10"
+          className="pointer-events-none hidden sm:block absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-white/95 via-white/45 dark:from-slate-900/95 dark:via-slate-900/45 to-transparent z-10"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none hidden sm:block absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-white dark:from-slate-900 to-transparent z-10"
+          className="pointer-events-none hidden sm:block absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-white/95 via-white/45 dark:from-slate-900/95 dark:via-slate-900/45 to-transparent z-10"
         />
 
         {/* Desktop Prev / Next Arrow Controls */}
@@ -472,7 +490,7 @@ export function NotesDownloadOptionsCards({
           disabled={activeIndex === 0}
           onClick={() => scrollToCardIndex(Math.max(0, activeIndex - 1))}
           className={cn(
-            'hidden sm:flex items-center justify-center w-9 h-9 rounded-full bg-white dark:bg-slate-800 border border-[#DCE6F5] dark:border-slate-700 text-[#0B224D] dark:text-white shadow-[0_4px_12px_rgba(11,34,77,0.12)] hover:text-[#155EEF] hover:border-[#B6CEF2] disabled:opacity-35 disabled:cursor-not-allowed transition-all absolute left-3 top-1/2 -translate-y-1/2 z-20 cursor-pointer',
+            'hidden sm:flex items-center justify-center w-9 h-9 rounded-full bg-white/95 dark:bg-slate-800/95 backdrop-blur-sm border border-[#DCE6F5] dark:border-slate-700 text-[#0B224D] dark:text-white shadow-[0_4px_12px_rgba(11,34,77,0.12)] hover:text-[#155EEF] hover:border-[#B6CEF2] disabled:opacity-35 disabled:cursor-not-allowed transition-all absolute left-3 top-1/2 -translate-y-1/2 z-20 cursor-pointer',
             FOCUS_RING
           )}
         >
@@ -485,7 +503,7 @@ export function NotesDownloadOptionsCards({
           disabled={activeIndex === OPTION_IDS.length - 1}
           onClick={() => scrollToCardIndex(Math.min(OPTION_IDS.length - 1, activeIndex + 1))}
           className={cn(
-            'hidden sm:flex items-center justify-center w-9 h-9 rounded-full bg-white dark:bg-slate-800 border border-[#DCE6F5] dark:border-slate-700 text-[#0B224D] dark:text-white shadow-[0_4px_12px_rgba(11,34,77,0.12)] hover:text-[#155EEF] hover:border-[#B6CEF2] disabled:opacity-35 disabled:cursor-not-allowed transition-all absolute right-3 top-1/2 -translate-y-1/2 z-20 cursor-pointer',
+            'hidden sm:flex items-center justify-center w-9 h-9 rounded-full bg-white/95 dark:bg-slate-800/95 backdrop-blur-sm border border-[#DCE6F5] dark:border-slate-700 text-[#0B224D] dark:text-white shadow-[0_4px_12px_rgba(11,34,77,0.12)] hover:text-[#155EEF] hover:border-[#B6CEF2] disabled:opacity-35 disabled:cursor-not-allowed transition-all absolute right-3 top-1/2 -translate-y-1/2 z-20 cursor-pointer',
             FOCUS_RING
           )}
         >
@@ -496,7 +514,7 @@ export function NotesDownloadOptionsCards({
         <div
           ref={trackRef}
           onScroll={handleTrackScroll}
-          className="flex flex-nowrap gap-4 overflow-x-auto snap-x snap-mandatory touch-pan-x no-scrollbar px-[9%] sm:px-[calc((100%-332px)/2)] py-2 items-stretch"
+          className="flex flex-nowrap gap-4 overflow-x-auto snap-x snap-mandatory touch-pan-x no-scrollbar px-[max(9%,calc((100%-332px)/2))] sm:px-[calc((100%-332px)/2)] py-4 -my-2 items-stretch"
         >
           {OPTION_IDS.map((optionId, idx) => {
             const cardLang = cardLanguages[optionId];
@@ -519,8 +537,11 @@ export function NotesDownloadOptionsCards({
                   // Fixed identical outer dimensions across English & Hindi and all three tiers
                   'w-[82vw] max-w-[332px] sm:w-[332px] h-[444px] min-h-[444px] max-h-[444px] shrink-0 snap-center relative overflow-hidden rounded-[14px] border bg-white dark:bg-slate-900 flex flex-col transition-all duration-200',
                   isActive
-                    ? theme.cardActiveBorderClass
-                    : cn(theme.cardInactiveBorderClass, 'opacity-[0.94] hover:opacity-100 cursor-pointer'),
+                    ? cn(theme.cardActiveBorderClass, 'scale-100')
+                    : cn(
+                        theme.cardInactiveBorderClass,
+                        'opacity-[0.90] sm:opacity-[0.82] scale-[0.97] sm:scale-[0.95] origin-center hover:opacity-100 cursor-pointer'
+                      ),
                   cardIsHindi && 'font-hindi'
                 )}
               >

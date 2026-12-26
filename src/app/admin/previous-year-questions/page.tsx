@@ -1,357 +1,749 @@
-
 'use client';
 
-import { useEffect, useState } from 'react';
-import { addPreviousYearQuestion, editPreviousYearQuestion, deletePreviousYearQuestion, getPreviousYearQuestions } from '@/app/actions';
-import type { TPreviousYearQuestion, SubjectWithPapers } from '@/app/actions/types';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import {
+  createPyqPaper,
+  deletePyqPaper,
+  getAdminPyqPapers,
+  migrateLegacyPyqPapers,
+  previewLegacyPyqMigration,
+  togglePyqPaperStatus,
+  updatePyqPaper,
+} from '@/app/actions';
+import type {
+  PyqPaperLanguage,
+  PyqPublishStatus,
+  TPyqPaperRecord,
+} from '@/app/actions/types';
+import { PYQ_EXAM_TYPE_PRESETS } from '@/lib/pyq-data';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { useToast } from '@/hooks/use-toast';
-import { PlusCircle, Edit, Trash2, FileText, MinusCircle, Upload, XCircle } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { Skeleton } from '@/components/ui/skeleton';
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
-import { useForm, useFieldArray, Controller, useFormContext } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import { Form, FormControl, FormField, FormItem } from '@/components/ui/form';
-import Link from 'next/link';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { useToast } from '@/hooks/use-toast';
+import {
+  AlertTriangle,
+  DatabaseBackup,
+  Edit,
+  ExternalLink,
+  PlusCircle,
+  Trash2,
+} from 'lucide-react';
 
-const paperSchema = z.object({
-  title: z.string().min(1, 'Paper title is required.'),
-  pdf: z.any().optional(),
-  pdfUrl: z.string().optional(),
-});
+const MAX_PDF_BYTES = 25 * 1024 * 1024;
+const CLASS_SUGGESTIONS = ['Class 10', 'Class 12', 'Class 9', 'Class 11'];
+const SUBJECT_SUGGESTIONS = [
+  'Maths',
+  'Science',
+  'English',
+  'Social Studies',
+  'Physics',
+  'Chemistry',
+  'Biology',
+  'Accountancy',
+  'Economics',
+  'Business Studies',
+  'Political Science',
+  'History',
+  'Geography',
+];
 
-const subjectSchema = z.object({ 
-  name: z.string().min(1, 'Subject name is required.'),
-  papers: z.array(paperSchema).min(1, 'At least one paper is required per subject.'),
-});
+function downloadJsonBackup(filename: string, content: string) {
+  const blob = new Blob([content], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
 
-const questionSchema = z.object({
-  title: z.string().min(1, 'Title is required'),
-  exam: z.string().min(1, 'Exam/Class is required'),
-  year: z.coerce.number().min(2000, 'Year must be 2000 or later'),
-  subjects: z.array(subjectSchema).min(1, 'At least one subject is required.'),
-});
+function getExamTypeBadgeClass(examType: string) {
+  if (examType === 'compartment' || examType === 're-exam') {
+    return 'bg-amber-50 text-amber-800 border-amber-200';
+  }
+  if (examType === 'basic') {
+    return 'bg-violet-50 text-violet-800 border-violet-200';
+  }
+  return 'bg-blue-50 text-blue-800 border-blue-200';
+}
 
-
-type QuestionFormValues = z.infer<typeof questionSchema>;
-
-
-const PaperField = ({ subjectIndex, paperIndex, control, removePaper }: { subjectIndex: number, paperIndex: number, control: any, removePaper: (index: number) => void }) => {
-    const { watch } = useFormContext();
-    const pdfUrl = watch(`subjects.${subjectIndex}.papers.${paperIndex}.pdfUrl`);
-
-    return (
-        <div className="space-y-2 p-2 border rounded-md relative ml-4">
-            <div className="flex justify-between items-center">
-                <Label className="font-medium text-sm">Paper {paperIndex + 1}</Label>
-                <Button type="button" variant="ghost" size="icon" className="h-6 w-6" onClick={() => removePaper(paperIndex)}>
-                    <XCircle className="h-4 w-4 text-muted-foreground" />
-                </Button>
-            </div>
-            <FormField
-                control={control}
-                name={`subjects.${subjectIndex}.papers.${paperIndex}.title`}
-                render={({ field }) => (
-                <FormItem>
-                    <FormControl>
-                        <Input placeholder="Paper Title (e.g., Paper 1, Set A)" {...field} />
-                    </FormControl>
-                </FormItem>
-                )}
-            />
-            <Controller
-                control={control}
-                name={`subjects.${subjectIndex}.papers.${paperIndex}.pdf`}
-                render={({ field: { onChange, onBlur, name, ref } }) => (
-                    <FormItem>
-                        <FormControl>
-                            <Input type="file" accept=".pdf" onChange={(e) => onChange(e.target.files?.[0] || null)} onBlur={onBlur} name={name} ref={ref} />
-                        </FormControl>
-                    </FormItem>
-                )}
-            />
-             <FormField
-                control={control}
-                name={`subjects.${subjectIndex}.papers.${paperIndex}.pdfUrl`}
-                render={({ field }) => ( 
-                  <>
-                    <input type="hidden" {...field} value={field.value || ''}/>
-                    {field.value && <Link href={field.value} target="_blank" className="text-xs text-blue-500 hover:underline">Current file: View</Link>}
-                  </>
-                )}
-            />
-        </div>
-    );
-};
-
-const SubjectField = ({ subjectIndex, control, removeSubject }: { subjectIndex: number, control: any, removeSubject: (index: number) => void }) => {
-    const { fields: paperFields, append: appendPaper, remove: removePaper } = useFieldArray({
-        control,
-        name: `subjects.${subjectIndex}.papers`
-    });
-
-    return (
-        <div className="space-y-3 p-3 border rounded-lg bg-muted/50">
-            <div className="flex justify-between items-center">
-                <FormField
-                    control={control}
-                    name={`subjects.${subjectIndex}.name`}
-                    render={({ field }) => (
-                    <FormItem className="flex-1">
-                        <FormControl>
-                            <Input placeholder="Subject Name" {...field} />
-                        </FormControl>
-                    </FormItem>
-                    )}
-                />
-                <Button type="button" variant="ghost" size="icon" onClick={() => removeSubject(subjectIndex)}>
-                    <MinusCircle className="h-4 w-4 text-destructive" />
-                </Button>
-            </div>
-            <div className="space-y-2">
-                {paperFields.map((paper, paperIndex) => (
-                    <PaperField key={paper.id} subjectIndex={subjectIndex} paperIndex={paperIndex} control={control} removePaper={removePaper} />
-                ))}
-            </div>
-             <div className="flex justify-end">
-                <Button type="button" variant="outline" size="sm" onClick={() => appendPaper({ title: '', pdf: undefined, pdfUrl: '' })}>
-                    <PlusCircle className="h-4 w-4 mr-2" />
-                    Add Paper
-                </Button>
-            </div>
-        </div>
-    );
-};
-
-
-const QuestionForm = ({
-  question,
+function PyqPaperForm({
+  paper,
   onSuccess,
 }: {
-  question?: TPreviousYearQuestion | null;
+  paper?: TPyqPaperRecord | null;
   onSuccess: () => void;
-}) => {
+}) {
   const { toast } = useToast();
+  const isPresetType = paper
+    ? PYQ_EXAM_TYPE_PRESETS.some((p) => p.key === paper.examType)
+    : true;
+
+  const [className, setClassName] = useState(paper?.className || 'Class 10');
+  const [subjectName, setSubjectName] = useState(paper?.subjectName || '');
+  const [language, setLanguage] = useState<PyqPaperLanguage>(paper?.language || 'english');
+  const [year, setYear] = useState<string>(
+    String(paper?.year || new Date().getFullYear())
+  );
+  const [examTypeSelect, setExamTypeSelect] = useState(
+    isPresetType ? paper?.examType || 'main-board' : '__custom__'
+  );
+  const [customExamType, setCustomExamType] = useState(
+    isPresetType ? '' : paper?.examTypeLabel || paper?.examType || ''
+  );
+  const [setName, setSetName] = useState(paper?.setName || '');
+  const [displayTitle, setDisplayTitle] = useState(paper?.displayTitle || '');
+  const [status, setStatus] = useState<PyqPublishStatus>(paper?.status || 'draft');
+  const [existingPdfUrl, setExistingPdfUrl] = useState(paper?.pdfUrl || '');
+  const [pdfFile, setPdfFile] = useState<File | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  
-  const form = useForm<QuestionFormValues>({
-    resolver: zodResolver(questionSchema),
-    defaultValues: {
-      title: question?.title ?? '',
-      exam: question?.exam ?? '',
-      year: question?.year ?? new Date().getFullYear(),
-      subjects: question?.subjects?.map(s => ({
-        ...s,
-        papers: Array.isArray(s.papers) ? s.papers.map(p => ({...p, pdf: undefined})) : [{ title: '', pdf: undefined, pdfUrl: '' }]
-      })) || [{ name: "", papers: [{ title: "", pdf: undefined, pdfUrl: '' }] }],
-    },
-  });
-  
-  const { fields, append, remove } = useFieldArray({
-    control: form.control,
-    name: "subjects"
-  });
 
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] || null;
+    if (!file) {
+      setPdfFile(null);
+      return;
+    }
+    if (file.size > MAX_PDF_BYTES) {
+      toast({
+        variant: 'destructive',
+        title: 'File too large',
+        description: 'Maximum allowed PDF size is 25 MB.',
+      });
+      e.target.value = '';
+      return;
+    }
+    if (!file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
+      toast({
+        variant: 'destructive',
+        title: 'Invalid file type',
+        description: 'Please select a valid .pdf file.',
+      });
+      e.target.value = '';
+      return;
+    }
+    setPdfFile(file);
+  };
 
-  const handleSubmit = async (data: QuestionFormValues) => {
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!className.trim() || !subjectName.trim()) {
+      toast({
+        variant: 'destructive',
+        title: 'Missing fields',
+        description: 'Class and Subject are required.',
+      });
+      return;
+    }
+    const chosenExamType =
+      examTypeSelect === '__custom__' ? customExamType.trim() : examTypeSelect;
+    if (!chosenExamType) {
+      toast({
+        variant: 'destructive',
+        title: 'Missing examination type',
+        description: 'Select an examination type or enter a custom category.',
+      });
+      return;
+    }
+    if (!paper && !pdfFile && !existingPdfUrl.trim()) {
+      toast({
+        variant: 'destructive',
+        title: 'PDF required',
+        description: 'Upload a PDF file or provide an existing PDF URL.',
+      });
+      return;
+    }
+
     setIsSubmitting(true);
     const formData = new FormData();
-    formData.append('title', data.title);
-    formData.append('exam', data.exam);
-    formData.append('year', String(data.year));
+    formData.append('className', className.trim());
+    formData.append('subjectName', subjectName.trim());
+    formData.append('language', language);
+    formData.append('year', year);
+    formData.append('examType', chosenExamType);
+    if (examTypeSelect === '__custom__') {
+      formData.append('examTypeLabel', customExamType.trim());
+    }
+    formData.append('setName', setName.trim());
+    formData.append('displayTitle', displayTitle.trim());
+    formData.append('status', status);
+    if (existingPdfUrl.trim()) {
+      formData.append('pdfUrl', existingPdfUrl.trim());
+    }
+    if (pdfFile) {
+      formData.append('pdf', pdfFile);
+    }
 
-    data.subjects.forEach((subject, subjectIndex) => {
-      formData.append(`subjects[${subjectIndex}][name]`, subject.name);
-      subject.papers.forEach((paper, paperIndex) => {
-        formData.append(`subjects[${subjectIndex}][papers][${paperIndex}][title]`, paper.title);
-        if (paper.pdf) {
-          formData.append(`subjects[${subjectIndex}][papers][${paperIndex}][pdf]`, paper.pdf);
-        }
-        if (paper.pdfUrl) {
-            formData.append(`subjects[${subjectIndex}][papers][${paperIndex}][pdfUrl]`, paper.pdfUrl);
-        }
-      });
-    });
+    const result = paper
+      ? await updatePyqPaper(paper.id, formData)
+      : await createPyqPaper(formData);
 
-    const apiCall = question
-      ? editPreviousYearQuestion(question.id, formData)
-      : addPreviousYearQuestion(formData);
-
-    const result = await apiCall;
-
+    setIsSubmitting(false);
     if (result.success) {
       toast({ title: 'Success', description: result.message });
       onSuccess();
     } else {
       toast({ variant: 'destructive', title: 'Error', description: result.message });
     }
-    setIsSubmitting(false);
   };
 
   return (
-    <Form {...form}>
-    <form onSubmit={form.handleSubmit(handleSubmit)}>
-      <ScrollArea className="h-96 pr-2">
-        <div className="grid gap-4 py-4 pr-2">
-             <FormField control={form.control} name="title" render={({ field }) => (
-                <FormItem><Label>Title</Label><FormControl><Input {...field} /></FormControl></FormItem>
-            )} />
-            <FormField control={form.control} name="exam" render={({ field }) => (
-                <FormItem><Label>Exam/Class</Label><FormControl><Input {...field} /></FormControl></FormItem>
-            )} />
-            <FormField control={form.control} name="year" render={({ field }) => (
-                <FormItem><Label>Year</Label><FormControl><Input type="number" {...field} /></FormControl></FormItem>
-            )} />
-
-            <div className="space-y-4 pt-4 border-t">
-                <Label className="font-semibold">Subjects & Papers</Label>
-                {fields.map((field, index) => (
-                    <SubjectField key={field.id} subjectIndex={index} control={form.control} removeSubject={remove} />
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <ScrollArea className="max-h-[65vh] pr-3">
+        <div className="grid gap-4 py-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="pyq-class">Class *</Label>
+              <Input
+                id="pyq-class"
+                list="pyq-class-options"
+                value={className}
+                onChange={(e) => setClassName(e.target.value)}
+                placeholder="e.g., Class 10"
+                required
+              />
+              <datalist id="pyq-class-options">
+                {CLASS_SUGGESTIONS.map((c) => (
+                  <option key={c} value={c} />
                 ))}
-                <div className="flex justify-end mt-2">
-                    <Button type="button" variant="outline" onClick={() => append({ name: "", papers: [{ title: "", pdf: undefined, pdfUrl: '' }] })}>
-                        <PlusCircle className="h-4 w-4 mr-2" /> Add Subject
-                    </Button>
-                </div>
+              </datalist>
             </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="pyq-subject">Subject *</Label>
+              <Input
+                id="pyq-subject"
+                list="pyq-subject-options"
+                value={subjectName}
+                onChange={(e) => setSubjectName(e.target.value)}
+                placeholder="e.g., Maths"
+                required
+              />
+              <datalist id="pyq-subject-options">
+                {SUBJECT_SUGGESTIONS.map((s) => (
+                  <option key={s} value={s} />
+                ))}
+              </datalist>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="space-y-1.5">
+              <Label>Language *</Label>
+              <Select
+                value={language}
+                onValueChange={(v) => setLanguage(v as PyqPaperLanguage)}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="english">English</SelectItem>
+                  <SelectItem value="hindi">Hindi</SelectItem>
+                  <SelectItem value="bilingual">Bilingual</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="pyq-year">Year *</Label>
+              <Input
+                id="pyq-year"
+                type="number"
+                min={2000}
+                max={2100}
+                value={year}
+                onChange={(e) => setYear(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label>Status *</Label>
+              <Select
+                value={status}
+                onValueChange={(v) => setStatus(v as PyqPublishStatus)}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="draft">Draft (Hidden)</SelectItem>
+                  <SelectItem value="published">Published (Live)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label>Examination Type *</Label>
+              <Select value={examTypeSelect} onValueChange={setExamTypeSelect}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {PYQ_EXAM_TYPE_PRESETS.map((preset) => (
+                    <SelectItem key={preset.key} value={preset.key}>
+                      {preset.label}
+                    </SelectItem>
+                  ))}
+                  <SelectItem value="__custom__">Custom Category...</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="pyq-set">Set Name / Number</Label>
+              <Input
+                id="pyq-set"
+                value={setName}
+                onChange={(e) => setSetName(e.target.value)}
+                placeholder="e.g., Set 1 (optional)"
+              />
+            </div>
+          </div>
+
+          {examTypeSelect === '__custom__' && (
+            <div className="space-y-1.5">
+              <Label htmlFor="pyq-custom-type">Custom Examination Category *</Label>
+              <Input
+                id="pyq-custom-type"
+                value={customExamType}
+                onChange={(e) => setCustomExamType(e.target.value)}
+                placeholder="e.g., Improvement Examination"
+                required
+              />
+            </div>
+          )}
+
+          <div className="space-y-1.5">
+            <Label htmlFor="pyq-display-title">Display Title (optional)</Label>
+            <Input
+              id="pyq-display-title"
+              value={displayTitle}
+              onChange={(e) => setDisplayTitle(e.target.value)}
+              placeholder="Auto-generated from Exam Type + Set if left blank"
+            />
+          </div>
+
+          <div className="space-y-2 rounded-lg border p-3 bg-muted/30">
+            <Label htmlFor="pyq-pdf-file">
+              Upload PDF {paper ? '(leave empty to keep current file)' : '*'}
+            </Label>
+            <Input
+              id="pyq-pdf-file"
+              type="file"
+              accept="application/pdf,.pdf"
+              onChange={handleFileChange}
+            />
+            <p className="text-xs text-muted-foreground">
+              Only valid PDF documents (.pdf), up to 25 MB. Stored securely in Google Cloud Storage (`idlcloud`).
+            </p>
+            {existingPdfUrl && (
+              <div className="pt-1 flex items-center justify-between gap-2 text-xs">
+                <span className="text-muted-foreground truncate">
+                  Current: {paper?.fileMetadata?.fileName || existingPdfUrl}
+                </span>
+                <Link
+                  href={existingPdfUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-600 hover:underline inline-flex items-center gap-1 shrink-0"
+                >
+                  View <ExternalLink className="h-3 w-3" />
+                </Link>
+              </div>
+            )}
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="pyq-pdf-url">Or Existing PDF URL (optional)</Label>
+            <Input
+              id="pyq-pdf-url"
+              type="url"
+              value={existingPdfUrl}
+              onChange={(e) => setExistingPdfUrl(e.target.value)}
+              placeholder="https://storage.googleapis.com/idlcloud/..."
+            />
+          </div>
         </div>
       </ScrollArea>
+
       <DialogFooter>
         <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? 'Saving...' : 'Save changes'}
+          {isSubmitting
+            ? 'Saving...'
+            : paper
+              ? 'Update Paper'
+              : status === 'published'
+                ? 'Publish Paper'
+                : 'Save as Draft'}
         </Button>
       </DialogFooter>
     </form>
-    </Form>
   );
-};
+}
 
 export default function AdminPreviousYearQuestionsPage() {
-  const [questions, setQuestions] = useState<TPreviousYearQuestion[]>([]);
+  const [papers, setPapers] = useState<TPyqPaperRecord[]>([]);
   const [loading, setLoading] = useState(true);
+  const [authError, setAuthError] = useState<string | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [editingQuestion, setEditingQuestion] = useState<TPreviousYearQuestion | null>(null);
-  const [deletingQuestion, setDeletingQuestion] = useState<TPreviousYearQuestion | null>(null);
+  const [editingPaper, setEditingPaper] = useState<TPyqPaperRecord | null>(null);
+  const [deletingPaper, setDeletingPaper] = useState<TPyqPaperRecord | null>(null);
+  const [migrating, setMigrating] = useState(false);
+
+  // Filters
+  const [filterClass, setFilterClass] = useState('all');
+  const [filterLang, setFilterLang] = useState('all');
+  const [filterStatus, setFilterStatus] = useState('all');
+  const [filterYear, setFilterYear] = useState('all');
+
   const { toast } = useToast();
 
-  const fetchQuestions = async () => {
+  const fetchPapers = useCallback(async () => {
     setLoading(true);
-    const result = await getPreviousYearQuestions();
-    if (result.success && result.data) {
-      setQuestions(result.data as TPreviousYearQuestion[]);
+    setAuthError(null);
+    const result = await getAdminPyqPapers();
+    if (result.success) {
+      setPapers(result.data);
+    } else {
+      setPapers([]);
+      setAuthError(result.message || 'Unable to load PYQ papers.');
     }
     setLoading(false);
-  };
-
-  useEffect(() => {
-    fetchQuestions();
   }, []);
 
-  const handleSuccess = () => {
-    setIsDialogOpen(false);
-    setEditingQuestion(null);
-    fetchQuestions();
+  useEffect(() => {
+    fetchPapers();
+  }, [fetchPapers]);
+
+  const classOptions = useMemo(
+    () => Array.from(new Set(papers.map((p) => p.className))).sort(),
+    [papers]
+  );
+  const yearOptions = useMemo(
+    () => Array.from(new Set(papers.map((p) => String(p.year)))).sort((a, b) => Number(b) - Number(a)),
+    [papers]
+  );
+
+  const filteredPapers = useMemo(
+    () =>
+      papers.filter((p) => {
+        if (filterClass !== 'all' && p.className !== filterClass) return false;
+        if (filterLang !== 'all' && p.language !== filterLang) return false;
+        if (filterStatus !== 'all' && p.status !== filterStatus) return false;
+        if (filterYear !== 'all' && String(p.year) !== filterYear) return false;
+        return true;
+      }),
+    [papers, filterClass, filterLang, filterStatus, filterYear]
+  );
+
+  const stats = useMemo(
+    () => ({
+      total: papers.length,
+      published: papers.filter((p) => p.status === 'published').length,
+      draft: papers.filter((p) => p.status === 'draft').length,
+      flagged: papers.filter((p) => p.needsVerification).length,
+    }),
+    [papers]
+  );
+
+  const handleToggleStatus = async (paper: TPyqPaperRecord) => {
+    const nextStatus: PyqPublishStatus =
+      paper.status === 'published' ? 'draft' : 'published';
+    const result = await togglePyqPaperStatus(paper.id, nextStatus);
+    if (result.success) {
+      toast({ title: 'Updated', description: result.message });
+      fetchPapers();
+    } else {
+      toast({ variant: 'destructive', title: 'Error', description: result.message });
+    }
   };
 
   const handleDelete = async () => {
-    if (!deletingQuestion) return;
-    const result = await deletePreviousYearQuestion(deletingQuestion.id);
+    if (!deletingPaper) return;
+    const result = await deletePyqPaper(deletingPaper.id);
     if (result.success) {
-      toast({ title: "Success", description: result.message });
-      fetchQuestions();
+      toast({ title: 'Deleted', description: result.message });
+      fetchPapers();
     } else {
-      toast({ variant: "destructive", title: "Error", description: result.message });
+      toast({ variant: 'destructive', title: 'Error', description: result.message });
     }
-    setDeletingQuestion(null);
+    setDeletingPaper(null);
   };
 
-  const renderSkeleton = () => (
-    [...Array(5)].map((_, i) => (
-      <TableRow key={i}>
-        <TableCell><Skeleton className="h-4 w-48" /></TableCell>
-        <TableCell><Skeleton className="h-4 w-20" /></TableCell>
-        <TableCell><Skeleton className="h-4 w-32" /></TableCell>
-        <TableCell><Skeleton className="h-4 w-16" /></TableCell>
-        <TableCell className="text-right"><Skeleton className="h-8 w-20 ml-auto" /></TableCell>
-      </TableRow>
-    ))
-  );
+  const handleLegacyMigration = async () => {
+    setMigrating(true);
+    try {
+      const preview = await previewLegacyPyqMigration();
+      if (!preview.success) {
+        toast({ variant: 'destructive', title: 'Migration check failed', description: preview.message });
+        return;
+      }
+      if (preview.backupJson) {
+        downloadJsonBackup(
+          `pyq-legacy-backup-${new Date().toISOString().slice(0, 10)}.json`,
+          preview.backupJson
+        );
+      }
+      if (preview.legacyDocsCount === 0) {
+        toast({
+          title: 'Nothing to migrate',
+          description: 'No legacy records found in previousYearQuestions. Empty backup downloaded.',
+        });
+        return;
+      }
+      const run = await migrateLegacyPyqPapers();
+      if (run.success) {
+        toast({ title: 'Migration Complete', description: run.message });
+        fetchPapers();
+      } else {
+        toast({ variant: 'destructive', title: 'Migration Error', description: run.message });
+      }
+    } finally {
+      setMigrating(false);
+    }
+  };
 
   return (
-    <Dialog open={isDialogOpen} onOpenChange={(isOpen) => {
-        if (!isOpen) setEditingQuestion(null);
-        setIsDialogOpen(isOpen);
-    }}>
-      <AlertDialog open={!!deletingQuestion} onOpenChange={(isOpen) => !isOpen && setDeletingQuestion(null)}>
+    <Dialog
+      open={isDialogOpen}
+      onOpenChange={(open) => {
+        if (!open) setEditingPaper(null);
+        setIsDialogOpen(open);
+      }}
+    >
+      <AlertDialog
+        open={!!deletingPaper}
+        onOpenChange={(open) => !open && setDeletingPaper(null)}
+      >
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
+          <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <CardTitle>Manage Previous Year Questions</CardTitle>
-              <CardDescription>Add, edit, or delete question papers.</CardDescription>
+              <CardTitle>Manage Previous Year Question Papers (PYQ)</CardTitle>
+              <CardDescription>
+                One record per paper/set — organized by Class, Subject, Language, Year, Examination Type, and Set.
+              </CardDescription>
             </div>
-            <DialogTrigger asChild>
-              <Button onClick={() => setEditingQuestion(null)}>
-                <PlusCircle className="mr-2 h-4 w-4" /> Add Paper
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleLegacyMigration}
+                disabled={migrating}
+              >
+                <DatabaseBackup className="mr-2 h-4 w-4" />
+                {migrating ? 'Checking...' : 'Backup & Migrate Legacy'}
               </Button>
-            </DialogTrigger>
+              <Button
+                onClick={() => {
+                  setEditingPaper(null);
+                  setIsDialogOpen(true);
+                }}
+              >
+                <PlusCircle className="mr-2 h-4 w-4" /> Add PYQ Paper
+              </Button>
+            </div>
           </CardHeader>
-          <CardContent>
-            <ScrollArea className="h-[calc(100vh-250px)]">
+
+          <CardContent className="space-y-4">
+            {/* Compact Status Summary */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
+              <div className="rounded-lg border px-3 py-2 bg-muted/20">
+                <div className="text-xs text-muted-foreground">Total Records</div>
+                <div className="text-lg font-bold tabular-nums">{stats.total}</div>
+              </div>
+              <div className="rounded-lg border px-3 py-2 bg-emerald-50/60 border-emerald-200/70">
+                <div className="text-xs text-emerald-700">Published</div>
+                <div className="text-lg font-bold text-emerald-800 tabular-nums">{stats.published}</div>
+              </div>
+              <div className="rounded-lg border px-3 py-2 bg-slate-50 border-slate-200">
+                <div className="text-xs text-slate-600">Draft</div>
+                <div className="text-lg font-bold text-slate-800 tabular-nums">{stats.draft}</div>
+              </div>
+              <div className="rounded-lg border px-3 py-2 bg-amber-50/70 border-amber-200/80">
+                <div className="text-xs text-amber-800">Needs Review</div>
+                <div className="text-lg font-bold text-amber-900 tabular-nums">{stats.flagged}</div>
+              </div>
+            </div>
+
+            {/* Filters */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <Select value={filterClass} onValueChange={setFilterClass}>
+                <SelectTrigger><SelectValue placeholder="Class" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Classes</SelectItem>
+                  {classOptions.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              <Select value={filterLang} onValueChange={setFilterLang}>
+                <SelectTrigger><SelectValue placeholder="Language" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Languages</SelectItem>
+                  <SelectItem value="english">English</SelectItem>
+                  <SelectItem value="hindi">Hindi</SelectItem>
+                  <SelectItem value="bilingual">Bilingual</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select value={filterYear} onValueChange={setFilterYear}>
+                <SelectTrigger><SelectValue placeholder="Year" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Years</SelectItem>
+                  {yearOptions.map((y) => <SelectItem key={y} value={y}>{y}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              <Select value={filterStatus} onValueChange={setFilterStatus}>
+                <SelectTrigger><SelectValue placeholder="Status" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Status</SelectItem>
+                  <SelectItem value="published">Published</SelectItem>
+                  <SelectItem value="draft">Draft</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {authError && (
+              <div className="rounded-md border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                {authError}
+              </div>
+            )}
+
+            <ScrollArea className="h-[calc(100vh-380px)] min-h-[280px]">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Title</TableHead>
-                    <TableHead>Exam/Class</TableHead>
+                    <TableHead>Paper / Set</TableHead>
+                    <TableHead>Class</TableHead>
+                    <TableHead>Subject</TableHead>
+                    <TableHead>Language</TableHead>
                     <TableHead>Year</TableHead>
-                    <TableHead>Subjects & Papers</TableHead>
+                    <TableHead>Exam Type</TableHead>
+                    <TableHead>Status</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {loading ? (
-                    renderSkeleton()
-                  ) : questions.length > 0 ? (
-                    questions.map((question) => (
-                      <TableRow key={question.id}>
-                        <TableCell className="font-medium">{question.title}</TableCell>
-                        <TableCell>{question.exam}</TableCell>
-                        <TableCell>{question.year}</TableCell>
-                        <TableCell>
-                           <ul className="space-y-2">
-                            {Array.isArray(question.subjects) && question.subjects.map((s, qIndex) => (
-                              <li key={`${question.id}-${s.name}-${qIndex}`}>
-                                <span className="font-semibold">{s.name}</span>
-                                {Array.isArray(s.papers) && s.papers.length > 0 &&
-                                  <ul className="list-disc pl-5 text-sm text-muted-foreground">
-                                    {s.papers.map((p, pIndex) => <li key={`${question.id}-${s.name}-${p.title}-${pIndex}`}>{p.title}</li>)}
-                                  </ul>
-                                }
-                              </li>
-                            ))}
-                          </ul>
+                    [...Array(5)].map((_, i) => (
+                      <TableRow key={i}>
+                        <TableCell colSpan={8}><Skeleton className="h-8 w-full" /></TableCell>
+                      </TableRow>
+                    ))
+                  ) : filteredPapers.length > 0 ? (
+                    filteredPapers.map((paper) => (
+                      <TableRow key={paper.id}>
+                        <TableCell className="font-medium">
+                          <div className="flex flex-col gap-0.5">
+                            <span>{paper.setName || paper.displayTitle}</span>
+                            {paper.needsVerification && (
+                              <span className="inline-flex items-center gap-1 text-[11px] text-amber-700 font-medium">
+                                <AlertTriangle className="h-3 w-3" /> Needs manual review
+                              </span>
+                            )}
+                          </div>
                         </TableCell>
-                        <TableCell className="text-right space-x-2">
-                           <Button variant="outline" size="icon" onClick={() => { setEditingQuestion(question); setIsDialogOpen(true); }}>
-                             <Edit className="h-4 w-4" />
-                           </Button>
-                           <AlertDialogTrigger asChild>
-                                <Button variant="destructive" size="icon" onClick={() => setDeletingQuestion(question)}>
-                                    <Trash2 className="h-4 w-4" />
-                                </Button>
-                           </AlertDialogTrigger>
+                        <TableCell>{paper.className}</TableCell>
+                        <TableCell>{paper.subjectName}</TableCell>
+                        <TableCell className="capitalize">{paper.language}</TableCell>
+                        <TableCell className="tabular-nums">{paper.year}</TableCell>
+                        <TableCell>
+                          <Badge
+                            variant="outline"
+                            className={getExamTypeBadgeClass(paper.examType)}
+                          >
+                            {paper.examTypeLabel}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <button
+                            type="button"
+                            onClick={() => handleToggleStatus(paper)}
+                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border cursor-pointer transition-colors ${
+                              paper.status === 'published'
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                                : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'
+                            }`}
+                          >
+                            {paper.status === 'published' ? 'Published' : 'Draft'}
+                          </button>
+                        </TableCell>
+                        <TableCell className="text-right whitespace-nowrap space-x-1.5">
+                          {paper.pdfUrl && (
+                            <Button variant="ghost" size="icon" asChild title="View PDF">
+                              <Link href={paper.pdfUrl} target="_blank" rel="noopener noreferrer">
+                                <ExternalLink className="h-4 w-4" />
+                              </Link>
+                            </Button>
+                          )}
+                          <Button
+                            variant="outline"
+                            size="icon"
+                            onClick={() => {
+                              setEditingPaper(paper);
+                              setIsDialogOpen(true);
+                            }}
+                            title="Edit Paper"
+                          >
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="destructive"
+                            size="icon"
+                            onClick={() => setDeletingPaper(paper)}
+                            title="Delete Paper"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
                         </TableCell>
                       </TableRow>
                     ))
                   ) : (
                     <TableRow>
-                      <TableCell colSpan={5} className="text-center h-24">No question papers found.</TableCell>
+                      <TableCell colSpan={8} className="text-center h-24 text-muted-foreground">
+                        No PYQ paper records found. Click &ldquo;Add PYQ Paper&rdquo; to upload one.
+                      </TableCell>
                     </TableRow>
                   )}
                 </TableBody>
@@ -359,31 +751,47 @@ export default function AdminPreviousYearQuestionsPage() {
             </ScrollArea>
           </CardContent>
         </Card>
-        <DialogContent className="sm:max-w-lg">
+
+        <DialogContent className="sm:max-w-xl">
           <DialogHeader>
-            <DialogTitle>{editingQuestion ? 'Edit' : 'Add'} Question Paper</DialogTitle>
+            <DialogTitle>{editingPaper ? 'Edit' : 'Add'} PYQ Paper</DialogTitle>
             <DialogDescription>
-              {editingQuestion ? 'Update the details for this question paper.' : 'Upload a new question paper.'}
+              Each record represents one downloadable question paper / set. Draft papers remain hidden from students.
             </DialogDescription>
           </DialogHeader>
-          <QuestionForm question={editingQuestion} onSuccess={handleSuccess} />
+          <PyqPaperForm
+            paper={editingPaper}
+            onSuccess={() => {
+              setIsDialogOpen(false);
+              setEditingPaper(null);
+              fetchPapers();
+            }}
+          />
         </DialogContent>
+
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogTitle>Delete this PYQ paper?</AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently delete the question paper: <span className="font-semibold">{deletingQuestion?.title}</span>. This action cannot be undone.
+              This will permanently remove{' '}
+              <span className="font-semibold">
+                {deletingPaper?.className} {deletingPaper?.subjectName} ({deletingPaper?.year}) –{' '}
+                {deletingPaper?.setName || deletingPaper?.displayTitle}
+              </span>
+              . Its GCS PDF file will only be deleted if no other record references it.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
+            <AlertDialogAction
+              onClick={handleDelete}
+              className="bg-destructive hover:bg-destructive/90"
+            >
+              Delete
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </Dialog>
   );
 }
-    
-
-    

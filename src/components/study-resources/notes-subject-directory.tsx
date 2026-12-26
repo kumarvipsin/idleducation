@@ -8,8 +8,11 @@ import type {
 } from '@/lib/study-resources-data';
 import { hasNotesPdfForChapter } from '@/lib/notes-pdf-data';
 import { EditorialSubjectDirectory } from '@/components/study-resources/editorial-subject-directory';
-
-type NotesLanguage = 'english' | 'hindi';
+import {
+  NotesChangeLanguageButton,
+  NotesHindiFallbackNotice,
+  type NotesLanguage,
+} from '@/components/study-resources/notes-language-controls';
 
 export function NotesSubjectDirectory({
   classItem,
@@ -37,7 +40,20 @@ export function NotesSubjectDirectory({
       subject={subject}
       chapters={chapters}
       activeLanguage={activeLanguage}
-      onLanguageChange={onLanguageChange}
+      breadcrumbRightAction={
+        <NotesChangeLanguageButton
+          language={activeLanguage}
+          onChange={onLanguageChange}
+        />
+      }
+      topNotice={
+        activeLanguage === 'hindi' ? (
+          <NotesHindiFallbackNotice
+            message="Hindi chapter titles are not yet available. Your Hindi selection will automatically open Hindi notes wherever available."
+            className="mb-4"
+          />
+        ) : undefined
+      }
       isChapterEnabled={(chapter) =>
         hasNotesPdfForChapter(classItem.id, subject.id, chapter.slug)
       }

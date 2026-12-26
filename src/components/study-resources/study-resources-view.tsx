@@ -15,6 +15,11 @@ import { getNotesChapterPdfDoc } from '@/lib/notes-pdf-data';
 import { NotesClassDirectory } from '@/components/study-resources/notes-class-directory';
 import { NotesSubjectDirectory } from '@/components/study-resources/notes-subject-directory';
 import { NotesChapterPdfView } from '@/components/study-resources/notes-chapter-pdf-view';
+import {
+  NotesLanguageGate,
+  readStoredNotesLanguage,
+  writeStoredNotesLanguage,
+} from '@/components/study-resources/notes-language-controls';
 
 type NotesLanguage = 'english' | 'hindi';
 type LanguageFilter = NotesLanguage | null;
@@ -94,37 +99,7 @@ export function StudyResourcesView() {
     return null;
   });
 
-  useEffect(() => {
-    const subjectFromUrl = searchParams.get('subject');
-    const normalizedSubj = subjectFromUrl?.trim().toLowerCase() || null;
-    const highlightFromUrl = searchParams.get('highlight')?.trim().toLowerCase() || null;
-    const resolvedClass =
-      normalizeClassId(searchParams.get('class')) ||
-      (normalizedSubj && normalizedSubj !== 'all' ? findSubjectClass(normalizedSubj) : null) ||
-      (highlightFromUrl ? findSubjectClass(highlightFromUrl) : null);
-
-    const langParam = searchParams.get('lang')?.toLowerCase();
-    const nextLang: LanguageFilter =
-      langParam === 'english' || langParam === 'hindi' ? langParam : null;
-
-    setSelectedClass(resolvedClass);
-    setLanguageFilter(nextLang);
-    setHighlightedSubject(highlightFromUrl);
-    setSelectedChapterParam(searchParams.get('chapter'));
-
-    if (resolvedClass && normalizedSubj === 'all') {
-      setOpenedSubjectId('all');
-    } else if (resolvedClass && normalizedSubj) {
-      const validSubj = getCatalogSubjectsForClass(resolvedClass).find(
-        (s) => s.id === normalizedSubj
-      );
-      setOpenedSubjectId(validSubj ? validSubj.id : null);
-    } else {
-      setOpenedSubjectId(null);
-    }
-  }, [searchParams]);
-
-  const updateUrl = useCallback(
+  const buildUrl = useCallback(
     (
       cls: ClassId | null,
       subj: string | null,
@@ -149,11 +124,102 @@ export function StudyResourcesView() {
         params.set('lang', lang);
       }
       const query = params.toString();
-      const newUrl = query ? `${pathname}?${query}` : pathname;
-      window.history.pushState(null, '', newUrl);
+      return query ? `${pathname}?${query}` : pathname;
     },
     [pathname]
   );
+
+  const updateUrl = useCallback(
+    (
+      cls: ClassId | null,
+      subj: string | null,
+      chapterSlug: string | null,
+      lang: LanguageFilter,
+      highlight: string | null,
+      replace = false
+    ) => {
+      const newUrl = buildUrl(cls, subj, chapterSlug, lang, highlight);
+      if (replace) {
+        window.history.replaceState(null, '', newUrl);
+      } else {
+        window.history.pushState(null, '', newUrl);
+      }
+    },
+    [buildUrl]
+  );
+
+  const applySearchParams = useCallback(
+    (params: URLSearchParams, syncStoredWhenMissing: boolean) => {
+      const subjectFromUrl = params.get('subject');
+      const normalizedSubj = subjectFromUrl?.trim().toLowerCase() || null;
+      const highlightFromUrl = params.get('highlight')?.trim().toLowerCase() || null;
+      const resolvedClass =
+        normalizeClassId(params.get('class')) ||
+        (normalizedSubj && normalizedSubj !== 'all' ? findSubjectClass(normalizedSubj) : null) ||
+        (highlightFromUrl ? findSubjectClass(highlightFromUrl) : null);
+      const chapterFromUrl = params.get('chapter');
+
+      const langParam = params.get('lang')?.toLowerCase();
+      let nextLang: LanguageFilter =
+        langParam === 'english' || langParam === 'hindi' ? langParam : null;
+
+      if (nextLang) {
+        writeStoredNotesLanguage(nextLang);
+      } else if (syncStoredWhenMissing) {
+        const storedLang = readStoredNotesLanguage();
+        if (storedLang) {
+          nextLang = storedLang;
+          const validSubjId =
+            resolvedClass && normalizedSubj === 'all'
+              ? 'all'
+              : resolvedClass && normalizedSubj
+                ? getCatalogSubjectsForClass(resolvedClass).find((s) => s.id === normalizedSubj)?.id || null
+                : null;
+          window.history.replaceState(
+            null,
+            '',
+            buildUrl(resolvedClass, validSubjId, chapterFromUrl, storedLang, highlightFromUrl)
+          );
+        }
+      }
+
+      setSelectedClass(resolvedClass);
+      setLanguageFilter(nextLang);
+      setHighlightedSubject(highlightFromUrl);
+      setSelectedChapterParam(chapterFromUrl);
+
+      if (resolvedClass && normalizedSubj === 'all') {
+        setOpenedSubjectId('all');
+      } else if (resolvedClass && normalizedSubj) {
+        const validSubj = getCatalogSubjectsForClass(resolvedClass).find(
+          (s) => s.id === normalizedSubj
+        );
+        setOpenedSubjectId(validSubj ? validSubj.id : null);
+      } else {
+        setOpenedSubjectId(null);
+      }
+    },
+    [buildUrl]
+  );
+
+  useEffect(() => {
+    applySearchParams(new URLSearchParams(searchParams.toString()), true);
+  }, [searchParams, applySearchParams]);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      applySearchParams(new URLSearchParams(window.location.search), true);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [applySearchParams]);
+
+  const handleSelectInitialLanguage = (lang: NotesLanguage) => {
+    writeStoredNotesLanguage(lang);
+    setLanguageFilter(lang);
+    updateUrl(null, null, null, lang, null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const handleOpenSubject = (
     subjectId: string,
@@ -162,6 +228,7 @@ export function StudyResourcesView() {
   ) => {
     const isSameSubject =
       openedSubjectId === subjectId && selectedClass === clsId && !selectedChapterParam;
+    writeStoredNotesLanguage(lang);
     setSelectedClass(clsId);
     setOpenedSubjectId(subjectId);
     setSelectedChapterParam(null);
@@ -174,6 +241,7 @@ export function StudyResourcesView() {
   };
 
   const handleLanguageChange = (nextLang: NotesLanguage) => {
+    writeStoredNotesLanguage(nextLang);
     setLanguageFilter(nextLang);
     updateUrl(selectedClass, openedSubjectId, selectedChapterParam, nextLang, highlightedSubject);
   };
@@ -196,8 +264,7 @@ export function StudyResourcesView() {
     setOpenedSubjectId(null);
     setSelectedChapterParam(null);
     setHighlightedSubject(null);
-    setLanguageFilter(null);
-    updateUrl(null, null, null, null, null);
+    updateUrl(null, null, null, languageFilter, null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -246,9 +313,20 @@ export function StudyResourcesView() {
         chapter={activeChapterObj}
         notesDoc={activeNotesPdfDoc}
         initialLanguage={activeChapterLanguage}
+        onLanguageChange={handleLanguageChange}
         onBackToAllNotes={handleResetFilters}
         onBackToClass={handleResetToClass}
         onBackToSubjectChapters={handleBackToSubjectChapters}
+      />
+    );
+  }
+
+  // First Step: Global Notes Language Selection (English / हिन्दी)
+  if (!currentClass && !currentSubject && !languageFilter) {
+    return (
+      <NotesLanguageGate
+        selectedLanguage={languageFilter}
+        onSelectLanguage={handleSelectInitialLanguage}
       />
     );
   }
@@ -258,6 +336,8 @@ export function StudyResourcesView() {
     return (
       <NotesClassDirectory
         selectedClassId={currentClass?.id || null}
+        activeLanguage={activeChapterLanguage}
+        onLanguageChange={handleLanguageChange}
         onSelectSubject={(subjectId, clsId) =>
           handleOpenSubject(subjectId, clsId, activeChapterLanguage)
         }

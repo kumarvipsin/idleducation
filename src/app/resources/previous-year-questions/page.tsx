@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
+import { getPublishedPyqIndex } from '@/app/actions';
 import { PyqDirectoryView } from '@/components/study-resources/pyq-directory-view';
 
 export const dynamic = 'force-dynamic';
@@ -10,7 +11,20 @@ export const metadata: Metadata = {
     'Browse, filter, preview, and download CBSE previous year question papers organized by class, subject, year, set, and medium.',
 };
 
-export default function PreviousYearQuestionsPage() {
+export default async function PreviousYearQuestionsPage() {
+  let initialIndex: Awaited<ReturnType<typeof getPublishedPyqIndex>> | null = null;
+  try {
+    initialIndex = await getPublishedPyqIndex();
+  } catch {
+    initialIndex = {
+      success: false,
+      source: 'empty',
+      classGroups: [],
+      totalPublished: 0,
+      message: 'Failed to load PYQ index.',
+    };
+  }
+
   return (
     <Suspense
       fallback={
@@ -22,7 +36,7 @@ export default function PreviousYearQuestionsPage() {
         </div>
       }
     >
-      <PyqDirectoryView />
+      <PyqDirectoryView initialIndex={initialIndex} />
     </Suspense>
   );
 }
