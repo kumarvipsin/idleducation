@@ -305,12 +305,12 @@ export function buildDefaultCourseOfferingsCatalog(): CourseOfferingsCatalog {
     jee: {
       key: 'jee',
       cardTitle: 'JEE',
-      cardSubtitle: 'Main & Advanced',
+      cardSubtitle: 'Class 11th 12th 12th PASS',
       badge: 'JEE Main & Advanced',
-      heroTitle: 'JEE Main & Advanced (Classes 11–12 & Pass)',
+      heroTitle: 'JEE Main & Advanced 2027-2028',
       heroSubtitle:
-        'Structured Physics, Chemistry, and Mathematics batches for Class 11, Class 12, and Class 12 PASS students targeting JEE, JEE Main, and JEE Main+Adv.',
-      tracksHeading: 'Choose Your Class & Stream',
+        'IDL ensures to provide quality education for the optimum results and success of students, so far, we have acquired remarkable selection ratios in competitive exams.',
+      tracksHeading: 'Best Classroom Program For JEE Preparation',
       classes: [...STUDIO_ENTRANCE_CLASSES],
       streams: [...STUDIO_JEE_STREAMS],
       enabled: true,
@@ -320,9 +320,9 @@ export function buildDefaultCourseOfferingsCatalog(): CourseOfferingsCatalog {
     neet: {
       key: 'neet',
       cardTitle: 'NEET',
-      cardSubtitle: 'Medical Entrance',
+      cardSubtitle: 'Class 11th 12th 12th PASS',
       badge: 'NEET UG Medical',
-      heroTitle: 'NEET UG Medical Entrance (Classes 11–12 & Pass)',
+      heroTitle: 'NEET UG Medical Entrance 2027-2028',
       heroSubtitle:
         'NCERT line-by-line mastery across Biology, Chemistry, and Physics with regular OMR mock practice for Class 11, Class 12, and Class 12 PASS students.',
       tracksHeading: 'Choose Your Class & Stream',
@@ -335,7 +335,7 @@ export function buildDefaultCourseOfferingsCatalog(): CourseOfferingsCatalog {
     cbse: {
       key: 'cbse',
       cardTitle: 'CBSE',
-      cardSubtitle: 'Classes 9–12',
+      cardSubtitle: 'Class 9th - 12th',
       badge: 'CBSE Classes 9–12',
       heroTitle: 'CBSE Board & Foundation (Classes 9–12)',
       heroSubtitle:

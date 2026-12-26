@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   ArrowLeft,
   ArrowRight,
@@ -52,57 +53,149 @@ export * from './program-catalog';
 function StudioBoardIllustration() {
   return (
     <svg
-      viewBox="0 0 280 185"
+      viewBox="0 0 264 172"
       fill="none"
       aria-hidden="true"
-      className="w-[170px] md:w-[205px] lg:w-[230px] h-auto shrink-0 select-none"
+      className="w-[185px] md:w-[220px] lg:w-[248px] h-auto shrink-0 select-none"
     >
-      {/* Ground ellipse */}
-      <ellipse cx="145" cy="166" rx="108" ry="9" fill="#050D21" opacity="0.45" />
-      {/* Back Card (Dark Royal Obsidian NCERT & Curriculum Board) */}
-      <rect x="64" y="18" width="166" height="128" rx="14" fill="#060F26" stroke="#334155" strokeWidth="1.5" />
-      <rect x="70" y="24" width="154" height="116" rx="9" fill="url(#cbsePremScreenGrad)" />
-      <rect x="70" y="24" width="154" height="24" rx="9" fill="#0B1F4B" opacity="0.9" />
-      <circle cx="84" cy="36" r="3.5" fill="#FBBF24" />
-      <rect x="94" y="33" width="66" height="5.5" rx="2.75" fill="#93C5FD" opacity="0.65" />
+      {/* Subtle grounded shadow */}
+      <ellipse cx="132" cy="156" rx="92" ry="7" fill="#040B1C" opacity="0.28" />
 
-      {/* Syllabus rows */}
-      <rect x="84" y="60" width="17" height="17" rx="5" fill="#FBBF24" fillOpacity="0.16" stroke="#FBBF24" strokeOpacity="0.45" strokeWidth="1.2" />
-      <path d="M89 68.5L91.8 71.3L96.5 65.5" stroke="#FCD34D" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
-      <rect x="110" y="62" width="92" height="5.5" rx="2.75" fill="#FFFFFF" opacity="0.9" />
-      <rect x="110" y="71.5" width="62" height="4" rx="2" fill="#93C5FD" opacity="0.6" />
+      {/* Back depth card (centered, understated) */}
+      <rect
+        x="36"
+        y="12"
+        width="192"
+        height="122"
+        rx="13"
+        fill="#FFFFFF"
+        fillOpacity="0.04"
+        stroke="#93C5FD"
+        strokeOpacity="0.16"
+        strokeWidth="1"
+      />
 
-      <rect x="84" y="87" width="17" height="17" rx="5" fill="#10B981" fillOpacity="0.16" stroke="#34D399" strokeOpacity="0.45" strokeWidth="1.2" />
-      <path d="M89 95.5L91.8 98.3L96.5 92.5" stroke="#34D399" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
-      <rect x="110" y="89" width="84" height="5.5" rx="2.75" fill="#FFFFFF" opacity="0.9" />
-      <rect x="110" y="98.5" width="52" height="4" rx="2" fill="#93C5FD" opacity="0.6" />
+      {/* Main balanced glass board card */}
+      <rect
+        x="24"
+        y="22"
+        width="216"
+        height="124"
+        rx="14"
+        fill="url(#studioBoardSurface)"
+        stroke="#BFDBFE"
+        strokeOpacity="0.24"
+        strokeWidth="1.2"
+      />
 
-      <rect x="84" y="114" width="17" height="17" rx="5" fill="#38BDF8" fillOpacity="0.16" stroke="#38BDF8" strokeOpacity="0.45" strokeWidth="1.2" />
-      <path d="M89 122.5L91.8 125.3L96.5 119.5" stroke="#7DD3FC" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
-      <rect x="110" y="116" width="74" height="5.5" rx="2.75" fill="#FFFFFF" opacity="0.9" />
-      <rect x="110" y="125.5" width="46" height="4" rx="2" fill="#93C5FD" opacity="0.6" />
+      {/* Clean header strip */}
+      <path
+        d="M24 36C24 28.268 30.268 22 38 22H226C233.732 22 240 28.268 240 36V48H24V36Z"
+        fill="#FFFFFF"
+        fillOpacity="0.05"
+      />
+      <line x1="24" y1="48" x2="240" y2="48" stroke="#BFDBFE" strokeOpacity="0.14" strokeWidth="1" />
+      <circle cx="40" cy="35" r="3" fill="#FBBF24" />
+      <rect x="50" y="32.5" width="58" height="5" rx="2.5" fill="#E2E8F0" fillOpacity="0.55" />
+      <rect x="192" y="32" width="32" height="6" rx="3" fill="#93C5FD" fillOpacity="0.22" />
 
-      {/* Open Books stack bottom-left */}
+      {/* Left: 3 clean structured curriculum rows */}
       <g>
-        <rect x="20" y="138" width="76" height="16" rx="4" fill="#1D4ED8" />
-        <rect x="25" y="142" width="52" height="8" rx="2" fill="#DBEAFE" />
-        <rect x="28" y="122" width="66" height="16" rx="4" fill="#F59E0B" />
-        <rect x="33" y="126" width="46" height="8" rx="2" fill="#FEF3C7" />
+        <rect
+          x="40"
+          y="63"
+          width="18"
+          height="18"
+          rx="5"
+          fill="#FBBF24"
+          fillOpacity="0.14"
+          stroke="#FBBF24"
+          strokeOpacity="0.4"
+          strokeWidth="1"
+        />
+        <path
+          d="M45.5 72L48.2 74.6L52.8 69.5"
+          stroke="#FCD34D"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <rect x="66" y="66.5" width="76" height="4.5" rx="2.25" fill="#FFFFFF" fillOpacity="0.82" />
+        <rect x="66" y="74.5" width="48" height="3.2" rx="1.6" fill="#93C5FD" fillOpacity="0.42" />
       </g>
 
-      {/* Top-right floating gold graduation badge */}
-      <rect x="206" y="38" width="46" height="46" rx="12" fill="url(#cbsePremGoldGrad)" />
-      <path d="M229 52L215 58.5L229 65L243 58.5L229 52Z" fill="#0B1F4B" />
-      <path d="M220 62V69.5C220 71.5 224 73.5 229 73.5C234 73.5 238 71.5 238 69.5V62L229 66.2L220 62Z" fill="#1E3A8A" />
+      <g>
+        <rect
+          x="40"
+          y="89"
+          width="18"
+          height="18"
+          rx="5"
+          fill="#10B981"
+          fillOpacity="0.14"
+          stroke="#34D399"
+          strokeOpacity="0.38"
+          strokeWidth="1"
+        />
+        <path
+          d="M45.5 98L48.2 100.6L52.8 95.5"
+          stroke="#6EE7B7"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <rect x="66" y="92.5" width="68" height="4.5" rx="2.25" fill="#FFFFFF" fillOpacity="0.78" />
+        <rect x="66" y="100.5" width="42" height="3.2" rx="1.6" fill="#93C5FD" fillOpacity="0.4" />
+      </g>
+
+      <g>
+        <rect
+          x="40"
+          y="115"
+          width="18"
+          height="18"
+          rx="5"
+          fill="#38BDF8"
+          fillOpacity="0.14"
+          stroke="#7DD3FC"
+          strokeOpacity="0.36"
+          strokeWidth="1"
+        />
+        <path
+          d="M45.5 124L48.2 126.6L52.8 121.5"
+          stroke="#7DD3FC"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <rect x="66" y="118.5" width="72" height="4.5" rx="2.25" fill="#FFFFFF" fillOpacity="0.74" />
+        <rect x="66" y="126.5" width="38" height="3.2" rx="1.6" fill="#93C5FD" fillOpacity="0.38" />
+      </g>
+
+      {/* Subtle inner divider */}
+      <line x1="158" y1="62" x2="158" y2="134" stroke="#BFDBFE" strokeOpacity="0.14" strokeWidth="1" />
+
+      {/* Right: understated upward progress bars */}
+      <g>
+        <rect x="172" y="112" width="10" height="20" rx="3" fill="#60A5FA" fillOpacity="0.38" />
+        <rect x="186" y="100" width="10" height="32" rx="3" fill="#60A5FA" fillOpacity="0.58" />
+        <rect x="200" y="88" width="10" height="44" rx="3" fill="#34D399" fillOpacity="0.72" />
+        <rect x="214" y="72" width="10" height="60" rx="3" fill="#FBBF24" fillOpacity="0.88" />
+        <path
+          d="M174 102L190 90L205 78L220 63"
+          stroke="#FDE68A"
+          strokeOpacity="0.75"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <circle cx="220" cy="63" r="2.6" fill="#FCD34D" />
+      </g>
 
       <defs>
-        <linearGradient id="cbsePremScreenGrad" x1="70" y1="24" x2="224" y2="140" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#0F2764" />
-          <stop offset="1" stopColor="#1D4ED8" />
-        </linearGradient>
-        <linearGradient id="cbsePremGoldGrad" x1="206" y1="38" x2="252" y2="84" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#FDE68A" />
-          <stop offset="1" stopColor="#F59E0B" />
+        <linearGradient id="studioBoardSurface" x1="24" y1="22" x2="240" y2="146" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#122B68" stopOpacity="0.9" />
+          <stop offset="1" stopColor="#0C1F4D" stopOpacity="0.95" />
         </linearGradient>
       </defs>
     </svg>
@@ -191,12 +284,12 @@ function StudioFilterDropdown({
         <div
           id={id}
           aria-disabled="true"
-          className="h-[46px] w-full rounded-lg bg-[#F8FAFC] dark:bg-slate-900/60 px-3 flex flex-col justify-center opacity-75 select-none"
+          className="h-[50px] w-full rounded-[9px] bg-[#F8FAFC] dark:bg-slate-900/60 px-3 sm:px-3.5 flex flex-col justify-center opacity-75 select-none"
         >
-          <span className="text-[9.5px] font-semibold uppercase tracking-[0.08em] text-[#64748B] dark:text-slate-500 leading-none mb-1">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.07em] text-[#64748B] dark:text-slate-500 leading-none mb-1.5">
             {label}
           </span>
-          <span className="flex items-center gap-1.5 text-[12.5px] sm:text-[13px] font-medium text-slate-500 dark:text-slate-400 truncate">
+          <span className="flex items-center gap-1.5 text-[13px] font-medium text-slate-500 dark:text-slate-400 truncate">
             <Icon className="w-3.5 h-3.5 shrink-0 stroke-[1.8]" />
             <span className="truncate">{disabledValue || valueLabel}</span>
           </span>
@@ -208,15 +301,15 @@ function StudioFilterDropdown({
               type="button"
               id={id}
               className={cn(
-                'group h-[46px] w-full rounded-lg px-3 text-left flex flex-col justify-center transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-[#155EEF]/25 cursor-pointer',
+                'group h-[50px] w-full rounded-[9px] px-3 sm:px-3.5 text-left flex flex-col justify-center transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-[#155EEF]/25 cursor-pointer',
                 active
-                  ? 'bg-[#F2F6FC] dark:bg-blue-950/50'
-                  : 'bg-[#F8FAFC]/80 sm:bg-transparent dark:bg-slate-800/40 dark:sm:bg-transparent hover:bg-[#F4F7FB] dark:hover:bg-slate-800/70'
+                  ? 'bg-[#F1F6FF] dark:bg-blue-950/50 border border-[#D4E3FC] sm:border-transparent dark:border-blue-800/60'
+                  : 'bg-[#F8FAFC] sm:bg-transparent dark:bg-slate-800/40 dark:sm:bg-transparent border border-[#EEF2F8] sm:border-transparent dark:border-slate-800 hover:bg-[#F4F7FB] dark:hover:bg-slate-800/70'
               )}
             >
               <span
                 className={cn(
-                  'text-[9.5px] font-semibold uppercase tracking-[0.08em] leading-none mb-1 transition-colors',
+                  'text-[10px] font-semibold uppercase tracking-[0.07em] leading-none mb-1.5 transition-colors',
                   active
                     ? 'text-[#155EEF] dark:text-blue-400'
                     : 'text-[#64748B] dark:text-slate-400 group-hover:text-[#475569]'
@@ -231,12 +324,12 @@ function StudioFilterDropdown({
                       'w-3.5 h-3.5 shrink-0 stroke-[1.8] transition-colors',
                       active
                         ? 'text-[#155EEF] dark:text-blue-400'
-                        : 'text-[#64748B] dark:text-slate-400'
+                        : 'text-[#64748B] dark:text-slate-400 group-hover:text-[#334155]'
                     )}
                   />
                   <span
                     className={cn(
-                      'text-[12.5px] sm:text-[13px] truncate leading-tight',
+                      'text-[13px] truncate leading-tight',
                       active
                         ? 'font-bold text-[#0B1F4B] dark:text-white'
                         : 'font-semibold text-[#0B1F4B] dark:text-slate-100'
@@ -247,8 +340,10 @@ function StudioFilterDropdown({
                 </span>
                 <ChevronDown
                   className={cn(
-                    'w-3.5 h-3.5 shrink-0 stroke-[1.85] transition-colors duration-150',
-                    active ? 'text-[#155EEF] dark:text-blue-400' : 'text-slate-400'
+                    'w-3.5 h-3.5 shrink-0 stroke-[1.9] transition-colors duration-150',
+                    active
+                      ? 'text-[#155EEF] dark:text-blue-400'
+                      : 'text-slate-400 group-hover:text-slate-600'
                   )}
                 />
               </span>
@@ -442,7 +537,7 @@ export function ProgramDetailPage({
         className={cn(
           'mx-auto',
           isStudio
-            ? 'max-w-[1160px] px-3 sm:px-6 pt-2.5 sm:pt-3.5 space-y-5 sm:space-y-6'
+            ? 'max-w-[1160px] px-4 sm:px-6 pt-3 sm:pt-5 space-y-6 sm:space-y-7'
             : cn(
                 'max-w-5xl px-4 sm:px-6',
                 config.hideTopBar ? 'pt-4 sm:pt-6 space-y-6 sm:space-y-8' : 'pt-5 sm:pt-8 space-y-7 sm:space-y-9'
@@ -477,57 +572,57 @@ export function ProgramDetailPage({
         {isStudio ? (
           <section
             data-studio-hero="true"
-            className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#081636] via-[#0E2457] to-[#16367D] border border-[#1E3A8A]/45 px-3.5 py-3.5 sm:px-6 sm:py-5 shadow-[0_12px_30px_-14px_rgba(11,31,75,0.36),inset_0_1px_0_0_rgba(255,255,255,0.12)]"
+            className="relative overflow-hidden rounded-2xl sm:rounded-[20px] bg-gradient-to-br from-[#071430] via-[#0B2150] to-[#123272] border border-[#1E3A8A]/40 px-4 py-5 sm:px-8 sm:py-7 lg:px-10 lg:py-8 shadow-[0_14px_34px_-18px_rgba(7,20,48,0.45),inset_0_1px_0_0_rgba(255,255,255,0.08)]"
           >
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-[radial-gradient(circle,_rgba(251,191,36,0.14)_1px,_transparent_1px)] [background-size:18px_18px] opacity-35 pointer-events-none"
+              className="absolute inset-0 bg-[radial-gradient(circle,_rgba(255,255,255,0.12)_1px,_transparent_1px)] [background-size:20px_20px] opacity-[0.18] pointer-events-none"
             />
             <div
               aria-hidden="true"
-              className="hidden sm:block absolute -right-10 -top-12 w-[380px] h-[230px] rounded-full bg-[radial-gradient(circle,_rgba(251,191,36,0.14)_0%,_rgba(251,191,36,0)_70%)] pointer-events-none"
+              className="hidden sm:block absolute -right-12 -top-14 w-[360px] h-[220px] rounded-full bg-[radial-gradient(circle,_rgba(251,191,36,0.10)_0%,_rgba(251,191,36,0)_70%)] opacity-60 pointer-events-none"
             />
 
-            <div className="relative z-10 flex items-center justify-between gap-6 lg:gap-10">
-              <div className="min-w-0 flex-1 max-w-2xl space-y-2.5 sm:space-y-3">
+            <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6 lg:gap-12">
+              <div className="min-w-0 flex-1 max-w-2xl space-y-3">
                 <div
                   aria-hidden="true"
-                  className="w-10 h-1 rounded-full bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-200"
+                  className="w-8 h-[3px] rounded-full bg-[#FBBF24]"
                 />
 
-                <h1 className="text-[21px] sm:text-[28px] lg:text-[31px] font-extrabold tracking-[-0.02em] text-white leading-[1.16]">
+                <h1 className="text-[22px] sm:text-[29px] lg:text-[34px] font-extrabold tracking-[-0.025em] text-white leading-[1.15]">
                   {config.key === 'cbse' ? (
                     <>
                       CBSE Board &amp; Foundation{' '}
-                      <span className="text-amber-300 whitespace-nowrap">
+                      <span className="text-[#FCD34D] whitespace-nowrap">
                         (Classes 9–12)
                       </span>
                     </>
                   ) : config.key === 'jee' ? (
                     <>
                       JEE Main &amp; Advanced{' '}
-                      <span className="text-amber-300 whitespace-nowrap">
-                        (Classes 11–12 &amp; Pass)
+                      <span className="text-[#FCD34D] whitespace-nowrap">
+                        2027-2028
                       </span>
                     </>
                   ) : config.key === 'neet' ? (
                     <>
                       NEET UG Medical Entrance{' '}
-                      <span className="text-amber-300 whitespace-nowrap">
-                        (Classes 11–12 &amp; Pass)
+                      <span className="text-[#FCD34D] whitespace-nowrap">
+                        2027-2028
                       </span>
                     </>
                   ) : config.key === 'foundation' ? (
                     <>
                       Foundation Classroom Program{' '}
-                      <span className="text-amber-300 whitespace-nowrap">
+                      <span className="text-[#FCD34D] whitespace-nowrap">
                         (Classes 9 &amp; 10)
                       </span>
                     </>
                   ) : config.key === 'pre-foundation' ? (
                     <>
                       Pre-Foundation Program{' '}
-                      <span className="text-amber-300 whitespace-nowrap">
+                      <span className="text-[#FCD34D] whitespace-nowrap">
                         (Classes 6, 7 &amp; 8)
                       </span>
                     </>
@@ -536,8 +631,12 @@ export function ProgramDetailPage({
                   )}
                 </h1>
 
-                <p className="text-[13px] sm:text-[15px] text-slate-300 leading-[1.6] max-w-xl">
-                  {config.subtitle}
+                <p className="text-[13.5px] sm:text-[15px] text-slate-200/85 leading-[1.6] max-w-[560px]">
+                  {config.key === 'jee' &&
+                  config.subtitle?.trim() ===
+                    'Structured Physics, Chemistry, and Mathematics batches for Class 11, Class 12, and Class 12 PASS students targeting JEE, JEE Main, and JEE Main+Adv.'
+                    ? 'IDL ensures to provide quality education for the optimum results and success of students, so far, we have acquired remarkable selection ratios in competitive exams.'
+                    : config.subtitle}
                 </p>
 
                 {!config.hideHeroMeta && config.meta.length > 0 && (
@@ -554,25 +653,34 @@ export function ProgramDetailPage({
                   </div>
                 )}
 
-                <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3 pt-1.5">
-                  <Link
-                    href="/book-demo"
-                    className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-11 px-3 sm:px-5.5 rounded-xl bg-gradient-to-b from-amber-300 to-amber-400 hover:from-amber-200 hover:to-amber-300 text-[#0B1F4B] text-[12px] sm:text-[13px] font-extrabold shadow-[0_8px_22px_-6px_rgba(251,191,36,0.45)] transition-all whitespace-nowrap"
-                  >
-                    <span>Book Free Demo</span>
-                    <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-                  </Link>
+                <div className="flex flex-wrap items-center gap-2.5 pt-2">
                   <Link
                     href="/student-enquiry"
-                    className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-11 px-3 sm:px-5 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] border border-white/20 text-white text-[12px] sm:text-[13px] font-semibold backdrop-blur-xs transition-all whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-11 px-4 sm:px-5 rounded-[10px] bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.18] hover:border-white/30 text-white text-[12.5px] sm:text-[13.5px] font-semibold transition-colors whitespace-nowrap"
                   >
                     <span>Student Enquiry</span>
                   </Link>
                 </div>
               </div>
 
-              <div data-studio-hero-illustration="true" className="hidden sm:flex items-center justify-center shrink-0">
-                <StudioBoardIllustration />
+              <div
+                data-studio-hero-illustration="true"
+                className="hidden sm:flex items-center justify-center shrink-0 pr-1 lg:pr-2"
+              >
+                {config.key === 'jee' ? (
+                  <div className="relative w-[225px] md:w-[275px] lg:w-[315px] aspect-[4/3] -my-5 md:-my-6 lg:-my-8 -mr-2 lg:-mr-4 pointer-events-none select-none">
+                    <Image
+                      src="/images/jee-hero-illustration.jpg"
+                      alt="JEE Physics, Chemistry and Mathematics illustration"
+                      fill
+                      priority
+                      sizes="(min-width: 1024px) 315px, (min-width: 768px) 275px, 225px"
+                      className="object-contain [mask-image:radial-gradient(ellipse_48%_46%_at_51%_50%,black_68%,transparent_100%)] [-webkit-mask-image:radial-gradient(ellipse_48%_46%_at_51%_50%,black_68%,transparent_100%)]"
+                    />
+                  </div>
+                ) : (
+                  <StudioBoardIllustration />
+                )}
               </div>
             </div>
           </section>
@@ -625,54 +733,45 @@ export function ProgramDetailPage({
         )}
 
         {/* Programs / Batches Section */}
-        <section className="space-y-4">
+        <section className="space-y-4 sm:space-y-5">
           {isStudio ? (
-            <div className="space-y-3.5">
+            <div className="space-y-4">
               {/* Section Heading + Live Course Count & Reset */}
-              <div className="flex flex-wrap items-center justify-between gap-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
                   <span
-                    className={cn('w-1 h-4 rounded-full shrink-0', accent.accentBar)}
+                    className={cn('w-[3px] h-5 rounded-full shrink-0', accent.accentBar)}
                     aria-hidden="true"
                   />
-                  <h2 className="text-[18px] sm:text-[21px] font-bold text-[#0B1F4B] dark:text-white tracking-[-0.015em] leading-snug">
-                    {config.tracksHeading}
+                  <h2 className="text-[19px] sm:text-[22px] font-bold text-[#0B1F4B] dark:text-white tracking-[-0.02em] leading-snug">
+                    {config.key === 'jee' &&
+                    config.tracksHeading?.trim() === 'Choose Your Class & Stream'
+                      ? 'Best Classroom Program For JEE Preparation'
+                      : config.tracksHeading}
                   </h2>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
-                  <span
-                    data-classroom-only-badge="true"
-                    className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-[#0B1F4B] dark:bg-slate-800 text-white text-[11px] font-semibold tracking-[0.01em] whitespace-nowrap"
+                {hasActiveStudioFilters && (
+                  <button
+                    type="button"
+                    id="studio-reset-filters"
+                    onClick={handleResetFilters}
+                    className="inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-[#EFF5FF] hover:bg-[#E2ECFE] dark:bg-blue-950/60 dark:hover:bg-blue-900/70 border border-[#D4E3FC] dark:border-blue-800/60 text-[11px] font-semibold text-[#155EEF] dark:text-blue-400 transition-colors shrink-0 sm:ml-auto cursor-pointer"
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#FBBF24] shrink-0" aria-hidden="true" />
-                    <span>Classroom Program</span>
-                  </span>
-                  <span className="inline-flex items-center h-7 px-2.5 rounded-full bg-white dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 text-[11px] font-semibold text-[#52627A] dark:text-slate-300 tabular-nums whitespace-nowrap">
-                    {visibleTracks.length} {visibleTracks.length === 1 ? 'Course' : 'Courses'}
-                  </span>
-                  {hasActiveStudioFilters && (
-                    <button
-                      type="button"
-                      id="studio-reset-filters"
-                      onClick={handleResetFilters}
-                      className="inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-[#F2F6FC] hover:bg-[#E6EEF9] dark:bg-blue-950/60 dark:hover:bg-blue-900/70 text-[11px] font-semibold text-[#155EEF] dark:text-blue-400 transition-colors shrink-0 cursor-pointer"
-                    >
-                      <RotateCcw className="w-3 h-3 stroke-[2]" />
-                      <span>Reset</span>
-                    </button>
-                  )}
-                </div>
+                    <RotateCcw className="w-3 h-3 stroke-[2]" />
+                    <span>Reset</span>
+                  </button>
+                )}
               </div>
 
               {/* Unified Inline Dropdown Filter Bar (Classroom Only, No Popup) */}
               <div
                 data-studio-filter-bar="true"
-                className="bg-white dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 rounded-xl p-1 sm:p-1.5 shadow-[0_1px_2px_rgba(11,31,75,0.03)]"
+                className="bg-white dark:bg-slate-900 border border-[#DCE4F0] dark:border-slate-800 rounded-[14px] p-1.5 shadow-[0_1px_3px_rgba(11,31,75,0.035)]"
               >
                 <div
                   className={cn(
-                    'grid gap-1 sm:gap-0 sm:divide-x sm:divide-[#EDF1F7] dark:sm:divide-slate-800',
+                    'grid gap-1.5 sm:gap-0 sm:divide-x sm:divide-[#E8EEF6] dark:sm:divide-slate-800',
                     showStreamControl
                       ? 'grid-cols-2 sm:grid-cols-4'
                       : 'grid-cols-2 sm:grid-cols-3'
@@ -835,33 +934,33 @@ export function ProgramDetailPage({
                     key={track.id}
                     href={buildStudioTrackHref(track.ctaHref)}
                     data-prime-course-card={track.id}
-                    className="group relative h-full bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] dark:border-slate-800 p-5 sm:p-6 shadow-[0_1px_2px_rgba(11,31,75,0.03),0_4px_12px_-8px_rgba(11,31,75,0.06)] hover:border-[#C2D0E3] dark:hover:border-slate-700 hover:shadow-[0_10px_24px_-12px_rgba(11,31,75,0.12)] hover:-translate-y-0.5 transition-all duration-200 flex flex-col cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#155EEF]/30"
+                    className="group relative h-full bg-white dark:bg-slate-900 rounded-[16px] border border-[#DCE4F0] dark:border-slate-800 p-5 sm:p-[22px] shadow-[0_1px_2px_rgba(11,31,75,0.03),0_6px_18px_-14px_rgba(11,31,75,0.12)] hover:border-[#A8C1E8] dark:hover:border-blue-700/70 hover:shadow-[0_14px_30px_-16px_rgba(11,31,75,0.16)] hover:-translate-y-[2px] transition-all duration-200 flex flex-col cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#155EEF]/30"
                   >
                     {/* Card Header */}
-                    <div>
+                    <div className="flex flex-col">
                       <div className="flex items-center justify-between gap-2.5">
-                        <span className="inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full bg-[#0B1F4B] dark:bg-slate-800 text-white text-[10px] font-bold uppercase tracking-[0.08em] whitespace-nowrap shrink-0">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#FBBF24] shrink-0" aria-hidden="true" />
+                        <span className="inline-flex items-center gap-1.5 h-[24px] px-2.5 rounded-full bg-[#F1F5FB] dark:bg-slate-800 border border-[#E0E8F5] dark:border-slate-700 text-[#0B1F4B] dark:text-slate-200 text-[10px] font-bold uppercase tracking-[0.07em] whitespace-nowrap shrink-0">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#F59E0B] shrink-0" aria-hidden="true" />
                           <span>{modeBadgeLabel}</span>
                         </span>
 
                         <span
                           aria-hidden="true"
-                          className="w-7 h-7 rounded-full bg-[#F8FAFC] dark:bg-slate-800 border border-[#E2E8F0] dark:border-slate-700 text-[#64748B] group-hover:bg-[#0B1F4B] group-hover:border-[#0B1F4B] group-hover:text-white flex items-center justify-center shrink-0 transition-colors duration-200"
+                          className="w-8 h-8 rounded-full bg-[#F8FAFC] dark:bg-slate-800/80 border border-[#E2E8F0] dark:border-slate-700 text-[#475569] group-hover:bg-[#0B1F4B] group-hover:border-[#0B1F4B] group-hover:text-white flex items-center justify-center shrink-0 transition-all duration-200"
                         >
-                          <ArrowUpRight className="w-3.5 h-3.5 stroke-[2]" />
+                          <ArrowUpRight className="w-3.5 h-3.5 stroke-[2] transition-transform duration-200 group-hover:translate-x-[0.5px] group-hover:-translate-y-[0.5px]" />
                         </span>
                       </div>
 
-                      <div className="mt-3.5">
-                        <h3 className="text-[15.5px] sm:text-[16.5px] font-bold tracking-[-0.015em] text-[#0B1F4B] dark:text-white leading-[1.3] uppercase">
+                      <div className="mt-4 md:min-h-[82px]">
+                        <h3 className="text-[16.5px] sm:text-[17.5px] font-bold tracking-[-0.02em] text-[#0B1F4B] dark:text-white leading-[1.28] uppercase group-hover:text-[#155EEF] dark:group-hover:text-blue-400 transition-colors">
                           {track.title}
                         </h3>
-                        <p className="mt-1.5 text-[11px] font-semibold tracking-[0.02em] text-[#52627A] dark:text-slate-300 uppercase leading-[1.4]">
+                        <p className="mt-2 text-[11px] sm:text-[11.5px] font-semibold tracking-[0.025em] text-[#475569] dark:text-slate-300 uppercase leading-[1.45]">
                           {track.audience}
                         </p>
                         {track.duration && (
-                          <p className="mt-0.5 text-[10.5px] font-medium tracking-[0.02em] text-[#7A88A1] dark:text-slate-400 uppercase leading-[1.4]">
+                          <p className="mt-0.5 text-[11px] font-medium tracking-[0.02em] text-[#64748B] dark:text-slate-400 uppercase leading-[1.4]">
                             {track.duration}
                           </p>
                         )}
@@ -869,18 +968,18 @@ export function ProgramDetailPage({
                     </div>
 
                     {/* Card Content */}
-                    <div className="mt-4 pt-0.5 flex-1">
-                      <ul className="space-y-2.5">
+                    <div className="mt-4 pt-4 border-t border-[#EEF2F8] dark:border-slate-800 flex-1">
+                      <ul className="space-y-3">
                         {track.highlights.map((point) => (
                           <li
                             key={point}
-                            className="flex items-start gap-2.5 text-[12.5px] sm:text-[13px] font-normal text-[#3B4963] dark:text-slate-300 leading-[1.5]"
+                            className="flex items-start gap-2.5 text-[13px] font-normal text-[#334155] dark:text-slate-300 leading-[1.55]"
                           >
                             <span
-                              className="w-4 h-4 rounded-full bg-[#EFF5FF] dark:bg-blue-950/60 text-[#155EEF] dark:text-blue-400 flex items-center justify-center shrink-0 mt-[2px]"
+                              className="w-[18px] h-[18px] rounded-full bg-[#EDF4FF] dark:bg-blue-950/70 text-[#155EEF] dark:text-blue-400 flex items-center justify-center shrink-0 mt-[2px]"
                               aria-hidden="true"
                             >
-                              <Check className="w-2.5 h-2.5 stroke-[2.5]" />
+                              <Check className="w-2.5 h-2.5 stroke-[2.75]" />
                             </span>
                             <span>{point}</span>
                           </li>
