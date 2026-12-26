@@ -16,7 +16,6 @@ import { NotesClassDirectory } from '@/components/study-resources/notes-class-di
 import { NotesSubjectDirectory } from '@/components/study-resources/notes-subject-directory';
 import { NotesChapterPdfView } from '@/components/study-resources/notes-chapter-pdf-view';
 import {
-  NotesLanguageGate,
   readStoredNotesLanguage,
   writeStoredNotesLanguage,
 } from '@/components/study-resources/notes-language-controls';
@@ -321,17 +320,7 @@ export function StudyResourcesView() {
     );
   }
 
-  // First Step: Global Notes Language Selection (English / हिन्दी)
-  if (!currentClass && !currentSubject && !languageFilter) {
-    return (
-      <NotesLanguageGate
-        selectedLanguage={languageFilter}
-        onSelectLanguage={handleSelectInitialLanguage}
-      />
-    );
-  }
-
-  // Step 1: Class 9–12 Subject Directory Page
+  // Step 1: Class 9–12 Subject Directory Page (defaults to English; Change Language sits in breadcrumb bar)
   if (!currentClass || !currentSubject) {
     return (
       <NotesClassDirectory

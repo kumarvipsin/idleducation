@@ -32,7 +32,6 @@ import {
 import {
   NotesChangeLanguageButton,
   NotesHindiFallbackNotice,
-  NotesLanguageGate,
   readStoredNotesLanguage,
   writeStoredNotesLanguage,
   type NotesLanguage,
@@ -719,20 +718,6 @@ export function PyqDirectoryView({
     if (!activePaper) return;
     await triggerPaperPdfDownload(activePaper, resolvedPdfUrl || undefined);
   };
-
-  // First Step: Global PYQ Language Selection (English / हिन्दी) when opening root without saved language
-  if (!selectedClassSlug && !selectedSubjectSlug && !selectedPaperId && !selectedLanguage) {
-    return (
-      <NotesLanguageGate
-        selectedLanguage={selectedLanguage}
-        onSelectLanguage={handleSelectInitialLanguage}
-        breadcrumbLabel="Previous Year Papers"
-        title="Choose Your Paper Language"
-        subtitle="Select your preferred medium to browse CBSE Previous Year Question Papers."
-        groupAriaLabel="Select question paper language"
-      />
-    );
-  }
 
   // Loading Skeleton (clean editorial white card)
   if (loadingIndex || (selectedPaperId && loadingPaper && !activePaper)) {

@@ -28,7 +28,6 @@ import { NcertSolutionsChapterPdfView } from '@/components/study-resources/ncert
 import {
   NotesChangeLanguageButton,
   NotesHindiFallbackNotice,
-  NotesLanguageGate,
   readStoredNotesLanguage,
   writeStoredNotesLanguage,
   type NotesLanguage,
@@ -414,21 +413,7 @@ export function NcertSolutionsClassDirectory() {
     );
   }
 
-  // First Step: Global NCERT Solutions Language Selection (English / हिन्दी)
-  if (!activeClassObj && !selectedLanguage) {
-    return (
-      <NotesLanguageGate
-        selectedLanguage={selectedLanguage}
-        onSelectLanguage={handleSelectInitialLanguage}
-        breadcrumbLabel="NCERT Solutions"
-        title="Choose Your Solutions Language"
-        subtitle="Select your preferred medium to browse NCERT Solutions for Classes 9 to 12."
-        groupAriaLabel="Select NCERT Solutions language"
-      />
-    );
-  }
-
-  // Step 1: Class 9–12 Subject Directory Page
+  // Step 1: Class 9–12 Subject Directory Page (defaults to English; Change Language sits in breadcrumb bar)
   const visibleGroups = selectedClassId
     ? NCERT_DIRECTORY_GROUPS.filter((g) => g.classId === selectedClassId)
     : NCERT_DIRECTORY_GROUPS;
