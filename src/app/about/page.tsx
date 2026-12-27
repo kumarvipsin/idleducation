@@ -17,28 +17,28 @@ export default function AboutPage() {
   const team = [
     {
       name: "Vijay Verma",
-      department: "Branch Head - Mangolpuri",
+      department: "Branch Manager - Mangolpuri",
       imageUrl: "/vijay.png",
       imageAlt: "Vijay Verma",
       hoverBorder: "hover:border-[#155EEF]/30",
     },
     {
       name: "Manish Kumar",
-      department: "Branch Head - Krishan Vihar",
+      department: "Branch Manager - Krishan Vihar",
       imageUrl: "/manish.png",
       imageAlt: "Manish Kumar",
       hoverBorder: "hover:border-[#1D4ED8]/30",
     },
     {
       name: "Chandra Prakash",
-      department: "Branch Head - Budh Vihar",
+      department: "Branch Manager - Budh Vihar",
       imageUrl: "/chandu.png",
       imageAlt: "Chandra Prakash",
       hoverBorder: "hover:border-[#EA580C]/30",
     },
     {
       name: "Vidhi Sharma",
-      department: "Branch Head - Mukherjee Nagar",
+      department: "Branch Manager - Mukherjee Nagar",
       imageUrl: "/vidhi.png",
       imageAlt: "Vidhi Sharma",
       hoverBorder: "hover:border-emerald-600/30",
@@ -261,7 +261,7 @@ export default function AboutPage() {
                       AMOD SHARMA
                     </h3>
                     <p className="mt-1.5 text-[12.5px] min-[390px]:text-[13px] sm:text-[14.5px] lg:text-[16px] font-semibold tracking-[0.07em] md:tracking-[0.05em] text-[#93C5FD] md:text-[#60A5FA]">
-                      Founder & CEO
+                      Founder & Managing Director
                     </p>
                   </div>
 

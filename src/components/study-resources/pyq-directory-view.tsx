@@ -40,14 +40,6 @@ import { PdfCanvasViewer } from '@/components/study-resources/pdf-canvas-viewer'
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
-const IMPORTANCE_POINTS = [
-  'Previous Year Question Papers reveal exact CBSE exam patterns, section weightage, and recurring high-value topics.',
-  'Practising full papers under a 3-hour timer improves writing speed, question selection, and time management.',
-  'Comparing multiple sets (Set 1, Set 2, Set 3) helps students prepare for varied question framing inside the exam hall.',
-  'Solving English and Hindi medium board papers builds confidence with official terminology and structured answers.',
-  'Combining PYQs with NCERT Solutions and chapter-wise Notes creates a complete, stress-free revision plan.',
-] as const;
-
 const PYQ_FETCH_TIMEOUT_MS = 10000;
 const CLIENT_INDEX_CACHE_TTL_MS = 60 * 1000;
 
@@ -1136,8 +1128,7 @@ export function PyqDirectoryView({
 
   const jumpLinks: EditorialJumpLink[] = [
     { id: 'pyq-links', label: 'Previous Year Papers by Class' },
-    { id: 'importance-of-pyq', label: 'Importance of Practising PYQs' },
-    { id: 'faq-pyq', label: 'Frequently Asked Questions on PYQs' },
+    { id: 'about-pyq', label: 'About Previous Year Papers' },
   ];
 
   const breadcrumbs = [
@@ -1259,52 +1250,25 @@ export function PyqDirectoryView({
           </div>
         </section>
 
-        {/* ── IMPORTANCE OF PRACTISING PYQs ── */}
-        <section id="importance-of-pyq" className="scroll-mt-[148px] sm:scroll-mt-[156px] mt-8 sm:mt-9">
+        {/* ── ABOUT PREVIOUS YEAR QUESTION PAPERS ── */}
+        <section id="about-pyq" className="scroll-mt-[148px] sm:scroll-mt-[156px] mt-8 sm:mt-9">
           <h2 className={cn('mb-3 sm:mb-3.5', EDITORIAL_HEADING_CLASS)}>
-            Importance of Practising PYQs
+            About Previous Year Question Papers
           </h2>
-          <ol className="list-decimal pl-5 sm:pl-6 space-y-2.5 text-[14.5px] sm:text-[15px] font-[500] leading-[1.66] text-[#273244] dark:text-slate-300 marker:text-[#0B224D] marker:font-[600]">
-            {IMPORTANCE_POINTS.map((point, idx) => (
-              <li key={idx} className="min-w-0">
-                {point}
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        {/* ── FREQUENTLY ASKED QUESTIONS ── */}
-        <section id="faq-pyq" className="scroll-mt-[148px] sm:scroll-mt-[156px] mt-8 sm:mt-9">
-          <h2 className={cn('mb-4 sm:mb-5', EDITORIAL_HEADING_CLASS)}>
-            Frequently Asked Questions on Previous Year Papers
-          </h2>
-          <div className="space-y-6">
-            <div className="grid grid-cols-[28px_minmax(0,1fr)] gap-x-2.5 sm:gap-x-3 items-start">
-              <span className="whitespace-nowrap text-[15px] sm:text-[15.5px] font-[600] leading-[1.5] tabular-nums text-[#475E82] dark:text-slate-400">
-                Q1
-              </span>
-              <div className="min-w-0">
-                <h3 className="w-full [text-wrap:wrap] text-[15px] sm:text-[15.5px] font-[600] text-[#0F2952] dark:text-white leading-[1.5] tracking-[0]">
-                  How do I filter papers by year, set, and language?
-                </h3>
-                <p className={cn('mt-1.5 w-full', EDITORIAL_PARAGRAPH_CLASS)}>
-                  Select any class and subject above to open its paper list. Use the compact Year and Medium pills to narrow down English or Hindi medium papers, then tap any paper to view or download the PDF.
-                </p>
-              </div>
-            </div>
-            <div className="grid grid-cols-[28px_minmax(0,1fr)] gap-x-2.5 sm:gap-x-3 items-start">
-              <span className="whitespace-nowrap text-[15px] sm:text-[15.5px] font-[600] leading-[1.5] tabular-nums text-[#475E82] dark:text-slate-400">
-                Q2
-              </span>
-              <div className="min-w-0">
-                <h3 className="w-full [text-wrap:wrap] text-[15px] sm:text-[15.5px] font-[600] text-[#0F2952] dark:text-white leading-[1.5] tracking-[0]">
-                  Are all sets free to preview and download?
-                </h3>
-                <p className={cn('mt-1.5 w-full', EDITORIAL_PARAGRAPH_CLASS)}>
-                  Yes, students can preview papers right on the page (desktop full-width PDF embed, mobile one-tap full-screen viewer) and download any PDF for offline practice.
-                </p>
-              </div>
-            </div>
+          <div className="space-y-4">
+            <p className={EDITORIAL_PARAGRAPH_CLASS}>
+              Solving Previous Year Question Papers (PYQs) is one of the most reliable ways to prepare for CBSE Board examinations. Unlike isolated practice questions, authentic past papers reflect the exact examination blueprint—including section-wise marks distribution, internal choices, competency-based questions, case studies, and the balance between short-answer, long-answer, and objective formats. Practising across multiple years and paper sets helps students recognise recurring concepts and high-weightage chapters early in their revision.
+            </p>
+            <p className={EDITORIAL_PARAGRAPH_CLASS}>
+              On{' '}
+              <strong className="font-[700] text-[#0B224D] dark:text-white">
+                IDL Education
+              </strong>
+              , every published question paper is neatly organised by class, subject, language medium, examination year, examination type, and set number so students never waste time hunting through scattered files. Whether you prefer revising in English or Hindi medium, each available paper can be previewed directly on screen or downloaded as a clean PDF for timed offline practice at home.
+            </p>
+            <p className={EDITORIAL_PARAGRAPH_CLASS}>
+              For best exam results, attempt each full question paper in a single 3-hour sitting without referring to textbooks or solutions. Once finished, review your answers alongside your class notes and NCERT Solutions to identify calculation slips, missing keywords, or weak chapters. Repeating this disciplined cycle across 2–3 recent exam years steadily builds writing speed, answer presentation, and calm confidence for the final board exam day.
+            </p>
           </div>
         </section>
       </EditorialDirectoryShell>

@@ -42,21 +42,9 @@ const JUMP_LINKS = [
     label: 'NCERT Solutions for Class 9 to 12',
   },
   {
-    id: 'importance-of-ncert-solutions',
-    label: 'Importance of NCERT Solutions',
-  },
-  {
     id: 'faq-ncert-solutions',
     label: 'Frequently Asked Questions on NCERT Solutions',
   },
-] as const;
-
-const IMPORTANCE_POINTS = [
-  'NCERT Solutions provide accurate, step-by-step answers for every in-text and chapter-end textbook exercise.',
-  'Structured in line with CBSE marking schemes, they teach students clear answer presentation, formulas, and logical steps.',
-  'Detailed worked explanations make it easier to identify gaps and strengthen conceptual fundamentals during self-study.',
-  'Before annual and board examinations, learners can revise complex numericals, proofs, and analytical questions efficiently.',
-  'Every subject module covers the NCERT curriculum completely so students practise relevant question formats with confidence.',
 ] as const;
 
 function resolveSubjectFromParams(
@@ -541,29 +529,6 @@ export function NcertSolutionsClassDirectory() {
         {/* Post-list transition paragraph */}
         <p className={cn('mt-5 sm:mt-6', EDITORIAL_PARAGRAPH_CLASS)}>
           Having reliable textbook solutions organised by class and subject helps students double-check derivations, textbook exercises, and long-answer formats quickly in one place—saving precious time right before exams.
-        </p>
-      </section>
-
-      {/* ── IMPORTANCE OF NCERT SOLUTIONS ── */}
-      <section id="importance-of-ncert-solutions" className="scroll-mt-[148px] sm:scroll-mt-[156px] mt-8 sm:mt-9">
-        <h2 className={cn('mb-3 sm:mb-3.5', EDITORIAL_HEADING_CLASS)}>
-          Importance of NCERT Solutions
-        </h2>
-
-        <ol className="list-decimal pl-5 sm:pl-6 space-y-2.5 text-[14.5px] sm:text-[15px] font-[500] leading-[1.66] text-[#273244] dark:text-slate-300 marker:text-[#0B224D] marker:font-[600]">
-          {IMPORTANCE_POINTS.map((point, idx) => (
-            <li key={idx} className="min-w-0">
-              {point}
-            </li>
-          ))}
-        </ol>
-
-        <p className={cn('mt-4', EDITORIAL_PARAGRAPH_CLASS)}>
-          Regularly practising with structured NCERT Solutions alongside classroom study and self-assessment tests builds lasting conceptual clarity and exam confidence. With{' '}
-          <strong className="font-[700] text-[#0B224D] dark:text-white">
-            IDL Education
-          </strong>
-          , learners can strengthen daily preparation, verify textbook solutions systematically, and stay exam-ready across every subject.
         </p>
       </section>
 

@@ -26,21 +26,9 @@ const JUMP_LINKS = [
     label: 'CBSE Notes for Class 9 to 12',
   },
   {
-    id: 'importance-of-cbse-notes',
-    label: 'Importance of CBSE Notes',
-  },
-  {
     id: 'faq-cbse-notes',
     label: 'Frequently Asked Questions on CBSE Notes',
   },
-] as const;
-
-const IMPORTANCE_POINTS = [
-  'CBSE Notes keep every chapter brief and focused, highlighting essential definitions and key themes.',
-  'Structured from an exam perspective, these summaries help students revise major topics rapidly without skipping critical points.',
-  'Important dates, formulas, laws, and step-by-step concepts stay organised together in one reliable reference.',
-  'During tight study schedules before board or annual tests, revising full textbooks is difficult; concise chapter notes make quick recall practical.',
-  'Every subject module presents clear, accessible explanations aligned with the NCERT syllabus so students study with confidence.',
 ] as const;
 
 export function NotesClassDirectory({
@@ -266,29 +254,6 @@ export function NotesClassDirectory({
         {/* Post-list transition paragraph */}
         <p className={cn('mt-5 sm:mt-6', EDITORIAL_PARAGRAPH_CLASS)}>
           Having organised notes ready during revision helps students refresh key definitions, historical timelines, and essential formulas quickly in one place—saving precious time right before exams.
-        </p>
-      </section>
-
-      {/* ── IMPORTANCE OF CBSE NOTES ── */}
-      <section id="importance-of-cbse-notes" className="scroll-mt-36 mt-8 sm:mt-9">
-        <h2 className={cn('mb-3 sm:mb-3.5', EDITORIAL_HEADING_CLASS)}>
-          Importance of CBSE Notes
-        </h2>
-
-        <ol className="list-decimal pl-5 sm:pl-6 space-y-2.5 text-[14.5px] sm:text-[15px] font-[500] leading-[1.66] text-[#273244] dark:text-slate-300 marker:text-[#0B224D] marker:font-[600]">
-          {IMPORTANCE_POINTS.map((point, idx) => (
-            <li key={idx} className="min-w-0">
-              {point}
-            </li>
-          ))}
-        </ol>
-
-        <p className={cn('mt-4', EDITORIAL_PARAGRAPH_CLASS)}>
-          Regularly revising with structured CBSE Notes alongside textbook exercises and self-assessment tests builds lasting conceptual clarity and exam confidence. With{' '}
-          <strong className="font-[700] text-[#0B224D] dark:text-white">
-            IDL Education
-          </strong>
-          , learners can strengthen daily preparation, revise key topics systematically, and stay exam-ready across every subject.
         </p>
       </section>
 

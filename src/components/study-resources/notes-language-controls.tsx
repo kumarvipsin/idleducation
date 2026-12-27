@@ -200,7 +200,6 @@ export function NotesChangeLanguageButton({
         className="inline-flex items-center gap-1.5 h-[28px] px-2.5 rounded-full bg-white dark:bg-slate-900 border border-[#DCE6F5] dark:border-slate-700 text-[11.5px] sm:text-[12px] font-[500] leading-none text-[#1E355E] dark:text-slate-200 hover:border-[#93B4E8] hover:text-[#155EEF] transition-colors whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#155EEF]/35"
       >
         <Globe className="w-3 h-3 text-[#475E82] shrink-0" aria-hidden="true" />
-        <span className="hidden min-[400px]:inline">Change Language:</span>
         <span className={cn('font-[600] text-[#0B224D] dark:text-white', language === 'hindi' && 'font-hindi')}>
           {activeLabel}
         </span>

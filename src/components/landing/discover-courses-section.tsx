@@ -1,8 +1,7 @@
 'use client';
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useCourseOfferingsCatalog } from '@/hooks/use-course-offerings';
 import {
@@ -110,34 +109,6 @@ const courses: CourseItem[] = [
     }
 ];
 
-// ── JEE & NEET Dropdown Options ───────────────────────────────────────
-const ENTRANCE_CLASS_OPTIONS = [
-    { filterClass: 'Class 11', label: 'Class 11th' },
-    { filterClass: 'Class 12', label: 'Class 12th' },
-    { filterClass: 'Class 12 PASS', label: 'Class 12th PASS' },
-] as const;
-
-const JEE_EXAM_OPTIONS = [
-    { filterStream: 'JEE Main', label: 'JEE Main' },
-    { filterStream: 'JEE', label: 'JEE Advance' },
-    { filterStream: 'JEE Main+Adv.', label: 'JEE Main+Adv.' },
-] as const;
-
-type DropdownCourseId = 'jee' | 'neet';
-type EntranceClassOption = (typeof ENTRANCE_CLASS_OPTIONS)[number];
-
-function buildProgramFilterHref(
-    program: DropdownCourseId,
-    classGroup?: string,
-    stream?: string
-): string {
-    const params = new URLSearchParams();
-    if (classGroup) params.set('class', classGroup);
-    if (stream) params.set('stream', stream);
-    const qs = params.toString();
-    return qs ? `/courses/${program}?${qs}` : `/courses/${program}`;
-}
-
 // ── Subtle Bottom-Right Wave Decoration (Matches Reference Image) ─────
 function CardWave({ waveColor }: { waveColor: string }) {
     return (
@@ -164,69 +135,6 @@ function CardWave({ waveColor }: { waveColor: string }) {
 // ── Main DiscoverCoursesSection Component ─────────────────────────────
 export function DiscoverCoursesSection() {
     const catalog = useCourseOfferingsCatalog();
-    const [openDropdownId, setOpenDropdownId] = useState<DropdownCourseId | null>(null);
-    const [selectedJeeClass, setSelectedJeeClass] = useState<EntranceClassOption | null>(null);
-    const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const lastPointerTypeRef = useRef<string>('mouse');
-
-    const clearCloseTimer = useCallback(() => {
-        if (closeTimerRef.current) {
-            clearTimeout(closeTimerRef.current);
-            closeTimerRef.current = null;
-        }
-    }, []);
-
-    const closeDropdown = useCallback(() => {
-        clearCloseTimer();
-        setOpenDropdownId(null);
-        setSelectedJeeClass(null);
-    }, [clearCloseTimer]);
-
-    const openDropdown = useCallback((id: DropdownCourseId) => {
-        clearCloseTimer();
-        setOpenDropdownId((prev) => {
-            if (prev !== id) {
-                setSelectedJeeClass(null);
-            }
-            return id;
-        });
-    }, [clearCloseTimer]);
-
-    const scheduleClose = useCallback(() => {
-        clearCloseTimer();
-        closeTimerRef.current = setTimeout(() => {
-            setOpenDropdownId(null);
-            setSelectedJeeClass(null);
-        }, 140);
-    }, [clearCloseTimer]);
-
-    useEffect(() => {
-        if (!openDropdownId) return;
-
-        const handlePointerDown = (event: PointerEvent) => {
-            const target = event.target as Element | null;
-            if (!target?.closest?.(`[data-course-dropdown-card="${openDropdownId}"]`)) {
-                closeDropdown();
-            }
-        };
-
-        const handleKeyDown = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') {
-                closeDropdown();
-            }
-        };
-
-        document.addEventListener('pointerdown', handlePointerDown);
-        document.addEventListener('keydown', handleKeyDown);
-        return () => {
-            document.removeEventListener('pointerdown', handlePointerDown);
-            document.removeEventListener('keydown', handleKeyDown);
-        };
-    }, [openDropdownId, closeDropdown]);
-
-    useEffect(() => {
-        return () => clearCloseTimer();
-    }, [clearCloseTimer]);
 
     const managedCourses = courses
         .map((item) => {
@@ -388,198 +296,62 @@ export function DiscoverCoursesSection() {
                         <div className="relative z-10 grid grid-cols-2 gap-2 min-[390px]:gap-2.5 sm:gap-3 md:grid-cols-3 lg:grid-cols-6 lg:gap-2 xl:gap-3">
                             {managedCourses.map((course, index) => {
                                 const IconComponent = course.icon;
-                                const isDropdownCard = course.id === 'jee' || course.id === 'neet';
-                                const dropdownId = isDropdownCard ? (course.id as DropdownCourseId) : null;
-                                const isOpen = dropdownId !== null && openDropdownId === dropdownId;
-
-                                const cardClassName = cn(
-                                    "course-offer-card group relative flex w-full text-left items-center justify-between rounded-[12px] min-[390px]:rounded-[13px] md:rounded-[14px] border touch-manipulation select-none outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/35",
-                                    "shadow-[0_2px_6px_-1px_rgba(11,40,88,0.045),0_1px_2px_rgba(11,40,88,0.025),inset_0_1px_0_rgba(255,255,255,0.8)] md:shadow-[0_3px_10px_-3px_rgba(11,40,88,0.055),0_1px_3px_rgba(11,40,88,0.025),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_2px_8px_-2px_rgba(0,0,0,0.35)]",
-                                    "h-[74px] min-[390px]:h-[78px] sm:h-[84px] md:h-[96px] lg:h-[90px] xl:h-[96px]",
-                                    "px-2.5 py-2 min-[390px]:px-2.5 min-[390px]:py-2.5 sm:px-3.5 sm:py-3.5 lg:px-2.5 lg:py-3 xl:px-3 xl:py-3.5",
-                                    "overflow-hidden cursor-pointer",
-                                    course.cardBg,
-                                    course.cardBorder,
-                                    course.hoverBorder,
-                                    isOpen && course.id === 'jee' && "border-[#93C5FD] dark:border-blue-500",
-                                    isOpen && course.id === 'neet' && "border-[#86EFAC] dark:border-emerald-500"
-                                );
-
-                                const cardInner = (
-                                    <>
-                                        {/* Subtle Course Color Accent Wave on Bottom-Right */}
-                                        <CardWave waveColor={course.waveColor} />
-
-                                        {/* Left: 2D Icon Container with Soft Circular Badge */}
-                                        <div className={cn(
-                                            "course-offer-badge relative z-10 w-8 h-8 min-[390px]:w-9 min-[390px]:h-9 sm:w-10 sm:h-10 xl:w-11 xl:h-11 rounded-full border flex items-center justify-center shrink-0 shadow-[0_2px_6px_-1px_rgba(11,40,88,0.06),0_1px_2px_rgba(11,40,88,0.03)] dark:shadow-none",
-                                            course.badgeBg,
-                                            course.badgeBorder
-                                        )}>
-                                            <IconComponent className="course-offer-icon w-[56%] h-[56%]" />
-                                        </div>
-
-                                        {/* Right: Course Title & Subtitle in IDL Navy (#0B2858) — arrow removed for extra breathing room */}
-                                        <div className="relative z-10 flex flex-col min-w-0 flex-1 justify-center ml-2 min-[390px]:ml-2.5 sm:ml-3 lg:ml-2 xl:ml-2.5">
-                                            <h4 className={cn(
-                                                "text-[11.5px] min-[390px]:text-[12.5px] sm:text-[14px] lg:text-[13px] min-[1150px]:text-[14px] xl:text-[15px] font-bold text-[#0B2858] dark:text-white uppercase tracking-tight leading-tight whitespace-nowrap overflow-visible group-hover:text-[#2563EB] dark:group-hover:text-blue-400 transition-colors duration-200",
-                                                isOpen && course.id === 'jee' && "text-[#2563EB] dark:text-blue-400",
-                                                isOpen && course.id === 'neet' && "text-[#047857] dark:text-emerald-400"
-                                            )}>
-                                                {course.title}
-                                            </h4>
-                                            <p
-                                                className={cn(
-                                                    "font-medium text-slate-500/90 dark:text-slate-400 mt-0.5 leading-[1.2]",
-                                                    course.id === 'jee' || course.id === 'neet'
-                                                        ? "text-[8px] min-[390px]:text-[8.5px] sm:text-[10px] lg:text-[8px] min-[1150px]:text-[8.5px] xl:text-[9.5px] tracking-[-0.02em] whitespace-nowrap"
-                                                        : course.id === 'cuet'
-                                                            ? "text-[8.5px] min-[390px]:text-[9px] sm:text-[10.5px] lg:text-[8.5px] min-[1150px]:text-[9px] xl:text-[10px] tracking-[-0.01em] whitespace-nowrap"
-                                                            : "text-[9.5px] min-[390px]:text-[10px] sm:text-[11px] lg:text-[9.5px] min-[1150px]:text-[10px] xl:text-[10.5px] tracking-[-0.01em] whitespace-nowrap truncate"
-                                                )}
-                                            >
-                                                {course.subtitle}
-                                            </p>
-                                        </div>
-                                    </>
-                                );
 
                                 return (
                                     <div
                                         key={course.id}
                                         style={{ animationDelay: `${index * 55}ms` }}
-                                        data-course-dropdown-card={dropdownId ?? undefined}
-                                        onPointerEnter={
-                                            dropdownId
-                                                ? (e) => {
-                                                    if (e.pointerType === 'mouse') {
-                                                        openDropdown(dropdownId);
-                                                    }
-                                                }
-                                                : undefined
-                                        }
-                                        onPointerLeave={
-                                            dropdownId
-                                                ? (e) => {
-                                                    if (e.pointerType === 'mouse') {
-                                                        scheduleClose();
-                                                    }
-                                                }
-                                                : undefined
-                                        }
-                                        className={cn(
-                                            "animate-fade-up relative min-w-0",
-                                            isOpen ? "z-50" : "z-10"
-                                        )}
+                                        className="animate-fade-up relative z-10 min-w-0"
                                     >
-                                        {dropdownId ? (
-                                            <>
-                                                <Link
-                                                    href={course.href}
-                                                    aria-haspopup="menu"
-                                                    aria-expanded={isOpen}
-                                                    onPointerDown={(e) => {
-                                                        lastPointerTypeRef.current = e.pointerType;
-                                                    }}
-                                                    onClick={(e) => {
-                                                        const pointerType = lastPointerTypeRef.current;
-                                                        if (pointerType === 'touch' || pointerType === 'pen') {
-                                                            if (!isOpen) {
-                                                                e.preventDefault();
-                                                                openDropdown(dropdownId);
-                                                                return;
-                                                            }
-                                                        }
-                                                        closeDropdown();
-                                                    }}
-                                                    className={cardClassName}
-                                                >
-                                                    {cardInner}
-                                                </Link>
+                                        <Link
+                                            href={course.href}
+                                            onClick={(e) => {
+                                                if (course.href === '#') {
+                                                    e.preventDefault();
+                                                }
+                                            }}
+                                            className={cn(
+                                                "course-offer-card group relative flex w-full text-left items-center justify-between rounded-[12px] min-[390px]:rounded-[13px] md:rounded-[14px] border touch-manipulation select-none outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/35",
+                                                "shadow-[0_2px_6px_-1px_rgba(11,40,88,0.045),0_1px_2px_rgba(11,40,88,0.025),inset_0_1px_0_rgba(255,255,255,0.8)] md:shadow-[0_3px_10px_-3px_rgba(11,40,88,0.055),0_1px_3px_rgba(11,40,88,0.025),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_2px_8px_-2px_rgba(0,0,0,0.35)]",
+                                                "h-[74px] min-[390px]:h-[78px] sm:h-[84px] md:h-[96px] lg:h-[90px] xl:h-[96px]",
+                                                "px-2.5 py-2 min-[390px]:px-2.5 min-[390px]:py-2.5 sm:px-3.5 sm:py-3.5 lg:px-2.5 lg:py-3 xl:px-3 xl:py-3.5",
+                                                "overflow-hidden cursor-pointer",
+                                                course.cardBg,
+                                                course.cardBorder,
+                                                course.hoverBorder
+                                            )}
+                                        >
+                                            {/* Subtle Course Color Accent Wave on Bottom-Right */}
+                                            <CardWave waveColor={course.waveColor} />
 
-                                                {isOpen && (
-                                                    <div
-                                                        role="menu"
-                                                        aria-label={`${course.title} options`}
-                                                        className="absolute left-0 top-full w-full pt-1.5 z-50"
-                                                    >
-                                                        <div
-                                                            className={cn(
-                                                                "w-full rounded-[10px] border bg-white dark:bg-slate-900 p-1 shadow-[0_12px_28px_-8px_rgba(11,40,88,0.22),0_2px_6px_rgba(11,40,88,0.06)] dark:shadow-[0_12px_28px_-6px_rgba(0,0,0,0.65)]",
-                                                                dropdownId === 'jee'
-                                                                    ? "border-[#CFE0FA] dark:border-blue-800/70"
-                                                                    : "border-[#C2EBD5] dark:border-emerald-800/70"
-                                                            )}
-                                                        >
-                                                            {dropdownId === 'jee' && selectedJeeClass ? (
-                                                                <div className="flex flex-col gap-0.5">
-                                                                    <button
-                                                                        type="button"
-                                                                        onClick={() => setSelectedJeeClass(null)}
-                                                                        className="flex w-full items-center gap-1 rounded-[6px] border-b border-slate-100 dark:border-slate-800 px-1.5 py-1 mb-0.5 text-[10.5px] font-semibold text-[#1D4ED8] dark:text-blue-400 hover:bg-[#F1F6FF] dark:hover:bg-blue-950/50 transition-colors cursor-pointer"
-                                                                    >
-                                                                        <ChevronLeft className="h-3 w-3 shrink-0" />
-                                                                        <span className="truncate">{selectedJeeClass.label}</span>
-                                                                    </button>
-                                                                    {JEE_EXAM_OPTIONS.map((exam) => (
-                                                                        <Link
-                                                                            key={exam.filterStream}
-                                                                            role="menuitem"
-                                                                            href={buildProgramFilterHref('jee', selectedJeeClass.filterClass, exam.filterStream)}
-                                                                            onClick={closeDropdown}
-                                                                            className="group/item flex h-[31px] w-full items-center justify-between gap-1 rounded-[7px] px-2 text-[11px] min-[390px]:text-[11.5px] sm:text-[12px] font-semibold text-[#0B2858] dark:text-slate-100 hover:bg-[#F1F6FF] hover:text-[#1D4ED8] dark:hover:bg-blue-950/60 dark:hover:text-blue-300 transition-colors whitespace-nowrap"
-                                                                        >
-                                                                            <span className="truncate">{exam.label}</span>
-                                                                            <ChevronRight className="h-3 w-3 shrink-0 opacity-45 group-hover/item:opacity-100 transition-opacity" />
-                                                                        </Link>
-                                                                    ))}
-                                                                </div>
-                                                            ) : (
-                                                                <div className="flex flex-col gap-0.5">
-                                                                    {ENTRANCE_CLASS_OPTIONS.map((cls) =>
-                                                                        dropdownId === 'jee' ? (
-                                                                            <button
-                                                                                key={cls.filterClass}
-                                                                                type="button"
-                                                                                role="menuitem"
-                                                                                onClick={() => setSelectedJeeClass(cls)}
-                                                                                className="group/item flex h-[31px] w-full items-center justify-between gap-1 rounded-[7px] px-2 text-[11px] min-[390px]:text-[11.5px] sm:text-[12px] font-semibold text-[#0B2858] dark:text-slate-100 hover:bg-[#F1F6FF] hover:text-[#1D4ED8] dark:hover:bg-blue-950/60 dark:hover:text-blue-300 transition-colors whitespace-nowrap cursor-pointer"
-                                                                            >
-                                                                                <span className="truncate">{cls.label}</span>
-                                                                                <ChevronRight className="h-3 w-3 shrink-0 opacity-45 group-hover/item:opacity-100 transition-opacity" />
-                                                                            </button>
-                                                                        ) : (
-                                                                            <Link
-                                                                                key={cls.filterClass}
-                                                                                role="menuitem"
-                                                                                href={buildProgramFilterHref('neet', cls.filterClass)}
-                                                                                onClick={closeDropdown}
-                                                                                className="group/item flex h-[31px] w-full items-center justify-between gap-1 rounded-[7px] px-2 text-[11px] min-[390px]:text-[11.5px] sm:text-[12px] font-semibold text-[#0B2858] dark:text-slate-100 hover:bg-[#ECF9F2] hover:text-[#065F46] dark:hover:bg-emerald-950/60 dark:hover:text-emerald-300 transition-colors whitespace-nowrap"
-                                                                            >
-                                                                                <span className="truncate">{cls.label}</span>
-                                                                                <ChevronRight className="h-3 w-3 shrink-0 opacity-45 group-hover/item:opacity-100 transition-opacity" />
-                                                                            </Link>
-                                                                        )
-                                                                    )}
-                                                                </div>
-                                                            )}
-                                                        </div>
-                                                    </div>
-                                                )}
-                                            </>
-                                        ) : (
-                                            <Link
-                                                href={course.href}
-                                                onClick={(e) => {
-                                                    if (course.href === '#') {
-                                                        e.preventDefault();
-                                                    }
-                                                }}
-                                                className={cardClassName}
-                                            >
-                                                {cardInner}
-                                            </Link>
-                                        )}
+                                            {/* Left: 2D Icon Container with Soft Circular Badge */}
+                                            <div className={cn(
+                                                "course-offer-badge relative z-10 w-8 h-8 min-[390px]:w-9 min-[390px]:h-9 sm:w-10 sm:h-10 xl:w-11 xl:h-11 rounded-full border flex items-center justify-center shrink-0 shadow-[0_2px_6px_-1px_rgba(11,40,88,0.06),0_1px_2px_rgba(11,40,88,0.03)] dark:shadow-none",
+                                                course.badgeBg,
+                                                course.badgeBorder
+                                            )}>
+                                                <IconComponent className="course-offer-icon w-[56%] h-[56%]" />
+                                            </div>
+
+                                            {/* Right: Course Title & Subtitle in IDL Navy (#0B2858) — arrow removed for extra breathing room */}
+                                            <div className="relative z-10 flex flex-col min-w-0 flex-1 justify-center ml-2 min-[390px]:ml-2.5 sm:ml-3 lg:ml-2 xl:ml-2.5">
+                                                <h4 className="text-[11.5px] min-[390px]:text-[12.5px] sm:text-[14px] lg:text-[13px] min-[1150px]:text-[14px] xl:text-[15px] font-bold text-[#0B2858] dark:text-white uppercase tracking-tight leading-tight whitespace-nowrap overflow-visible group-hover:text-[#2563EB] dark:group-hover:text-blue-400 transition-colors duration-200">
+                                                    {course.title}
+                                                </h4>
+                                                <p
+                                                    className={cn(
+                                                        "font-medium text-slate-500/90 dark:text-slate-400 mt-0.5 leading-[1.2]",
+                                                        course.id === 'jee' || course.id === 'neet'
+                                                            ? "text-[8px] min-[390px]:text-[8.5px] sm:text-[10px] lg:text-[8px] min-[1150px]:text-[8.5px] xl:text-[9.5px] tracking-[-0.02em] whitespace-nowrap"
+                                                            : course.id === 'cuet'
+                                                                ? "text-[8.5px] min-[390px]:text-[9px] sm:text-[10.5px] lg:text-[8.5px] min-[1150px]:text-[9px] xl:text-[10px] tracking-[-0.01em] whitespace-nowrap"
+                                                                : "text-[9.5px] min-[390px]:text-[10px] sm:text-[11px] lg:text-[9.5px] min-[1150px]:text-[10px] xl:text-[10.5px] tracking-[-0.01em] whitespace-nowrap truncate"
+                                                    )}
+                                                >
+                                                    {course.subtitle}
+                                                </p>
+                                            </div>
+                                        </Link>
                                     </div>
                                 );
                             })}

@@ -330,8 +330,6 @@ export default function KrishanviharBranchClient({ branch, initialCatalog }: Bra
   const [enrollAllowedClasses, setEnrollAllowedClasses] = useState<string[]>([]);
   const [enrollAllowedCourses, setEnrollAllowedCourses] = useState<string[]>([]);
 
-  // Director Tab ('director' | 'profile')
-  const [activeMessageTab, setActiveMessageTab] = useState<'director' | 'profile'>('director');
 
   // Timetable Tabs (Class 9, Class 10, Class 11, Class 12) + Auto Session Week/Month Navigation (Apr 2026 – Mar 2027)
   const [timetableTab, setTimetableTab] = useState<'9' | '10' | '11' | '12'>('9');
@@ -1438,7 +1436,7 @@ export default function KrishanviharBranchClient({ branch, initialCatalog }: Bra
           <div className="text-center max-w-2xl mx-auto mb-5 sm:mb-8 lg:mb-12">
             <h2 className="text-[23px] min-[390px]:text-[25px] sm:text-[28px] md:text-[30px] lg:text-[32px] font-extrabold tracking-[-0.025em] leading-tight">
               <span className="text-[#173568]">Meet </span>
-              <span className="text-[#2864E8]">Branch Director</span>
+              <span className="text-[#2864E8]">Branch Manager</span>
             </h2>
           </div>
 
@@ -1450,7 +1448,7 @@ export default function KrishanviharBranchClient({ branch, initialCatalog }: Bra
               <div className="relative w-full max-w-[390px] aspect-[10/10.8] rounded-2xl overflow-hidden border border-slate-200/75 shadow-[0_12px_32px_-12px_rgba(15,23,42,0.12)] bg-slate-100">
                 <Image
                   src="/krishanvihar/manish.png"
-                  alt="Manish Kumar - Academic & Branch Director"
+                  alt="Manish Kumar - Branch Manager"
                   fill
                   sizes="400px"
                   className="object-cover object-center select-none pointer-events-none"
@@ -1459,99 +1457,27 @@ export default function KrishanviharBranchClient({ branch, initialCatalog }: Bra
               </div>
             </div>
 
-            {/* Right Column: Clean Editorial Tabs, Readable Copy & Refined Signature */}
+            {/* Right Column: Clean Editorial Message & Refined Signature */}
             <div className="lg:col-span-7 flex flex-col justify-center lg:pl-2">
               <div className="w-full max-w-[600px]">
-                
-                {/* Subtle, Clean Tabs */}
-                <div className="flex items-center gap-7 border-b border-slate-200/85 pb-3 mb-6">
-                  <button
-                    type="button"
-                    onClick={() => setActiveMessageTab('director')}
-                    className={cn(
-                      "pb-3 text-[12px] xl:text-[12.5px] font-bold uppercase tracking-[0.09em] transition-colors duration-200 cursor-pointer relative -mb-[13px] outline-none",
-                      activeMessageTab === 'director'
-                        ? "text-[#173568]"
-                        : "text-slate-500 hover:text-[#173568]"
-                    )}
-                  >
-                    <span>Director Message</span>
-                    {activeMessageTab === 'director' && (
-                      <motion.span
-                        layoutId="activeLeadershipUnderlineDesktopKV"
-                        transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                        className="absolute bottom-0 inset-x-0 h-[2px] bg-[#2864E8] rounded-full"
-                      />
-                    )}
-                  </button>
+                {/* Branch Manager Message */}
+                <div className="w-full space-y-4">
+                  <p className="text-[16px] xl:text-[16.5px] font-semibold text-[#173568] leading-[1.7] tracking-[-0.01em]">
+                    &ldquo;At IDL Education Krishan Vihar, our mission is to build deep conceptual clarity, disciplined study habits, and independent analytical thinking in every student. We firmly believe that when provided with the right mentorship, structured guidance, and continuous encouragement, every child has the potential to excel.&rdquo;
+                  </p>
 
-                  <button
-                    type="button"
-                    onClick={() => setActiveMessageTab('profile')}
-                    className={cn(
-                      "pb-3 text-[12px] xl:text-[12.5px] font-bold uppercase tracking-[0.09em] transition-colors duration-200 cursor-pointer relative -mb-[13px] outline-none",
-                      activeMessageTab === 'profile'
-                        ? "text-[#173568]"
-                        : "text-slate-500 hover:text-[#173568]"
-                    )}
-                  >
-                    <span>Director Profile</span>
-                    {activeMessageTab === 'profile' && (
-                      <motion.span
-                        layoutId="activeLeadershipUnderlineDesktopKV"
-                        transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                        className="absolute bottom-0 inset-x-0 h-[2px] bg-[#2864E8] rounded-full"
-                      />
-                    )}
-                  </button>
-                </div>
-
-                {/* Paragraph Content Grid Stack (Height locked to taller content for smooth switching) */}
-                <div className="grid grid-cols-1">
-                  {/* View 1: Director Message */}
-                  <div
-                    className={cn(
-                      "col-start-1 row-start-1 w-full space-y-4 transition-opacity duration-200",
-                      activeMessageTab === 'director'
-                        ? "opacity-100 z-10 pointer-events-auto"
-                        : "opacity-0 z-0 pointer-events-none invisible"
-                    )}
-                  >
-                    <p className="text-[16px] xl:text-[16.5px] font-semibold text-[#173568] leading-[1.7] tracking-[-0.01em]">
-                      &ldquo;At IDL Education Krishan Vihar, our mission is to build deep conceptual clarity, disciplined study habits, and independent analytical thinking in every student. We firmly believe that when provided with the right mentorship, structured guidance, and continuous encouragement, every child has the potential to excel.&rdquo;
-                    </p>
-
-                    <p className="text-[14.5px] xl:text-[15px] font-normal text-slate-600 leading-[1.72]">
-                      &ldquo;Through our rigorous weekly test evaluations, personalized one-on-one doubt clearing sessions, and consistent parent-teacher engagement, we ensure steady academic progress, confidence building, and top rank performance across school tests and CBSE Board exams.&rdquo;
-                    </p>
-                  </div>
-
-                  {/* View 2: Director Profile */}
-                  <div
-                    className={cn(
-                      "col-start-1 row-start-1 w-full space-y-4 transition-opacity duration-200",
-                      activeMessageTab === 'profile'
-                        ? "opacity-100 z-10 pointer-events-auto"
-                        : "opacity-0 z-0 pointer-events-none invisible"
-                    )}
-                  >
-                    <p className="text-[16px] xl:text-[16.5px] font-semibold text-[#173568] leading-[1.7] tracking-[-0.01em]">
-                      &ldquo;Senior Academic Mentor &amp; Faculty with 8+ years of distinguished teaching and mentorship experience. B.Tech &amp; M.Sc. specialist dedicated to building deep analytical reasoning, visual problem solving, and structured conceptual clarity for school and CBSE Board excellence.&rdquo;
-                    </p>
-
-                    <p className="text-[14.5px] xl:text-[15px] font-normal text-slate-600 leading-[1.72]">
-                      &ldquo;His signature teaching methodology combines structured frameworks with strong NCERT fundamentals. Through chapter-wise test series and step-by-step exam preparation, he consistently guides students to achieve 95%+ marks and top board percentiles.&rdquo;
-                    </p>
-                  </div>
+                  <p className="text-[14.5px] xl:text-[15px] font-normal text-slate-600 leading-[1.72]">
+                    &ldquo;Through our rigorous weekly test evaluations, personalized one-on-one doubt clearing sessions, and consistent parent-teacher engagement, we ensure steady academic progress, confidence building, and top rank performance across school tests and CBSE Board exams.&rdquo;
+                  </p>
                 </div>
 
                 {/* Compact Integrated Signature & Designation */}
-                <div className="mt-4 flex flex-col items-end text-right">
+                <div className="mt-5 flex flex-col items-end text-right">
                   <h4 className="text-[19px] xl:text-[20px] font-extrabold text-[#173568] tracking-[-0.02em] leading-tight">
                     Manish Kumar
                   </h4>
                   <p className="text-[11px] xl:text-[11.5px] font-bold text-[#2864E8] tracking-[0.08em] uppercase mt-1 leading-snug">
-                    Academic &amp; Branch Director
+                    Branch Manager
                   </p>
                 </div>
 
@@ -1568,7 +1494,7 @@ export default function KrishanviharBranchClient({ branch, initialCatalog }: Bra
               <div className="relative w-full aspect-[10/10.8] rounded-2xl overflow-hidden border border-slate-200/75 shadow-[0_10px_28px_-12px_rgba(15,23,42,0.12)] bg-slate-100">
                 <Image
                   src="/krishanvihar/manish.png"
-                  alt="Manish Kumar - Academic & Branch Director"
+                  alt="Manish Kumar - Branch Manager"
                   fill
                   sizes="(max-width: 640px) 268px, 310px"
                   className="object-cover object-center select-none pointer-events-none"
@@ -1583,94 +1509,19 @@ export default function KrishanviharBranchClient({ branch, initialCatalog }: Bra
                 Manish Kumar
               </h3>
               <p className="text-[11px] sm:text-[11.5px] font-bold text-[#2864E8] tracking-[0.08em] uppercase mt-1 leading-snug">
-                Academic &amp; Branch Director
+                Branch Manager
               </p>
             </div>
 
-            {/* 3. Director Message / Director Profile Tabs (Touch-Friendly & Balanced) */}
-            <div className="w-full flex items-center justify-center gap-5 sm:gap-7 border-b border-slate-200/80 mt-3.5 mb-4">
-              <button
-                type="button"
-                onClick={() => setActiveMessageTab('director')}
-                className={cn(
-                  "px-2 pt-2 pb-2.5 min-h-[40px] text-[12px] sm:text-[12.5px] font-bold uppercase tracking-[0.09em] transition-colors duration-200 cursor-pointer relative -mb-px outline-none select-none",
-                  activeMessageTab === 'director'
-                    ? "text-[#173568]"
-                    : "text-slate-500 hover:text-[#173568]"
-                )}
-              >
-                <span>Director Message</span>
-                {activeMessageTab === 'director' && (
-                  <motion.span
-                    layoutId="activeLeadershipUnderlineMobileKV"
-                    transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                    className="absolute bottom-0 inset-x-1 h-[2px] bg-[#2864E8] rounded-full"
-                  />
-                )}
-              </button>
+            {/* 3. Branch Manager Message */}
+            <div className="w-full px-1 sm:px-2 mt-4 pb-2 text-left space-y-3">
+              <p className="text-[14px] min-[390px]:text-[14.5px] sm:text-[15.5px] font-semibold text-[#173568] leading-[1.68] tracking-[-0.01em]">
+                &ldquo;At IDL Education Krishan Vihar, our mission is to build deep conceptual clarity, disciplined study habits, and independent analytical thinking in every student. We firmly believe that when provided with the right mentorship, structured guidance, and continuous encouragement, every child has the potential to excel.&rdquo;
+              </p>
 
-              <button
-                type="button"
-                onClick={() => setActiveMessageTab('profile')}
-                className={cn(
-                  "px-2 pt-2 pb-2.5 min-h-[40px] text-[12px] sm:text-[12.5px] font-bold uppercase tracking-[0.09em] transition-colors duration-200 cursor-pointer relative -mb-px outline-none select-none",
-                  activeMessageTab === 'profile'
-                    ? "text-[#173568]"
-                    : "text-slate-500 hover:text-[#173568]"
-                )}
-              >
-                <span>Director Profile</span>
-                {activeMessageTab === 'profile' && (
-                  <motion.span
-                    layoutId="activeLeadershipUnderlineMobileKV"
-                    transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                    className="absolute bottom-0 inset-x-1 h-[2px] bg-[#2864E8] rounded-full"
-                  />
-                )}
-              </button>
-            </div>
-
-            {/* 4. Message or Profile Content Area (Clean Margins & Comfortable Bottom Clearance) */}
-            <div className="w-full px-1 sm:px-2 pb-2 text-left">
-              <div className="grid grid-cols-1">
-                
-                {/* View 1: Director Message */}
-                <div
-                  className={cn(
-                    "col-start-1 row-start-1 w-full space-y-3 transition-opacity duration-200",
-                    activeMessageTab === 'director'
-                      ? "opacity-100 z-10 pointer-events-auto"
-                      : "opacity-0 z-0 pointer-events-none invisible"
-                  )}
-                >
-                  <p className="text-[14px] min-[390px]:text-[14.5px] sm:text-[15.5px] font-semibold text-[#173568] leading-[1.68] tracking-[-0.01em]">
-                    &ldquo;At IDL Education Krishan Vihar, our mission is to build deep conceptual clarity, disciplined study habits, and independent analytical thinking in every student. We firmly believe that when provided with the right mentorship, structured guidance, and continuous encouragement, every child has the potential to excel.&rdquo;
-                  </p>
-
-                  <p className="text-[13.5px] sm:text-[14.5px] font-normal text-slate-600 leading-[1.7]">
-                    &ldquo;Through our rigorous weekly test evaluations, personalized one-on-one doubt clearing sessions, and consistent parent-teacher engagement, we ensure steady academic progress, confidence building, and top rank performance across school tests and CBSE Board exams.&rdquo;
-                  </p>
-                </div>
-
-                {/* View 2: Director Profile */}
-                <div
-                  className={cn(
-                    "col-start-1 row-start-1 w-full space-y-3 transition-opacity duration-200",
-                    activeMessageTab === 'profile'
-                      ? "opacity-100 z-10 pointer-events-auto"
-                      : "opacity-0 z-0 pointer-events-none invisible"
-                  )}
-                >
-                  <p className="text-[14px] min-[390px]:text-[14.5px] sm:text-[15.5px] font-semibold text-[#173568] leading-[1.68] tracking-[-0.01em]">
-                    &ldquo;Senior Academic Mentor &amp; Faculty with 8+ years of distinguished teaching and mentorship experience. B.Tech &amp; M.Sc. specialist dedicated to building deep analytical reasoning, visual problem solving, and structured conceptual clarity for school and CBSE Board excellence.&rdquo;
-                  </p>
-
-                  <p className="text-[13.5px] sm:text-[14.5px] font-normal text-slate-600 leading-[1.7]">
-                    &ldquo;His signature teaching methodology combines structured frameworks with strong NCERT fundamentals. Through chapter-wise test series and step-by-step exam preparation, he consistently guides students to achieve 95%+ marks and top board percentiles.&rdquo;
-                  </p>
-                </div>
-
-              </div>
+              <p className="text-[13.5px] sm:text-[14.5px] font-normal text-slate-600 leading-[1.7]">
+                &ldquo;Through our rigorous weekly test evaluations, personalized one-on-one doubt clearing sessions, and consistent parent-teacher engagement, we ensure steady academic progress, confidence building, and top rank performance across school tests and CBSE Board exams.&rdquo;
+              </p>
             </div>
 
           </div>
