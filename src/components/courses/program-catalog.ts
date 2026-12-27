@@ -67,7 +67,7 @@ export const STUDIO_PRE_FOUNDATION_CLASSES = ['Class 6', 'Class 7', 'Class 8'] a
 export const STUDIO_CBSE_CLASSES = ['Class 9', 'Class 10', 'Class 11', 'Class 12'] as const;
 export const STUDIO_ENTRANCE_CLASSES = ['Class 11', 'Class 12', 'Class 12 PASS'] as const;
 export const STUDIO_ACADEMIC_STREAMS: StreamOption[] = ['Science', 'Commerce', 'Arts'];
-export const STUDIO_JEE_STREAMS: StreamOption[] = ['JEE', 'JEE Main', 'JEE Main+Adv.'];
+export const STUDIO_JEE_STREAMS: StreamOption[] = ['JEE Main', 'JEE', 'JEE Main+Adv.'];
 export const STUDIO_NEET_STREAMS: StreamOption[] = ['NEET'];
 export const STUDIO_ENTRANCE_STREAMS: StreamOption[] = [
   ...STUDIO_NEET_STREAMS,

@@ -1,8 +1,7 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import {
   ArrowLeft,
   ArrowRight,
@@ -19,6 +18,7 @@ import {
   Layers,
   MapPin,
   RotateCcw,
+  SlidersHorizontal,
   Sparkles,
   Stethoscope,
   Users,
@@ -49,6 +49,110 @@ import {
 import { useCourseOfferingsCatalog } from '@/hooks/use-course-offerings';
 
 export * from './program-catalog';
+
+function JeeAtomHeroIcon({ className }: { className?: string }) {
+  return (
+    <div
+      data-jee-atom-icon="true"
+      className={cn(
+        'relative flex items-center justify-center shrink-0 select-none pointer-events-none',
+        className ?? 'w-[168px] h-[168px] md:w-[196px] md:h-[196px] lg:w-[216px] lg:h-[216px]'
+      )}
+    >
+      {/* Subtle ambient navy-blue halo behind the atom */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-3 rounded-full blur-xl"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(96,165,250,0.22) 0%, rgba(37,99,235,0.08) 50%, transparent 76%)',
+        }}
+      />
+      <svg
+        viewBox="0 0 220 200"
+        fill="none"
+        aria-hidden="true"
+        className="relative w-full h-full drop-shadow-[0_0_12px_rgba(96,165,250,0.18)]"
+      >
+        <defs>
+          <linearGradient id="jeeOrbitGrad" x1="0" y1="0" x2="220" y2="200" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#E0F2FE" stopOpacity="0.92" />
+            <stop offset="50%" stopColor="#93C5FD" stopOpacity="0.72" />
+            <stop offset="100%" stopColor="#60A5FA" stopOpacity="0.88" />
+          </linearGradient>
+          <radialGradient id="jeeNucleusGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#FCD34D" stopOpacity="0.55" />
+            <stop offset="60%" stopColor="#F59E0B" stopOpacity="0.16" />
+            <stop offset="100%" stopColor="#F59E0B" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id="jeeNucleusCore" cx="38%" cy="35%" r="65%">
+            <stop offset="0%" stopColor="#FEF08A" />
+            <stop offset="55%" stopColor="#FCD34D" />
+            <stop offset="100%" stopColor="#F59E0B" />
+          </radialGradient>
+        </defs>
+
+        {/* Subtle circular outer guide frame */}
+        <circle
+          cx="110"
+          cy="100"
+          r="84"
+          stroke="#93C5FD"
+          strokeOpacity="0.16"
+          strokeWidth="1"
+          strokeDasharray="3 5"
+        />
+
+        {/* Orbit 1 (-30°) + electron */}
+        <g transform="rotate(-30 110 100)">
+          <ellipse
+            cx="110"
+            cy="100"
+            rx="70"
+            ry="26"
+            stroke="url(#jeeOrbitGrad)"
+            strokeWidth="2.1"
+          />
+          <circle cx="172" cy="88" r="5" fill="#93C5FD" fillOpacity="0.28" />
+          <circle cx="172" cy="88" r="2.8" fill="#E0F2FE" />
+        </g>
+
+        {/* Orbit 2 (+30°) + electron */}
+        <g transform="rotate(30 110 100)">
+          <ellipse
+            cx="110"
+            cy="100"
+            rx="70"
+            ry="26"
+            stroke="url(#jeeOrbitGrad)"
+            strokeWidth="2.1"
+          />
+          <circle cx="48" cy="112" r="5" fill="#60A5FA" fillOpacity="0.3" />
+          <circle cx="48" cy="112" r="2.8" fill="#BAE6FD" />
+        </g>
+
+        {/* Orbit 3 (90°) + gold electron */}
+        <g transform="rotate(90 110 100)">
+          <ellipse
+            cx="110"
+            cy="100"
+            rx="70"
+            ry="26"
+            stroke="url(#jeeOrbitGrad)"
+            strokeWidth="2.1"
+          />
+          <circle cx="40" cy="100" r="6" fill="#FCD34D" fillOpacity="0.28" />
+          <circle cx="40" cy="100" r="3" fill="#FDE047" />
+        </g>
+
+        {/* Warm glowing gold nucleus (matches 2027-2028 accent) */}
+        <circle cx="110" cy="100" r="22" fill="url(#jeeNucleusGlow)" />
+        <circle cx="110" cy="100" r="9.5" fill="url(#jeeNucleusCore)" />
+        <circle cx="107" cy="97" r="2.5" fill="#FFFFFF" fillOpacity="0.72" />
+      </svg>
+    </div>
+  );
+}
 
 function StudioBoardIllustration() {
   return (
@@ -262,7 +366,6 @@ function StudioFilterDropdown({
   active = false,
   disabled = false,
   disabledValue,
-  icon: Icon,
   wrapperClassName,
   contentClassName,
   children,
@@ -273,26 +376,20 @@ function StudioFilterDropdown({
   active?: boolean;
   disabled?: boolean;
   disabledValue?: string;
-  icon: React.ComponentType<{ className?: string }>;
   wrapperClassName?: string;
   contentClassName?: string;
   children?: React.ReactNode;
 }) {
   return (
-    <div className={cn('min-w-0 sm:px-1 first:sm:pl-0 last:sm:pr-0', wrapperClassName)}>
+    <div className={cn('min-w-0', wrapperClassName)}>
       {disabled ? (
         <div
           id={id}
           aria-disabled="true"
-          className="h-[50px] w-full rounded-[9px] bg-[#F8FAFC] dark:bg-slate-900/60 px-3 sm:px-3.5 flex flex-col justify-center opacity-75 select-none"
+          aria-label={label}
+          className="inline-flex items-center gap-1 py-1 text-[13px] font-medium text-slate-400 select-none"
         >
-          <span className="text-[10px] font-semibold uppercase tracking-[0.07em] text-[#64748B] dark:text-slate-500 leading-none mb-1.5">
-            {label}
-          </span>
-          <span className="flex items-center gap-1.5 text-[13px] font-medium text-slate-500 dark:text-slate-400 truncate">
-            <Icon className="w-3.5 h-3.5 shrink-0 stroke-[1.8]" />
-            <span className="truncate">{disabledValue || valueLabel}</span>
-          </span>
+          <span className="truncate">{disabledValue || valueLabel}</span>
         </div>
       ) : (
         <DropdownMenu>
@@ -300,59 +397,30 @@ function StudioFilterDropdown({
             <button
               type="button"
               id={id}
+              aria-label={label}
               className={cn(
-                'group h-[50px] w-full rounded-[9px] px-3 sm:px-3.5 text-left flex flex-col justify-center transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-[#155EEF]/25 cursor-pointer',
+                'group inline-flex items-center gap-1 py-2 lg:py-1 bg-transparent text-[12px] sm:text-[12.5px] uppercase tracking-[0.04em] leading-none transition-colors duration-150 outline-none focus-visible:text-[#155EEF] cursor-pointer whitespace-nowrap shrink-0',
                 active
-                  ? 'bg-[#F1F6FF] dark:bg-blue-950/50 border border-[#D4E3FC] sm:border-transparent dark:border-blue-800/60'
-                  : 'bg-[#F8FAFC] sm:bg-transparent dark:bg-slate-800/40 dark:sm:bg-transparent border border-[#EEF2F8] sm:border-transparent dark:border-slate-800 hover:bg-[#F4F7FB] dark:hover:bg-slate-800/70'
+                  ? 'font-bold text-[#155EEF] dark:text-blue-400'
+                  : 'font-bold text-[#334155] dark:text-slate-200 hover:text-[#0B1F4B] dark:hover:text-white'
               )}
             >
-              <span
+              <span className="whitespace-nowrap shrink-0">{valueLabel}</span>
+              <ChevronDown
                 className={cn(
-                  'text-[10px] font-semibold uppercase tracking-[0.07em] leading-none mb-1.5 transition-colors',
+                  'w-3.5 h-3.5 shrink-0 stroke-[2] transition-colors duration-150',
                   active
                     ? 'text-[#155EEF] dark:text-blue-400'
-                    : 'text-[#64748B] dark:text-slate-400 group-hover:text-[#475569]'
+                    : 'text-slate-400 group-hover:text-[#0B1F4B]'
                 )}
-              >
-                {label}
-              </span>
-              <span className="w-full flex items-center justify-between gap-2">
-                <span className="flex items-center gap-1.5 min-w-0">
-                  <Icon
-                    className={cn(
-                      'w-3.5 h-3.5 shrink-0 stroke-[1.8] transition-colors',
-                      active
-                        ? 'text-[#155EEF] dark:text-blue-400'
-                        : 'text-[#64748B] dark:text-slate-400 group-hover:text-[#334155]'
-                    )}
-                  />
-                  <span
-                    className={cn(
-                      'text-[13px] truncate leading-tight',
-                      active
-                        ? 'font-bold text-[#0B1F4B] dark:text-white'
-                        : 'font-semibold text-[#0B1F4B] dark:text-slate-100'
-                    )}
-                  >
-                    {valueLabel}
-                  </span>
-                </span>
-                <ChevronDown
-                  className={cn(
-                    'w-3.5 h-3.5 shrink-0 stroke-[1.9] transition-colors duration-150',
-                    active
-                      ? 'text-[#155EEF] dark:text-blue-400'
-                      : 'text-slate-400 group-hover:text-slate-600'
-                  )}
-                />
-              </span>
+              />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent
             align="start"
+            collisionPadding={12}
             className={cn(
-              'min-w-[200px] bg-white dark:bg-slate-900 border-[#E2E8F0] dark:border-slate-800 rounded-xl p-1.5 shadow-lg z-50',
+              'min-w-[190px] bg-white dark:bg-slate-900 border-[#E2E8F0] dark:border-slate-800 rounded-xl p-1.5 shadow-lg z-50',
               contentClassName
             )}
           >
@@ -413,8 +481,41 @@ export function ProgramDetailPage({
   const activeBranches = getActiveCatalogBranches(catalog);
   const [selectedClass, setSelectedClass] = useState<string>('All');
   const [selectedCenter, setSelectedCenter] = useState<string | null>(null);
-  const [session, setSession] = useState<string>('2026–27');
+  const [session, setSession] = useState<string>('2027–28');
+  const [sessionSelected, setSessionSelected] = useState<boolean>(false);
   const [selectedStream, setSelectedStream] = useState<StreamOption | null>(null);
+  const [filtersOpen, setFiltersOpen] = useState<boolean>(true);
+  const filterScrollRef = useRef<HTMLDivElement | null>(null);
+  const [showFilterRightFade, setShowFilterRightFade] = useState<boolean>(true);
+
+  const updateFilterScrollFade = useCallback(() => {
+    const el = filterScrollRef.current;
+    if (!el) return;
+    setShowFilterRightFade(el.scrollWidth - el.clientWidth - el.scrollLeft > 4);
+  }, []);
+
+  useEffect(() => {
+    updateFilterScrollFade();
+    const el = filterScrollRef.current;
+    if (!el) return;
+    el.addEventListener('scroll', updateFilterScrollFade, { passive: true });
+    window.addEventListener('resize', updateFilterScrollFade);
+    const ro =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateFilterScrollFade) : null;
+    ro?.observe(el);
+    return () => {
+      el.removeEventListener('scroll', updateFilterScrollFade);
+      window.removeEventListener('resize', updateFilterScrollFade);
+      ro?.disconnect();
+    };
+  }, [
+    updateFilterScrollFade,
+    filtersOpen,
+    selectedClass,
+    selectedCenter,
+    selectedStream,
+    sessionSelected,
+  ]);
 
   const accent = ACCENT_MAP[config.key];
   const HeroIcon = accent.Icon;
@@ -479,8 +580,8 @@ export function ProgramDetailPage({
       config.key === 'foundation' || config.key === 'pre-foundation'
         ? []
         : resolveCatalogStreamGroupsForClass(catalog, nextClass, config.key).flatMap(
-            (g) => g.items
-          );
+          (g) => g.items
+        );
     if (selectedStream && !allowedStreams.includes(selectedStream)) {
       setSelectedStream(null);
     }
@@ -488,14 +589,15 @@ export function ProgramDetailPage({
 
   const handleResetFilters = () => {
     setSelectedCenter(null);
-    setSession('2026–27');
+    setSession('2027–28');
+    setSessionSelected(false);
     setSelectedClass('All');
     setSelectedStream(null);
   };
 
   const hasActiveStudioFilters =
     selectedCenter !== null ||
-    session !== '2026–27' ||
+    sessionSelected ||
     selectedClass !== 'All' ||
     selectedStream !== null;
 
@@ -506,13 +608,36 @@ export function ProgramDetailPage({
   const availableStudioStreams = streamGroups.flatMap((g) => g.items);
   const showStreamControl = availableStudioStreams.length > 1 || selectedStream !== null;
 
-  const visibleTracks = config.tracks.filter((track) => {
-    const matchesMode = track.modes.includes('Offline');
-    const matchesClass = !showClassTabs || selectedClass === 'All' || track.classGroup === selectedClass;
-    const matchesStream =
-      !isStudio || !selectedStream || Boolean(track.streams?.includes(selectedStream));
-    return matchesMode && matchesClass && matchesStream;
-  });
+  const JEE_STREAM_ORDER: Record<string, number> = {
+    'JEE Main': 0,
+    JEE: 1,
+    'JEE Main+Adv.': 2,
+  };
+  const JEE_CLASS_ORDER: Record<string, number> = {
+    'Class 11': 0,
+    'Class 12': 1,
+    'Class 12 PASS': 2,
+  };
+
+  const visibleTracks = config.tracks
+    .filter((track) => {
+      const matchesMode = track.modes.includes('Offline');
+      const matchesClass = !showClassTabs || selectedClass === 'All' || track.classGroup === selectedClass;
+      const matchesStream =
+        !isStudio || !selectedStream || Boolean(track.streams?.includes(selectedStream));
+      return matchesMode && matchesClass && matchesStream;
+    })
+    .sort((a, b) => {
+      if (config.key !== 'jee') return 0;
+      const clsDiff =
+        (JEE_CLASS_ORDER[a.classGroup ?? ''] ?? 99) -
+        (JEE_CLASS_ORDER[b.classGroup ?? ''] ?? 99);
+      if (clsDiff !== 0) return clsDiff;
+      return (
+        (JEE_STREAM_ORDER[a.streams?.[0] ?? ''] ?? 99) -
+        (JEE_STREAM_ORDER[b.streams?.[0] ?? ''] ?? 99)
+      );
+    });
 
   const buildStudioTrackHref = (baseHref: string) => {
     const [pathname, rawQuery = ''] = baseHref.split('?');
@@ -535,18 +660,17 @@ export function ProgramDetailPage({
     >
       <div
         className={cn(
-          'mx-auto',
           isStudio
-            ? 'max-w-[1160px] px-4 sm:px-6 pt-3 sm:pt-5 space-y-6 sm:space-y-7'
+            ? 'w-full pt-3 sm:pt-5 space-y-6 sm:space-y-7'
             : cn(
-                'max-w-5xl px-4 sm:px-6',
-                config.hideTopBar ? 'pt-4 sm:pt-6 space-y-6 sm:space-y-8' : 'pt-5 sm:pt-8 space-y-7 sm:space-y-9'
-              )
+              'mx-auto max-w-5xl px-4 sm:px-6',
+              config.hideTopBar ? 'pt-4 sm:pt-6 space-y-6 sm:space-y-8' : 'pt-5 sm:pt-8 space-y-7 sm:space-y-9'
+            )
         )}
       >
         {/* Top Back Navigation */}
         {!config.hideTopBar && (
-          <div className="flex items-center justify-between gap-3">
+          <div className={cn('flex items-center justify-between gap-3', isStudio && 'w-full max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8')}>
             <Link
               href="/"
               className="inline-flex items-center gap-1.5 h-8.5 px-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-[12.5px] font-bold text-[#06122E] dark:text-slate-200 hover:border-[#155EEF]/45 hover:text-[#155EEF] transition-colors"
@@ -570,10 +694,60 @@ export function ProgramDetailPage({
 
         {/* Hero Card */}
         {isStudio ? (
-          <section
-            data-studio-hero="true"
-            className="relative overflow-hidden rounded-2xl sm:rounded-[20px] bg-gradient-to-br from-[#071430] via-[#0B2150] to-[#123272] border border-[#1E3A8A]/40 px-4 py-5 sm:px-8 sm:py-7 lg:px-10 lg:py-8 shadow-[0_14px_34px_-18px_rgba(7,20,48,0.45),inset_0_1px_0_0_rgba(255,255,255,0.08)]"
-          >
+          <div className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
+            {config.key === 'jee' ? (
+              <section
+                data-studio-hero="true"
+                className="relative overflow-hidden rounded-[16px] sm:rounded-[20px] bg-gradient-to-br from-[#06132E] via-[#0A204E] to-[#123274] border border-[#1E3A8A]/35 px-5 py-5 sm:px-8 sm:py-6 lg:px-11 lg:py-7 shadow-[0_12px_28px_-16px_rgba(6,18,46,0.42),inset_0_1px_0_0_rgba(255,255,255,0.09)]"
+              >
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-[radial-gradient(circle,_rgba(255,255,255,0.11)_1px,_transparent_1px)] [background-size:22px_22px] opacity-[0.12] pointer-events-none"
+                />
+
+                {/* Responsive Two-Column Composition (Single Atom SVG — Zero Duplicate IDs) */}
+                <div className="relative z-10 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-4 sm:gap-x-8 lg:gap-x-12 lg:max-w-[960px] lg:mx-auto">
+                  {/* Text Block: Spans Full Width on Mobile, Left Column on sm+ */}
+                  <div className="col-span-2 sm:col-span-1 sm:col-start-1 sm:row-start-1 sm:self-end min-w-0">
+                    <div
+                      aria-hidden="true"
+                      className="w-8 h-[3px] rounded-full bg-[#FBBF24] mb-3"
+                    />
+                    <h1 className="text-[22px] min-[390px]:text-[24px] sm:text-[29px] lg:text-[34px] font-extrabold tracking-[-0.025em] text-white leading-[1.14]">
+                      JEE Main &amp; Advanced
+                    </h1>
+                    <p className="mt-2.5 text-[12.5px] min-[390px]:text-[13px] sm:text-[14.5px] lg:text-[15px] text-slate-200/85 leading-[1.54] sm:leading-[1.58] max-w-[590px]">
+                      {config.subtitle?.trim() ===
+                      'Structured Physics, Chemistry, and Mathematics batches for Class 11, Class 12, and Class 12 PASS students targeting JEE, JEE Main, and JEE Main+Adv.'
+                        ? 'IDL ensures to provide quality education for the optimum results and success of students, so far, we have acquired remarkable selection ratios in competitive exams.'
+                        : config.subtitle}
+                    </p>
+                  </div>
+
+                  {/* CTA Button: Row 2 Left on Mobile, Under Description on sm+ */}
+                  <div className="col-start-1 row-start-2 sm:self-start pt-0.5 sm:pt-1">
+                    <Link
+                      href="/student-enquiry"
+                      className="inline-flex items-center justify-center h-10 sm:h-[42px] px-5 rounded-[10px] bg-white/[0.10] hover:bg-white/[0.16] border border-white/[0.20] hover:border-white/35 text-white text-[13px] sm:text-[13.5px] font-semibold transition-colors whitespace-nowrap"
+                    >
+                      <span>Student Enquiry</span>
+                    </Link>
+                  </div>
+
+                  {/* Atom Illustration: Compact Beside CTA on Mobile, Vertically Centered Right on sm+ */}
+                  <div
+                    data-studio-hero-illustration="true"
+                    className="col-start-2 row-start-2 sm:col-start-2 sm:row-start-1 sm:row-span-2 flex items-center justify-center self-center shrink-0"
+                  >
+                    <JeeAtomHeroIcon className="w-[72px] h-[72px] min-[390px]:w-[78px] min-[390px]:h-[78px] sm:w-[156px] sm:h-[156px] md:w-[186px] md:h-[186px] lg:w-[218px] lg:h-[218px]" />
+                  </div>
+                </div>
+              </section>
+            ) : (
+            <section
+              data-studio-hero="true"
+              className="relative overflow-hidden rounded-2xl sm:rounded-[20px] bg-gradient-to-br from-[#071430] via-[#0B2150] to-[#123272] border border-[#1E3A8A]/40 px-4 py-5 sm:px-8 sm:py-7 lg:px-10 lg:py-8 shadow-[0_14px_34px_-18px_rgba(7,20,48,0.45),inset_0_1px_0_0_rgba(255,255,255,0.08)]"
+            >
             <div
               aria-hidden="true"
               className="absolute inset-0 bg-[radial-gradient(circle,_rgba(255,255,255,0.12)_1px,_transparent_1px)] [background-size:20px_20px] opacity-[0.18] pointer-events-none"
@@ -596,13 +770,6 @@ export function ProgramDetailPage({
                       CBSE Board &amp; Foundation{' '}
                       <span className="text-[#FCD34D] whitespace-nowrap">
                         (Classes 9–12)
-                      </span>
-                    </>
-                  ) : config.key === 'jee' ? (
-                    <>
-                      JEE Main &amp; Advanced{' '}
-                      <span className="text-[#FCD34D] whitespace-nowrap">
-                        2027-2028
                       </span>
                     </>
                   ) : config.key === 'neet' ? (
@@ -632,11 +799,7 @@ export function ProgramDetailPage({
                 </h1>
 
                 <p className="text-[13.5px] sm:text-[15px] text-slate-200/85 leading-[1.6] max-w-[560px]">
-                  {config.key === 'jee' &&
-                  config.subtitle?.trim() ===
-                    'Structured Physics, Chemistry, and Mathematics batches for Class 11, Class 12, and Class 12 PASS students targeting JEE, JEE Main, and JEE Main+Adv.'
-                    ? 'IDL ensures to provide quality education for the optimum results and success of students, so far, we have acquired remarkable selection ratios in competitive exams.'
-                    : config.subtitle}
+                  {config.subtitle}
                 </p>
 
                 {!config.hideHeroMeta && config.meta.length > 0 && (
@@ -667,23 +830,12 @@ export function ProgramDetailPage({
                 data-studio-hero-illustration="true"
                 className="hidden sm:flex items-center justify-center shrink-0 pr-1 lg:pr-2"
               >
-                {config.key === 'jee' ? (
-                  <div className="relative w-[225px] md:w-[275px] lg:w-[315px] aspect-[4/3] -my-5 md:-my-6 lg:-my-8 -mr-2 lg:-mr-4 pointer-events-none select-none">
-                    <Image
-                      src="/images/jee-hero-illustration.jpg"
-                      alt="JEE Physics, Chemistry and Mathematics illustration"
-                      fill
-                      priority
-                      sizes="(min-width: 1024px) 315px, (min-width: 768px) 275px, 225px"
-                      className="object-contain [mask-image:radial-gradient(ellipse_48%_46%_at_51%_50%,black_68%,transparent_100%)] [-webkit-mask-image:radial-gradient(ellipse_48%_46%_at_51%_50%,black_68%,transparent_100%)]"
-                    />
-                  </div>
-                ) : (
-                  <StudioBoardIllustration />
-                )}
+                <StudioBoardIllustration />
               </div>
             </div>
           </section>
+            )}
+          </div>
         ) : (
           <section className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-xl p-5 sm:p-8 shadow-[0_1px_3px_rgba(6,18,46,0.04)]">
             <div className="max-w-2xl space-y-3 sm:space-y-4">
@@ -732,152 +884,166 @@ export function ProgramDetailPage({
           </section>
         )}
 
-        {/* Programs / Batches Section */}
+        {/* Programs / Batches Section & Lower Content (Budh Vihar Inset Width on Studio Pages) */}
+        <div
+          className={cn(
+            isStudio
+              ? 'w-full max-w-[1164px] mx-auto px-6 sm:px-10 md:px-12 lg:px-16 space-y-6 sm:space-y-7'
+              : 'space-y-7 sm:space-y-9'
+          )}
+        >
         <section className="space-y-4 sm:space-y-5">
           {isStudio ? (
-            <div className="space-y-4">
-              {/* Section Heading + Live Course Count & Reset */}
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                  <span
-                    className={cn('w-[3px] h-5 rounded-full shrink-0', accent.accentBar)}
-                    aria-hidden="true"
-                  />
-                  <h2 className="text-[19px] sm:text-[22px] font-bold text-[#0B1F4B] dark:text-white tracking-[-0.02em] leading-snug">
-                    {config.key === 'jee' &&
+            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5 lg:gap-6 border-b border-[#E8EEF6] dark:border-slate-800 pb-3.5 min-w-0">
+              {/* Left: Section Heading */}
+              <div className="flex items-center gap-2.5 shrink-0">
+                <span
+                  className={cn('w-[3px] h-5 rounded-full shrink-0', accent.accentBar)}
+                  aria-hidden="true"
+                />
+                <h2 className="text-[19px] sm:text-[22px] font-bold text-[#0B1F4B] dark:text-white tracking-[-0.02em] leading-snug whitespace-nowrap">
+                  {config.key === 'jee' &&
                     config.tracksHeading?.trim() === 'Choose Your Class & Stream'
-                      ? 'Best Classroom Program For JEE Preparation'
-                      : config.tracksHeading}
-                  </h2>
-                </div>
-
-                {hasActiveStudioFilters && (
-                  <button
-                    type="button"
-                    id="studio-reset-filters"
-                    onClick={handleResetFilters}
-                    className="inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-[#EFF5FF] hover:bg-[#E2ECFE] dark:bg-blue-950/60 dark:hover:bg-blue-900/70 border border-[#D4E3FC] dark:border-blue-800/60 text-[11px] font-semibold text-[#155EEF] dark:text-blue-400 transition-colors shrink-0 sm:ml-auto cursor-pointer"
-                  >
-                    <RotateCcw className="w-3 h-3 stroke-[2]" />
-                    <span>Reset</span>
-                  </button>
-                )}
+                    ? 'JEE Courses'
+                    : config.tracksHeading}
+                </h2>
               </div>
 
-              {/* Unified Inline Dropdown Filter Bar (Classroom Only, No Popup) */}
-              <div
-                data-studio-filter-bar="true"
-                className="bg-white dark:bg-slate-900 border border-[#DCE4F0] dark:border-slate-800 rounded-[14px] p-1.5 shadow-[0_1px_3px_rgba(11,31,75,0.035)]"
-              >
+              {/* Right: Filters Pill + Divider + Session, Class, Stream, Branch (Free Horizontal Scroll on Mobile) */}
+              <div className="relative min-w-0 -mx-6 sm:mx-0 lg:w-auto">
                 <div
-                  className={cn(
-                    'grid gap-1.5 sm:gap-0 sm:divide-x sm:divide-[#E8EEF6] dark:sm:divide-slate-800',
-                    showStreamControl
-                      ? 'grid-cols-2 sm:grid-cols-4'
-                      : 'grid-cols-2 sm:grid-cols-3'
-                  )}
+                  ref={filterScrollRef}
+                  data-studio-filter-bar="true"
+                  style={{ WebkitOverflowScrolling: 'touch' }}
+                  className="flex flex-nowrap items-center gap-x-3.5 sm:gap-x-4 pl-6 pr-8 sm:pl-0 sm:pr-6 lg:pr-0 min-w-0 overflow-x-auto overflow-y-hidden touch-pan-x overscroll-x-contain pb-1 -mb-1 lg:overflow-visible lg:flex-wrap lg:gap-y-2.5 lg:pb-0 lg:mb-0 lg:justify-end [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
                 >
-                  {/* 1. Delhi Branch Dropdown */}
-                  <StudioFilterDropdown
-                    id="studio-center-selector"
-                    label="Delhi Branch"
-                    valueLabel={selectedCenter || 'All Branches'}
-                    active={selectedCenter !== null}
-                    icon={MapPin}
+                  <button
+                    type="button"
+                    id="studio-filters-toggle"
+                    aria-expanded={filtersOpen}
+                    onClick={() => setFiltersOpen((prev) => !prev)}
+                    className="inline-flex items-center gap-1.5 h-[28px] px-2.5 rounded-full bg-white/90 hover:bg-white dark:bg-slate-900 border border-[#DCE5F2] dark:border-slate-700 text-[11.5px] font-semibold tracking-[0.01em] text-[#334155] dark:text-slate-200 hover:border-[#C2D1E5] dark:hover:border-slate-600 hover:text-[#0B1F4B] dark:hover:text-white transition-colors shrink-0 whitespace-nowrap cursor-pointer"
                   >
-                    <FilterMenuOption
-                      label="All Branches"
-                      active={selectedCenter === null}
-                      onClick={() => setSelectedCenter(null)}
-                    />
-                    {activeBranches.map((branch) => (
-                      <FilterMenuOption
-                        key={branch.id}
-                        label={branch.name}
-                        active={selectedCenter === branch.name}
-                        onClick={() => setSelectedCenter(branch.name)}
-                      />
-                    ))}
-                  </StudioFilterDropdown>
+                    <SlidersHorizontal className="w-[13px] h-[13px] stroke-[1.8] text-[#475569] dark:text-slate-300 shrink-0" />
+                    <span>Filters</span>
+                  </button>
 
-                  {/* 3. Class Dropdown */}
-                  <StudioFilterDropdown
-                    id="studio-class-pill"
-                    label="Class"
-                    valueLabel={selectedClass !== 'All' ? selectedClass : 'All Classes'}
-                    active={selectedClass !== 'All'}
-                    icon={GraduationCap}
-                  >
-                    <FilterMenuOption
-                      label="All Classes"
-                      active={selectedClass === 'All'}
-                      onClick={() => handleSelectClass('All')}
-                    />
-                    {programClasses.map((cls) => (
-                      <FilterMenuOption
-                        key={cls}
-                        label={cls}
-                        active={selectedClass === cls}
-                        onClick={() => handleSelectClass(cls)}
+                  {filtersOpen && (
+                    <>
+                      <span
+                        aria-hidden="true"
+                        className="inline-block w-[1px] h-4 bg-[#CBD5E1] dark:bg-slate-700 shrink-0"
                       />
-                    ))}
-                  </StudioFilterDropdown>
 
-                  {/* 4. Stream Dropdown (when applicable) */}
-                  {showStreamControl && (
-                    <StudioFilterDropdown
-                      id="studio-stream-pill"
-                      label="Stream"
-                      valueLabel={
-                        selectedStream ? formatStreamOptionLabel(selectedStream) : 'All Streams'
-                      }
-                      active={selectedStream !== null}
-                      icon={Layers}
-                      contentClassName="min-w-[220px]"
-                    >
-                      <FilterMenuOption
-                        label="All Streams"
-                        active={selectedStream === null}
-                        onClick={() => setSelectedStream(null)}
-                      />
-                      {streamGroups.map((group) => (
-                        <React.Fragment key={group.label}>
-                          <div className="my-1 border-t border-slate-100 dark:border-slate-800" />
-                          <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                            {group.label}
-                          </div>
-                          {group.items.map((st) => (
-                            <FilterMenuOption
-                              key={st}
-                              label={formatStreamOptionLabel(st)}
-                              active={selectedStream === st}
-                              onClick={() => setSelectedStream(selectedStream === st ? null : st)}
-                            />
+                      {/* 1. Session Dropdown (2027–28 only) */}
+                      <StudioFilterDropdown
+                        id="studio-session-pill"
+                        label="SESSION"
+                        valueLabel={sessionSelected ? session : 'SESSION'}
+                        active={sessionSelected}
+                        wrapperClassName="shrink-0"
+                      >
+                        <FilterMenuOption
+                          label="2027–28"
+                          active={session === '2027–28'}
+                          onClick={() => {
+                            setSession('2027–28');
+                            setSessionSelected((prev) => !prev);
+                          }}
+                        />
+                      </StudioFilterDropdown>
+
+                      {/* 2. Class Dropdown */}
+                      <StudioFilterDropdown
+                        id="studio-class-pill"
+                        label="CLASS"
+                        valueLabel={selectedClass !== 'All' ? selectedClass : 'CLASS'}
+                        active={selectedClass !== 'All'}
+                        wrapperClassName="shrink-0"
+                      >
+                        {programClasses.map((cls) => (
+                          <FilterMenuOption
+                            key={cls}
+                            label={cls}
+                            active={selectedClass === cls}
+                            onClick={() => handleSelectClass(selectedClass === cls ? 'All' : cls)}
+                          />
+                        ))}
+                      </StudioFilterDropdown>
+
+                      {/* 3. Stream Dropdown (when applicable) */}
+                      {showStreamControl && (
+                        <StudioFilterDropdown
+                          id="studio-stream-pill"
+                          label="STREAM"
+                          valueLabel={
+                            selectedStream ? formatStreamOptionLabel(selectedStream) : 'STREAM'
+                          }
+                          active={selectedStream !== null}
+                          wrapperClassName="shrink-0"
+                          contentClassName="min-w-[200px]"
+                        >
+                          {streamGroups.map((group, groupIdx) => (
+                            <React.Fragment key={group.label}>
+                              {groupIdx > 0 && (
+                                <div className="my-1 border-t border-slate-100 dark:border-slate-800" />
+                              )}
+                              {group.items.map((st) => (
+                                <FilterMenuOption
+                                  key={st}
+                                  label={formatStreamOptionLabel(st)}
+                                  active={selectedStream === st}
+                                  onClick={() => setSelectedStream(selectedStream === st ? null : st)}
+                                />
+                              ))}
+                            </React.Fragment>
                           ))}
-                        </React.Fragment>
-                      ))}
-                    </StudioFilterDropdown>
+                        </StudioFilterDropdown>
+                      )}
+
+                      {/* 4. Branch Dropdown */}
+                      <StudioFilterDropdown
+                        id="studio-center-selector"
+                        label="BRANCH"
+                        valueLabel={selectedCenter || 'BRANCH'}
+                        active={selectedCenter !== null}
+                        wrapperClassName="shrink-0"
+                      >
+                        {activeBranches.map((branch) => (
+                          <FilterMenuOption
+                            key={branch.id}
+                            label={branch.name}
+                            active={selectedCenter === branch.name}
+                            onClick={() =>
+                              setSelectedCenter(selectedCenter === branch.name ? null : branch.name)
+                            }
+                          />
+                        ))}
+                      </StudioFilterDropdown>
+                    </>
                   )}
 
-                  {/* 4. Session Dropdown */}
-                  <StudioFilterDropdown
-                    id="studio-session-pill"
-                    label="Session"
-                    valueLabel={session}
-                    active={session !== '2026–27'}
-                    icon={Calendar}
-                    wrapperClassName={!showStreamControl ? 'col-span-2 sm:col-span-1' : undefined}
-                  >
-                    {STUDIO_SESSIONS.map((item) => (
-                      <FilterMenuOption
-                        key={item}
-                        label={`Session: ${item}`}
-                        active={session === item}
-                        onClick={() => setSession(item)}
-                      />
-                    ))}
-                  </StudioFilterDropdown>
+                  {hasActiveStudioFilters && (
+                    <button
+                      type="button"
+                      id="studio-reset-filters"
+                      onClick={handleResetFilters}
+                      className="inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-[#EFF5FF] hover:bg-[#E2ECFE] dark:bg-blue-950/60 dark:hover:bg-blue-900/70 border border-[#D4E3FC] dark:border-blue-800/60 text-[11px] font-semibold text-[#155EEF] dark:text-blue-400 transition-colors shrink-0 whitespace-nowrap cursor-pointer"
+                    >
+                      <RotateCcw className="w-3 h-3 stroke-[2]" />
+                      <span>Reset</span>
+                    </button>
+                  )}
                 </div>
+
+                {/* Subtle Right-Edge Scroll Affordance (Mobile/Tablet Only, Hidden When Scrolled to End) */}
+                {showFilterRightFade && (
+                  <span
+                    aria-hidden="true"
+                    data-filter-scroll-fade="true"
+                    className="pointer-events-none absolute inset-y-0 right-0 w-9 bg-gradient-to-l from-[#F6F8FC] via-[#F6F8FC]/85 to-transparent dark:from-slate-950 dark:via-slate-950/85 lg:hidden"
+                  />
+                )}
               </div>
             </div>
           ) : (
@@ -924,67 +1090,241 @@ export function ProgramDetailPage({
           )}
 
           {/* Clean Course Cards Grid */}
-          <div className={cn('grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3', isStudio ? 'gap-4 sm:gap-5' : 'gap-4')}>
+          <div
+            className={cn(
+              'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 items-stretch',
+              isStudio ? 'gap-4 sm:gap-5 lg:gap-6' : 'gap-4'
+            )}
+          >
             {visibleTracks.map((track) => {
               if (isStudio) {
                 const modeBadgeLabel = 'CLASSROOM';
+                const streamKey = config.key === 'jee' ? track.streams?.[0] : undefined;
+                const jeeTierStyle =
+                  streamKey === 'JEE Main'
+                    ? {
+                        label: 'JEE MAIN',
+                        wmMain: 'Main',
+                        wmTopColor: 'rgba(21,94,239,0.48)',
+                        wmMainColor: 'rgba(21,94,239,0.28)',
+                        topBar: 'bg-gradient-to-r from-[#155EEF]/70 via-[#3B82F6]/85 to-[#155EEF]/70',
+                        ribbonBg: 'linear-gradient(90deg, #1D4ED8 0%, #2457DB 100%)',
+                        badge:
+                          'bg-[#EEF5FF] border-[#C9DDFB] text-[#1D4ED8] dark:bg-blue-950/60 dark:border-blue-800/70 dark:text-blue-300',
+                        titleHover: 'group-hover:text-[#155EEF] dark:group-hover:text-blue-400',
+                        arrowHover: 'group-hover:text-[#155EEF] dark:group-hover:text-blue-400',
+                      }
+                    : streamKey === 'JEE'
+                      ? {
+                          label: 'JEE ADVANCE',
+                          wmMain: 'Advance',
+                          wmTopColor: 'rgba(79,70,229,0.48)',
+                          wmMainColor: 'rgba(79,70,229,0.28)',
+                          topBar: 'bg-gradient-to-r from-[#4F46E5]/70 via-[#6366F1]/85 to-[#4F46E5]/70',
+                          ribbonBg: 'linear-gradient(90deg, #4338CA 0%, #4E44D6 100%)',
+                          badge:
+                            'bg-[#EEF2FF] border-[#CFD7FC] text-[#4338CA] dark:bg-indigo-950/60 dark:border-indigo-800/70 dark:text-indigo-300',
+                          titleHover: 'group-hover:text-[#4338CA] dark:group-hover:text-indigo-400',
+                          arrowHover: 'group-hover:text-[#4F46E5] dark:group-hover:text-indigo-400',
+                        }
+                      : streamKey === 'JEE Main+Adv.'
+                        ? {
+                            label: 'JEE MAIN + ADV.',
+                            wmMain: 'Main+Adv.',
+                            wmTopColor: 'rgba(180,83,9,0.48)',
+                            wmMainColor: 'rgba(180,83,9,0.28)',
+                            topBar: 'bg-gradient-to-r from-[#D97706]/65 via-[#F59E0B]/80 to-[#D97706]/65',
+                            ribbonBg: 'linear-gradient(90deg, #B45309 0%, #C25E0A 100%)',
+                            badge:
+                              'bg-[#FEF9EC] border-[#F2DFAC] text-[#A16207] dark:bg-amber-950/60 dark:border-amber-800/70 dark:text-amber-300',
+                            titleHover: 'group-hover:text-[#A16207] dark:group-hover:text-amber-400',
+                            arrowHover: 'group-hover:text-[#D97706] dark:group-hover:text-amber-400',
+                          }
+                        : null;
+                const jeeTargetLabel =
+                  track.classGroup === 'Class 11' ? 'TARGET 2029' : 'TARGET 2028';
 
                 return (
                   <Link
                     key={track.id}
                     href={buildStudioTrackHref(track.ctaHref)}
                     data-prime-course-card={track.id}
-                    className="group relative h-full bg-white dark:bg-slate-900 rounded-[16px] border border-[#DCE4F0] dark:border-slate-800 p-5 sm:p-[22px] shadow-[0_1px_2px_rgba(11,31,75,0.03),0_6px_18px_-14px_rgba(11,31,75,0.12)] hover:border-[#A8C1E8] dark:hover:border-blue-700/70 hover:shadow-[0_14px_30px_-16px_rgba(11,31,75,0.16)] hover:-translate-y-[2px] transition-all duration-200 flex flex-col cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#155EEF]/30"
+                    className={cn(
+                      'group relative h-full bg-[linear-gradient(180deg,#FFFFFF_0%,#FAFDFE_52%,#F2F7FE_100%)] dark:from-slate-900 dark:via-slate-900 dark:to-slate-900/95 rounded-[16px] sm:rounded-[18px] border border-[#DCE5F2] dark:border-slate-800 px-5 pb-5 sm:px-[22px] sm:pb-[22px] shadow-[0_1px_2px_rgba(11,31,75,0.03),0_10px_24px_-18px_rgba(11,31,75,0.14),inset_0_1px_0_rgba(255,255,255,0.95)] hover:shadow-[0_16px_32px_-18px_rgba(11,31,75,0.18),0_4px_10px_-3px_rgba(11,31,75,0.05),inset_0_1px_0_rgba(255,255,255,0.98)] hover:-translate-y-[2px] transition-all duration-200 ease-out flex flex-col cursor-pointer outline-none focus:outline-none focus-visible:outline-none',
+                      jeeTierStyle ? 'pt-[48px] sm:pt-[52px]' : 'pt-5 sm:pt-[22px]'
+                    )}
                   >
-                    {/* Card Header */}
-                    <div className="flex flex-col">
-                      <div className="flex items-center justify-between gap-2.5">
-                        <span className="inline-flex items-center gap-1.5 h-[24px] px-2.5 rounded-full bg-[#F1F5FB] dark:bg-slate-800 border border-[#E0E8F5] dark:border-slate-700 text-[#0B1F4B] dark:text-slate-200 text-[10px] font-bold uppercase tracking-[0.07em] whitespace-nowrap shrink-0">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#F59E0B] shrink-0" aria-hidden="true" />
-                          <span>{modeBadgeLabel}</span>
-                        </span>
-
-                        <span
-                          aria-hidden="true"
-                          className="w-8 h-8 rounded-full bg-[#F8FAFC] dark:bg-slate-800/80 border border-[#E2E8F0] dark:border-slate-700 text-[#475569] group-hover:bg-[#0B1F4B] group-hover:border-[#0B1F4B] group-hover:text-white flex items-center justify-center shrink-0 transition-all duration-200"
+                    {/* Inner clipped layer for rounded top stripe, corner ribbon, upper highlight & watermark */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 overflow-hidden rounded-[15px] sm:rounded-[17px]"
+                    >
+                      <span className="absolute inset-x-0 top-0 h-[72px] bg-[radial-gradient(ellipse_90%_80%_at_50%_0%,rgba(255,255,255,0.88)_0%,transparent_72%)]" />
+                      {jeeTierStyle && (
+                        <span className={cn('absolute top-0 inset-x-0 h-[2px]', jeeTierStyle.topBar)} />
+                      )}
+                      {jeeTierStyle && (
+                        <div
+                          data-target-ribbon="true"
+                          style={{ filter: 'drop-shadow(0 1.5px 3px rgba(11,31,75,0.14))' }}
+                          className="absolute top-0 left-0 z-10"
                         >
-                          <ArrowUpRight className="w-3.5 h-3.5 stroke-[2] transition-transform duration-200 group-hover:translate-x-[0.5px] group-hover:-translate-y-[0.5px]" />
-                        </span>
-                      </div>
-
-                      <div className="mt-4 md:min-h-[82px]">
-                        <h3 className="text-[16.5px] sm:text-[17.5px] font-bold tracking-[-0.02em] text-[#0B1F4B] dark:text-white leading-[1.28] uppercase group-hover:text-[#155EEF] dark:group-hover:text-blue-400 transition-colors">
-                          {track.title}
-                        </h3>
-                        <p className="mt-2 text-[11px] sm:text-[11.5px] font-semibold tracking-[0.025em] text-[#475569] dark:text-slate-300 uppercase leading-[1.45]">
-                          {track.audience}
-                        </p>
-                        {track.duration && (
-                          <p className="mt-0.5 text-[11px] font-medium tracking-[0.02em] text-[#64748B] dark:text-slate-400 uppercase leading-[1.4]">
-                            {track.duration}
-                          </p>
-                        )}
-                      </div>
+                          <div
+                            style={{
+                              background: jeeTierStyle.ribbonBg,
+                              clipPath: 'polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%)',
+                            }}
+                            className="relative inline-flex items-center h-[24px] sm:h-[25px] pl-3.5 sm:pl-4 pr-[22px] sm:pr-[24px] rounded-tl-[15px] sm:rounded-tl-[17px] text-[9.5px] sm:text-[10px] font-bold uppercase tracking-[0.09em] leading-none text-white whitespace-nowrap select-none"
+                          >
+                            {/* Subtle folded facet aligned pixel-exact to the 10px angled right edge */}
+                            <span
+                              style={{
+                                clipPath: 'polygon(0 0, 100% 0, 0 100%)',
+                              }}
+                              className="absolute top-0 right-0 bottom-0 w-[10px] bg-white/[0.16]"
+                            />
+                            <span className="absolute inset-x-0 bottom-0 h-[1px] bg-black/[0.08]" />
+                            <span className="relative z-10">{jeeTargetLabel}</span>
+                          </div>
+                        </div>
+                      )}
+                      {jeeTierStyle && (
+                        <div
+                          data-tier-watermark="true"
+                          className="absolute top-[14px] sm:top-[16px] right-5 sm:right-[22px] flex flex-col items-end text-right select-none"
+                        >
+                          <span
+                            style={{ color: jeeTierStyle.wmTopColor }}
+                            className="text-[9.5px] sm:text-[10.5px] font-[800] uppercase tracking-[0.26em] leading-none mb-[2px]"
+                          >
+                            JEE
+                          </span>
+                          <span
+                            style={{ color: jeeTierStyle.wmMainColor }}
+                            className="text-[18px] sm:text-[21px] font-[900] tracking-[0.005em] leading-[0.95] whitespace-nowrap"
+                          >
+                            {jeeTierStyle.wmMain}
+                          </span>
+                        </div>
+                      )}
                     </div>
 
-                    {/* Card Content */}
-                    <div className="mt-4 pt-4 border-t border-[#EEF2F8] dark:border-slate-800 flex-1">
-                      <ul className="space-y-3">
+                    {/* Card Header: Primary Class Title & Info Below Corner Ribbon */}
+                    <div className={cn('relative z-10 flex flex-col', jeeTierStyle ? 'md:min-h-[68px]' : 'md:min-h-[72px]')}>
+
+                      <div className="flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1.5">
+                        <h3
+                          className={cn(
+                            'text-[18px] sm:text-[19px] font-[800] tracking-[-0.025em] text-[#071B44] dark:text-white leading-tight transition-colors min-w-0',
+                            config.key !== 'jee' && 'uppercase',
+                            jeeTierStyle
+                              ? jeeTierStyle.titleHover
+                              : 'group-hover:text-[#155EEF] dark:group-hover:text-blue-400'
+                          )}
+                        >
+                          {config.key === 'jee'
+                            ? track.title
+                              .replace(/\s*[—–-]\s*JEE.*$/i, '')
+                              .replace(/^CLASS XII PASS\b/i, 'Class 12th PASS')
+                              .replace(/^CLASS XII\b/i, 'Class 12th')
+                              .replace(/^CLASS XI\b/i, 'Class 11th')
+                            : track.title}
+                        </h3>
+
+                        {!jeeTierStyle && (
+                          <span
+                            className="inline-flex items-center gap-1.5 h-[23px] px-2.5 rounded-full border text-[9.5px] font-bold uppercase tracking-[0.075em] whitespace-nowrap shrink-0 bg-[#EEF4FC] dark:bg-slate-800 border-[#D8E3F2] dark:border-slate-700 text-[#0B1F4B] dark:text-slate-200"
+                          >
+                            <span
+                              className="w-1.5 h-1.5 rounded-full shrink-0 bg-[#D97706]"
+                              aria-hidden="true"
+                            />
+                            <span>{modeBadgeLabel}</span>
+                          </span>
+                        )}
+                      </div>
+
+                      <p
+                        className={cn(
+                          'mt-1.5 text-[12px] sm:text-[12.5px] font-semibold leading-[1.4]',
+                          config.key === 'jee'
+                            ? 'text-[#334155] dark:text-slate-300'
+                            : 'text-[11px] sm:text-[11.5px] tracking-[0.025em] text-[#475569] dark:text-slate-300 uppercase'
+                        )}
+                      >
+                        {config.key === 'jee'
+                          ? track.classGroup === 'Class 11'
+                            ? 'Moving to Class 11th'
+                            : track.classGroup === 'Class 12'
+                              ? 'Moving to Class 12th'
+                              : track.classGroup === 'Class 12 PASS'
+                                ? 'Moving to Class 13th'
+                                : track.audience
+                          : track.audience}
+                      </p>
+                      {track.duration && (
+                        <p
+                          className={cn(
+                            'mt-0.5 text-[11.5px] font-medium leading-[1.4]',
+                            config.key === 'jee'
+                              ? 'text-[#64748B] dark:text-slate-400'
+                              : 'text-[11px] tracking-[0.02em] text-[#64748B] dark:text-slate-400 uppercase'
+                          )}
+                        >
+                          {config.key === 'jee'
+                            ? track.classGroup === 'Class 11'
+                              ? 'Duration : 2 Years'
+                              : 'Duration : 1 Year'
+                            : track.duration}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Card Content: Typography-Led Feature List with Subtle Row Dividers (Zero Repeated Icons on JEE) */}
+                    <div className="relative z-10 mt-3.5 pt-3.5 border-t border-[#E4ECF6] dark:border-slate-800 flex-1">
+                      <ul
+                        className={
+                          config.key === 'jee'
+                            ? 'divide-y divide-[#E8EFF8] dark:divide-slate-800/80'
+                            : 'space-y-2.5'
+                        }
+                      >
                         {track.highlights.map((point) => (
                           <li
                             key={point}
-                            className="flex items-start gap-2.5 text-[13px] font-normal text-[#334155] dark:text-slate-300 leading-[1.55]"
+                            className={
+                              config.key === 'jee'
+                                ? 'py-2 first:pt-0 last:pb-0 text-[13px] font-normal text-[#334155] dark:text-slate-300 leading-[1.52]'
+                                : 'flex items-start gap-2.5 text-[13px] font-normal text-[#334155] dark:text-slate-300 leading-[1.55]'
+                            }
                           >
-                            <span
-                              className="w-[18px] h-[18px] rounded-full bg-[#EDF4FF] dark:bg-blue-950/70 text-[#155EEF] dark:text-blue-400 flex items-center justify-center shrink-0 mt-[2px]"
-                              aria-hidden="true"
-                            >
-                              <Check className="w-2.5 h-2.5 stroke-[2.75]" />
+                            {config.key !== 'jee' && (
+                              <span
+                                className="w-[18px] h-[18px] rounded-full flex items-center justify-center shrink-0 mt-[2px] bg-[#E8F1FF] ring-1 ring-[#155EEF]/10 dark:bg-blue-950/70 text-[#155EEF] dark:text-blue-400"
+                                aria-hidden="true"
+                              >
+                                <Check className="w-2.5 h-2.5 stroke-[2.75]" />
+                              </span>
+                            )}
+                            <span className={config.key === 'jee' ? 'block' : 'min-w-0'}>
+                              {point}
                             </span>
-                            <span>{point}</span>
                           </li>
                         ))}
                       </ul>
+                    </div>
+
+                    {/* Minimal Bottom-Right Arrow (No Circle, No Shadow, No Outline) */}
+                    <div className="relative z-10 mt-3 pt-2.5 border-t border-[#E4ECF6] dark:border-slate-800 flex items-center justify-end">
+                      <ArrowUpRight
+                        aria-hidden="true"
+                        className={cn(
+                          'w-4 h-4 stroke-[1.9] text-[#64748B] dark:text-slate-400 transition-all duration-200 group-hover:translate-x-[2px] group-hover:-translate-y-[2px]',
+                          jeeTierStyle
+                            ? jeeTierStyle.arrowHover
+                            : 'group-hover:text-[#0B1F4B] dark:group-hover:text-white'
+                        )}
+                      />
                     </div>
                   </Link>
                 );
@@ -1127,6 +1467,7 @@ export function ProgramDetailPage({
             </section>
           </>
         )}
+        </div>
       </div>
     </div>
   );

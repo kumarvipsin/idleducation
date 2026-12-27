@@ -179,26 +179,26 @@ function buildDefaultJeeTracks(): ManagedProgramTrack[] {
   const jeeClasses = [
     {
       classGroup: 'Class 11' as const,
-      romanPrefix: 'CLASS XI',
+      romanPrefix: 'Class 11th',
       slugPrefix: 'class-11',
-      audience: 'CLASS X TO XI MOVING STUDENTS',
+      audience: 'Moving to Class 11th',
     },
     {
       classGroup: 'Class 12' as const,
-      romanPrefix: 'CLASS XII',
+      romanPrefix: 'Class 12th',
       slugPrefix: 'class-12',
-      audience: 'CLASS XI TO XII MOVING STUDENTS',
+      audience: 'Moving to Class 12th',
     },
     {
       classGroup: 'Class 12 PASS' as const,
-      romanPrefix: 'CLASS XII PASS',
+      romanPrefix: 'Class 12th PASS',
       slugPrefix: 'class-12-pass',
-      audience: 'CLASS XII PASSED STUDENTS',
+      audience: 'Moving to Class 13th',
     },
   ];
   const jeeStreams: { stream: StreamOption; slugSuffix: string; label: string }[] = [
-    { stream: 'JEE', slugSuffix: 'jee', label: 'JEE' },
     { stream: 'JEE Main', slugSuffix: 'jee-main', label: 'JEE MAIN' },
+    { stream: 'JEE', slugSuffix: 'jee', label: 'JEE' },
     { stream: 'JEE Main+Adv.', slugSuffix: 'jee-main-adv', label: 'JEE MAIN+ADV.' },
   ];
 
@@ -209,10 +209,10 @@ function buildDefaultJeeTracks(): ManagedProgramTrack[] {
       tracks.push({
         id: `${cls.slugPrefix}-${st.slugSuffix}`,
         programKey: 'jee',
-        title: `${cls.romanPrefix} — ${st.label}`,
+        title: cls.romanPrefix,
         tag: 'CLASSROOM',
         audience: cls.audience,
-        duration: '(DURATION : 1 YEAR)',
+        duration: cls.classGroup === 'Class 11' ? 'Duration : 2 Years' : 'Duration : 1 Year',
         classGroup: cls.classGroup,
         streams: [st.stream],
         highlights: [...COURSE_CLASSROOM_HIGHLIGHTS],
@@ -307,7 +307,7 @@ export function buildDefaultCourseOfferingsCatalog(): CourseOfferingsCatalog {
       cardTitle: 'JEE',
       cardSubtitle: 'Class 11th 12th 12th PASS',
       badge: 'JEE Main & Advanced',
-      heroTitle: 'JEE Main & Advanced 2027-2028',
+      heroTitle: 'JEE Main & Advanced',
       heroSubtitle:
         'IDL ensures to provide quality education for the optimum results and success of students, so far, we have acquired remarkable selection ratios in competitive exams.',
       tracksHeading: 'Best Classroom Program For JEE Preparation',
