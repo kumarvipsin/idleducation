@@ -10,6 +10,7 @@ import {
     Phone,
 } from 'lucide-react';
 import { FeeBreakupSlideDown } from '@/components/courses/fee-breakup-panel';
+import { CourseOverviewTabs } from '@/components/courses/course-overview-tabs';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -160,30 +161,40 @@ function CourseEnrollmentCard({
     const hindiEnabled = course.languages?.includes('Hindi');
 
     return (
-        <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F2] dark:border-slate-800 p-5 shadow-[0_1px_4px_rgba(11,31,75,0.03)]">
-            
-            {/* Card Title */}
-            <h3 className="text-[15.5px] sm:text-[16px] font-bold text-[#0B1F4B] dark:text-white pb-3 border-b border-[#EBF0F7] dark:border-slate-800 tracking-tight">
-                Select your course preference
-            </h3>
+        <div
+            data-enrollment-panel="true"
+            className="w-full bg-white dark:bg-slate-900 rounded-[20px] border border-[#DDE6F3] dark:border-slate-800 p-5 sm:p-6 shadow-[0_20px_44px_-20px_rgba(11,31,75,0.16),0_2px_10px_-3px_rgba(11,31,75,0.04)]"
+        >
 
-            {/* Preference Sections (Flat with subtle dividers) */}
-            <div className="divide-y divide-[#EBF0F7] dark:divide-slate-800">
-                
-                {/* 1. SELECT LANGUAGE */}
-                <div className="py-3.5">
+            {/* Panel Header — Structured Configurator Title with Subtle Blue Marker */}
+            <div className="flex items-center gap-2.5 pb-[18px] border-b border-[#EBF0F7] dark:border-slate-800">
+                <span
+                    aria-hidden="true"
+                    data-panel-header-accent="true"
+                    className="w-[3px] h-[18px] rounded-full bg-[#155EEF] shrink-0"
+                />
+                <h3 className="text-[17.5px] sm:text-[18.5px] font-extrabold text-[#071B44] dark:text-white tracking-[-0.025em] leading-[1.28]">
+                    Select your course preference
+                </h3>
+            </div>
+
+            {/* Preference Sections — Consistent Rhythm, Minimal Visual Noise */}
+            <div className="space-y-4 pt-[18px]">
+
+                {/* 1. SELECT LANGUAGE — Recessed Segmented Control */}
+                <div>
                     <span className="text-[12px] font-semibold text-[#334155] dark:text-slate-200 block mb-2 leading-none">
                         Language
                     </span>
-                    <div className="flex items-center gap-2">
+                    <div className="grid grid-cols-2 gap-1 p-1 rounded-[12px] bg-[#F1F5FB] dark:bg-slate-800/75">
                         <button
                             type="button"
                             id="select-lang-english"
                             onClick={() => setSelectedLanguage('English')}
-                            className={`h-9 px-3.5 rounded-lg text-xs transition-colors cursor-pointer ${
+                            className={`h-[40px] px-3 rounded-[9px] text-[12.5px] transition-all duration-150 cursor-pointer flex items-center justify-center ${
                                 selectedLanguage === 'English'
-                                    ? 'bg-[#F2F6FC] border border-[#0B1F4B]/35 text-[#0B1F4B] font-semibold ring-1 ring-[#0B1F4B]/10 dark:bg-slate-800 dark:border-slate-500 dark:text-white'
-                                    : 'border border-[#DCE4F0] dark:border-slate-700 bg-white dark:bg-slate-900 text-[#475569] dark:text-slate-300 font-medium hover:border-[#B9C7DC]'
+                                    ? 'bg-[#EAF2FF] border border-[#B9D2FA] text-[#155EEF] font-semibold shadow-[0_1px_2px_rgba(21,94,239,0.08)] dark:bg-blue-950/70 dark:border-blue-700/60 dark:text-blue-300'
+                                    : 'border border-transparent bg-transparent text-[#475569] dark:text-slate-300 font-medium hover:text-[#071B44] hover:bg-white/65 dark:hover:bg-slate-800'
                             }`}
                         >
                             English
@@ -194,12 +205,12 @@ function CourseEnrollmentCard({
                             id="select-lang-hindi"
                             disabled={!hindiEnabled}
                             onClick={() => hindiEnabled && setSelectedLanguage('Hindi')}
-                            className={`h-9 px-3.5 rounded-lg text-xs transition-colors ${
+                            className={`h-[40px] px-3 rounded-[9px] text-[12.5px] transition-all duration-150 flex items-center justify-center ${
                                 !hindiEnabled
-                                    ? 'font-medium border border-[#E8EEF6] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-800/50 text-slate-400 dark:text-slate-500 cursor-not-allowed opacity-75'
+                                    ? 'border border-transparent bg-transparent font-medium text-[#94A3B8] dark:text-slate-500 cursor-not-allowed opacity-75'
                                     : selectedLanguage === 'Hindi'
-                                        ? 'bg-[#F2F6FC] border border-[#0B1F4B]/35 text-[#0B1F4B] font-semibold ring-1 ring-[#0B1F4B]/10 dark:bg-slate-800 dark:border-slate-500 dark:text-white cursor-pointer'
-                                        : 'border border-[#DCE4F0] dark:border-slate-700 bg-white dark:bg-slate-900 text-[#475569] dark:text-slate-300 font-medium hover:border-[#B9C7DC] cursor-pointer'
+                                        ? 'bg-[#EAF2FF] border border-[#B9D2FA] text-[#155EEF] font-semibold shadow-[0_1px_2px_rgba(21,94,239,0.08)] dark:bg-blue-950/70 dark:border-blue-700/60 dark:text-blue-300 cursor-pointer'
+                                        : 'border border-transparent bg-transparent text-[#475569] dark:text-slate-300 font-medium hover:text-[#071B44] hover:bg-white/65 dark:hover:bg-slate-800 cursor-pointer'
                             }`}
                         >
                             Hindi
@@ -207,21 +218,21 @@ function CourseEnrollmentCard({
                     </div>
                 </div>
 
-                {/* 2. SELECT START DATE */}
-                <div className="py-3.5">
+                {/* 2. SELECT START DATE — Refined Selection Tiles */}
+                <div>
                     <span className="text-[12px] font-semibold text-[#334155] dark:text-slate-200 block mb-2 leading-none">
                         Start Date
                     </span>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="grid grid-cols-2 gap-2.5">
                         {course.startDates.map((date) => (
                             <button
                                 key={date}
                                 type="button"
                                 onClick={() => onSelectStartDate(date)}
-                                className={`h-9 px-3.5 rounded-lg text-xs transition-colors cursor-pointer ${
+                                className={`h-[40px] px-2.5 rounded-[10px] text-[12.5px] transition-all duration-150 cursor-pointer whitespace-nowrap flex items-center justify-center ${
                                     selectedStartDate === date
-                                        ? 'bg-[#F2F6FC] border border-[#0B1F4B]/35 text-[#0B1F4B] font-semibold ring-1 ring-[#0B1F4B]/10 dark:bg-slate-800 dark:border-slate-500 dark:text-white'
-                                        : 'border border-[#DCE4F0] dark:border-slate-700 bg-white dark:bg-slate-900 text-[#475569] dark:text-slate-300 font-medium hover:border-[#B9C7DC] hover:text-[#0B1F4B] hover:bg-[#FAFBFD]'
+                                        ? 'bg-[#EAF2FF] border border-[#155EEF]/65 text-[#155EEF] font-semibold shadow-[0_1px_3px_rgba(21,94,239,0.10)] dark:bg-blue-950/70 dark:border-blue-500/70 dark:text-blue-300'
+                                        : 'border border-[#E0E8F4] dark:border-slate-700/80 bg-[#F7FAFD] dark:bg-slate-800/50 text-[#334155] dark:text-slate-300 font-medium hover:border-[#B8CBE5] hover:text-[#071B44] hover:bg-[#EFF5FD] dark:hover:bg-slate-800'
                                 }`}
                             >
                                 {date}
@@ -235,72 +246,66 @@ function CourseEnrollmentCard({
                     )}
                 </div>
 
-                {/* 3. DIRECT BRANCH DISPLAY WITH INLINE CHANGE OPTION */}
-                <div className="pt-3.5">
-                    <div className="flex items-center justify-between mb-2">
-                        <span className="text-[12px] font-semibold text-[#334155] dark:text-slate-200 leading-none">
-                            Preferred Branch
-                        </span>
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <button
-                                    type="button"
-                                    id="change-branch-link"
-                                    className="text-[12px] font-semibold text-[#155EEF] dark:text-blue-400 hover:text-[#0B1F4B] hover:underline cursor-pointer inline-flex items-center gap-0.5 transition-colors"
-                                >
-                                    <span>Change</span>
-                                    <ChevronDown className="w-3 h-3" />
-                                </button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent 
-                                align="end" 
-                                className="w-[calc(100vw-3rem)] sm:w-[220px] max-w-xs bg-white dark:bg-slate-900 border-[#DCE4F0] dark:border-slate-800 p-1.5 shadow-lg rounded-xl z-50"
+                {/* 3. PREFERRED BRANCH — Full Interactive Branch Selector Dropdown */}
+                <div>
+                    <span className="text-[12px] font-semibold text-[#334155] dark:text-slate-200 block mb-2 leading-none">
+                        Preferred Branch
+                    </span>
+                    <DropdownMenu modal={false}>
+                        <DropdownMenuTrigger asChild>
+                            <button
+                                type="button"
+                                id="change-branch-link"
+                                className="group w-full min-h-[46px] px-3 py-2 rounded-[12px] border border-[#E0E8F4] dark:border-slate-800 bg-[#F7FAFD] hover:bg-[#F1F6FE] hover:border-[#B8CBE5] data-[state=open]:bg-[#EEF4FF] data-[state=open]:border-[#155EEF]/55 dark:bg-slate-800/55 dark:hover:bg-slate-800 flex items-center justify-between gap-2.5 text-left transition-all duration-150 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#155EEF]/25"
                             >
-                                <div className="px-2.5 py-1 text-[9.5px] font-bold uppercase tracking-wider text-slate-400">
-                                    Change Learning Branch
-                                </div>
-                                {branches.map((b) => (
-                                    <DropdownMenuItem
-                                        key={b.id}
-                                        onClick={() => setSelectedBranch(b.name)}
-                                        className={`flex items-center justify-between px-2.5 py-2 rounded-lg cursor-pointer text-xs my-0.5 focus:bg-[#F2F6FC] focus:text-[#0B1F4B] dark:focus:bg-slate-800 dark:focus:text-white ${
-                                            selectedBranch === b.name 
-                                                ? 'bg-[#F2F6FC] dark:bg-slate-800 text-[#0B1F4B] dark:text-white font-semibold' 
-                                                : 'text-slate-700 dark:text-slate-200 hover:bg-[#FAFBFD] dark:hover:bg-slate-800 font-medium'
+                                <span className="flex items-center gap-2.5 min-w-0">
+                                    <span className="w-7 h-7 rounded-[9px] bg-[#E6EFFD] dark:bg-blue-950/70 flex items-center justify-center shrink-0">
+                                        <MapPin className="w-3.5 h-3.5 text-[#155EEF] dark:text-blue-400 stroke-[2.2]" />
+                                    </span>
+                                    <span className="text-[13.5px] font-semibold text-[#071B44] dark:text-slate-100 truncate">
+                                        {selectedBranch}
+                                    </span>
+                                </span>
+                                <ChevronDown
+                                    aria-hidden="true"
+                                    className="w-4 h-4 text-[#64748B] group-hover:text-[#155EEF] group-data-[state=open]:text-[#155EEF] group-data-[state=open]:rotate-180 shrink-0 transition-all duration-150"
+                                />
+                            </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent
+                            align="start"
+                            sideOffset={6}
+                            className="w-[var(--radix-dropdown-menu-trigger-width)] min-w-[220px] bg-white dark:bg-slate-900 border-[#DCE4F0] dark:border-slate-800 p-1.5 shadow-[0_12px_28px_-8px_rgba(11,31,75,0.16)] rounded-xl z-50"
+                        >
+                            <div className="px-2.5 py-1 text-[9.5px] font-bold uppercase tracking-wider text-slate-400">
+                                Change Learning Branch
+                            </div>
+                            {branches.map((b) => (
+                                <DropdownMenuItem
+                                    key={b.id}
+                                    onClick={() => setSelectedBranch(b.name)}
+                                    className={`flex items-center justify-between px-2.5 py-2 rounded-lg cursor-pointer text-xs my-0.5 focus:bg-[#EEF4FF] focus:text-[#155EEF] dark:focus:bg-slate-800 dark:focus:text-white ${selectedBranch === b.name
+                                        ? 'bg-[#EEF4FF] dark:bg-blue-950/60 text-[#155EEF] dark:text-blue-300 font-semibold'
+                                        : 'text-slate-700 dark:text-slate-200 hover:bg-[#F8FAFE] dark:hover:bg-slate-800 font-medium'
                                         }`}
-                                    >
-                                        <span>{b.name}</span>
-                                        {selectedBranch === b.name && (
-                                            <Check className="w-3.5 h-3.5 text-[#0B1F4B] dark:text-white shrink-0 ml-2" />
-                                        )}
-                                    </DropdownMenuItem>
-                                ))}
-                            </DropdownMenuContent>
-                        </DropdownMenu>
-                    </div>
-                    <div className="min-h-[40px] px-3 py-2 rounded-lg border border-[#DCE4F0] dark:border-slate-800 bg-[#FAFBFD] dark:bg-slate-800/60 flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2 truncate">
-                            <span className="w-5 h-5 rounded-full bg-[#EEF3FB] dark:bg-slate-800 flex items-center justify-center shrink-0">
-                                <MapPin className="w-3 h-3 text-[#0B1F4B] dark:text-slate-300" />
-                            </span>
-                            <span className="text-[12.5px] font-semibold text-[#0B1F4B] dark:text-slate-200 truncate">
-                                {selectedBranch}
-                            </span>
-                        </div>
-                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#0B1F4B]/80 dark:text-slate-300 uppercase tracking-wider shrink-0 bg-white dark:bg-slate-800 border border-[#DCE4F0] dark:border-slate-700 px-2 py-0.5 rounded-md">
-                            <Check className="w-2.5 h-2.5 text-[#155EEF]" aria-hidden="true" />
-                            <span>Selected</span>
-                        </span>
-                    </div>
+                                >
+                                    <span>{b.name}</span>
+                                    {selectedBranch === b.name && (
+                                        <Check className="w-3.5 h-3.5 text-[#155EEF] dark:text-blue-400 shrink-0 ml-2" />
+                                    )}
+                                </DropdownMenuItem>
+                            ))}
+                        </DropdownMenuContent>
+                    </DropdownMenu>
                 </div>
 
             </div>
 
-            {/* Course Fee & Fee Structure */}
-            <div className="mt-4 pt-4 border-t border-[#EBF0F7] dark:border-slate-800">
+            {/* Course Fee Section — Soft Tinted Structured Summary */}
+            <div className="mt-5 px-4 py-3.5 rounded-[14px] bg-[#F5F8FE] dark:bg-slate-800/50 border border-[#E8EFF9] dark:border-slate-800">
                 <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                        <h4 className="text-[11px] font-bold uppercase tracking-[0.07em] text-[#5B6B86] dark:text-slate-400 leading-tight whitespace-nowrap">
+                        <h4 className="text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#64748B] dark:text-slate-400 leading-tight whitespace-nowrap">
                             Course Fee
                         </h4>
                         <button
@@ -309,7 +314,7 @@ function CourseEnrollmentCard({
                             id="view-fee-structure-btn"
                             aria-expanded={feeStructureOpen}
                             onClick={onToggleFeeStructure}
-                            className="mt-1 text-[12px] sm:text-[12.5px] font-semibold text-[#155EEF] dark:text-blue-400 hover:text-[#0B1F4B] inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
+                            className="mt-1.5 text-[12px] font-semibold text-[#155EEF] dark:text-blue-400 hover:text-[#0B1F4B] inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
                         >
                             <span className="underline underline-offset-2">View fee breakup</span>
                             <ChevronDown
@@ -319,7 +324,7 @@ function CourseEnrollmentCard({
                         </button>
                     </div>
                     <div className="text-right shrink-0">
-                        <span className="text-[24px] sm:text-[26px] font-extrabold text-[#0B1F4B] dark:text-white tracking-tight leading-none whitespace-nowrap tabular-nums">
+                        <span className="text-[27px] sm:text-[29px] font-extrabold text-[#071B44] dark:text-white tracking-[-0.03em] leading-none whitespace-nowrap tabular-nums">
                             ₹{currentFee.toLocaleString('en-IN')}
                         </span>
                     </div>
@@ -334,34 +339,41 @@ function CourseEnrollmentCard({
                     tuitionFee={feeBreakdown.tuitionFee}
                     triggerRef={feeTriggerRef}
                 />
-
-                {/* Enroll Now Button - Deep Navy Primary CTA */}
-                <button
-                    type="button"
-                    id="enroll-now-button"
-                    disabled={isProcessingPayment}
-                    onClick={onEnrollNow}
-                    className="mt-3.5 w-full h-11 bg-[#0B1F4B] hover:bg-[#143272] text-white font-semibold rounded-lg text-[14px] tracking-[0.01em] shadow-[0_2px_8px_rgba(11,31,75,0.12)] transition-all active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
-                >
-                    {isProcessingPayment ? (
-                        <>
-                            <div className="w-3.5 h-3.5 rounded-full border-2 border-white border-t-transparent animate-spin" />
-                            <span>Opening Checkout...</span>
-                        </>
-                    ) : (
-                        <span>Enroll Now</span>
-                    )}
-                </button>
             </div>
 
-            {/* Counselling Area - Subtle Support Row */}
-            <div className="mt-3.5 pt-3 border-t border-[#EBF0F7] dark:border-slate-800 text-center">
-                <a 
+            {/* Enroll Now Button — Strongest Primary CTA */}
+            <button
+                type="button"
+                id="enroll-now-button"
+                disabled={isProcessingPayment}
+                onClick={onEnrollNow}
+                className="mt-4 w-full h-[50px] bg-[#0B1F4B] hover:bg-[#12306E] text-white font-bold rounded-[12px] text-[15px] tracking-[0.01em] shadow-[0_10px_22px_-10px_rgba(11,31,75,0.50),inset_0_1px_0_rgba(255,255,255,0.14)] hover:-translate-y-[1px] active:translate-y-0 active:scale-[0.985] transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
+            >
+                {isProcessingPayment ? (
+                    <>
+                        <div className="w-3.5 h-3.5 rounded-full border-2 border-white border-t-transparent animate-spin" />
+                        <span>Opening Checkout...</span>
+                    </>
+                ) : (
+                    <span>Enroll Now</span>
+                )}
+            </button>
+
+            {/* Counseling Area — Non-Wrapping Phone Number & Clean Divider */}
+            <div className="mt-4 pt-3.5 border-t border-[#EBF0F7] dark:border-slate-800">
+                <a
                     href="tel:+918860040010"
-                    className="inline-flex items-center gap-1.5 text-[11px] sm:text-[11.5px] font-medium text-[#64748B] hover:text-[#0B1F4B] dark:text-slate-400 dark:hover:text-white transition-colors"
+                    className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-[11.5px] sm:text-[12px] font-medium text-[#475569] hover:text-[#155EEF] dark:text-slate-400 dark:hover:text-blue-400 leading-snug text-center transition-colors"
                 >
-                    <Phone className="w-3 h-3 text-slate-400 shrink-0" />
-                    <span>Need Admission Counseling? Call +91 8860040010</span>
+                    <span className="inline-flex items-center gap-1.5">
+                        <span className="w-6 h-6 rounded-full bg-[#EEF4FF] dark:bg-blue-950/60 flex items-center justify-center shrink-0">
+                            <Phone className="w-3 h-3 text-[#155EEF] dark:text-blue-400 stroke-[2.2]" />
+                        </span>
+                        <span>Need Admission Counseling?</span>
+                    </span>
+                    <span className="whitespace-nowrap font-semibold text-[#071B44] dark:text-slate-200">
+                        Call +91 8860040010
+                    </span>
                 </a>
             </div>
 
@@ -415,6 +427,46 @@ export function CourseDetailClient({ slug }: { slug: string }) {
     const courseTitleSegments = useMemo(() => {
         return courseTitle.split('|').map(s => s.trim());
     }, [courseTitle]);
+
+    // Structured hero heading, meta, and selection badge matching flagship classroom layout
+    const heroHeader = useMemo(() => {
+        const rawSession = (searchParams.get('session') || courseTitleSegments[2] || '2027–28').trim();
+        const isClass11 = normalizedSlug.startsWith('class-11');
+        const isClass12Pass = normalizedSlug.includes('12-pass');
+        const isClass12 = normalizedSlug.startsWith('class-12') && !isClass12Pass;
+        const classMeta = isClass11
+            ? 'Class 11'
+            : isClass12Pass
+                ? 'Class 12 PASS'
+                : isClass12
+                    ? 'Class 12'
+                    : courseTitleSegments[0] || '';
+        const targetYear = isClass11 ? '2029' : '2028';
+        const batchName = isClass11 ? 'NURTURE' : isClass12Pass ? 'DROPPER' : 'ENTHUSE';
+        const durationMeta =
+            isClass11 && normalizedSlug.includes('jee') ? '2 Years' : course.durationLabel;
+
+        if (normalizedSlug.includes('jee')) {
+            return {
+                title: `JEE (Main + Advanced) : TARGET ${targetYear}`,
+                metaItems: [classMeta, durationMeta, rawSession].filter(Boolean),
+                selections: '1000+ IIT Selections',
+            };
+        }
+        if (normalizedSlug.includes('neet')) {
+            const neetBatch = isClass12Pass ? 'ACHIEVER' : batchName;
+            return {
+                title: `NEET (UG) ${neetBatch} : TARGET ${targetYear}`,
+                metaItems: [classMeta, durationMeta, rawSession].filter(Boolean),
+                selections: '1000+ Medical Selections',
+            };
+        }
+        return {
+            title: courseTitleSegments.slice(0, 2).join(' — ').toUpperCase(),
+            metaItems: [classMeta, course.durationLabel, rawSession].filter(Boolean),
+            selections: '1000+ Selections',
+        };
+    }, [course.durationLabel, courseTitleSegments, normalizedSlug, searchParams]);
 
 
     // Format subjects cleanly with interpuncts ' · '
@@ -502,152 +554,189 @@ export function CourseDetailClient({ slug }: { slug: string }) {
     };
 
     return (
-        <div className="min-h-screen bg-[#F6F8FC] dark:bg-slate-950 text-[#0B1F4B] dark:text-slate-100 selection:bg-blue-100 selection:text-blue-900 pt-5 sm:pt-7 pb-14 sm:pb-20">
-            <div className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-                    
-                    {/* ── LEFT COLUMN: Course Overview Hero, Mobile Enrollment, & About the Course ── */}
-                    <div className="lg:col-span-7 xl:col-span-8 space-y-4 sm:space-y-5">
-                        
-                        {/* 1. Course Overview Hero Card */}
-                        <div className="rounded-xl bg-white dark:bg-slate-900 border border-[#E2E8F2] dark:border-slate-800 p-5 sm:p-6 shadow-[0_1px_4px_rgba(11,31,75,0.03)] space-y-3.5">
-                            
-                            {/* Main Course Title */}
-                            <h1 className="text-[18px] sm:text-[20px] lg:text-[21px] font-bold text-[#0B1F4B] dark:text-white tracking-[-0.015em] leading-[1.35] flex items-center flex-wrap gap-x-2.5 gap-y-1">
-                                {courseTitleSegments.map((segment, index) => {
-                                    const isSession = /^\d{4}[–-]\d{2,4}$/.test(segment.trim());
-                                    const containsSession = segment.match(/^(.*?)\s*(\d{4}[–-]\d{2,4})$/);
-                                    const separator = index > 0 ? (
-                                        <span
-                                            aria-hidden="true"
-                                            className="hidden sm:inline-block w-px h-4 bg-[#D8E1EE] dark:bg-slate-700 shrink-0"
-                                        />
-                                    ) : null;
+        <div className="min-h-screen bg-white dark:bg-slate-950 text-[#0B1F4B] dark:text-slate-100 selection:bg-blue-100 selection:text-blue-900">
+            <div className="relative w-full pb-16 sm:pb-24">
+                {/* Full-bleed cool sapphire-ice hero band on desktop (matches IDL navy & royal-blue identity) */}
+                <div
+                    aria-hidden="true"
+                    data-course-hero-band="true"
+                    className="hidden lg:block absolute inset-x-0 top-0 h-[312px] bg-[linear-gradient(120deg,#E8F1FF_0%,#F2F7FE_52%,#E3EEFC_100%)] dark:bg-[linear-gradient(120deg,#0A162D_0%,#0E1D39_52%,#112242_100%)] border-b border-[#D6E3F4] dark:border-slate-800 pointer-events-none overflow-hidden"
+                >
+                    <div className="absolute inset-0 bg-[radial-gradient(circle,_rgba(21,94,239,0.12)_1px,_transparent_1px)] [background-size:24px_24px] opacity-[0.4]" />
+                    <div
+                        className="absolute -top-20 right-[12%] w-[440px] h-[300px] rounded-full"
+                        style={{
+                            background:
+                                'radial-gradient(circle, rgba(255,255,255,0.68) 0%, rgba(255,255,255,0) 70%)',
+                        }}
+                    />
+                </div>
 
-                                    if (isSession) {
-                                        return (
-                                            <React.Fragment key={index}>
-                                                {separator}
-                                                <span className="text-[#5B6B86] dark:text-slate-400 font-medium">
-                                                    {segment}
-                                                </span>
-                                            </React.Fragment>
-                                        );
-                                    }
+                <div className="relative z-10 max-w-[1200px] mx-auto px-5 sm:px-6 lg:px-8">
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 lg:gap-12 xl:gap-14 items-start">
 
-                                    if (containsSession && index === courseTitleSegments.length - 1) {
-                                        const prefix = containsSession[1];
-                                        const year = containsSession[2];
-                                        return (
-                                            <React.Fragment key={index}>
-                                                {separator}
-                                                <span className="inline-flex items-center gap-1.5 sm:gap-2">
-                                                    {prefix && <span>{prefix}</span>}
-                                                    <span className="text-[#5B6B86] dark:text-slate-400 font-medium">{year}</span>
-                                                </span>
-                                            </React.Fragment>
-                                        );
-                                    }
+                        {/* ── LEFT COLUMN: Top Hero Band + Unified Seamless White Background Below ── */}
+                        <div className="lg:col-span-7 xl:col-span-8 min-w-0">
 
-                                    return (
-                                        <React.Fragment key={index}>
-                                            {separator}
-                                            <span>{segment}</span>
+                            {/* 1. Course Overview Hero Header */}
+                            <header className="-mx-5 px-5 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 py-7 sm:py-8 lg:py-0 lg:h-[312px] bg-[linear-gradient(120deg,#E8F1FF_0%,#F2F7FE_52%,#E3EEFC_100%)] dark:bg-[linear-gradient(120deg,#0A162D_0%,#0E1D39_52%,#112242_100%)] lg:bg-none dark:lg:bg-none border-b border-[#D6E3F4] dark:border-slate-800 lg:border-b-0 flex flex-col justify-center">
+                                <h1 className="text-[22px] sm:text-[26px] lg:text-[29px] font-extrabold text-[#071B44] dark:text-white tracking-[-0.02em] leading-[1.2] max-w-[620px]">
+                                    {heroHeader.title}
+                                </h1>
+
+                                <div className="mt-3 flex items-center flex-wrap gap-x-3 gap-y-1 text-[13.5px] sm:text-[14.5px] font-medium text-[#475569] dark:text-slate-300 tracking-[0.005em]">
+                                    {heroHeader.metaItems.map((item, idx) => (
+                                        <React.Fragment key={item}>
+                                            {idx > 0 && (
+                                                <span
+                                                    aria-hidden="true"
+                                                    className="w-1 h-1 rounded-full bg-[#94A3B8] dark:bg-slate-500 shrink-0"
+                                                />
+                                            )}
+                                            <span className="whitespace-nowrap">{item}</span>
                                         </React.Fragment>
-                                    );
-                                })}
-                            </h1>
+                                    ))}
+                                </div>
 
-                            {/* Course Metadata (Duration, Mode, Subjects) */}
-                            <div className="pt-3 border-t border-[#EBF0F7] dark:border-slate-800 space-y-2.5">
-                                {/* Row 1: Course Duration & Mode */}
-                                <div className="flex items-center flex-wrap gap-y-1 text-[12.5px] sm:text-[13px] leading-normal">
-                                    <div className="flex items-center gap-1.5 shrink-0">
-                                        <span className="text-[#5B6B86] dark:text-slate-400 font-medium">Course Duration:</span>
-                                        <span className="text-[#0B1F4B] dark:text-slate-100 font-semibold">{course.durationLabel}</span>
-                                    </div>
+                                <div className="mt-5 space-y-3">
+                                    {course.subjects && (
+                                        <div className="flex items-center gap-3">
+                                            <svg
+                                                data-hero-icon="subjects"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                aria-hidden="true"
+                                                className="w-[22px] h-[22px] shrink-0"
+                                            >
+                                                <defs>
+                                                    <mask id="idl-subjects-cutout">
+                                                        <rect x="0" y="0" width="24" height="24" fill="white" />
+                                                        <rect
+                                                            x="8.2"
+                                                            y="1.9"
+                                                            width="13.2"
+                                                            height="16.2"
+                                                            rx="4.2"
+                                                            transform="rotate(10 14.8 10)"
+                                                            fill="black"
+                                                        />
+                                                    </mask>
+                                                    <mask id="idl-subjects-lines">
+                                                        <rect x="0" y="0" width="24" height="24" fill="white" />
+                                                        <g transform="rotate(10 14.8 10)">
+                                                            <rect x="11.7" y="7.5" width="6.2" height="1.9" rx="0.95" fill="black" />
+                                                            <rect x="11.7" y="10.9" width="3.9" height="1.9" rx="0.95" fill="black" />
+                                                        </g>
+                                                    </mask>
+                                                </defs>
+                                                <rect
+                                                    x="2.8"
+                                                    y="4.8"
+                                                    width="11.2"
+                                                    height="14.4"
+                                                    rx="3.4"
+                                                    transform="rotate(-14 8.4 12)"
+                                                    fill="#F97316"
+                                                    mask="url(#idl-subjects-cutout)"
+                                                />
+                                                <rect
+                                                    x="9.0"
+                                                    y="2.7"
+                                                    width="11.6"
+                                                    height="14.6"
+                                                    rx="3.6"
+                                                    transform="rotate(10 14.8 10)"
+                                                    fill="#F97316"
+                                                    mask="url(#idl-subjects-lines)"
+                                                />
+                                            </svg>
+                                            <span className="text-[14px] sm:text-[15px] font-medium text-[#1E293B] dark:text-slate-200 leading-snug">
+                                                {course.subjects}
+                                            </span>
+                                        </div>
+                                    )}
 
-                                    <span className="text-slate-300 dark:text-slate-700 font-light select-none mx-2.5 lg:mx-3" aria-hidden="true">|</span>
-
-                                    <div className="flex items-center gap-1.5 shrink-0">
-                                        <span className="text-[#5B6B86] dark:text-slate-400 font-medium">Mode:</span>
-                                        <span className="text-[#0B1F4B] dark:text-slate-100 font-semibold">{displayMode}</span>
+                                    <div className="flex items-center gap-3">
+                                        <svg
+                                            data-hero-icon="classroom"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            aria-hidden="true"
+                                            className="w-[22px] h-[22px] shrink-0"
+                                        >
+                                            <defs>
+                                                <mask id="idl-classroom-cutout">
+                                                    <rect x="0" y="0" width="24" height="24" fill="white" />
+                                                    {/* Center student (largest) */}
+                                                    <circle cx="12" cy="11.4" r="2.6" fill="black" />
+                                                    <circle cx="12" cy="11.4" r="1.0" fill="white" />
+                                                    <path d="M8.1 17.6C8.1 15.3 9.85 13.7 12 13.7C14.15 13.7 15.9 15.3 15.9 17.6" fill="none" stroke="black" strokeWidth="1.55" strokeLinecap="round" />
+                                                    {/* Left student */}
+                                                    <circle cx="6.5" cy="12.5" r="2.15" fill="black" />
+                                                    <circle cx="6.5" cy="12.5" r="0.75" fill="white" />
+                                                    <path d="M3.6 17.6C3.6 15.9 4.9 14.8 6.5 14.8C7.6 14.8 8.5 15.2 9.0 15.9" fill="none" stroke="black" strokeWidth="1.45" strokeLinecap="round" />
+                                                    {/* Right student */}
+                                                    <circle cx="17.5" cy="12.5" r="2.15" fill="black" />
+                                                    <circle cx="17.5" cy="12.5" r="0.75" fill="white" />
+                                                    <path d="M20.4 17.6C20.4 15.9 19.1 14.8 17.5 14.8C16.4 14.8 15.5 15.2 15.0 15.9" fill="none" stroke="black" strokeWidth="1.45" strokeLinecap="round" />
+                                                </mask>
+                                            </defs>
+                                            <rect
+                                                x="2.4"
+                                                y="2.6"
+                                                width="19.2"
+                                                height="14.6"
+                                                rx="4"
+                                                fill="#F97316"
+                                                mask="url(#idl-classroom-cutout)"
+                                            />
+                                            <rect x="3.2" y="19.2" width="17.6" height="2" rx="1" fill="#F97316" />
+                                        </svg>
+                                        <span className="text-[14px] sm:text-[15px] font-medium text-[#1E293B] dark:text-slate-200 leading-snug">
+                                            {displayMode === 'Offline' ? 'Classroom Program' : displayMode}
+                                        </span>
                                     </div>
                                 </div>
 
-                                {/* Row 2: Subjects placed below Course Duration & Mode */}
-                                {formattedSubjects && (
-                                    <div className="pt-2.5 border-t border-[#F0F4F9] dark:border-slate-800 text-[12.5px] sm:text-[13px] leading-relaxed">
-                                        <span className="text-[#5B6B86] dark:text-slate-400 font-medium block sm:inline sm:mr-1.5">
-                                            Subjects:
-                                        </span>
-                                        <span className="font-semibold text-[#0B1F4B] dark:text-slate-100 mt-0.5 sm:mt-0 block sm:inline">
-                                            {formattedSubjects}
-                                        </span>
-                                    </div>
-                                )}
+                                <div className="mt-6">
+                                    <span
+                                        data-selections-badge="true"
+                                        className="inline-flex items-center px-4 py-2 rounded-[10px] bg-[#0B1F4B] dark:bg-white text-white dark:text-[#071B44] text-[12.5px] sm:text-[13px] font-bold tracking-[0.01em] shadow-[0_6px_16px_-8px_rgba(11,31,75,0.45)]"
+                                    >
+                                        {heroHeader.selections}
+                                    </span>
+                                </div>
+                            </header>
+
+                            {/* 2. Mobile Enrollment Card (Floating sheet on mobile/tablet, hidden on desktop) */}
+                            <div className="block lg:hidden py-6 border-b border-[#E6ECF5] dark:border-slate-800">
+                                <CourseEnrollmentCard {...enrollmentCardProps} />
                             </div>
+
+                            {/* 3. Unified Course Offering + Explore Fee Structure Tabbed Section */}
+                            <div className="pt-8 sm:pt-10">
+                                <CourseOverviewTabs
+                                    languages={course.languages}
+                                    selectedLanguage={selectedLanguage}
+                                    onSelectLanguage={setSelectedLanguage}
+                                    startDates={course.startDates}
+                                    selectedStartDate={selectedStartDate}
+                                    onSelectStartDate={handleSelectStartDate}
+                                    branches={activeBranches}
+                                    selectedBranch={selectedBranch}
+                                    onSelectBranch={setSelectedBranch}
+                                />
+                            </div>
+
                         </div>
 
-                        {/* 2. Mobile Enrollment Card (Visible on mobile/tablet, hidden on desktop lg:hidden) */}
-                        <div className="block lg:hidden">
+                        {/* ── RIGHT COLUMN: Fixed/Sticky Floating Preference & Fee Popup Card (Desktop) ── */}
+                        <aside className="hidden lg:block lg:col-span-5 xl:col-span-4 lg:pt-8 lg:sticky lg:top-[84px] lg:self-start lg:max-h-[calc(100vh-100px)] lg:overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                             <CourseEnrollmentCard {...enrollmentCardProps} />
-                        </div>
-
-                        {/* 3. About the Course Section */}
-                        <div className="bg-white dark:bg-slate-900 border border-[#E2E8F2] dark:border-slate-800 rounded-xl p-5 sm:p-6 shadow-[0_1px_4px_rgba(11,31,75,0.03)]">
-                            <div className="pb-3 border-b border-[#EBF0F7] dark:border-slate-800 mb-4 sm:mb-5">
-                                <h2 className="text-[16px] sm:text-[17.5px] font-bold text-[#0B1F4B] dark:text-white tracking-tight">
-                                    About the Course
-                                </h2>
-                            </div>
-                            <div>
-                                {course.aboutSections.map((sec, idx) => (
-                                    <React.Fragment key={sec.id}>
-                                        {idx > 0 && (
-                                            <div className="border-t border-[#EBF0F7] dark:border-slate-800 my-4 sm:my-5" />
-                                        )}
-                                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-6">
-                                            <div className="flex-1 min-w-0">
-                                                <h3 className="text-[14.5px] sm:text-[15.5px] font-bold text-[#0B1F4B] dark:text-white mb-2 tracking-tight">
-                                                    {sec.title}
-                                                </h3>
-                                                <ul className="space-y-1.5 sm:space-y-2 text-[13px] sm:text-[13.5px] text-[#475569] dark:text-slate-200 leading-[1.6]">
-                                                    {sec.points.map((pt, pIdx) => {
-                                                        const colonIndex = pt.indexOf(': ');
-                                                        const label = colonIndex !== -1 ? pt.slice(0, colonIndex + 1) : '';
-                                                        const text = colonIndex !== -1 ? pt.slice(colonIndex + 2) : pt;
-
-                                                        return (
-                                                            <li key={pIdx} className="flex items-start gap-2.5">
-                                                                <span className="w-1.5 h-1.5 rounded-full bg-[#155EEF]/75 dark:bg-blue-400 mt-[8px] shrink-0" aria-hidden="true" />
-                                                                <span className="leading-[1.6]">
-                                                                    {label && <strong className="font-semibold text-[#0B1F4B] dark:text-white">{label} </strong>}
-                                                                    <span className="text-[#475569] dark:text-slate-300 font-normal">{text}</span>
-                                                                </span>
-                                                            </li>
-                                                        );
-                                                    })}
-                                                </ul>
-                                            </div>
-                                            <div className="shrink-0 self-start sm:self-center w-[88px] h-[76px] sm:w-[96px] sm:h-[84px] rounded-xl bg-[#F8FAFD] dark:bg-slate-800/45 border border-[#EDF2F8] dark:border-slate-800 p-2.5 flex items-center justify-center">
-                                                {renderIllustration(sec.illustrationType)}
-                                            </div>
-                                        </div>
-                                    </React.Fragment>
-                                ))}
-                            </div>
-                        </div>
+                        </aside>
 
                     </div>
-
-                    {/* ── RIGHT COLUMN: Sticky Course Preference & Enrollment Card (Desktop) ── */}
-                    <div className="hidden lg:block lg:col-span-5 xl:col-span-4 lg:sticky lg:top-20">
-                        <CourseEnrollmentCard {...enrollmentCardProps} />
-                    </div>
-
                 </div>
-
             </div>
         </div>
     );

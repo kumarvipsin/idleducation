@@ -325,7 +325,7 @@ export function buildDefaultCourseOfferingsCatalog(): CourseOfferingsCatalog {
       heroTitle: 'NEET UG Medical Entrance 2027-2028',
       heroSubtitle:
         'NCERT line-by-line mastery across Biology, Chemistry, and Physics with regular OMR mock practice for Class 11, Class 12, and Class 12 PASS students.',
-      tracksHeading: 'Choose Your Class & Stream',
+      tracksHeading: 'NEET Courses',
       classes: [...STUDIO_ENTRANCE_CLASSES],
       streams: [...STUDIO_NEET_STREAMS],
       enabled: true,
@@ -340,7 +340,7 @@ export function buildDefaultCourseOfferingsCatalog(): CourseOfferingsCatalog {
       heroTitle: 'CBSE Board & Foundation (Classes 9–12)',
       heroSubtitle:
         'Clear concepts, NCERT mastery, and board-focused test practice across Class 9, Class 10, and Class 11–12 Science, Commerce & Humanities/Arts streams.',
-      tracksHeading: 'Choose Your Class & Stream',
+      tracksHeading: 'CBSE Class 9-12',
       classes: [...STUDIO_CBSE_CLASSES],
       streams: [...STUDIO_ACADEMIC_STREAMS],
       enabled: true,

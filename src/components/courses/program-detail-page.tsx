@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   ArrowLeft,
   ArrowRight,
@@ -380,6 +381,31 @@ function StudioFilterDropdown({
   contentClassName?: string;
   children?: React.ReactNode;
 }) {
+  const [open, setOpen] = useState(false);
+  const pointerRef = useRef<{
+    x: number;
+    y: number;
+    scrollLeft: number;
+    wasOpen: boolean;
+    scroller: HTMLElement | null;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const scroller = pointerRef.current?.scroller;
+    if (!scroller) return;
+    const closeOnScroll = () => setOpen(false);
+    scroller.addEventListener('scroll', closeOnScroll, { passive: true });
+    return () => scroller.removeEventListener('scroll', closeOnScroll);
+  }, [open]);
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    // Never auto-open on pointerdown so mobile horizontal swipes never pop open menus;
+    // open strictly on intentional manual click/tap or keyboard Enter/Space.
+    if (nextOpen) return;
+    setOpen(false);
+  };
+
   return (
     <div className={cn('min-w-0', wrapperClassName)}>
       {disabled ? (
@@ -392,35 +418,68 @@ function StudioFilterDropdown({
           <span className="truncate">{disabledValue || valueLabel}</span>
         </div>
       ) : (
-        <DropdownMenu>
+        <DropdownMenu modal={false} open={open} onOpenChange={handleOpenChange}>
           <DropdownMenuTrigger asChild>
             <button
               type="button"
               id={id}
               aria-label={label}
+              onPointerDown={(e) => {
+                const scroller = e.currentTarget.closest(
+                  '[data-studio-filter-bar="true"]'
+                ) as HTMLElement | null;
+                pointerRef.current = {
+                  x: e.clientX,
+                  y: e.clientY,
+                  scrollLeft: scroller?.scrollLeft ?? 0,
+                  wasOpen: open,
+                  scroller,
+                };
+              }}
+              onClick={(e) => {
+                // Keyboard activation (Enter / Space) always toggles cleanly
+                if (e.detail === 0) {
+                  setOpen((prev) => !prev);
+                  return;
+                }
+                const start = pointerRef.current;
+                pointerRef.current = null;
+                if (!start) return;
+                // Ignore accidental taps during horizontal scrolling or finger drag
+                const moved = Math.hypot(e.clientX - start.x, e.clientY - start.y);
+                const scrolled = Math.abs((start.scroller?.scrollLeft ?? 0) - start.scrollLeft);
+                if (moved > 8 || scrolled > 3) return;
+                // If already open before pointerdown, keep closed instead of re-opening
+                if (start.wasOpen) {
+                  setOpen(false);
+                  return;
+                }
+                setOpen(true);
+              }}
               className={cn(
-                'group inline-flex items-center gap-1 py-2 lg:py-1 bg-transparent text-[12px] sm:text-[12.5px] uppercase tracking-[0.04em] leading-none transition-colors duration-150 outline-none focus-visible:text-[#155EEF] cursor-pointer whitespace-nowrap shrink-0',
+                'group inline-flex items-center gap-1 h-[30px] px-2.5 sm:px-3 rounded-full text-[11px] sm:text-[11.5px] font-semibold uppercase tracking-[0.045em] leading-none transition-all duration-150 outline-none focus-visible:ring-2 focus-visible:ring-[#155EEF]/25 cursor-pointer whitespace-nowrap shrink-0 touch-pan-x',
                 active
-                  ? 'font-bold text-[#155EEF] dark:text-blue-400'
-                  : 'font-bold text-[#334155] dark:text-slate-200 hover:text-[#0B1F4B] dark:hover:text-white'
+                  ? 'bg-[#EFF5FF] dark:bg-blue-950/60 text-[#155EEF] dark:text-blue-400 ring-1 ring-inset ring-[#C9DDFB] dark:ring-blue-800/60'
+                  : 'bg-transparent text-[#334155] dark:text-slate-200 hover:bg-[#F3F7FD] dark:hover:bg-slate-800/80 hover:text-[#0B1F4B] dark:hover:text-white data-[state=open]:bg-[#F3F7FD] dark:data-[state=open]:bg-slate-800/80 data-[state=open]:text-[#0B1F4B] dark:data-[state=open]:text-white'
               )}
             >
               <span className="whitespace-nowrap shrink-0">{valueLabel}</span>
               <ChevronDown
                 className={cn(
-                  'w-3.5 h-3.5 shrink-0 stroke-[2] transition-colors duration-150',
+                  'w-3 h-3 shrink-0 stroke-[2.2] transition-all duration-150 group-data-[state=open]:rotate-180',
                   active
                     ? 'text-[#155EEF] dark:text-blue-400'
-                    : 'text-slate-400 group-hover:text-[#0B1F4B]'
+                    : 'text-slate-400 group-hover:text-[#0B1F4B] group-data-[state=open]:text-[#0B1F4B]'
                 )}
               />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent
             align="start"
+            sideOffset={8}
             collisionPadding={12}
             className={cn(
-              'min-w-[190px] bg-white dark:bg-slate-900 border-[#E2E8F0] dark:border-slate-800 rounded-xl p-1.5 shadow-lg z-50',
+              'min-w-[190px] bg-white dark:bg-slate-900 border-[#DCE5F2] dark:border-slate-800 rounded-xl p-1.5 shadow-[0_12px_28px_-8px_rgba(11,31,75,0.14)] z-50',
               contentClassName
             )}
           >
@@ -486,11 +545,13 @@ export function ProgramDetailPage({
   const [selectedStream, setSelectedStream] = useState<StreamOption | null>(null);
   const [filtersOpen, setFiltersOpen] = useState<boolean>(true);
   const filterScrollRef = useRef<HTMLDivElement | null>(null);
+  const [showFilterLeftFade, setShowFilterLeftFade] = useState<boolean>(false);
   const [showFilterRightFade, setShowFilterRightFade] = useState<boolean>(true);
 
   const updateFilterScrollFade = useCallback(() => {
     const el = filterScrollRef.current;
     if (!el) return;
+    setShowFilterLeftFade(el.scrollLeft > 4);
     setShowFilterRightFade(el.scrollWidth - el.clientWidth - el.scrollLeft > 4);
   }, []);
 
@@ -698,15 +759,24 @@ export function ProgramDetailPage({
             {config.key === 'jee' ? (
               <section
                 data-studio-hero="true"
-                className="relative overflow-hidden rounded-[16px] sm:rounded-[20px] bg-gradient-to-br from-[#06132E] via-[#0A204E] to-[#123274] border border-[#1E3A8A]/35 px-5 py-5 sm:px-8 sm:py-6 lg:px-11 lg:py-7 shadow-[0_12px_28px_-16px_rgba(6,18,46,0.42),inset_0_1px_0_0_rgba(255,255,255,0.09)]"
+                className="relative overflow-hidden rounded-[16px] sm:rounded-[20px] bg-gradient-to-br from-[#05122D] via-[#091F4C] to-[#113172] border border-[#1E3A8A]/35 px-5 py-5 sm:px-8 sm:py-6 lg:px-12 lg:py-7 shadow-[0_14px_32px_-16px_rgba(5,18,45,0.46),inset_0_1px_0_0_rgba(255,255,255,0.11)]"
               >
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 bg-[radial-gradient(circle,_rgba(255,255,255,0.11)_1px,_transparent_1px)] [background-size:22px_22px] opacity-[0.12] pointer-events-none"
+                  className="absolute inset-0 bg-[radial-gradient(circle,_rgba(255,255,255,0.10)_1px,_transparent_1px)] [background-size:24px_24px] opacity-[0.09] pointer-events-none"
+                />
+                {/* Soft cool-sapphire ambient bloom behind the 3D glass emblem */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-[-24px] sm:right-4 lg:right-12 top-1/2 -translate-y-1/2 w-[180px] h-[180px] sm:w-[280px] sm:h-[280px] lg:w-[340px] lg:h-[340px] rounded-full"
+                  style={{
+                    background:
+                      'radial-gradient(circle, rgba(59,130,246,0.24) 0%, rgba(37,99,235,0.09) 46%, transparent 72%)',
+                  }}
                 />
 
-                {/* Responsive Two-Column Composition (Single Atom SVG — Zero Duplicate IDs) */}
-                <div className="relative z-10 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-4 sm:gap-x-8 lg:gap-x-12 lg:max-w-[960px] lg:mx-auto">
+                {/* Responsive Two-Column Composition */}
+                <div className="relative z-10 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-5 sm:gap-x-8 sm:gap-y-4 lg:gap-x-10 lg:max-w-[1000px] lg:mx-auto">
                   {/* Text Block: Spans Full Width on Mobile, Left Column on sm+ */}
                   <div className="col-span-2 sm:col-span-1 sm:col-start-1 sm:row-start-1 sm:self-end min-w-0">
                     <div
@@ -716,7 +786,7 @@ export function ProgramDetailPage({
                     <h1 className="text-[22px] min-[390px]:text-[24px] sm:text-[29px] lg:text-[34px] font-extrabold tracking-[-0.025em] text-white leading-[1.14]">
                       JEE Main &amp; Advanced
                     </h1>
-                    <p className="mt-2.5 text-[12.5px] min-[390px]:text-[13px] sm:text-[14.5px] lg:text-[15px] text-slate-200/85 leading-[1.54] sm:leading-[1.58] max-w-[590px]">
+                    <p className="mt-2.5 text-[12.5px] min-[390px]:text-[13px] sm:text-[14.5px] lg:text-[15px] text-slate-200/85 leading-[1.54] sm:leading-[1.58] max-w-[650px]">
                       {config.subtitle?.trim() ===
                       'Structured Physics, Chemistry, and Mathematics batches for Class 11, Class 12, and Class 12 PASS students targeting JEE, JEE Main, and JEE Main+Adv.'
                         ? 'IDL ensures to provide quality education for the optimum results and success of students, so far, we have acquired remarkable selection ratios in competitive exams.'
@@ -724,22 +794,33 @@ export function ProgramDetailPage({
                     </p>
                   </div>
 
-                  {/* CTA Button: Row 2 Left on Mobile, Under Description on sm+ */}
-                  <div className="col-start-1 row-start-2 sm:self-start pt-0.5 sm:pt-1">
+                  {/* Signature Golden Primary CTA Button */}
+                  <div className="col-start-1 row-start-2 sm:self-start pt-0.5 sm:pt-1.5">
                     <Link
                       href="/student-enquiry"
-                      className="inline-flex items-center justify-center h-10 sm:h-[42px] px-5 rounded-[10px] bg-white/[0.10] hover:bg-white/[0.16] border border-white/[0.20] hover:border-white/35 text-white text-[13px] sm:text-[13.5px] font-semibold transition-colors whitespace-nowrap"
+                      className="group inline-flex items-center justify-center gap-2 h-[44px] sm:h-[46px] px-5 sm:px-6 rounded-[10px] bg-[#FBBF24] hover:bg-[#F59E0B] text-[#061433] text-[13.5px] sm:text-[14px] font-bold tracking-[0.005em] shadow-[0_6px_16px_-6px_rgba(0,0,0,0.36)] hover:shadow-[0_10px_22px_-8px_rgba(0,0,0,0.42)] hover:-translate-y-[1px] active:translate-y-0 transition-all duration-200 ease-out whitespace-nowrap"
                     >
                       <span>Student Enquiry</span>
+                      <ArrowRight className="w-4 h-4 stroke-[2.2] text-[#061433] transition-transform duration-200 group-hover:translate-x-0.5" />
                     </Link>
                   </div>
 
-                  {/* Atom Illustration: Compact Beside CTA on Mobile, Vertically Centered Right on sm+ */}
+                  {/* 3D Frosted Sapphire & Champagne Gold Emblem */}
                   <div
                     data-studio-hero-illustration="true"
-                    className="col-start-2 row-start-2 sm:col-start-2 sm:row-start-1 sm:row-span-2 flex items-center justify-center self-center shrink-0"
+                    data-jee-3d-emblem="true"
+                    className="col-start-2 row-start-2 sm:col-start-2 sm:row-start-1 sm:row-span-2 flex items-center justify-center self-center shrink-0 pointer-events-none select-none"
                   >
-                    <JeeAtomHeroIcon className="w-[72px] h-[72px] min-[390px]:w-[78px] min-[390px]:h-[78px] sm:w-[156px] sm:h-[156px] md:w-[186px] md:h-[186px] lg:w-[218px] lg:h-[218px]" />
+                    <div className="relative w-[86px] h-[86px] min-[390px]:w-[96px] min-[390px]:h-[96px] sm:w-[164px] sm:h-[164px] md:w-[192px] md:h-[192px] lg:w-[222px] lg:h-[222px]">
+                      <Image
+                        src="/images/jee-hero-3d-emblem.png"
+                        alt="3D sapphire glass and gold science emblem"
+                        fill
+                        priority
+                        sizes="(min-width: 1024px) 222px, (min-width: 768px) 192px, (min-width: 640px) 164px, 96px"
+                        className="object-contain drop-shadow-[0_14px_26px_rgba(2,8,23,0.45)]"
+                      />
+                    </div>
                   </div>
                 </div>
               </section>
@@ -902,39 +983,68 @@ export function ProgramDetailPage({
                   aria-hidden="true"
                 />
                 <h2 className="text-[19px] sm:text-[22px] font-bold text-[#0B1F4B] dark:text-white tracking-[-0.02em] leading-snug whitespace-nowrap">
-                  {config.key === 'jee' &&
-                    config.tracksHeading?.trim() === 'Choose Your Class & Stream'
-                    ? 'JEE Courses'
+                  {config.tracksHeading?.trim() === 'Choose Your Class & Stream'
+                    ? config.key === 'jee'
+                      ? 'JEE Courses'
+                      : config.key === 'neet'
+                        ? 'NEET Courses'
+                        : config.key === 'cbse'
+                          ? 'CBSE Class 9-12'
+                          : config.tracksHeading
                     : config.tracksHeading}
                 </h2>
               </div>
 
-              {/* Right: Filters Pill + Divider + Session, Class, Stream, Branch (Free Horizontal Scroll on Mobile) */}
-              <div className="relative min-w-0 -mx-6 sm:mx-0 lg:w-auto">
-                <div
-                  ref={filterScrollRef}
-                  data-studio-filter-bar="true"
-                  style={{ WebkitOverflowScrolling: 'touch' }}
-                  className="flex flex-nowrap items-center gap-x-3.5 sm:gap-x-4 pl-6 pr-8 sm:pl-0 sm:pr-6 lg:pr-0 min-w-0 overflow-x-auto overflow-y-hidden touch-pan-x overscroll-x-contain pb-1 -mb-1 lg:overflow-visible lg:flex-wrap lg:gap-y-2.5 lg:pb-0 lg:mb-0 lg:justify-end [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+              {/* Right: Unified Premium Filter Capsule (Pinned Filters Pill + Scrollable Options on Mobile) */}
+              <div
+                data-studio-filter-capsule="true"
+                className={cn(
+                  'inline-flex items-center h-[40px] lg:h-[38px] p-1 rounded-full bg-white dark:bg-slate-900 border border-[#DCE5F2] dark:border-slate-800 shadow-[0_1px_2px_rgba(11,31,75,0.03),0_6px_16px_-10px_rgba(11,31,75,0.10)] min-w-0 max-w-full lg:w-auto',
+                  filtersOpen ? 'w-full lg:w-auto' : 'self-start lg:self-auto'
+                )}
+              >
+                <button
+                  type="button"
+                  id="studio-filters-toggle"
+                  aria-expanded={filtersOpen}
+                  onClick={() => setFiltersOpen((prev) => !prev)}
+                  className="inline-flex items-center gap-1.5 h-[30px] px-2.5 sm:px-3 rounded-full bg-[#F3F7FD] hover:bg-[#E8F0FC] dark:bg-slate-800 dark:hover:bg-slate-700/80 text-[#0B1F4B] dark:text-slate-100 text-[11.5px] font-semibold tracking-[0.01em] transition-colors shrink-0 whitespace-nowrap cursor-pointer"
                 >
-                  <button
-                    type="button"
-                    id="studio-filters-toggle"
-                    aria-expanded={filtersOpen}
-                    onClick={() => setFiltersOpen((prev) => !prev)}
-                    className="inline-flex items-center gap-1.5 h-[28px] px-2.5 rounded-full bg-white/90 hover:bg-white dark:bg-slate-900 border border-[#DCE5F2] dark:border-slate-700 text-[11.5px] font-semibold tracking-[0.01em] text-[#334155] dark:text-slate-200 hover:border-[#C2D1E5] dark:hover:border-slate-600 hover:text-[#0B1F4B] dark:hover:text-white transition-colors shrink-0 whitespace-nowrap cursor-pointer"
-                  >
-                    <SlidersHorizontal className="w-[13px] h-[13px] stroke-[1.8] text-[#475569] dark:text-slate-300 shrink-0" />
-                    <span>Filters</span>
-                  </button>
+                  <SlidersHorizontal className="w-[13px] h-[13px] stroke-[2] text-[#155EEF] dark:text-blue-400 shrink-0" />
+                  <span>Filters</span>
+                </button>
 
-                  {filtersOpen && (
-                    <>
-                      <span
-                        aria-hidden="true"
-                        className="inline-block w-[1px] h-4 bg-[#CBD5E1] dark:bg-slate-700 shrink-0"
-                      />
+                {filtersOpen && (
+                  <>
+                    <span
+                      aria-hidden="true"
+                      className="inline-block w-[1px] h-4 bg-[#E2E8F2] dark:bg-slate-700 mx-1.5 shrink-0"
+                    />
 
+                    <div
+                      ref={filterScrollRef}
+                      data-studio-filter-bar="true"
+                      style={{
+                        WebkitOverflowScrolling: 'touch',
+                        maskImage:
+                          showFilterLeftFade && showFilterRightFade
+                            ? 'linear-gradient(to right, transparent 0%, #000 22px, #000 calc(100% - 26px), transparent 100%)'
+                            : showFilterLeftFade
+                              ? 'linear-gradient(to right, transparent 0%, #000 22px, #000 100%)'
+                              : showFilterRightFade
+                                ? 'linear-gradient(to right, #000 0%, #000 calc(100% - 26px), transparent 100%)'
+                                : undefined,
+                        WebkitMaskImage:
+                          showFilterLeftFade && showFilterRightFade
+                            ? 'linear-gradient(to right, transparent 0%, #000 22px, #000 calc(100% - 26px), transparent 100%)'
+                            : showFilterLeftFade
+                              ? 'linear-gradient(to right, transparent 0%, #000 22px, #000 100%)'
+                              : showFilterRightFade
+                                ? 'linear-gradient(to right, #000 0%, #000 calc(100% - 26px), transparent 100%)'
+                                : undefined,
+                      }}
+                      className="flex flex-nowrap items-center gap-1 min-w-0 flex-1 pr-2 lg:pr-0 overflow-x-auto overflow-y-hidden touch-pan-x overscroll-x-contain [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden lg:overflow-visible lg:flex-none"
+                    >
                       {/* 1. Session Dropdown (2027–28 only) */}
                       <StudioFilterDropdown
                         id="studio-session-pill"
@@ -952,6 +1062,11 @@ export function ProgramDetailPage({
                           }}
                         />
                       </StudioFilterDropdown>
+
+                      <span
+                        aria-hidden="true"
+                        className="w-[1px] h-3.5 bg-[#E6ECF5] dark:bg-slate-800 shrink-0"
+                      />
 
                       {/* 2. Class Dropdown */}
                       <StudioFilterDropdown
@@ -973,33 +1088,46 @@ export function ProgramDetailPage({
 
                       {/* 3. Stream Dropdown (when applicable) */}
                       {showStreamControl && (
-                        <StudioFilterDropdown
-                          id="studio-stream-pill"
-                          label="STREAM"
-                          valueLabel={
-                            selectedStream ? formatStreamOptionLabel(selectedStream) : 'STREAM'
-                          }
-                          active={selectedStream !== null}
-                          wrapperClassName="shrink-0"
-                          contentClassName="min-w-[200px]"
-                        >
-                          {streamGroups.map((group, groupIdx) => (
-                            <React.Fragment key={group.label}>
-                              {groupIdx > 0 && (
-                                <div className="my-1 border-t border-slate-100 dark:border-slate-800" />
-                              )}
-                              {group.items.map((st) => (
-                                <FilterMenuOption
-                                  key={st}
-                                  label={formatStreamOptionLabel(st)}
-                                  active={selectedStream === st}
-                                  onClick={() => setSelectedStream(selectedStream === st ? null : st)}
-                                />
-                              ))}
-                            </React.Fragment>
-                          ))}
-                        </StudioFilterDropdown>
+                        <>
+                          <span
+                            aria-hidden="true"
+                            className="w-[1px] h-3.5 bg-[#E6ECF5] dark:bg-slate-800 shrink-0"
+                          />
+                          <StudioFilterDropdown
+                            id="studio-stream-pill"
+                            label="STREAM"
+                            valueLabel={
+                              selectedStream ? formatStreamOptionLabel(selectedStream) : 'STREAM'
+                            }
+                            active={selectedStream !== null}
+                            wrapperClassName="shrink-0"
+                            contentClassName="min-w-[200px]"
+                          >
+                            {streamGroups.map((group, groupIdx) => (
+                              <React.Fragment key={group.label}>
+                                {groupIdx > 0 && (
+                                  <div className="my-1 border-t border-slate-100 dark:border-slate-800" />
+                                )}
+                                {group.items.map((st) => (
+                                  <FilterMenuOption
+                                    key={st}
+                                    label={formatStreamOptionLabel(st)}
+                                    active={selectedStream === st}
+                                    onClick={() =>
+                                      setSelectedStream(selectedStream === st ? null : st)
+                                    }
+                                  />
+                                ))}
+                              </React.Fragment>
+                            ))}
+                          </StudioFilterDropdown>
+                        </>
                       )}
+
+                      <span
+                        aria-hidden="true"
+                        className="w-[1px] h-3.5 bg-[#E6ECF5] dark:bg-slate-800 shrink-0"
+                      />
 
                       {/* 4. Branch Dropdown */}
                       <StudioFilterDropdown
@@ -1020,29 +1148,26 @@ export function ProgramDetailPage({
                           />
                         ))}
                       </StudioFilterDropdown>
-                    </>
-                  )}
 
-                  {hasActiveStudioFilters && (
-                    <button
-                      type="button"
-                      id="studio-reset-filters"
-                      onClick={handleResetFilters}
-                      className="inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-[#EFF5FF] hover:bg-[#E2ECFE] dark:bg-blue-950/60 dark:hover:bg-blue-900/70 border border-[#D4E3FC] dark:border-blue-800/60 text-[11px] font-semibold text-[#155EEF] dark:text-blue-400 transition-colors shrink-0 whitespace-nowrap cursor-pointer"
-                    >
-                      <RotateCcw className="w-3 h-3 stroke-[2]" />
-                      <span>Reset</span>
-                    </button>
-                  )}
-                </div>
-
-                {/* Subtle Right-Edge Scroll Affordance (Mobile/Tablet Only, Hidden When Scrolled to End) */}
-                {showFilterRightFade && (
-                  <span
-                    aria-hidden="true"
-                    data-filter-scroll-fade="true"
-                    className="pointer-events-none absolute inset-y-0 right-0 w-9 bg-gradient-to-l from-[#F6F8FC] via-[#F6F8FC]/85 to-transparent dark:from-slate-950 dark:via-slate-950/85 lg:hidden"
-                  />
+                      {hasActiveStudioFilters && (
+                        <>
+                          <span
+                            aria-hidden="true"
+                            className="w-[1px] h-3.5 bg-[#E6ECF5] dark:bg-slate-800 shrink-0"
+                          />
+                          <button
+                            type="button"
+                            id="studio-reset-filters"
+                            onClick={handleResetFilters}
+                            className="inline-flex items-center gap-1 h-[28px] px-2.5 rounded-full bg-[#EFF5FF] hover:bg-[#E1ECFE] dark:bg-blue-950/60 dark:hover:bg-blue-900/70 text-[11px] font-semibold text-[#155EEF] dark:text-blue-400 transition-colors shrink-0 whitespace-nowrap cursor-pointer"
+                          >
+                            <RotateCcw className="w-3 h-3 stroke-[2.2]" />
+                            <span>Reset</span>
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </>
                 )}
               </div>
             </div>
@@ -1100,49 +1225,275 @@ export function ProgramDetailPage({
               if (isStudio) {
                 const modeBadgeLabel = 'CLASSROOM';
                 const streamKey = config.key === 'jee' ? track.streams?.[0] : undefined;
+                const isUnifiedCard =
+                  config.key === 'jee' || config.key === 'neet' || config.key === 'cbse';
+
+                const jeeBatchWatermark =
+                  track.classGroup === 'Class 11'
+                    ? 'Nurture'
+                    : track.classGroup === 'Class 12'
+                      ? 'Enthuse'
+                      : 'Dropper';
+
+                const jeeStreamSubLabel =
+                  config.key === 'jee'
+                    ? streamKey === 'JEE Main'
+                      ? 'Main'
+                      : streamKey === 'JEE'
+                        ? 'Advance'
+                        : streamKey === 'JEE Main+Adv.'
+                          ? 'Main+Adv.'
+                          : undefined
+                    : undefined;
+
                 const jeeTierStyle =
-                  streamKey === 'JEE Main'
-                    ? {
-                        label: 'JEE MAIN',
-                        wmMain: 'Main',
-                        wmTopColor: 'rgba(21,94,239,0.48)',
-                        wmMainColor: 'rgba(21,94,239,0.28)',
-                        topBar: 'bg-gradient-to-r from-[#155EEF]/70 via-[#3B82F6]/85 to-[#155EEF]/70',
-                        ribbonBg: 'linear-gradient(90deg, #1D4ED8 0%, #2457DB 100%)',
-                        badge:
-                          'bg-[#EEF5FF] border-[#C9DDFB] text-[#1D4ED8] dark:bg-blue-950/60 dark:border-blue-800/70 dark:text-blue-300',
-                        titleHover: 'group-hover:text-[#155EEF] dark:group-hover:text-blue-400',
-                        arrowHover: 'group-hover:text-[#155EEF] dark:group-hover:text-blue-400',
-                      }
-                    : streamKey === 'JEE'
+                  config.key === 'jee'
+                    ? streamKey === 'JEE Main'
                       ? {
-                          label: 'JEE ADVANCE',
-                          wmMain: 'Advance',
-                          wmTopColor: 'rgba(79,70,229,0.48)',
-                          wmMainColor: 'rgba(79,70,229,0.28)',
-                          topBar: 'bg-gradient-to-r from-[#4F46E5]/70 via-[#6366F1]/85 to-[#4F46E5]/70',
-                          ribbonBg: 'linear-gradient(90deg, #4338CA 0%, #4E44D6 100%)',
-                          badge:
-                            'bg-[#EEF2FF] border-[#CFD7FC] text-[#4338CA] dark:bg-indigo-950/60 dark:border-indigo-800/70 dark:text-indigo-300',
-                          titleHover: 'group-hover:text-[#4338CA] dark:group-hover:text-indigo-400',
-                          arrowHover: 'group-hover:text-[#4F46E5] dark:group-hover:text-indigo-400',
+                          wmTop: 'JEE',
+                          wmMain: jeeBatchWatermark,
+                          wmTopColor: 'rgba(21,94,239,0.48)',
+                          wmMainColor: 'rgba(21,94,239,0.28)',
+                          topLineColor: '#1D4ED8',
+                          ribbonBg: '#1D4ED8',
+                          bulletClass:
+                            'bg-[#2563EB] ring-[#2563EB]/15 dark:bg-blue-400 dark:ring-blue-400/20',
+                          points: [
+                            'Concept-driven Physics, Chemistry & Maths',
+                            'NCERT foundation & JEE Main PYQ mastery',
+                            'NTA-pattern CBT mock tests & speed drills',
+                            'Dedicated doubt clinics & mentorship',
+                          ],
+                          titleHover: 'group-hover:text-[#155EEF] dark:group-hover:text-blue-400',
+                          arrowHover: 'group-hover:text-[#155EEF] dark:group-hover:text-blue-400',
                         }
-                      : streamKey === 'JEE Main+Adv.'
+                      : streamKey === 'JEE'
                         ? {
-                            label: 'JEE MAIN + ADV.',
-                            wmMain: 'Main+Adv.',
-                            wmTopColor: 'rgba(180,83,9,0.48)',
-                            wmMainColor: 'rgba(180,83,9,0.28)',
-                            topBar: 'bg-gradient-to-r from-[#D97706]/65 via-[#F59E0B]/80 to-[#D97706]/65',
-                            ribbonBg: 'linear-gradient(90deg, #B45309 0%, #C25E0A 100%)',
-                            badge:
-                              'bg-[#FEF9EC] border-[#F2DFAC] text-[#A16207] dark:bg-amber-950/60 dark:border-amber-800/70 dark:text-amber-300',
-                            titleHover: 'group-hover:text-[#A16207] dark:group-hover:text-amber-400',
-                            arrowHover: 'group-hover:text-[#D97706] dark:group-hover:text-amber-400',
+                            wmTop: 'JEE',
+                            wmMain: jeeBatchWatermark,
+                            wmTopColor: 'rgba(79,70,229,0.48)',
+                            wmMainColor: 'rgba(79,70,229,0.28)',
+                            topLineColor: '#4338CA',
+                            ribbonBg: '#4338CA',
+                            bulletClass:
+                              'bg-[#6366F1] ring-[#6366F1]/15 dark:bg-indigo-400 dark:ring-indigo-400/20',
+                            points: [
+                              'Deep multi-concept IIT-level problem solving',
+                              'Graded rank-booster sheets & archive sets',
+                              'Simulated Paper 1 & Paper 2 mock exams',
+                              'Personalised analysis & faculty guidance',
+                            ],
+                            titleHover:
+                              'group-hover:text-[#4338CA] dark:group-hover:text-indigo-400',
+                            arrowHover:
+                              'group-hover:text-[#4F46E5] dark:group-hover:text-indigo-400',
                           }
+                        : streamKey === 'JEE Main+Adv.'
+                          ? {
+                              wmTop: 'JEE',
+                              wmMain: jeeBatchWatermark,
+                              wmTopColor: 'rgba(180,83,9,0.48)',
+                              wmMainColor: 'rgba(180,83,9,0.28)',
+                              topLineColor: '#B45309',
+                              ribbonBg: '#B45309',
+                              bulletClass:
+                                'bg-[#D97706] ring-[#D97706]/15 dark:bg-amber-400 dark:ring-amber-400/20',
+                              points: [
+                                'Complete Main + Advanced integrated syllabus',
+                                'Daily practice sheets (DPPs) & printed modules',
+                                'Board, Main & Advanced full test series',
+                                '1-on-1 doubt support & performance tracking',
+                              ],
+                              titleHover:
+                                'group-hover:text-[#A16207] dark:group-hover:text-amber-400',
+                              arrowHover:
+                                'group-hover:text-[#D97706] dark:group-hover:text-amber-400',
+                            }
+                          : null
+                    : config.key === 'neet'
+                      ? track.classGroup === 'Class 11'
+                        ? {
+                            wmTop: 'NEET',
+                            wmMain: 'Nurture',
+                            wmTopColor: 'rgba(4,120,87,0.48)',
+                            wmMainColor: 'rgba(4,120,87,0.26)',
+                            topLineColor: '#047857',
+                            ribbonBg: '#047857',
+                            bulletClass:
+                              'bg-[#059669] ring-[#059669]/15 dark:bg-emerald-400 dark:ring-emerald-400/20',
+                            points: [
+                              'Complete Physics, Chemistry & Biology',
+                              'Line-by-line NCERT mastery & strong basics',
+                              'Daily DPPs & 720-mark OMR mock tests',
+                              'Dedicated doubt clinics & mentorship',
+                            ],
+                            titleHover:
+                              'group-hover:text-[#047857] dark:group-hover:text-emerald-400',
+                            arrowHover:
+                              'group-hover:text-[#059669] dark:group-hover:text-emerald-400',
+                          }
+                        : track.classGroup === 'Class 12'
+                          ? {
+                              wmTop: 'NEET',
+                              wmMain: 'Enthuse',
+                              wmTopColor: 'rgba(15,118,110,0.48)',
+                              wmMainColor: 'rgba(15,118,110,0.26)',
+                              topLineColor: '#0F766E',
+                              ribbonBg: '#0F766E',
+                              bulletClass:
+                                'bg-[#0D9488] ring-[#0D9488]/15 dark:bg-teal-400 dark:ring-teal-400/20',
+                              points: [
+                                'Board + NEET UG integrated syllabus',
+                                'NCERT revision & assertion-reason banks',
+                                'Full-length 720-mark OMR mock test series',
+                                'Speed drills & personal doubt desks',
+                              ],
+                              titleHover:
+                                'group-hover:text-[#0F766E] dark:group-hover:text-teal-400',
+                              arrowHover:
+                                'group-hover:text-[#0D9488] dark:group-hover:text-teal-400',
+                            }
+                          : {
+                              wmTop: 'NEET',
+                              wmMain: 'Achiever',
+                              wmTopColor: 'rgba(6,95,70,0.50)',
+                              wmMainColor: 'rgba(6,95,70,0.26)',
+                              topLineColor: '#065F46',
+                              ribbonBg: '#065F46',
+                              bulletClass:
+                                'bg-[#047857] ring-[#047857]/15 dark:bg-emerald-400 dark:ring-emerald-400/20',
+                              points: [
+                                'Intensive 1-year NEET UG rank booster',
+                                'Complete Class 11 + 12 NCERT & PYQs',
+                                'Weekly 720-mark simulated OMR exams',
+                                '1-on-1 error analysis & faculty guidance',
+                              ],
+                              titleHover:
+                                'group-hover:text-[#065F46] dark:group-hover:text-emerald-400',
+                              arrowHover:
+                                'group-hover:text-[#047857] dark:group-hover:text-emerald-400',
+                            }
+                      : config.key === 'cbse'
+                        ? track.id.includes('commerce')
+                          ? {
+                              wmTop: 'CBSE',
+                              wmMain: 'Commerce',
+                              wmTopColor: 'rgba(79,70,229,0.48)',
+                              wmMainColor: 'rgba(79,70,229,0.26)',
+                              topLineColor: '#4338CA',
+                              ribbonBg: '#4338CA',
+                              bulletClass:
+                                'bg-[#6366F1] ring-[#6366F1]/15 dark:bg-indigo-400 dark:ring-indigo-400/20',
+                              points: [
+                                'Accountancy, Economics & Business Studies',
+                                'Practical & case-study problem solving',
+                                'Board-pattern tests & answer writing',
+                                'Personalised doubt support & mentorship',
+                              ],
+                              titleHover:
+                                'group-hover:text-[#4338CA] dark:group-hover:text-indigo-400',
+                              arrowHover:
+                                'group-hover:text-[#4F46E5] dark:group-hover:text-indigo-400',
+                            }
+                          : track.id.includes('arts')
+                            ? {
+                                wmTop: 'CBSE',
+                                wmMain: 'Humanities',
+                                wmTopColor: 'rgba(180,83,9,0.48)',
+                                wmMainColor: 'rgba(180,83,9,0.26)',
+                                topLineColor: '#B45309',
+                                ribbonBg: '#B45309',
+                                bulletClass:
+                                  'bg-[#D97706] ring-[#D97706]/15 dark:bg-amber-400 dark:ring-amber-400/20',
+                                points: [
+                                  'History, Pol. Science, Geography & Eco.',
+                                  'Structured NCERT notes & crisp summaries',
+                                  'Board-pattern descriptive & MCQ tests',
+                                  'Answer-writing feedback & doubt clinics',
+                                ],
+                                titleHover:
+                                  'group-hover:text-[#A16207] dark:group-hover:text-amber-400',
+                                arrowHover:
+                                  'group-hover:text-[#D97706] dark:group-hover:text-amber-400',
+                              }
+                            : track.id.includes('science')
+                              ? {
+                                  wmTop: 'CBSE',
+                                  wmMain: 'Science',
+                                  wmTopColor: 'rgba(21,94,239,0.48)',
+                                  wmMainColor: 'rgba(21,94,239,0.26)',
+                                  topLineColor: '#1D4ED8',
+                                  ribbonBg: '#1D4ED8',
+                                  bulletClass:
+                                    'bg-[#2563EB] ring-[#2563EB]/15 dark:bg-blue-400 dark:ring-blue-400/20',
+                                  points: [
+                                    'Physics, Chemistry, Maths & Biology',
+                                    'NCERT mastery & numerical practice drills',
+                                    'CBSE board-pattern tests & practical prep',
+                                    'Dedicated doubt desks & revision plans',
+                                  ],
+                                  titleHover:
+                                    'group-hover:text-[#155EEF] dark:group-hover:text-blue-400',
+                                  arrowHover:
+                                    'group-hover:text-[#155EEF] dark:group-hover:text-blue-400',
+                                }
+                              : {
+                                  wmTop: 'CBSE',
+                                  wmMain: 'Board',
+                                  wmTopColor: 'rgba(21,94,239,0.48)',
+                                  wmMainColor: 'rgba(21,94,239,0.26)',
+                                  topLineColor: '#1D4ED8',
+                                  ribbonBg: '#1D4ED8',
+                                  bulletClass:
+                                    'bg-[#2563EB] ring-[#2563EB]/15 dark:bg-blue-400 dark:ring-blue-400/20',
+                                  points: [
+                                    'Maths, Science, English & Social Studies',
+                                    'NCERT textbook & exemplar mastery',
+                                    'Board-pattern mock tests & PYQ drills',
+                                    'Regular doubt clinics & progress reports',
+                                  ],
+                                  titleHover:
+                                    'group-hover:text-[#155EEF] dark:group-hover:text-blue-400',
+                                  arrowHover:
+                                    'group-hover:text-[#155EEF] dark:group-hover:text-blue-400',
+                                }
                         : null;
+
                 const jeeTargetLabel =
-                  track.classGroup === 'Class 11' ? 'TARGET 2029' : 'TARGET 2028';
+                  track.classGroup === 'Class 11' || track.classGroup === 'Class 9'
+                    ? 'TARGET 2029'
+                    : 'TARGET 2028';
+
+                const formattedClassTitle = isUnifiedCard
+                  ? track.title
+                      .replace(/\s*[—–-]\s*.*$/, '')
+                      .replace(/^CLASS XII PASS\b/i, 'Class 12th PASS')
+                      .replace(/^CLASS XII\b/i, 'Class 12th')
+                      .replace(/^CLASS XI\b/i, 'Class 11th')
+                      .replace(/^CLASS X\b/i, 'Class 10th')
+                      .replace(/^CLASS IX\b/i, 'Class 9th')
+                  : track.title;
+
+                const formattedMovingLine = isUnifiedCard
+                  ? track.classGroup === 'Class 9'
+                    ? 'Moving to Class 9th'
+                    : track.classGroup === 'Class 10'
+                      ? 'Moving to Class 10th'
+                      : track.classGroup === 'Class 11'
+                        ? 'Moving to Class 11th'
+                        : track.classGroup === 'Class 12'
+                          ? 'Moving to Class 12th'
+                          : track.classGroup === 'Class 12 PASS'
+                            ? 'Moving to Class 13th'
+                            : track.audience
+                  : track.audience;
+
+                const formattedDurationLine = isUnifiedCard
+                  ? (config.key === 'jee' || config.key === 'neet') &&
+                    track.classGroup === 'Class 11'
+                    ? 'Duration : 2 Years'
+                    : 'Duration : 1 Year'
+                  : track.duration;
 
                 return (
                   <Link
@@ -1150,40 +1501,38 @@ export function ProgramDetailPage({
                     href={buildStudioTrackHref(track.ctaHref)}
                     data-prime-course-card={track.id}
                     className={cn(
-                      'group relative h-full bg-[linear-gradient(180deg,#FFFFFF_0%,#FAFDFE_52%,#F2F7FE_100%)] dark:from-slate-900 dark:via-slate-900 dark:to-slate-900/95 rounded-[16px] sm:rounded-[18px] border border-[#DCE5F2] dark:border-slate-800 px-5 pb-5 sm:px-[22px] sm:pb-[22px] shadow-[0_1px_2px_rgba(11,31,75,0.03),0_10px_24px_-18px_rgba(11,31,75,0.14),inset_0_1px_0_rgba(255,255,255,0.95)] hover:shadow-[0_16px_32px_-18px_rgba(11,31,75,0.18),0_4px_10px_-3px_rgba(11,31,75,0.05),inset_0_1px_0_rgba(255,255,255,0.98)] hover:-translate-y-[2px] transition-all duration-200 ease-out flex flex-col cursor-pointer outline-none focus:outline-none focus-visible:outline-none',
-                      jeeTierStyle ? 'pt-[48px] sm:pt-[52px]' : 'pt-5 sm:pt-[22px]'
+                      'group relative h-full overflow-hidden bg-[linear-gradient(180deg,#FFFFFF_0%,#FAFDFE_52%,#F2F7FE_100%)] dark:from-slate-900 dark:via-slate-900 dark:to-slate-900/95 rounded-[16px] sm:rounded-[18px] px-5 pb-5 sm:px-[22px] sm:pb-[22px] hover:-translate-y-[2px] transition-all duration-200 ease-out flex flex-col cursor-pointer outline-none focus:outline-none focus-visible:outline-none',
+                      jeeTierStyle
+                        ? 'border-0 pt-[48px] sm:pt-[52px] shadow-[0_0_0_1px_#DCE5F2,0_1px_2px_rgba(11,31,75,0.03),0_10px_24px_-18px_rgba(11,31,75,0.14)] hover:shadow-[0_0_0_1px_#C9D6E8,0_16px_32px_-18px_rgba(11,31,75,0.18),0_4px_10px_-3px_rgba(11,31,75,0.05)] dark:shadow-[0_0_0_1px_#1E293B,0_10px_24px_-18px_rgba(0,0,0,0.45)]'
+                        : 'border border-[#DCE5F2] dark:border-slate-800 pt-5 sm:pt-[22px] shadow-[0_1px_2px_rgba(11,31,75,0.03),0_10px_24px_-18px_rgba(11,31,75,0.14),inset_0_1px_0_rgba(255,255,255,0.95)] hover:shadow-[0_16px_32px_-18px_rgba(11,31,75,0.18),0_4px_10px_-3px_rgba(11,31,75,0.05),inset_0_1px_0_rgba(255,255,255,0.98)]'
                     )}
                   >
-                    {/* Inner clipped layer for rounded top stripe, corner ribbon, upper highlight & watermark */}
+                    {/* Inner layer flush to card's rounded corners (zero seam or miter gap) */}
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 overflow-hidden rounded-[15px] sm:rounded-[17px]"
+                      className="pointer-events-none absolute inset-0"
                     >
                       <span className="absolute inset-x-0 top-0 h-[72px] bg-[radial-gradient(ellipse_90%_80%_at_50%_0%,rgba(255,255,255,0.88)_0%,transparent_72%)]" />
                       {jeeTierStyle && (
-                        <span className={cn('absolute top-0 inset-x-0 h-[2px]', jeeTierStyle.topBar)} />
+                        <span
+                          data-top-accent-line="true"
+                          style={{ backgroundColor: jeeTierStyle.topLineColor }}
+                          className="absolute top-0 inset-x-0 h-[3px] z-20"
+                        />
                       )}
                       {jeeTierStyle && (
                         <div
                           data-target-ribbon="true"
-                          style={{ filter: 'drop-shadow(0 1.5px 3px rgba(11,31,75,0.14))' }}
+                          style={{ filter: 'drop-shadow(0 1px 2px rgba(11,31,75,0.10))' }}
                           className="absolute top-0 left-0 z-10"
                         >
                           <div
                             style={{
-                              background: jeeTierStyle.ribbonBg,
-                              clipPath: 'polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%)',
+                              backgroundColor: jeeTierStyle.ribbonBg,
+                              clipPath: 'polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%)',
                             }}
-                            className="relative inline-flex items-center h-[24px] sm:h-[25px] pl-3.5 sm:pl-4 pr-[22px] sm:pr-[24px] rounded-tl-[15px] sm:rounded-tl-[17px] text-[9.5px] sm:text-[10px] font-bold uppercase tracking-[0.09em] leading-none text-white whitespace-nowrap select-none"
+                            className="relative inline-flex items-center h-[24px] sm:h-[25px] pl-3.5 sm:pl-4 pr-[21px] sm:pr-[23px] text-[9.5px] sm:text-[10px] font-bold uppercase tracking-[0.09em] leading-none text-white whitespace-nowrap select-none"
                           >
-                            {/* Subtle folded facet aligned pixel-exact to the 10px angled right edge */}
-                            <span
-                              style={{
-                                clipPath: 'polygon(0 0, 100% 0, 0 100%)',
-                              }}
-                              className="absolute top-0 right-0 bottom-0 w-[10px] bg-white/[0.16]"
-                            />
-                            <span className="absolute inset-x-0 bottom-0 h-[1px] bg-black/[0.08]" />
                             <span className="relative z-10">{jeeTargetLabel}</span>
                           </div>
                         </div>
@@ -1197,7 +1546,7 @@ export function ProgramDetailPage({
                             style={{ color: jeeTierStyle.wmTopColor }}
                             className="text-[9.5px] sm:text-[10.5px] font-[800] uppercase tracking-[0.26em] leading-none mb-[2px]"
                           >
-                            JEE
+                            {jeeTierStyle.wmTop}
                           </span>
                           <span
                             style={{ color: jeeTierStyle.wmMainColor }}
@@ -1205,6 +1554,14 @@ export function ProgramDetailPage({
                           >
                             {jeeTierStyle.wmMain}
                           </span>
+                          {jeeStreamSubLabel && (
+                            <span
+                              style={{ color: jeeTierStyle.wmTopColor }}
+                              className="text-[8.5px] sm:text-[9px] font-[700] uppercase tracking-[0.14em] leading-none mt-[3px] whitespace-nowrap"
+                            >
+                              {jeeStreamSubLabel}
+                            </span>
+                          )}
                         </div>
                       )}
                     </div>
@@ -1216,19 +1573,13 @@ export function ProgramDetailPage({
                         <h3
                           className={cn(
                             'text-[18px] sm:text-[19px] font-[800] tracking-[-0.025em] text-[#071B44] dark:text-white leading-tight transition-colors min-w-0',
-                            config.key !== 'jee' && 'uppercase',
+                            !isUnifiedCard && 'uppercase',
                             jeeTierStyle
                               ? jeeTierStyle.titleHover
                               : 'group-hover:text-[#155EEF] dark:group-hover:text-blue-400'
                           )}
                         >
-                          {config.key === 'jee'
-                            ? track.title
-                              .replace(/\s*[—–-]\s*JEE.*$/i, '')
-                              .replace(/^CLASS XII PASS\b/i, 'Class 12th PASS')
-                              .replace(/^CLASS XII\b/i, 'Class 12th')
-                              .replace(/^CLASS XI\b/i, 'Class 11th')
-                            : track.title}
+                          {formattedClassTitle}
                         </h3>
 
                         {!jeeTierStyle && (
@@ -1247,58 +1598,45 @@ export function ProgramDetailPage({
                       <p
                         className={cn(
                           'mt-1.5 text-[12px] sm:text-[12.5px] font-semibold leading-[1.4]',
-                          config.key === 'jee'
+                          isUnifiedCard
                             ? 'text-[#334155] dark:text-slate-300'
                             : 'text-[11px] sm:text-[11.5px] tracking-[0.025em] text-[#475569] dark:text-slate-300 uppercase'
                         )}
                       >
-                        {config.key === 'jee'
-                          ? track.classGroup === 'Class 11'
-                            ? 'Moving to Class 11th'
-                            : track.classGroup === 'Class 12'
-                              ? 'Moving to Class 12th'
-                              : track.classGroup === 'Class 12 PASS'
-                                ? 'Moving to Class 13th'
-                                : track.audience
-                          : track.audience}
+                        {formattedMovingLine}
                       </p>
                       {track.duration && (
                         <p
                           className={cn(
                             'mt-0.5 text-[11.5px] font-medium leading-[1.4]',
-                            config.key === 'jee'
+                            isUnifiedCard
                               ? 'text-[#64748B] dark:text-slate-400'
                               : 'text-[11px] tracking-[0.02em] text-[#64748B] dark:text-slate-400 uppercase'
                           )}
                         >
-                          {config.key === 'jee'
-                            ? track.classGroup === 'Class 11'
-                              ? 'Duration : 2 Years'
-                              : 'Duration : 1 Year'
-                            : track.duration}
+                          {formattedDurationLine}
                         </p>
                       )}
                     </div>
 
-                    {/* Card Content: Typography-Led Feature List with Subtle Row Dividers (Zero Repeated Icons on JEE) */}
+                    {/* Card Content: Tier-Specific Highlights with Subtle Halo Bullet Dots */}
                     <div className="relative z-10 mt-3.5 pt-3.5 border-t border-[#E4ECF6] dark:border-slate-800 flex-1">
-                      <ul
-                        className={
-                          config.key === 'jee'
-                            ? 'divide-y divide-[#E8EFF8] dark:divide-slate-800/80'
-                            : 'space-y-2.5'
-                        }
-                      >
-                        {track.highlights.map((point) => (
+                      <ul className="space-y-2.5">
+                        {(jeeTierStyle ? jeeTierStyle.points : track.highlights).map((point) => (
                           <li
                             key={point}
-                            className={
-                              config.key === 'jee'
-                                ? 'py-2 first:pt-0 last:pb-0 text-[13px] font-normal text-[#334155] dark:text-slate-300 leading-[1.52]'
-                                : 'flex items-start gap-2.5 text-[13px] font-normal text-[#334155] dark:text-slate-300 leading-[1.55]'
-                            }
+                            className="flex items-start gap-2.5 text-[12.5px] sm:text-[13px] font-normal text-[#1E293B] dark:text-slate-200 leading-[1.48]"
                           >
-                            {config.key !== 'jee' && (
+                            {jeeTierStyle ? (
+                              <span
+                                data-feature-dot="true"
+                                aria-hidden="true"
+                                className={cn(
+                                  'w-[7px] h-[7px] rounded-full ring-[3px] shrink-0 mt-[6px]',
+                                  jeeTierStyle.bulletClass
+                                )}
+                              />
+                            ) : (
                               <span
                                 className="w-[18px] h-[18px] rounded-full flex items-center justify-center shrink-0 mt-[2px] bg-[#E8F1FF] ring-1 ring-[#155EEF]/10 dark:bg-blue-950/70 text-[#155EEF] dark:text-blue-400"
                                 aria-hidden="true"
@@ -1306,9 +1644,7 @@ export function ProgramDetailPage({
                                 <Check className="w-2.5 h-2.5 stroke-[2.75]" />
                               </span>
                             )}
-                            <span className={config.key === 'jee' ? 'block' : 'min-w-0'}>
-                              {point}
-                            </span>
+                            <span className="min-w-0">{point}</span>
                           </li>
                         ))}
                       </ul>
