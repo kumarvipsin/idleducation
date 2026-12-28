@@ -454,9 +454,8 @@ export function CourseDetailClient({ slug }: { slug: string }) {
             };
         }
         if (normalizedSlug.includes('neet')) {
-            const neetBatch = isClass12Pass ? 'ACHIEVER' : batchName;
             return {
-                title: `NEET (UG) ${neetBatch} : TARGET ${targetYear}`,
+                title: `NEET (UG) ${batchName} : TARGET ${targetYear}`,
                 metaItems: [classMeta, durationMeta, rawSession].filter(Boolean),
                 selections: '1000+ Medical Selections',
             };

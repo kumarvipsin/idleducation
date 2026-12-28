@@ -756,7 +756,7 @@ export function ProgramDetailPage({
         {/* Hero Card */}
         {isStudio ? (
           <div className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-            {config.key === 'jee' ? (
+            {config.key === 'jee' || config.key === 'neet' || config.key === 'cbse' ? (
               <section
                 data-studio-hero="true"
                 className="relative overflow-hidden rounded-[16px] sm:rounded-[20px] bg-gradient-to-br from-[#05122D] via-[#091F4C] to-[#113172] border border-[#1E3A8A]/35 px-5 py-5 sm:px-8 sm:py-6 lg:px-12 lg:py-7 shadow-[0_14px_32px_-16px_rgba(5,18,45,0.46),inset_0_1px_0_0_rgba(255,255,255,0.11)]"
@@ -765,13 +765,17 @@ export function ProgramDetailPage({
                   aria-hidden="true"
                   className="absolute inset-0 bg-[radial-gradient(circle,_rgba(255,255,255,0.10)_1px,_transparent_1px)] [background-size:24px_24px] opacity-[0.09] pointer-events-none"
                 />
-                {/* Soft cool-sapphire ambient bloom behind the 3D glass emblem */}
+                {/* Soft ambient bloom behind the 3D glass emblem */}
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute right-[-24px] sm:right-4 lg:right-12 top-1/2 -translate-y-1/2 w-[180px] h-[180px] sm:w-[280px] sm:h-[280px] lg:w-[340px] lg:h-[340px] rounded-full"
                   style={{
                     background:
-                      'radial-gradient(circle, rgba(59,130,246,0.24) 0%, rgba(37,99,235,0.09) 46%, transparent 72%)',
+                      config.key === 'neet'
+                        ? 'radial-gradient(circle, rgba(20,184,166,0.22) 0%, rgba(59,130,246,0.09) 46%, transparent 72%)'
+                        : config.key === 'cbse'
+                          ? 'radial-gradient(circle, rgba(99,102,241,0.22) 0%, rgba(59,130,246,0.09) 46%, transparent 72%)'
+                          : 'radial-gradient(circle, rgba(59,130,246,0.24) 0%, rgba(37,99,235,0.09) 46%, transparent 72%)',
                   }}
                 />
 
@@ -784,11 +788,16 @@ export function ProgramDetailPage({
                       className="w-8 h-[3px] rounded-full bg-[#FBBF24] mb-3"
                     />
                     <h1 className="text-[22px] min-[390px]:text-[24px] sm:text-[29px] lg:text-[34px] font-extrabold tracking-[-0.025em] text-white leading-[1.14]">
-                      JEE Main &amp; Advanced
+                      {config.key === 'neet'
+                        ? 'NEET UG Medical Entrance'
+                        : config.key === 'cbse'
+                          ? 'CBSE Board & Foundation'
+                          : 'JEE Main & Advanced'}
                     </h1>
                     <p className="mt-2.5 text-[12.5px] min-[390px]:text-[13px] sm:text-[14.5px] lg:text-[15px] text-slate-200/85 leading-[1.54] sm:leading-[1.58] max-w-[650px]">
-                      {config.subtitle?.trim() ===
-                      'Structured Physics, Chemistry, and Mathematics batches for Class 11, Class 12, and Class 12 PASS students targeting JEE, JEE Main, and JEE Main+Adv.'
+                      {config.key === 'jee' &&
+                      config.subtitle?.trim() ===
+                        'Structured Physics, Chemistry, and Mathematics batches for Class 11, Class 12, and Class 12 PASS students targeting JEE, JEE Main, and JEE Main+Adv.'
                         ? 'IDL ensures to provide quality education for the optimum results and success of students, so far, we have acquired remarkable selection ratios in competitive exams.'
                         : config.subtitle}
                     </p>
@@ -805,16 +814,30 @@ export function ProgramDetailPage({
                     </Link>
                   </div>
 
-                  {/* 3D Frosted Sapphire & Champagne Gold Emblem */}
+                  {/* 3D Frosted Glass & Champagne Gold Emblem */}
                   <div
                     data-studio-hero-illustration="true"
-                    data-jee-3d-emblem="true"
+                    data-jee-3d-emblem={config.key === 'jee' ? 'true' : undefined}
+                    data-neet-3d-emblem={config.key === 'neet' ? 'true' : undefined}
+                    data-cbse-3d-emblem={config.key === 'cbse' ? 'true' : undefined}
                     className="col-start-2 row-start-2 sm:col-start-2 sm:row-start-1 sm:row-span-2 flex items-center justify-center self-center shrink-0 pointer-events-none select-none"
                   >
                     <div className="relative w-[86px] h-[86px] min-[390px]:w-[96px] min-[390px]:h-[96px] sm:w-[164px] sm:h-[164px] md:w-[192px] md:h-[192px] lg:w-[222px] lg:h-[222px]">
                       <Image
-                        src="/images/jee-hero-3d-emblem.png"
-                        alt="3D sapphire glass and gold science emblem"
+                        src={
+                          config.key === 'neet'
+                            ? '/images/neet-hero-3d-emblem.png'
+                            : config.key === 'cbse'
+                              ? '/images/cbse-hero-3d-emblem.png'
+                              : '/images/jee-hero-3d-emblem.png'
+                        }
+                        alt={
+                          config.key === 'neet'
+                            ? '3D sapphire glass and gold stethoscope emblem'
+                            : config.key === 'cbse'
+                              ? '3D sapphire glass and gold graduation cap emblem'
+                              : '3D sapphire glass and gold science emblem'
+                        }
                         fill
                         priority
                         sizes="(min-width: 1024px) 222px, (min-width: 768px) 192px, (min-width: 640px) 164px, 96px"
@@ -846,21 +869,7 @@ export function ProgramDetailPage({
                 />
 
                 <h1 className="text-[22px] sm:text-[29px] lg:text-[34px] font-extrabold tracking-[-0.025em] text-white leading-[1.15]">
-                  {config.key === 'cbse' ? (
-                    <>
-                      CBSE Board &amp; Foundation{' '}
-                      <span className="text-[#FCD34D] whitespace-nowrap">
-                        (Classes 9–12)
-                      </span>
-                    </>
-                  ) : config.key === 'neet' ? (
-                    <>
-                      NEET UG Medical Entrance{' '}
-                      <span className="text-[#FCD34D] whitespace-nowrap">
-                        2027-2028
-                      </span>
-                    </>
-                  ) : config.key === 'foundation' ? (
+                  {config.key === 'foundation' ? (
                     <>
                       Foundation Classroom Program{' '}
                       <span className="text-[#FCD34D] whitespace-nowrap">
@@ -1235,17 +1244,6 @@ export function ProgramDetailPage({
                       ? 'Enthuse'
                       : 'Dropper';
 
-                const jeeStreamSubLabel =
-                  config.key === 'jee'
-                    ? streamKey === 'JEE Main'
-                      ? 'Main'
-                      : streamKey === 'JEE'
-                        ? 'Advance'
-                        : streamKey === 'JEE Main+Adv.'
-                          ? 'Main+Adv.'
-                          : undefined
-                    : undefined;
-
                 const jeeTierStyle =
                   config.key === 'jee'
                     ? streamKey === 'JEE Main'
@@ -1355,7 +1353,7 @@ export function ProgramDetailPage({
                             }
                           : {
                               wmTop: 'NEET',
-                              wmMain: 'Achiever',
+                              wmMain: 'Dropper',
                               wmTopColor: 'rgba(6,95,70,0.50)',
                               wmMainColor: 'rgba(6,95,70,0.26)',
                               topLineColor: '#065F46',
@@ -1376,7 +1374,7 @@ export function ProgramDetailPage({
                       : config.key === 'cbse'
                         ? track.id.includes('commerce')
                           ? {
-                              wmTop: 'CBSE',
+                              wmTop: 'STREAM',
                               wmMain: 'Commerce',
                               wmTopColor: 'rgba(79,70,229,0.48)',
                               wmMainColor: 'rgba(79,70,229,0.26)',
@@ -1397,7 +1395,7 @@ export function ProgramDetailPage({
                             }
                           : track.id.includes('arts')
                             ? {
-                                wmTop: 'CBSE',
+                                wmTop: 'STREAM',
                                 wmMain: 'Humanities',
                                 wmTopColor: 'rgba(180,83,9,0.48)',
                                 wmMainColor: 'rgba(180,83,9,0.26)',
@@ -1418,7 +1416,7 @@ export function ProgramDetailPage({
                               }
                             : track.id.includes('science')
                               ? {
-                                  wmTop: 'CBSE',
+                                  wmTop: 'STREAM',
                                   wmMain: 'Science',
                                   wmTopColor: 'rgba(21,94,239,0.48)',
                                   wmMainColor: 'rgba(21,94,239,0.26)',
@@ -1439,7 +1437,7 @@ export function ProgramDetailPage({
                                 }
                               : {
                                   wmTop: 'CBSE',
-                                  wmMain: 'Board',
+                                  wmMain: 'Foundation',
                                   wmTopColor: 'rgba(21,94,239,0.48)',
                                   wmMainColor: 'rgba(21,94,239,0.26)',
                                   topLineColor: '#1D4ED8',
@@ -1537,29 +1535,30 @@ export function ProgramDetailPage({
                           </div>
                         </div>
                       )}
-                      {jeeTierStyle && (
+                      {jeeTierStyle && (jeeTierStyle.wmTop || jeeTierStyle.wmMain) && (
                         <div
                           data-tier-watermark="true"
-                          className="absolute top-[14px] sm:top-[16px] right-5 sm:right-[22px] flex flex-col items-end text-right select-none"
+                          className={cn(
+                            'absolute right-5 sm:right-[22px] flex flex-col items-end text-right select-none',
+                            jeeTierStyle.wmTop
+                              ? 'top-[14px] sm:top-[16px]'
+                              : 'top-[17px] sm:top-[19px]'
+                          )}
                         >
-                          <span
-                            style={{ color: jeeTierStyle.wmTopColor }}
-                            className="text-[9.5px] sm:text-[10.5px] font-[800] uppercase tracking-[0.26em] leading-none mb-[2px]"
-                          >
-                            {jeeTierStyle.wmTop}
-                          </span>
-                          <span
-                            style={{ color: jeeTierStyle.wmMainColor }}
-                            className="text-[18px] sm:text-[21px] font-[900] tracking-[0.005em] leading-[0.95] whitespace-nowrap"
-                          >
-                            {jeeTierStyle.wmMain}
-                          </span>
-                          {jeeStreamSubLabel && (
+                          {jeeTierStyle.wmTop && (
                             <span
                               style={{ color: jeeTierStyle.wmTopColor }}
-                              className="text-[8.5px] sm:text-[9px] font-[700] uppercase tracking-[0.14em] leading-none mt-[3px] whitespace-nowrap"
+                              className="text-[9.5px] sm:text-[10.5px] font-[800] uppercase tracking-[0.26em] leading-none mb-[2px]"
                             >
-                              {jeeStreamSubLabel}
+                              {jeeTierStyle.wmTop}
+                            </span>
+                          )}
+                          {jeeTierStyle.wmMain && (
+                            <span
+                              style={{ color: jeeTierStyle.wmMainColor }}
+                              className="text-[18px] sm:text-[21px] font-[900] tracking-[0.005em] leading-[0.95] whitespace-nowrap"
+                            >
+                              {jeeTierStyle.wmMain}
                             </span>
                           )}
                         </div>
