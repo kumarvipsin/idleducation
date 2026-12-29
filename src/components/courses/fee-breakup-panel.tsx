@@ -88,14 +88,14 @@ export function FeeBreakupSlideDown({
       )}
     >
       <div className="overflow-hidden min-h-0">
-        <div className="rounded-xl border border-[#DCE4F0] dark:border-slate-700/80 bg-[#F8FAFD] dark:bg-slate-800/60 overflow-hidden">
+        <div className="rounded-[12px] border border-[#DCE6F3] dark:border-slate-700/80 bg-[#F7FAFE] dark:bg-slate-800/60 overflow-hidden">
           <div className="px-3.5 pt-3 pb-2.5 space-y-2.5">
-            <p className="text-[12px] font-bold text-[#0B1F4B] dark:text-white leading-tight">
+            <p className="text-[12px] font-bold text-[#071B44] dark:text-white leading-tight">
               What&apos;s included in your fees?
             </p>
 
             {showCourseFeeRow && (
-              <div className="flex items-center justify-between text-[12.5px] font-semibold text-[#0B1F4B] dark:text-slate-100">
+              <div className="flex items-center justify-between text-[12.5px] font-semibold text-[#071B44] dark:text-slate-100">
                 <span>Course fee</span>
                 <span className="tabular-nums font-bold">
                   ₹{courseFee.toLocaleString('en-IN')}
@@ -103,40 +103,40 @@ export function FeeBreakupSlideDown({
               </div>
             )}
 
-            <div className="pl-2.5 border-l-2 border-[#DCE4F0] dark:border-slate-700 space-y-1.5 text-[12px] text-[#475569] dark:text-slate-300">
+            <div className="pl-2.5 border-l-2 border-[#DCE6F3] dark:border-slate-700 space-y-1.5 text-[12px] text-[#475569] dark:text-slate-300">
               <div className="flex items-center justify-between gap-3">
                 <span>Administrative fee</span>
-                <span className="tabular-nums shrink-0 font-medium text-[#0B1F4B] dark:text-slate-200">
+                <span className="tabular-nums shrink-0 font-medium text-[#071B44] dark:text-slate-200">
                   ₹{administrativeFee.toLocaleString('en-IN')}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-3">
                 <span>Infrastructure and technology fee</span>
-                <span className="tabular-nums shrink-0 font-medium text-[#0B1F4B] dark:text-slate-200">
+                <span className="tabular-nums shrink-0 font-medium text-[#071B44] dark:text-slate-200">
                   ₹{infraTechFee.toLocaleString('en-IN')}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-3">
                 <span>Tuition fees</span>
-                <span className="tabular-nums shrink-0 font-medium text-[#0B1F4B] dark:text-slate-200">
+                <span className="tabular-nums shrink-0 font-medium text-[#071B44] dark:text-slate-200">
                   ₹{tuitionFee.toLocaleString('en-IN')}
                 </span>
               </div>
             </div>
 
             {summaryNote && (
-              <p className="text-[11px] text-[#5B6B86] dark:text-slate-400 leading-snug pt-0.5">
+              <p className="text-[11px] text-[#64748B] dark:text-slate-400 leading-snug pt-0.5">
                 {summaryNote}
               </p>
             )}
           </div>
 
           {showTotalRow && (
-            <div className="px-3.5 py-2.5 bg-[#F1F5FA] dark:bg-slate-800 border-t border-[#E2E8F2] dark:border-slate-700 flex items-center justify-between">
-              <span className="text-[12.5px] font-bold text-[#0B1F4B] dark:text-white">
+            <div className="px-3.5 py-2.5 bg-[#EEF4FF]/65 dark:bg-slate-800 border-t border-[#E6EDF6] dark:border-slate-700 flex items-center justify-between">
+              <span className="text-[12.5px] font-bold text-[#071B44] dark:text-white">
                 Total Payable
               </span>
-              <span className="text-[13.5px] font-extrabold tabular-nums text-[#0B1F4B] dark:text-white">
+              <span className="text-[13.5px] font-extrabold tabular-nums text-[#071B44] dark:text-white">
                 ₹{courseFee.toLocaleString('en-IN')}
               </span>
             </div>

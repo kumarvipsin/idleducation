@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Calendar, Check, ChevronDown, Globe, MapPin, ShieldCheck } from 'lucide-react';
+import { Calendar, Check, ChevronDown, Globe, Info, MapPin } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,6 +10,108 @@ import {
 } from '@/components/ui/dropdown-menu';
 import type { ManagedCourseBranch } from '@/lib/course-offerings-config';
 import { cn } from '@/lib/utils';
+
+type FeeRow = {
+  durationLabel?: string;
+  admissionKitFee: number;
+  tuitionFee: number;
+  totalFee: number;
+};
+
+type FeePlanConfig = {
+  rows: FeeRow[];
+  validityText: string;
+  notes: string[];
+};
+
+function getFeePlanConfig(courseSlug?: string, fallbackCourseFee?: number): FeePlanConfig {
+  const s = (courseSlug || '').toLowerCase();
+
+  if (s.includes('jee')) {
+    if (s.includes('12-pass')) {
+      return {
+        rows: [
+          {
+            admissionKitFee: 15000,
+            tuitionFee: 120000,
+            totalFee: 135000,
+          },
+        ],
+        validityText: 'The above fees are valid until 31st December 2026.',
+        notes: [
+          'GST @ 18% will be charged extra',
+          'No Cost EMI Available',
+          'Admission + Kit Fee of ₹15,000/- is non-refundable.',
+        ],
+      };
+    }
+
+    if (s.includes('class-11')) {
+      return {
+        rows: [
+          {
+            durationLabel: '1 Year',
+            admissionKitFee: 15000,
+            tuitionFee: 110000,
+            totalFee: 125000,
+          },
+          {
+            durationLabel: '2 Year',
+            admissionKitFee: 30000,
+            tuitionFee: 210000,
+            totalFee: 240000,
+          },
+        ],
+        validityText: 'The above fees are valid until 31st December 2026.',
+        notes: [
+          'GST @ 18% will be charged extra',
+          'No Cost EMI Available',
+          'Admission + Kit Fee of ₹15,000/- & ₹30,000/- is non-refundable.',
+        ],
+      };
+    }
+
+    if (s.includes('class-12')) {
+      return {
+        rows: [
+          {
+            admissionKitFee: 15000,
+            tuitionFee: 115000,
+            totalFee: 130000,
+          },
+        ],
+        validityText: 'The above fees are valid until 31st December 2026.',
+        notes: [
+          'GST @ 18% will be charged extra',
+          'No Cost EMI Available',
+          'Admission + Kit Fee of ₹15,000/- is non-refundable.',
+        ],
+      };
+    }
+  }
+
+  const total = Math.max(0, Number(fallbackCourseFee || 0));
+  const kit = total > 15000 ? 15000 : 0;
+  return {
+    rows: [
+      {
+        admissionKitFee: kit,
+        tuitionFee: Math.max(0, total - kit),
+        totalFee: total,
+      },
+    ],
+    validityText: 'The above fees are valid until 31st December 2026.',
+    notes: [
+      'GST @ 18% will be charged extra',
+      'No Cost EMI Available',
+      ...(kit > 0 ? ['Admission + Kit Fee of ₹15,000/- is non-refundable.'] : []),
+    ],
+  };
+}
+
+function formatInr(amount: number): string {
+  return `₹${amount.toLocaleString('en-IN')}`;
+}
 
 type SegmentSelectorProps = {
   id: string;
@@ -36,40 +138,38 @@ function FeeSegmentSelector({
         <button
           type="button"
           id={id}
-          className="group w-full flex items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-[#F7FAFE] data-[state=open]:bg-[#F2F7FF] dark:hover:bg-slate-800/80 dark:data-[state=open]:bg-slate-800 transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#155EEF]/30"
+          className="group w-full min-h-[68px] flex items-center justify-between gap-2.5 px-3.5 py-3 rounded-[12px] bg-white dark:bg-slate-900 border border-[#DCE6F3] dark:border-slate-800 hover:border-[#BFD2EE] hover:bg-[#F7FAFE] data-[state=open]:bg-[#EEF4FF] data-[state=open]:border-[#155EEF]/60 dark:hover:bg-slate-800/80 shadow-[0_1px_2px_rgba(7,27,68,0.03)] text-left transition-all duration-150 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#155EEF]/25"
         >
-          <span className="flex items-center gap-3 min-w-0">
+          <span className="flex items-center gap-2.5 min-w-0">
             <span
               aria-hidden="true"
-              className="w-8 h-8 rounded-[10px] bg-[#EEF4FF] group-hover:bg-[#E3EEFF] group-data-[state=open]:bg-[#DCE9FF] dark:bg-blue-950/70 flex items-center justify-center shrink-0 transition-colors"
+              className="w-8 h-8 rounded-[9px] bg-[#EEF4FF] group-hover:bg-[#E3EEFF] group-data-[state=open]:bg-white dark:bg-blue-950/70 flex items-center justify-center shrink-0 transition-colors"
             >
-              <Icon className="w-[15px] h-[15px] text-[#155EEF] dark:text-blue-400 stroke-[2]" />
+              <Icon className="w-[15px] h-[15px] text-[#155EEF] dark:text-blue-400 stroke-[1.9]" />
             </span>
             <span className="min-w-0">
               <span className="block text-[10px] font-bold uppercase tracking-[0.08em] text-[#64748B] dark:text-slate-400 leading-none">
                 {label}
               </span>
-              <span className="block mt-1 text-[14px] font-extrabold text-[#071B44] dark:text-white tracking-[-0.015em] leading-tight truncate">
+              <span className="block mt-1 text-[13.5px] font-bold text-[#071B44] dark:text-white tracking-[-0.01em] leading-tight truncate">
                 {value}
               </span>
-              <span className="block text-[11px] font-medium text-[#64748B] dark:text-slate-400 mt-0.5 leading-none">
+              <span className="block text-[11px] font-medium text-[#64748B] dark:text-slate-400 mt-0.5 leading-none truncate">
                 {helper}
               </span>
             </span>
           </span>
-          <span
+          <ChevronDown
             aria-hidden="true"
-            className="w-6 h-6 rounded-full bg-[#F3F7FD] group-hover:bg-[#E4EEFC] group-data-[state=open]:bg-[#155EEF] group-data-[state=open]:text-white text-[#155EEF] dark:bg-slate-800 dark:text-blue-400 flex items-center justify-center shrink-0 transition-all duration-150"
-          >
-            <ChevronDown className="w-3.5 h-3.5 stroke-[2.3] transition-transform duration-150 group-data-[state=open]:rotate-180" />
-          </span>
+            className="w-4 h-4 text-[#64748B] group-hover:text-[#155EEF] group-data-[state=open]:text-[#155EEF] group-data-[state=open]:rotate-180 shrink-0 transition-all duration-150"
+          />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="start"
-        sideOffset={8}
+        sideOffset={6}
         collisionPadding={12}
-        className="w-[var(--radix-dropdown-menu-trigger-width)] min-w-[200px] bg-white dark:bg-slate-900 border-[#DCE5F2] dark:border-slate-800 rounded-xl p-1.5 shadow-[0_12px_28px_-8px_rgba(11,31,75,0.16)] z-50"
+        className="w-[var(--radix-dropdown-menu-trigger-width)] min-w-[190px] bg-white dark:bg-slate-900 border-[#DCE6F3] dark:border-slate-800 rounded-[12px] p-1.5 shadow-[0_12px_28px_-8px_rgba(7,27,68,0.14)] z-50"
       >
         {options.map((opt) => {
           const isActive = opt.value === value;
@@ -79,13 +179,13 @@ function FeeSegmentSelector({
               disabled={opt.disabled}
               onClick={() => !opt.disabled && onSelect(opt.value)}
               className={cn(
-                'flex items-center justify-between gap-3 px-2.5 py-2 rounded-lg text-xs my-0.5',
+                'flex items-center justify-between gap-3 px-2.5 py-2 rounded-[8px] text-xs my-0.5',
                 opt.disabled
                   ? 'opacity-50 cursor-not-allowed text-slate-400'
                   : 'cursor-pointer',
                 isActive
-                  ? 'bg-[#EAF2FF] dark:bg-blue-950/60 text-[#155EEF] dark:text-blue-300 font-semibold'
-                  : 'text-[#071B44] dark:text-slate-200 hover:bg-[#F6F9FE] dark:hover:bg-slate-800 font-medium'
+                  ? 'bg-[#EEF4FF] dark:bg-blue-950/60 text-[#155EEF] dark:text-blue-300 font-semibold'
+                  : 'text-[#071B44] dark:text-slate-200 hover:bg-[#F7FAFE] dark:hover:bg-slate-800 font-medium'
               )}
             >
               <span>{opt.label}</span>
@@ -99,6 +199,8 @@ function FeeSegmentSelector({
 }
 
 export function ExploreFeeStructureSection({
+  courseSlug,
+  courseFee,
   languages,
   selectedLanguage,
   onSelectLanguage,
@@ -110,6 +212,8 @@ export function ExploreFeeStructureSection({
   onSelectBranch,
   embedded = false,
 }: {
+  courseSlug?: string;
+  courseFee?: number;
   languages?: string[];
   selectedLanguage: 'English' | 'Hindi';
   onSelectLanguage: (lang: 'English' | 'Hindi') => void;
@@ -124,23 +228,25 @@ export function ExploreFeeStructureSection({
   const hindiEnabled = Boolean(languages?.includes('Hindi'));
   const availableLanguageCount = hindiEnabled ? 2 : 1;
   const displayStartDate = selectedStartDate || startDates[0] || '02 Apr, 2027';
+  const feePlan = getFeePlanConfig(courseSlug, courseFee);
+  const hasDurationColumn = feePlan.rows.length > 1;
 
   return (
     <section data-explore-fee-structure="true" className={cn(!embedded && 'w-full')}>
       {!embedded && (
-        <div className="flex items-center gap-2.5 mb-4 sm:mb-5">
+        <div className="flex items-center gap-2.5 mb-4">
           <span
             aria-hidden="true"
             className="w-[3px] h-[18px] rounded-full bg-[#155EEF] shrink-0"
           />
-          <h2 className="text-[19px] sm:text-[21px] font-bold text-[#071B44] dark:text-white tracking-[-0.02em] leading-snug">
+          <h2 className="text-[18px] sm:text-[20px] font-bold text-[#071B44] dark:text-white tracking-[-0.02em] leading-snug">
             Explore Fee Structure
           </h2>
         </div>
       )}
 
-      {/* Single Unified Elevated Configurator Bar (Medium | Starting Date | Campus) */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#E8EEF6] dark:divide-slate-800 rounded-[18px] bg-white dark:bg-slate-900 border border-[#DCE6F3] dark:border-slate-800 shadow-[0_8px_22px_-14px_rgba(11,31,75,0.14),0_1px_3px_rgba(11,31,75,0.03)] overflow-hidden">
+      {/* Three Consistent Selection Cards (Stacked on Mobile, 3-Column Row on Desktop) */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
         <FeeSegmentSelector
           id="explore-fee-medium"
           label="Medium"
@@ -179,203 +285,171 @@ export function ExploreFeeStructureSection({
         />
       </div>
 
-      {/* Single Unified Fee Schedule & Refund Policy Card (Zero Horizontal Scroll on Mobile) */}
+      {/* Unified Classroom Program Fee Structure Card */}
       <div
         data-unified-fee-card="true"
-        className="mt-5 rounded-[20px] bg-white dark:bg-slate-900 border border-[#DCE6F3] dark:border-slate-800 shadow-[0_12px_32px_-20px_rgba(11,31,75,0.14),0_2px_8px_-3px_rgba(11,31,75,0.03)] overflow-hidden"
+        className="mt-4 rounded-[16px] bg-white dark:bg-slate-900 border border-[#DCE6F3] dark:border-slate-800 shadow-[0_1px_2px_rgba(7,27,68,0.04),0_10px_28px_-18px_rgba(7,27,68,0.12)] overflow-hidden"
       >
-        {/* Unified Card Header */}
-        <div className="px-5 sm:px-6 py-4 bg-[linear-gradient(90deg,#EAF2FF_0%,#F2F7FE_100%)] dark:bg-blue-950/50 border-b border-[#D9E6FA] dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-[15px] sm:text-[16px] font-extrabold text-[#071B44] dark:text-white tracking-[-0.015em]">
-            1st Year Fee Structure
-          </h3>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/90 dark:bg-slate-900 border border-[#CEE0FB] dark:border-slate-700 text-[11px] font-semibold text-[#155EEF] dark:text-blue-300 whitespace-nowrap">
-            <MapPin className="w-3 h-3 stroke-[2.2]" />
-            <span>{selectedBranch}</span>
-          </span>
+        {/* Header Strip */}
+        <div className="px-4 sm:px-5 py-3.5 bg-[#F7FAFE] dark:bg-slate-800/50 border-b border-[#E6EDF6] dark:border-slate-800">
+          <p className="text-[12.5px] sm:text-[13px] font-medium text-[#475569] dark:text-slate-300 leading-snug">
+            <span className="font-bold text-[#071B44] dark:text-white">CLASSROOM</span> Mode is
+            available for student who wants to study in offline center
+          </p>
         </div>
 
-        {/* Tier 1: Fee Valid Till 20 Jan 2027 */}
-        <div className="p-5 sm:p-6 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.06em] text-[#071B44] dark:text-white">
-              <span className="w-2 h-2 rounded-full bg-[#155EEF]" aria-hidden="true" />
-              <span>Fee Valid Till 20 Jan 2027</span>
-            </span>
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#ECFDF5] dark:bg-emerald-950/60 border border-[#BBF7D0] dark:border-emerald-800/60 text-[10.5px] font-bold text-[#15803D] dark:text-emerald-300 whitespace-nowrap">
-              Save ₹5,000 on Full Payment
-            </span>
-          </div>
+        {/* Fee Breakdown Body */}
+        <div className="p-4 sm:p-5">
+          {hasDurationColumn ? (
+            <>
+              {/* Desktop / Tablet: Clean 4-Column Comparison Table */}
+              <div className="hidden sm:block rounded-[12px] border border-[#E6EDF6] dark:border-slate-800 overflow-hidden">
+                <div className="grid grid-cols-4 bg-[#EEF4FF] dark:bg-blue-950/50 border-b border-[#DCE6F3] dark:border-slate-800 text-[11.5px] font-bold text-[#071B44] dark:text-white text-center">
+                  <div className="px-3 py-3 border-r border-[#DCE6F3]/80 dark:border-slate-800">
+                    Course Duration
+                  </div>
+                  <div className="px-3 py-3 border-r border-[#DCE6F3]/80 dark:border-slate-800">
+                    Admission + Kit Fee
+                  </div>
+                  <div className="px-3 py-3 border-r border-[#DCE6F3]/80 dark:border-slate-800">
+                    Tuition Fee*
+                  </div>
+                  <div className="px-3 py-3 leading-tight">
+                    Total Fee
+                    <span className="block text-[10.5px] font-semibold text-[#475569] dark:text-slate-300 mt-0.5">
+                      (Excluding GST)
+                    </span>
+                  </div>
+                </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-            {/* Pay in Full — Highlighted Best Value */}
-            <div className="rounded-[14px] bg-[#F5FBF8] dark:bg-emerald-950/20 border border-[#CDEBD8] dark:border-emerald-900/50 p-4 flex flex-col justify-between gap-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#DCFCE7] dark:bg-emerald-950/70 text-[#166534] dark:text-emerald-300 text-[10px] font-bold uppercase tracking-[0.05em]">
-                  Pay in Full
-                </span>
-                <span className="text-[11px] font-semibold text-[#15803D] dark:text-emerald-400">
-                  Best Value
-                </span>
+                {feePlan.rows.map((row, idx) => (
+                  <div
+                    key={row.durationLabel || idx}
+                    className={cn(
+                      'grid grid-cols-4 text-center items-center text-[14px] tabular-nums',
+                      idx > 0 && 'border-t border-[#E6EDF6] dark:border-slate-800 bg-[#F7FAFE] dark:bg-slate-800/35'
+                    )}
+                  >
+                    <div className="px-3 py-4 font-bold text-[#071B44] dark:text-white border-r border-[#E6EDF6] dark:border-slate-800">
+                      {row.durationLabel}
+                    </div>
+                    <div className="px-3 py-4 font-semibold text-[#334155] dark:text-slate-200 border-r border-[#E6EDF6] dark:border-slate-800">
+                      {formatInr(row.admissionKitFee)}
+                    </div>
+                    <div className="px-3 py-4 font-semibold text-[#334155] dark:text-slate-200 border-r border-[#E6EDF6] dark:border-slate-800">
+                      {formatInr(row.tuitionFee)}
+                    </div>
+                    <div className="px-3 py-4 font-extrabold text-[#071B44] dark:text-white text-[15px]">
+                      {formatInr(row.totalFee)}
+                    </div>
+                  </div>
+                ))}
               </div>
-              <div className="flex items-end justify-between gap-3 pt-1">
-                <div>
-                  <span className="block text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#64748B] dark:text-slate-400">
-                    Last Date
-                  </span>
-                  <span className="block mt-0.5 text-[13px] font-semibold text-[#071B44] dark:text-slate-200 tabular-nums">
-                    20 Jan 2027
+
+              {/* Mobile: Stacked Zero-Scroll Cards */}
+              <div className="sm:hidden space-y-3">
+                {feePlan.rows.map((row, idx) => (
+                  <div
+                    key={row.durationLabel || idx}
+                    className="rounded-[12px] border border-[#E6EDF6] dark:border-slate-800 bg-[#F7FAFE] dark:bg-slate-800/40 overflow-hidden"
+                  >
+                    <div className="px-4 py-2.5 bg-[#EEF4FF] dark:bg-blue-950/50 border-b border-[#DCE6F3] dark:border-slate-800 flex items-center justify-between">
+                      <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#475569] dark:text-slate-300">
+                        Course Duration
+                      </span>
+                      <span className="text-[13px] font-extrabold text-[#071B44] dark:text-white">
+                        {row.durationLabel}
+                      </span>
+                    </div>
+                    <div className="px-4 py-3 space-y-2 text-[13px]">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[#475569] dark:text-slate-300 font-medium">
+                          Admission + Kit Fee
+                        </span>
+                        <span className="font-semibold text-[#071B44] dark:text-white tabular-nums">
+                          {formatInr(row.admissionKitFee)}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#E6EDF6] dark:border-slate-700/70">
+                        <span className="text-[#475569] dark:text-slate-300 font-medium">
+                          Tuition Fee*
+                        </span>
+                        <span className="font-semibold text-[#071B44] dark:text-white tabular-nums">
+                          {formatInr(row.tuitionFee)}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#DCE6F3] dark:border-slate-700">
+                        <span className="font-bold text-[#071B44] dark:text-white">
+                          Total Fee{' '}
+                          <span className="text-[11px] font-medium text-[#64748B] dark:text-slate-400">
+                            (Excluding GST)
+                          </span>
+                        </span>
+                        <span className="text-[16px] font-extrabold text-[#071B44] dark:text-white tabular-nums">
+                          {formatInr(row.totalFee)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
+          ) : (
+            /* Single-Tier Programs (JEE Class 12, JEE Dropper, & non-JEE fallback): 3 Clean Stat Tiles */
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="rounded-[12px] border border-[#E6EDF6] dark:border-slate-800 bg-[#F7FAFE] dark:bg-slate-800/40 overflow-hidden text-center flex flex-col">
+                <div className="px-3 py-2.5 bg-[#EEF4FF]/70 dark:bg-slate-800 border-b border-[#E6EDF6] dark:border-slate-700/80 text-[11.5px] font-bold text-[#334155] dark:text-slate-200 min-h-[46px] flex items-center justify-center">
+                  Admission + Kit Fee
+                </div>
+                <div className="px-3 py-4 sm:py-5 text-[18px] sm:text-[19px] font-extrabold text-[#071B44] dark:text-white tabular-nums flex-1 flex items-center justify-center">
+                  {formatInr(feePlan.rows[0].admissionKitFee)}
+                </div>
+              </div>
+
+              <div className="rounded-[12px] border border-[#E6EDF6] dark:border-slate-800 bg-[#F7FAFE] dark:bg-slate-800/40 overflow-hidden text-center flex flex-col">
+                <div className="px-3 py-2.5 bg-[#EEF4FF]/70 dark:bg-slate-800 border-b border-[#E6EDF6] dark:border-slate-700/80 text-[11.5px] font-bold text-[#334155] dark:text-slate-200 min-h-[46px] flex items-center justify-center">
+                  Tuition Fee*
+                </div>
+                <div className="px-3 py-4 sm:py-5 text-[18px] sm:text-[19px] font-extrabold text-[#071B44] dark:text-white tabular-nums flex-1 flex items-center justify-center">
+                  {formatInr(feePlan.rows[0].tuitionFee)}
+                </div>
+              </div>
+
+              <div className="rounded-[12px] border border-[#C9DDFB] dark:border-blue-800/70 bg-[#EEF4FF] dark:bg-blue-950/40 overflow-hidden text-center flex flex-col">
+                <div className="px-3 py-2.5 bg-[#E1ECFF] dark:bg-blue-950/70 border-b border-[#C9DDFB] dark:border-blue-800/70 text-[11.5px] font-bold text-[#071B44] dark:text-white leading-tight min-h-[46px] flex flex-col items-center justify-center">
+                  <span>Total Fee</span>
+                  <span className="text-[10px] font-semibold text-[#475569] dark:text-slate-300 mt-0.5">
+                    (Excluding GST)
                   </span>
                 </div>
-                <span className="text-[22px] sm:text-[24px] font-extrabold text-[#071B44] dark:text-white tracking-[-0.025em] leading-none tabular-nums">
-                  ₹93,000
-                </span>
+                <div className="px-3 py-4 sm:py-5 text-[20px] sm:text-[21px] font-extrabold text-[#071B44] dark:text-white tabular-nums flex-1 flex items-center justify-center">
+                  {formatInr(feePlan.rows[0].totalFee)}
+                </div>
               </div>
             </div>
+          )}
 
-            {/* Pay in Parts — Clean Installment Breakdown */}
-            <div className="rounded-[14px] bg-[#F8FAFE] dark:bg-slate-800/40 border border-[#E3EAF4] dark:border-slate-800 p-4 space-y-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#FEF3C7] dark:bg-amber-950/70 text-[#92400E] dark:text-amber-300 text-[10px] font-bold uppercase tracking-[0.05em]">
-                  Pay in Parts
-                </span>
-                <span className="text-[11.5px] font-semibold text-[#475569] dark:text-slate-300 tabular-nums">
-                  Total ₹98,000
-                </span>
-              </div>
-              <div className="divide-y divide-[#E8EEF6] dark:divide-slate-700/70 text-[12.5px]">
-                <div className="py-1.5 first:pt-0 flex items-center justify-between gap-2">
-                  <span className="text-[#475569] dark:text-slate-300 font-medium">1st Part</span>
-                  <span className="text-[#64748B] dark:text-slate-400 tabular-nums">20 Jan 2027</span>
-                  <span className="font-bold text-[#071B44] dark:text-white tabular-nums">₹25,000</span>
-                </div>
-                <div className="py-1.5 flex items-center justify-between gap-2">
-                  <span className="text-[#475569] dark:text-slate-300 font-medium">2nd Part</span>
-                  <span className="text-[#64748B] dark:text-slate-400 tabular-nums">31 Mar 2027</span>
-                  <span className="font-bold text-[#071B44] dark:text-white tabular-nums">₹39,000</span>
-                </div>
-                <div className="py-1.5 last:pb-0 flex items-center justify-between gap-2">
-                  <span className="text-[#475569] dark:text-slate-300 font-medium">3rd Part</span>
-                  <span className="text-[#64748B] dark:text-slate-400 tabular-nums">16 May 2027</span>
-                  <span className="font-bold text-[#071B44] dark:text-white tabular-nums">₹34,000</span>
-                </div>
-              </div>
-            </div>
+          {/* Validity Row */}
+          <div className="mt-4 pt-3.5 border-t border-[#E6EDF6] dark:border-slate-800">
+            <p className="text-[12.5px] font-medium text-[#475569] dark:text-slate-300 flex items-center gap-2">
+              <Info className="w-4 h-4 text-[#155EEF] shrink-0" aria-hidden="true" />
+              <span>{feePlan.validityText}</span>
+            </p>
           </div>
         </div>
 
-        {/* Hairline Divider Between Fee Tiers */}
-        <div className="border-t border-[#E6ECF5] dark:border-slate-800 mx-5 sm:mx-6" />
-
-        {/* Tier 2: Final Fee */}
-        <div className="p-5 sm:p-6 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.06em] text-[#071B44] dark:text-white">
-              <span className="w-2 h-2 rounded-full bg-[#64748B]" aria-hidden="true" />
-              <span>Final Fee</span>
-            </span>
-            <span className="text-[11px] font-medium text-[#64748B] dark:text-slate-400">
-              After 20 Jan 2027
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-            {/* Pay in Full */}
-            <div className="rounded-[14px] bg-[#F8FAFE] dark:bg-slate-800/40 border border-[#E3EAF4] dark:border-slate-800 p-4 flex flex-col justify-between gap-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#DCFCE7] dark:bg-emerald-950/70 text-[#166534] dark:text-emerald-300 text-[10px] font-bold uppercase tracking-[0.05em]">
-                  Pay in Full
+        {/* Important Notes Footer Strip */}
+        <div className="px-4 sm:px-5 py-3.5 bg-[#F7FAFE] dark:bg-slate-800/50 border-t border-[#E6EDF6] dark:border-slate-800">
+          <ul className="space-y-1 text-[12px] font-medium text-[#475569] dark:text-slate-300 leading-relaxed">
+            {feePlan.notes.map((note) => (
+              <li key={note} className="flex items-start gap-2">
+                <span className="text-[#155EEF] font-bold leading-relaxed shrink-0" aria-hidden="true">
+                  *
                 </span>
-              </div>
-              <div className="flex items-end justify-between gap-3 pt-1">
-                <div>
-                  <span className="block text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#64748B] dark:text-slate-400">
-                    Last Date
-                  </span>
-                  <span className="block mt-0.5 text-[13px] font-semibold text-[#071B44] dark:text-slate-200 tabular-nums">
-                    31 Mar 2027
-                  </span>
-                </div>
-                <span className="text-[22px] sm:text-[24px] font-extrabold text-[#071B44] dark:text-white tracking-[-0.025em] leading-none tabular-nums">
-                  ₹98,000
-                </span>
-              </div>
-            </div>
-
-            {/* Pay in Parts */}
-            <div className="rounded-[14px] bg-[#F8FAFE] dark:bg-slate-800/40 border border-[#E3EAF4] dark:border-slate-800 p-4 space-y-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#FEF3C7] dark:bg-amber-950/70 text-[#92400E] dark:text-amber-300 text-[10px] font-bold uppercase tracking-[0.05em]">
-                  Pay in Parts
-                </span>
-                <span className="text-[11.5px] font-semibold text-[#475569] dark:text-slate-300 tabular-nums">
-                  Total ₹1,03,000
-                </span>
-              </div>
-              <div className="divide-y divide-[#E8EEF6] dark:divide-slate-700/70 text-[12.5px]">
-                <div className="py-1.5 first:pt-0 flex items-center justify-between gap-2">
-                  <span className="text-[#475569] dark:text-slate-300 font-medium">1st Part</span>
-                  <span className="text-[#64748B] dark:text-slate-400 tabular-nums">31 Mar 2027</span>
-                  <span className="font-bold text-[#071B44] dark:text-white tabular-nums">₹67,000</span>
-                </div>
-                <div className="py-1.5 last:pb-0 flex items-center justify-between gap-2">
-                  <span className="text-[#475569] dark:text-slate-300 font-medium">2nd Part</span>
-                  <span className="text-[#64748B] dark:text-slate-400 tabular-nums">16 May 2027</span>
-                  <span className="font-bold text-[#071B44] dark:text-white tabular-nums">₹36,000</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Integrated Refund Policy Footer Strip (Same Single Card) */}
-        <div className="px-5 sm:px-6 py-4 bg-[#F5F8FE] dark:bg-slate-800/50 border-t border-[#E3EAF4] dark:border-slate-800">
-          <div className="flex items-center gap-2 mb-3">
-            <ShieldCheck className="w-4 h-4 text-[#155EEF] dark:text-blue-400 stroke-[2.1] shrink-0" />
-            <span className="text-[11.5px] font-bold uppercase tracking-[0.07em] text-[#334155] dark:text-slate-200">
-              Refund Details
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-[12px] bg-white dark:bg-slate-900 border border-[#E2EAF4] dark:border-slate-700">
-              <div>
-                <span className="block text-[12.5px] font-bold text-[#071B44] dark:text-white">
-                  1st Refund
-                </span>
-                <span className="block text-[11px] font-medium text-[#64748B] dark:text-slate-400 mt-0.5 tabular-nums">
-                  Last date: 16 Apr 2027
-                </span>
-              </div>
-              <div className="text-right shrink-0">
-                <span className="block text-[10px] font-semibold uppercase tracking-[0.05em] text-[#64748B] dark:text-slate-400">
-                  Deductible
-                </span>
-                <span className="block text-[14.5px] font-extrabold text-[#071B44] dark:text-white tabular-nums">
-                  ₹15,000
-                </span>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-[12px] bg-white dark:bg-slate-900 border border-[#E2EAF4] dark:border-slate-700">
-              <div>
-                <span className="block text-[12.5px] font-bold text-[#071B44] dark:text-white">
-                  2nd Refund
-                </span>
-                <span className="block text-[11px] font-medium text-[#64748B] dark:text-slate-400 mt-0.5 tabular-nums">
-                  Last date: 01 May 2027
-                </span>
-              </div>
-              <div className="text-right shrink-0">
-                <span className="block text-[10px] font-semibold uppercase tracking-[0.05em] text-[#64748B] dark:text-slate-400">
-                  Deductible
-                </span>
-                <span className="block text-[14.5px] font-extrabold text-[#071B44] dark:text-white tabular-nums">
-                  ₹30,000
-                </span>
-              </div>
-            </div>
-          </div>
+                <span>{note}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>

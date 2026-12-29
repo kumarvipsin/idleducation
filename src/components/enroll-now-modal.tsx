@@ -75,6 +75,22 @@ export const SENIOR_CLASSES = [
   "Class 12th"
 ];
 
+export const SENIOR_STREAM_CLASSES = [
+  "Class 11th (SCIENCE)",
+  "Class 11th (COMMERCE)",
+  "Class 11th (HUMANITIES/ARTS)",
+  "Class 12th (SCIENCE)",
+  "Class 12th (COMMERCE)",
+  "Class 12th (HUMANITIES/ARTS)"
+];
+
+export const FOUNDATION_SUBJECTS = [
+  "Maths",
+  "Science",
+  "English",
+  "Social Studies"
+];
+
 export const SENIOR_COURSES = [
   "Commerce Foundation (Full Stream: Accounts, Eco, BST, Maths)",
   "Commerce with Applied / Core Mathematics",
@@ -83,7 +99,7 @@ export const SENIOR_COURSES = [
 ];
 
 export const SENIOR_COMMERCE_SUBJECTS = [
-  "Mathematics",
+  "Maths",
   "Accounts",
   "Economics",
   "Business Studies"
@@ -116,6 +132,16 @@ export const JEE_NEET_COURSES = [
   "Pre-Foundation for JEE & Medical (Classes 9–10)"
 ];
 
+export const JEE_ONLY_SUBJECTS = [
+  "JEE Main",
+  "JEE Advance",
+  "JEE Main+Advance"
+];
+
+export const NEET_ONLY_SUBJECTS = [
+  "NEET"
+];
+
 export const JEE_NEET_SUBJECTS = [
   "NEET",
   "JEE Main",
@@ -126,7 +152,7 @@ export const JEE_NEET_SUBJECTS = [
 const JEE_NEET_SHORT_LABELS: Record<string, string> = {
   "NEET": "NEET",
   "JEE Main": "JEE Main",
-  "JEE Advance": "JEE Adv",
+  "JEE Advance": "JEE Advance",
   "JEE Main+Advance": "JEE Main+Adv",
 };
 
@@ -282,29 +308,49 @@ export function EnrollNowModal({
           });
         }
 
-        const isJeeNeet = Boolean(
-          programTitle?.toLowerCase().includes('jee') ||
-          programTitle?.toLowerCase().includes('neet') ||
-          vals.classLevel?.toLowerCase().includes('jee') ||
-          vals.classLevel?.toLowerCase().includes('neet') ||
-          vals.course?.toLowerCase().includes('jee') ||
-          vals.course?.toLowerCase().includes('neet') ||
-          (allowedCourses && allowedCourses.some(c => c.toLowerCase().includes('jee') || c.toLowerCase().includes('neet')))
+        const titleLower = (programTitle || '').toLowerCase();
+        const isJeeOnly = titleLower.includes('jee') && !titleLower.includes('neet');
+        const isNeetOnly = titleLower.includes('neet') && !titleLower.includes('jee');
+        const isJeeNeet =
+          isJeeOnly ||
+          isNeetOnly ||
+          Boolean(
+            vals.classLevel?.toLowerCase().includes('jee') ||
+            vals.classLevel?.toLowerCase().includes('neet') ||
+            vals.course?.toLowerCase().includes('jee') ||
+            vals.course?.toLowerCase().includes('neet') ||
+            (allowedCourses && allowedCourses.some(c => c.toLowerCase().includes('jee') || c.toLowerCase().includes('neet')))
+          );
+        const clsLower = (vals.classLevel || '').toLowerCase();
+        const hasStreamChoices = Boolean(
+          allowedClasses && allowedClasses.some(c => /\((science|commerce|humanities)/i.test(c))
         );
         const isSenior =
           isJeeNeet ||
           Boolean(programTitle?.includes('11') || programTitle?.includes('12')) ||
           Boolean(vals.classLevel?.includes('11') || vals.classLevel?.includes('12')) ||
           Boolean(allowedClasses && allowedClasses.some(c => c.includes('11') || c.includes('12')));
+        const isJuniorOrSecondary =
+          !isJeeNeet &&
+          !isSenior &&
+          Boolean(
+            ['4th', '5th', '6th', '7th', '8th', '9th', '10th'].some(j => clsLower.includes(j)) ||
+            (allowedClasses &&
+              allowedClasses.some(c => ['4th', '5th', '6th', '7th', '8th', '9th', '10th'].some(j => c.toLowerCase().includes(j))))
+          );
 
-        if (isSenior && (!vals.subjects || vals.subjects.length === 0)) {
+        const isStreamPicked = !hasStreamChoices || /\((science|commerce|humanities)/i.test(vals.classLevel || '');
+
+        if ((isSenior || isJuniorOrSecondary) && isStreamPicked && (!vals.subjects || vals.subjects.length === 0)) {
           const isScience =
             !isJeeNeet &&
-            Boolean(
-              programTitle?.toLowerCase().includes('science') ||
-              vals.course?.toLowerCase().includes('science') ||
-              (allowedCourses && allowedCourses.some(c => c.toLowerCase().includes('science')))
-            );
+            (clsLower.includes('(science)') ||
+              (!hasStreamChoices &&
+                Boolean(
+                  titleLower.includes('science') ||
+                  vals.course?.toLowerCase().includes('science') ||
+                  (allowedCourses && allowedCourses.some(c => c.toLowerCase().includes('science')))
+                )));
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             path: ['subjects'],
@@ -346,51 +392,90 @@ export function EnrollNowModal({
   const currentCourse = form.watch("course");
   const currentBranch = form.watch("branch");
 
-  const isJeeNeetActive = Boolean(
-    programTitle?.toLowerCase().includes('jee') || 
-    programTitle?.toLowerCase().includes('neet') ||
-    currentClass?.toLowerCase().includes('jee') ||
-    currentClass?.toLowerCase().includes('neet') ||
-    currentCourse?.toLowerCase().includes('jee') ||
-    currentCourse?.toLowerCase().includes('neet') ||
-    (allowedCourses && allowedCourses.some(c => c.toLowerCase().includes('jee') || c.toLowerCase().includes('neet')))
+  const programTitleLower = (programTitle || '').toLowerCase();
+  const currentClassLower = (currentClass || '').toLowerCase();
+  const currentCourseLower = (currentCourse || '').toLowerCase();
+
+  const isJeeOnlyActive =
+    programTitleLower.includes('jee') && !programTitleLower.includes('neet');
+  const isNeetOnlyActive =
+    programTitleLower.includes('neet') && !programTitleLower.includes('jee');
+
+  const isJeeNeetActive =
+    isJeeOnlyActive ||
+    isNeetOnlyActive ||
+    Boolean(
+      currentClassLower.includes('jee') ||
+      currentClassLower.includes('neet') ||
+      currentCourseLower.includes('jee') ||
+      currentCourseLower.includes('neet') ||
+      (allowedCourses && allowedCourses.some(c => c.toLowerCase().includes('jee') || c.toLowerCase().includes('neet')))
+    );
+
+  const hasStreamClassChoices = Boolean(
+    allowedClasses && allowedClasses.some(c => /\((science|commerce|humanities)/i.test(c))
   );
 
-  // Check if subject selector should be shown (for 11, 12, or JEE/NEET)
-  const isSeniorClassActive = 
+  // Check if subject selector should be shown (for 4–10, 11–12, or JEE/NEET)
+  const isSeniorClassActive =
     isJeeNeetActive ||
     Boolean(programTitle?.includes('11') || programTitle?.includes('12')) ||
     Boolean(currentClass?.includes('11') || currentClass?.includes('12')) ||
     (allowedClasses && allowedClasses.some(c => c.includes('11') || c.includes('12')));
 
+  const isJuniorOrSecondaryActive =
+    !isJeeNeetActive &&
+    !isSeniorClassActive &&
+    Boolean(
+      ['4th', '5th', '6th', '7th', '8th', '9th', '10th'].some(j => currentClassLower.includes(j)) ||
+      (allowedClasses &&
+        allowedClasses.some(c => ['4th', '5th', '6th', '7th', '8th', '9th', '10th'].some(j => c.toLowerCase().includes(j))))
+    );
+
+  const isClassStreamSelected =
+    !hasStreamClassChoices || /\((science|commerce|humanities)/i.test(currentClass || '');
+
+  const showSubjectSelector =
+    (isSeniorClassActive && isClassStreamSelected) || isJuniorOrSecondaryActive;
+
   const isScienceProgramActive =
     isSeniorClassActive &&
     !isJeeNeetActive &&
-    Boolean(
-      programTitle?.toLowerCase().includes('science') ||
-      currentCourse?.toLowerCase().includes('science') ||
-      (allowedCourses && allowedCourses.some(c => c.toLowerCase().includes('science')))
-    );
+    (currentClassLower.includes('(science)') ||
+      (!hasStreamClassChoices &&
+        Boolean(
+          programTitleLower.includes('science') ||
+          currentCourseLower.includes('science') ||
+          (allowedCourses && allowedCourses.some(c => c.toLowerCase().includes('science')))
+        )));
 
   const isHumanitiesProgramActive =
     isSeniorClassActive &&
     !isJeeNeetActive &&
     !isScienceProgramActive &&
-    Boolean(
-      programTitle?.toLowerCase().includes('humanities') ||
-      currentCourse?.toLowerCase().includes('humanities') ||
-      (allowedCourses && allowedCourses.some(c => c.toLowerCase().includes('humanities')))
-    );
+    (currentClassLower.includes('(humanities') ||
+      (!hasStreamClassChoices &&
+        Boolean(
+          programTitleLower.includes('humanities') ||
+          currentCourseLower.includes('humanities') ||
+          (allowedCourses && allowedCourses.some(c => c.toLowerCase().includes('humanities')))
+        )));
 
   const isSingleSelectSubject = isJeeNeetActive || isScienceProgramActive;
 
-  const subjectListToUse = isJeeNeetActive
-    ? JEE_NEET_SUBJECTS
-    : isScienceProgramActive
-      ? SENIOR_SCIENCE_SUBJECTS
-      : isHumanitiesProgramActive
-        ? SENIOR_HUMANITIES_SUBJECTS
-        : SENIOR_COMMERCE_SUBJECTS;
+  const subjectListToUse = isJeeOnlyActive
+    ? JEE_ONLY_SUBJECTS
+    : isNeetOnlyActive
+      ? NEET_ONLY_SUBJECTS
+      : isJeeNeetActive
+        ? JEE_NEET_SUBJECTS
+        : isJuniorOrSecondaryActive
+          ? FOUNDATION_SUBJECTS
+          : isScienceProgramActive
+            ? SENIOR_SCIENCE_SUBJECTS
+            : isHumanitiesProgramActive
+              ? SENIOR_HUMANITIES_SUBJECTS
+              : SENIOR_COMMERCE_SUBJECTS;
 
   // Synchronize when modal opens or props change
   useEffect(() => {
@@ -426,15 +511,30 @@ export function EnrollNowModal({
       }
 
       form.setValue('mode', 'Offline');
-      setSelectedSubjects([]);
-      form.setValue('subjects', []);
+      if (isNeetOnlyActive) {
+        setSelectedSubjects(['NEET']);
+        form.setValue('subjects', ['NEET']);
+      } else {
+        setSelectedSubjects([]);
+        form.setValue('subjects', []);
+      }
       form.clearErrors();
 
       if (typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) {
         document.activeElement.blur();
       }
     }
-  }, [isOpen, defaultBranch, defaultClass, defaultCourse, programTitle, allowedClasses, allowedCourses, source, form]);
+  }, [isOpen, isNeetOnlyActive, defaultBranch, defaultClass, defaultCourse, programTitle, allowedClasses, allowedCourses, source, form]);
+
+  // Clear stale subject picks whenever the selected class/stream changes its subject options
+  useEffect(() => {
+    if (!isOpen || selectedSubjects.length === 0) return;
+    const valid = selectedSubjects.filter((s) => subjectListToUse.includes(s));
+    if (valid.length !== selectedSubjects.length) {
+      setSelectedSubjects(valid);
+      form.setValue('subjects', valid);
+    }
+  }, [currentClass, isOpen, subjectListToUse, selectedSubjects, form]);
 
   // If the currently selected branch is NOT available for the active course/class, reset it!
   useEffect(() => {
@@ -492,7 +592,7 @@ export function EnrollNowModal({
     }
 
     // 2. Validate that subjects / stream are selected whenever the subject section is active
-    if (isSeniorClassActive && selectedSubjects.length === 0) {
+    if (showSubjectSelector && selectedSubjects.length === 0) {
       form.setError('subjects', {
         message: isJeeNeetActive
           ? 'Please select a target stream.'
@@ -800,20 +900,24 @@ export function EnrollNowModal({
                   )}
                 />
 
-                {/* 8. Subjects / Streams (If Senior / JEE / NEET): Clean single-line row across JEE/NEET, Science (PCM/PCB/PCMB), Humanities, and Commerce (Compulsory) */}
-                {isSeniorClassActive && (
+                {/* 8. Subjects / Streams (JEE, NEET, Class 4–10 Foundation, and Class 11–12 Science/Commerce/Humanities) */}
+                {showSubjectSelector && (
                   <div className="space-y-2.5 pt-1 pb-2.5 border-b border-slate-200/90 dark:border-slate-700/80">
                     <span className="text-[10.5px] sm:text-[11px] font-bold tracking-[0.09em] uppercase text-[#173568]/75 dark:text-slate-400 block leading-none select-none">
-                      {isJeeNeetActive ? "SELECT TARGET STREAM / SUBJECT(S) *" : "SELECT SUBJECT(S) *"}
+                      {isJeeNeetActive ? "SELECT TARGET STREAM *" : "SELECT SUBJECT(S) *"}
                     </span>
                     <div
                       className={cn(
                         "w-full",
                         isScienceProgramActive
                           ? "flex items-center flex-nowrap gap-7 sm:gap-10"
-                          : isJeeNeetActive
-                            ? "flex items-center justify-between flex-nowrap gap-1 sm:gap-2"
-                            : "grid grid-cols-2 gap-x-4 gap-y-2.5 sm:flex sm:items-center sm:justify-between sm:flex-nowrap sm:gap-1.5"
+                          : isJeeOnlyActive
+                            ? "flex items-center flex-wrap gap-x-5 gap-y-2 sm:flex-nowrap sm:justify-between sm:gap-3"
+                            : isNeetOnlyActive
+                              ? "flex items-center gap-3"
+                              : isJeeNeetActive
+                                ? "flex items-center justify-between flex-nowrap gap-1 sm:gap-2"
+                                : "grid grid-cols-2 gap-x-4 gap-y-2.5 sm:flex sm:items-center sm:justify-between sm:flex-nowrap sm:gap-1.5"
                       )}
                     >
                       {subjectListToUse.map((sub) => {

@@ -163,38 +163,38 @@ function CourseEnrollmentCard({
     return (
         <div
             data-enrollment-panel="true"
-            className="w-full bg-white dark:bg-slate-900 rounded-[20px] border border-[#DDE6F3] dark:border-slate-800 p-5 sm:p-6 shadow-[0_20px_44px_-20px_rgba(11,31,75,0.16),0_2px_10px_-3px_rgba(11,31,75,0.04)]"
+            className="w-full bg-white dark:bg-slate-900 rounded-[16px] border border-[#DCE6F3] dark:border-slate-800 p-5 shadow-[0_1px_2px_rgba(7,27,68,0.04),0_10px_28px_-18px_rgba(7,27,68,0.12)]"
         >
 
-            {/* Panel Header — Structured Configurator Title with Subtle Blue Marker */}
-            <div className="flex items-center gap-2.5 pb-[18px] border-b border-[#EBF0F7] dark:border-slate-800">
+            {/* Panel Header — Matches Course Offering & Fee Structure Heading Pattern */}
+            <div className="flex items-center gap-2.5 pb-4 border-b border-[#E6EDF6] dark:border-slate-800">
                 <span
                     aria-hidden="true"
                     data-panel-header-accent="true"
                     className="w-[3px] h-[18px] rounded-full bg-[#155EEF] shrink-0"
                 />
-                <h3 className="text-[17.5px] sm:text-[18.5px] font-extrabold text-[#071B44] dark:text-white tracking-[-0.025em] leading-[1.28]">
-                    Select your course preference
+                <h3 className="text-[17px] sm:text-[18px] font-bold text-[#071B44] dark:text-white tracking-[-0.02em] leading-snug">
+                    Customize Your Batch
                 </h3>
             </div>
 
-            {/* Preference Sections — Consistent Rhythm, Minimal Visual Noise */}
-            <div className="space-y-4 pt-[18px]">
+            {/* Preference Controls — Unified Radii, Borders & Spacing Scale */}
+            <div className="space-y-3.5 pt-4">
 
-                {/* 1. SELECT LANGUAGE — Recessed Segmented Control */}
+                {/* 1. SELECT LANGUAGE — Unified Segmented Control */}
                 <div>
-                    <span className="text-[12px] font-semibold text-[#334155] dark:text-slate-200 block mb-2 leading-none">
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748B] dark:text-slate-400 block mb-1.5 leading-none">
                         Language
                     </span>
-                    <div className="grid grid-cols-2 gap-1 p-1 rounded-[12px] bg-[#F1F5FB] dark:bg-slate-800/75">
+                    <div className="grid grid-cols-2 gap-1 p-1 rounded-[10px] bg-[#F5F8FD] dark:bg-slate-800/75 border border-[#E6EDF6] dark:border-slate-700/70">
                         <button
                             type="button"
                             id="select-lang-english"
                             onClick={() => setSelectedLanguage('English')}
-                            className={`h-[40px] px-3 rounded-[9px] text-[12.5px] transition-all duration-150 cursor-pointer flex items-center justify-center ${
+                            className={`h-[38px] px-3 rounded-[8px] text-[12.5px] transition-all duration-150 cursor-pointer flex items-center justify-center ${
                                 selectedLanguage === 'English'
-                                    ? 'bg-[#EAF2FF] border border-[#B9D2FA] text-[#155EEF] font-semibold shadow-[0_1px_2px_rgba(21,94,239,0.08)] dark:bg-blue-950/70 dark:border-blue-700/60 dark:text-blue-300'
-                                    : 'border border-transparent bg-transparent text-[#475569] dark:text-slate-300 font-medium hover:text-[#071B44] hover:bg-white/65 dark:hover:bg-slate-800'
+                                    ? 'bg-[#EEF4FF] border border-[#155EEF]/55 text-[#155EEF] font-semibold shadow-[0_1px_2px_rgba(21,94,239,0.08)] dark:bg-blue-950/70 dark:border-blue-600/60 dark:text-blue-300'
+                                    : 'border border-transparent bg-transparent text-[#475569] dark:text-slate-300 font-medium hover:text-[#071B44] hover:bg-white/70 dark:hover:bg-slate-800'
                             }`}
                         >
                             English
@@ -205,12 +205,12 @@ function CourseEnrollmentCard({
                             id="select-lang-hindi"
                             disabled={!hindiEnabled}
                             onClick={() => hindiEnabled && setSelectedLanguage('Hindi')}
-                            className={`h-[40px] px-3 rounded-[9px] text-[12.5px] transition-all duration-150 flex items-center justify-center ${
+                            className={`h-[38px] px-3 rounded-[8px] text-[12.5px] transition-all duration-150 flex items-center justify-center ${
                                 !hindiEnabled
                                     ? 'border border-transparent bg-transparent font-medium text-[#94A3B8] dark:text-slate-500 cursor-not-allowed opacity-75'
                                     : selectedLanguage === 'Hindi'
-                                        ? 'bg-[#EAF2FF] border border-[#B9D2FA] text-[#155EEF] font-semibold shadow-[0_1px_2px_rgba(21,94,239,0.08)] dark:bg-blue-950/70 dark:border-blue-700/60 dark:text-blue-300 cursor-pointer'
-                                        : 'border border-transparent bg-transparent text-[#475569] dark:text-slate-300 font-medium hover:text-[#071B44] hover:bg-white/65 dark:hover:bg-slate-800 cursor-pointer'
+                                        ? 'bg-[#EEF4FF] border border-[#155EEF]/55 text-[#155EEF] font-semibold shadow-[0_1px_2px_rgba(21,94,239,0.08)] dark:bg-blue-950/70 dark:border-blue-600/60 dark:text-blue-300 cursor-pointer'
+                                        : 'border border-transparent bg-transparent text-[#475569] dark:text-slate-300 font-medium hover:text-[#071B44] hover:bg-white/70 dark:hover:bg-slate-800 cursor-pointer'
                             }`}
                         >
                             Hindi
@@ -218,12 +218,12 @@ function CourseEnrollmentCard({
                     </div>
                 </div>
 
-                {/* 2. SELECT START DATE — Refined Selection Tiles */}
+                {/* 2. SELECT START DATE — Clean Selection Tiles */}
                 <div>
-                    <span className="text-[12px] font-semibold text-[#334155] dark:text-slate-200 block mb-2 leading-none">
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748B] dark:text-slate-400 block mb-1.5 leading-none">
                         Start Date
                     </span>
-                    <div className="grid grid-cols-2 gap-2.5">
+                    <div className="grid grid-cols-2 gap-2">
                         {course.startDates.map((date) => (
                             <button
                                 key={date}
@@ -231,8 +231,8 @@ function CourseEnrollmentCard({
                                 onClick={() => onSelectStartDate(date)}
                                 className={`h-[40px] px-2.5 rounded-[10px] text-[12.5px] transition-all duration-150 cursor-pointer whitespace-nowrap flex items-center justify-center ${
                                     selectedStartDate === date
-                                        ? 'bg-[#EAF2FF] border border-[#155EEF]/65 text-[#155EEF] font-semibold shadow-[0_1px_3px_rgba(21,94,239,0.10)] dark:bg-blue-950/70 dark:border-blue-500/70 dark:text-blue-300'
-                                        : 'border border-[#E0E8F4] dark:border-slate-700/80 bg-[#F7FAFD] dark:bg-slate-800/50 text-[#334155] dark:text-slate-300 font-medium hover:border-[#B8CBE5] hover:text-[#071B44] hover:bg-[#EFF5FD] dark:hover:bg-slate-800'
+                                        ? 'bg-[#EEF4FF] border border-[#155EEF] ring-1 ring-[#155EEF]/15 text-[#155EEF] font-semibold dark:bg-blue-950/70 dark:border-blue-500/70 dark:text-blue-300'
+                                        : 'border border-[#DCE6F3] dark:border-slate-700/80 bg-[#F7FAFE] dark:bg-slate-800/50 text-[#334155] dark:text-slate-300 font-medium hover:border-[#BFD2EE] hover:text-[#071B44] hover:bg-white dark:hover:bg-slate-800'
                                 }`}
                             >
                                 {date}
@@ -240,15 +240,15 @@ function CourseEnrollmentCard({
                         ))}
                     </div>
                     {startDateError && (
-                        <p className="mt-2 text-[11.5px] font-medium text-rose-600 dark:text-rose-400">
+                        <p className="mt-1.5 text-[11.5px] font-medium text-rose-600 dark:text-rose-400">
                             {startDateError}
                         </p>
                     )}
                 </div>
 
-                {/* 3. PREFERRED BRANCH — Full Interactive Branch Selector Dropdown */}
+                {/* 3. PREFERRED BRANCH — Unified Dropdown Selector */}
                 <div>
-                    <span className="text-[12px] font-semibold text-[#334155] dark:text-slate-200 block mb-2 leading-none">
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748B] dark:text-slate-400 block mb-1.5 leading-none">
                         Preferred Branch
                     </span>
                     <DropdownMenu modal={false}>
@@ -256,13 +256,13 @@ function CourseEnrollmentCard({
                             <button
                                 type="button"
                                 id="change-branch-link"
-                                className="group w-full min-h-[46px] px-3 py-2 rounded-[12px] border border-[#E0E8F4] dark:border-slate-800 bg-[#F7FAFD] hover:bg-[#F1F6FE] hover:border-[#B8CBE5] data-[state=open]:bg-[#EEF4FF] data-[state=open]:border-[#155EEF]/55 dark:bg-slate-800/55 dark:hover:bg-slate-800 flex items-center justify-between gap-2.5 text-left transition-all duration-150 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#155EEF]/25"
+                                className="group w-full min-h-[44px] px-3 py-2 rounded-[10px] border border-[#DCE6F3] dark:border-slate-800 bg-[#F7FAFE] hover:bg-white hover:border-[#BFD2EE] data-[state=open]:bg-[#EEF4FF] data-[state=open]:border-[#155EEF]/60 dark:bg-slate-800/55 dark:hover:bg-slate-800 flex items-center justify-between gap-2.5 text-left transition-all duration-150 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#155EEF]/25"
                             >
                                 <span className="flex items-center gap-2.5 min-w-0">
-                                    <span className="w-7 h-7 rounded-[9px] bg-[#E6EFFD] dark:bg-blue-950/70 flex items-center justify-center shrink-0">
-                                        <MapPin className="w-3.5 h-3.5 text-[#155EEF] dark:text-blue-400 stroke-[2.2]" />
+                                    <span className="w-7 h-7 rounded-[8px] bg-[#EEF4FF] dark:bg-blue-950/70 flex items-center justify-center shrink-0">
+                                        <MapPin className="w-3.5 h-3.5 text-[#155EEF] dark:text-blue-400 stroke-[2]" />
                                     </span>
-                                    <span className="text-[13.5px] font-semibold text-[#071B44] dark:text-slate-100 truncate">
+                                    <span className="text-[13px] font-semibold text-[#071B44] dark:text-slate-100 truncate">
                                         {selectedBranch}
                                     </span>
                                 </span>
@@ -275,7 +275,7 @@ function CourseEnrollmentCard({
                         <DropdownMenuContent
                             align="start"
                             sideOffset={6}
-                            className="w-[var(--radix-dropdown-menu-trigger-width)] min-w-[220px] bg-white dark:bg-slate-900 border-[#DCE4F0] dark:border-slate-800 p-1.5 shadow-[0_12px_28px_-8px_rgba(11,31,75,0.16)] rounded-xl z-50"
+                            className="w-[var(--radix-dropdown-menu-trigger-width)] min-w-[220px] bg-white dark:bg-slate-900 border-[#DCE6F3] dark:border-slate-800 p-1.5 shadow-[0_12px_28px_-8px_rgba(7,27,68,0.14)] rounded-[12px] z-50"
                         >
                             <div className="px-2.5 py-1 text-[9.5px] font-bold uppercase tracking-wider text-slate-400">
                                 Change Learning Branch
@@ -284,9 +284,9 @@ function CourseEnrollmentCard({
                                 <DropdownMenuItem
                                     key={b.id}
                                     onClick={() => setSelectedBranch(b.name)}
-                                    className={`flex items-center justify-between px-2.5 py-2 rounded-lg cursor-pointer text-xs my-0.5 focus:bg-[#EEF4FF] focus:text-[#155EEF] dark:focus:bg-slate-800 dark:focus:text-white ${selectedBranch === b.name
+                                    className={`flex items-center justify-between px-2.5 py-2 rounded-[8px] cursor-pointer text-xs my-0.5 focus:bg-[#EEF4FF] focus:text-[#155EEF] dark:focus:bg-slate-800 dark:focus:text-white ${selectedBranch === b.name
                                         ? 'bg-[#EEF4FF] dark:bg-blue-950/60 text-[#155EEF] dark:text-blue-300 font-semibold'
-                                        : 'text-slate-700 dark:text-slate-200 hover:bg-[#F8FAFE] dark:hover:bg-slate-800 font-medium'
+                                        : 'text-slate-700 dark:text-slate-200 hover:bg-[#F7FAFE] dark:hover:bg-slate-800 font-medium'
                                         }`}
                                 >
                                     <span>{b.name}</span>
@@ -301,11 +301,11 @@ function CourseEnrollmentCard({
 
             </div>
 
-            {/* Course Fee Section — Soft Tinted Structured Summary */}
-            <div className="mt-5 px-4 py-3.5 rounded-[14px] bg-[#F5F8FE] dark:bg-slate-800/50 border border-[#E8EFF9] dark:border-slate-800">
+            {/* Course Fee Section — Unified Soft Cool-Blue Surface */}
+            <div className="mt-4 px-4 py-3 rounded-[12px] bg-[#F7FAFE] dark:bg-slate-800/50 border border-[#E6EDF6] dark:border-slate-800">
                 <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                        <h4 className="text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#64748B] dark:text-slate-400 leading-tight whitespace-nowrap">
+                        <h4 className="text-[10px] font-bold uppercase tracking-[0.08em] text-[#64748B] dark:text-slate-400 leading-tight whitespace-nowrap">
                             Course Fee
                         </h4>
                         <button
@@ -314,7 +314,7 @@ function CourseEnrollmentCard({
                             id="view-fee-structure-btn"
                             aria-expanded={feeStructureOpen}
                             onClick={onToggleFeeStructure}
-                            className="mt-1.5 text-[12px] font-semibold text-[#155EEF] dark:text-blue-400 hover:text-[#0B1F4B] inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
+                            className="mt-1 text-[12px] font-semibold text-[#155EEF] dark:text-blue-400 hover:text-[#071B44] inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
                         >
                             <span className="underline underline-offset-2">View fee breakup</span>
                             <ChevronDown
@@ -324,7 +324,7 @@ function CourseEnrollmentCard({
                         </button>
                     </div>
                     <div className="text-right shrink-0">
-                        <span className="text-[27px] sm:text-[29px] font-extrabold text-[#071B44] dark:text-white tracking-[-0.03em] leading-none whitespace-nowrap tabular-nums">
+                        <span className="text-[25px] sm:text-[27px] font-extrabold text-[#071B44] dark:text-white tracking-[-0.03em] leading-none whitespace-nowrap tabular-nums">
                             ₹{currentFee.toLocaleString('en-IN')}
                         </span>
                     </div>
@@ -341,13 +341,13 @@ function CourseEnrollmentCard({
                 />
             </div>
 
-            {/* Enroll Now Button — Strongest Primary CTA */}
+            {/* Enroll Now Button — Primary IDL Navy CTA */}
             <button
                 type="button"
                 id="enroll-now-button"
                 disabled={isProcessingPayment}
                 onClick={onEnrollNow}
-                className="mt-4 w-full h-[50px] bg-[#0B1F4B] hover:bg-[#12306E] text-white font-bold rounded-[12px] text-[15px] tracking-[0.01em] shadow-[0_10px_22px_-10px_rgba(11,31,75,0.50),inset_0_1px_0_rgba(255,255,255,0.14)] hover:-translate-y-[1px] active:translate-y-0 active:scale-[0.985] transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
+                className="mt-3.5 w-full h-[48px] bg-[#0B1F4B] hover:bg-[#12306E] text-white font-bold rounded-[10px] text-[14.5px] tracking-[0.005em] shadow-[0_6px_16px_-8px_rgba(11,31,75,0.45)] hover:-translate-y-[1px] active:translate-y-0 active:scale-[0.99] transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
             >
                 {isProcessingPayment ? (
                     <>
@@ -359,15 +359,15 @@ function CourseEnrollmentCard({
                 )}
             </button>
 
-            {/* Counseling Area — Non-Wrapping Phone Number & Clean Divider */}
-            <div className="mt-4 pt-3.5 border-t border-[#EBF0F7] dark:border-slate-800">
+            {/* Counseling Area — Subtle Integrated Footer */}
+            <div className="mt-3.5 pt-3 border-t border-[#E6EDF6] dark:border-slate-800">
                 <a
                     href="tel:+918860040010"
-                    className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-[11.5px] sm:text-[12px] font-medium text-[#475569] hover:text-[#155EEF] dark:text-slate-400 dark:hover:text-blue-400 leading-snug text-center transition-colors"
+                    className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-[11.5px] font-medium text-[#475569] hover:text-[#155EEF] dark:text-slate-400 dark:hover:text-blue-400 leading-snug text-center transition-colors"
                 >
                     <span className="inline-flex items-center gap-1.5">
-                        <span className="w-6 h-6 rounded-full bg-[#EEF4FF] dark:bg-blue-950/60 flex items-center justify-center shrink-0">
-                            <Phone className="w-3 h-3 text-[#155EEF] dark:text-blue-400 stroke-[2.2]" />
+                        <span className="w-5 h-5 rounded-full bg-[#EEF4FF] dark:bg-blue-950/60 flex items-center justify-center shrink-0">
+                            <Phone className="w-2.5 h-2.5 text-[#155EEF] dark:text-blue-400 stroke-[2.2]" />
                         </span>
                         <span>Need Admission Counseling?</span>
                     </span>
@@ -553,37 +553,28 @@ export function CourseDetailClient({ slug }: { slug: string }) {
     };
 
     return (
-        <div className="min-h-screen bg-white dark:bg-slate-950 text-[#0B1F4B] dark:text-slate-100 selection:bg-blue-100 selection:text-blue-900">
-            <div className="relative w-full pb-16 sm:pb-24">
-                {/* Full-bleed cool sapphire-ice hero band on desktop (matches IDL navy & royal-blue identity) */}
+        <div className="min-h-screen bg-white dark:bg-slate-950 text-[#071B44] dark:text-slate-100 selection:bg-blue-100 selection:text-blue-900">
+            <div className="relative w-full pb-12 sm:pb-16 lg:pb-20">
+                {/* Full-bleed subtle cool-blue hero band on desktop (unified surface with page tokens) */}
                 <div
                     aria-hidden="true"
                     data-course-hero-band="true"
-                    className="hidden lg:block absolute inset-x-0 top-0 h-[312px] bg-[linear-gradient(120deg,#E8F1FF_0%,#F2F7FE_52%,#E3EEFC_100%)] dark:bg-[linear-gradient(120deg,#0A162D_0%,#0E1D39_52%,#112242_100%)] border-b border-[#D6E3F4] dark:border-slate-800 pointer-events-none overflow-hidden"
-                >
-                    <div className="absolute inset-0 bg-[radial-gradient(circle,_rgba(21,94,239,0.12)_1px,_transparent_1px)] [background-size:24px_24px] opacity-[0.4]" />
-                    <div
-                        className="absolute -top-20 right-[12%] w-[440px] h-[300px] rounded-full"
-                        style={{
-                            background:
-                                'radial-gradient(circle, rgba(255,255,255,0.68) 0%, rgba(255,255,255,0) 70%)',
-                        }}
-                    />
-                </div>
+                    className="hidden lg:block absolute inset-x-0 top-0 h-[288px] bg-[#F3F7FD] dark:bg-[#0B172F] border-b border-[#DCE6F3] dark:border-slate-800 pointer-events-none"
+                />
 
-                <div className="relative z-10 max-w-[1200px] mx-auto px-5 sm:px-6 lg:px-8">
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 lg:gap-12 xl:gap-14 items-start">
+                <div className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 lg:gap-10 xl:gap-12 items-start">
 
-                        {/* ── LEFT COLUMN: Top Hero Band + Unified Seamless White Background Below ── */}
+                        {/* ── LEFT COLUMN: Hero Header + Unified Main Content ── */}
                         <div className="lg:col-span-7 xl:col-span-8 min-w-0">
 
                             {/* 1. Course Overview Hero Header */}
-                            <header className="-mx-5 px-5 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 py-7 sm:py-8 lg:py-0 lg:h-[312px] bg-[linear-gradient(120deg,#E8F1FF_0%,#F2F7FE_52%,#E3EEFC_100%)] dark:bg-[linear-gradient(120deg,#0A162D_0%,#0E1D39_52%,#112242_100%)] lg:bg-none dark:lg:bg-none border-b border-[#D6E3F4] dark:border-slate-800 lg:border-b-0 flex flex-col justify-center">
-                                <h1 className="text-[22px] sm:text-[26px] lg:text-[29px] font-extrabold text-[#071B44] dark:text-white tracking-[-0.02em] leading-[1.2] max-w-[620px]">
+                            <header className="-mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 py-6 sm:py-8 lg:py-0 lg:h-[288px] bg-[#F3F7FD] dark:bg-[#0B172F] lg:bg-transparent dark:lg:bg-transparent border-b border-[#DCE6F3] dark:border-slate-800 lg:border-b-0 flex flex-col justify-center">
+                                <h1 className="text-[22px] sm:text-[26px] lg:text-[29px] font-extrabold text-[#071B44] dark:text-white tracking-[-0.025em] leading-[1.2] max-w-[620px]">
                                     {heroHeader.title}
                                 </h1>
 
-                                <div className="mt-3 flex items-center flex-wrap gap-x-3 gap-y-1 text-[13.5px] sm:text-[14.5px] font-medium text-[#475569] dark:text-slate-300 tracking-[0.005em]">
+                                <div className="mt-2.5 flex items-center flex-wrap gap-x-2.5 gap-y-1 text-[13px] sm:text-[14px] font-medium text-[#475569] dark:text-slate-300">
                                     {heroHeader.metaItems.map((item, idx) => (
                                         <React.Fragment key={item}>
                                             {idx > 0 && (
@@ -597,15 +588,15 @@ export function CourseDetailClient({ slug }: { slug: string }) {
                                     ))}
                                 </div>
 
-                                <div className="mt-5 space-y-3">
+                                <div className="mt-4 sm:mt-5 space-y-2.5">
                                     {course.subjects && (
-                                        <div className="flex items-center gap-3">
+                                        <div className="flex items-center gap-2.5">
                                             <svg
                                                 data-hero-icon="subjects"
                                                 viewBox="0 0 24 24"
                                                 fill="none"
                                                 aria-hidden="true"
-                                                className="w-[22px] h-[22px] shrink-0"
+                                                className="w-[20px] h-[20px] shrink-0"
                                             >
                                                 <defs>
                                                     <mask id="idl-subjects-cutout">
@@ -649,19 +640,19 @@ export function CourseDetailClient({ slug }: { slug: string }) {
                                                     mask="url(#idl-subjects-lines)"
                                                 />
                                             </svg>
-                                            <span className="text-[14px] sm:text-[15px] font-medium text-[#1E293B] dark:text-slate-200 leading-snug">
+                                            <span className="text-[13.5px] sm:text-[14.5px] font-medium text-[#1E293B] dark:text-slate-200 leading-snug">
                                                 {course.subjects}
                                             </span>
                                         </div>
                                     )}
 
-                                    <div className="flex items-center gap-3">
+                                    <div className="flex items-center gap-2.5">
                                         <svg
                                             data-hero-icon="classroom"
                                             viewBox="0 0 24 24"
                                             fill="none"
                                             aria-hidden="true"
-                                            className="w-[22px] h-[22px] shrink-0"
+                                            className="w-[20px] h-[20px] shrink-0"
                                         >
                                             <defs>
                                                 <mask id="idl-classroom-cutout">
@@ -691,30 +682,27 @@ export function CourseDetailClient({ slug }: { slug: string }) {
                                             />
                                             <rect x="3.2" y="19.2" width="17.6" height="2" rx="1" fill="#F97316" />
                                         </svg>
-                                        <span className="text-[14px] sm:text-[15px] font-medium text-[#1E293B] dark:text-slate-200 leading-snug">
+                                        <span className="text-[13.5px] sm:text-[14.5px] font-medium text-[#1E293B] dark:text-slate-200 leading-snug">
                                             {displayMode === 'Offline' ? 'Classroom Program' : displayMode}
                                         </span>
                                     </div>
                                 </div>
 
-                                <div className="mt-6">
+                                <div className="mt-5">
                                     <span
                                         data-selections-badge="true"
-                                        className="inline-flex items-center px-4 py-2 rounded-[10px] bg-[#0B1F4B] dark:bg-white text-white dark:text-[#071B44] text-[12.5px] sm:text-[13px] font-bold tracking-[0.01em] shadow-[0_6px_16px_-8px_rgba(11,31,75,0.45)]"
+                                        className="inline-flex items-center px-3.5 py-1.5 rounded-[10px] bg-[#0B1F4B] dark:bg-white text-white dark:text-[#071B44] text-[12px] sm:text-[12.5px] font-bold tracking-[0.01em]"
                                     >
                                         {heroHeader.selections}
                                     </span>
                                 </div>
                             </header>
 
-                            {/* 2. Mobile Enrollment Card (Floating sheet on mobile/tablet, hidden on desktop) */}
-                            <div className="block lg:hidden py-6 border-b border-[#E6ECF5] dark:border-slate-800">
-                                <CourseEnrollmentCard {...enrollmentCardProps} />
-                            </div>
-
-                            {/* 3. Unified Course Offering + Explore Fee Structure Tabbed Section */}
-                            <div className="pt-8 sm:pt-10">
+                            {/* 2. Course Offering + Explore Fee Structure (Unified Main Content) */}
+                            <div className="pt-7 sm:pt-8 lg:pt-9">
                                 <CourseOverviewTabs
+                                    courseSlug={normalizedSlug}
+                                    courseFee={currentFee}
                                     languages={course.languages}
                                     selectedLanguage={selectedLanguage}
                                     onSelectLanguage={setSelectedLanguage}
@@ -727,9 +715,17 @@ export function CourseDetailClient({ slug }: { slug: string }) {
                                 />
                             </div>
 
+                            {/* 3. Mobile / Tablet Enrollment Panel (Natural Single-Column Bottom Flow) */}
+                            <div
+                                data-mobile-enrollment-section="true"
+                                className="block lg:hidden pt-7 mt-7 border-t border-[#E6EDF6] dark:border-slate-800"
+                            >
+                                <CourseEnrollmentCard {...enrollmentCardProps} />
+                            </div>
+
                         </div>
 
-                        {/* ── RIGHT COLUMN: Fixed/Sticky Floating Preference & Fee Popup Card (Desktop) ── */}
+                        {/* ── RIGHT COLUMN: Integrated Sticky Preference & Fee Panel (Desktop) ── */}
                         <aside className="hidden lg:block lg:col-span-5 xl:col-span-4 lg:pt-8 lg:sticky lg:top-[84px] lg:self-start lg:max-h-[calc(100vh-100px)] lg:overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                             <CourseEnrollmentCard {...enrollmentCardProps} />
                         </aside>

@@ -161,13 +161,13 @@ function handleFormattedChange(
 }
 
 const CHECKOUT_CARD_CLASS =
-  'bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F2] dark:border-slate-800 shadow-[0_1px_4px_rgba(11,31,75,0.03)] overflow-hidden';
+  'bg-white dark:bg-slate-900 rounded-[16px] border border-[#DCE6F3] dark:border-slate-800 shadow-[0_1px_2px_rgba(7,27,68,0.04),0_10px_28px_-18px_rgba(7,27,68,0.12)] overflow-hidden';
 
 const CHECKOUT_INPUT_CLASS =
-  'w-full h-10 px-3 rounded-lg border border-[#DAE3F0] dark:border-slate-700 bg-white dark:bg-slate-950 text-[13.5px] font-medium text-[#0B1F4B] dark:text-slate-100 placeholder:text-slate-400 outline-none hover:border-[#C5D2E6] focus:border-[#155EEF] focus:ring-2 focus:ring-[#155EEF]/10 transition-all';
+  'w-full h-[42px] px-3.5 rounded-[10px] border border-[#DCE6F3] dark:border-slate-700 bg-white dark:bg-slate-950 text-[13.5px] font-medium text-[#071B44] dark:text-slate-100 placeholder:text-[#94A3B8] outline-none hover:border-[#BFD2EE] focus:border-[#155EEF] focus:ring-2 focus:ring-[#155EEF]/12 transition-all';
 
 const CHECKOUT_SAVE_BTN_CLASS =
-  'w-full h-10 sm:h-[42px] rounded-lg bg-[#0B1F4B] hover:bg-[#143272] text-white text-[13.5px] font-semibold tracking-[0.01em] shadow-xs cursor-pointer transition-colors';
+  'w-full h-[46px] rounded-[10px] bg-[#0B1F4B] hover:bg-[#12306E] text-white text-[14px] font-bold tracking-[0.005em] shadow-[0_6px_16px_-8px_rgba(11,31,75,0.45)] hover:-translate-y-[1px] active:translate-y-0 active:scale-[0.99] cursor-pointer transition-all duration-150';
 
 function CheckoutFieldLabel({
   children,
@@ -181,9 +181,9 @@ function CheckoutFieldLabel({
   return (
     <label className="text-[12px] font-semibold text-[#334155] dark:text-slate-300 flex items-center gap-1 mb-1.5 leading-none">
       <span>{children}</span>
-      {required && <span className="text-rose-500 font-bold">*</span>}
+      {required && <span className="text-rose-500/90 font-semibold">*</span>}
       {optional && (
-        <span className="text-[10.5px] font-normal text-slate-400 dark:text-slate-500">
+        <span className="text-[11px] font-normal text-[#94A3B8] dark:text-slate-500">
           (Optional)
         </span>
       )}
@@ -201,7 +201,7 @@ function SummaryOptionList({
   onSelect: (value: string) => void;
 }) {
   return (
-    <div className="mt-1.5 rounded-lg border border-[#E2E8F2] dark:border-slate-700/80 bg-[#FAFBFD] dark:bg-slate-800/50 divide-y divide-[#EBF0F7] dark:divide-slate-700/70 overflow-hidden">
+    <div className="mt-1.5 rounded-[10px] border border-[#DCE6F3] dark:border-slate-700/80 bg-[#F7FAFE] dark:bg-slate-800/50 divide-y divide-[#E6EDF6] dark:divide-slate-700/70 overflow-hidden">
       {options.map((opt) => {
         const isSelected = selectedValue === opt;
         return (
@@ -210,15 +210,15 @@ function SummaryOptionList({
             type="button"
             onClick={() => onSelect(opt)}
             className={cn(
-              'w-full px-3 py-2 flex items-center justify-between gap-2 text-left text-[12px] transition-colors cursor-pointer',
+              'w-full px-3 py-2.5 flex items-center justify-between gap-2 text-left text-[12px] transition-colors cursor-pointer',
               isSelected
-                ? 'bg-[#F2F6FC] dark:bg-slate-800 text-[#0B1F4B] dark:text-white font-semibold'
-                : 'bg-white dark:bg-slate-900/60 text-[#475569] dark:text-slate-300 hover:bg-[#FAFBFD] hover:text-[#0B1F4B] font-medium'
+                ? 'bg-[#EEF4FF] dark:bg-slate-800 text-[#155EEF] dark:text-blue-300 font-semibold'
+                : 'bg-white dark:bg-slate-900/60 text-[#475569] dark:text-slate-300 hover:bg-[#F7FAFE] hover:text-[#071B44] font-medium'
             )}
           >
             <span>{opt}</span>
             {isSelected && (
-              <Check className="w-3.5 h-3.5 text-[#0B1F4B] dark:text-white shrink-0" aria-hidden="true" />
+              <Check className="w-3.5 h-3.5 text-[#155EEF] dark:text-blue-400 shrink-0" aria-hidden="true" />
             )}
           </button>
         );
@@ -891,34 +891,34 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
           setActiveStepId(stepId);
         }}
         className={cn(
-          'w-full px-4 sm:px-5 py-3 flex items-center justify-between gap-3 text-left transition-colors',
-          isUnlocked ? 'cursor-pointer hover:bg-[#FAFBFD] dark:hover:bg-slate-800/40' : 'cursor-not-allowed',
-          isActive && 'bg-white dark:bg-slate-900 border-b border-[#EBF0F7] dark:border-slate-800'
+          'w-full min-h-[58px] px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left transition-colors',
+          isUnlocked ? 'cursor-pointer hover:bg-[#F7FAFE] dark:hover:bg-slate-800/40' : 'cursor-not-allowed',
+          isActive && 'bg-white dark:bg-slate-900 border-b border-[#E6EDF6] dark:border-slate-800'
         )}
       >
-        <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center gap-3 min-w-0">
           <span
             className={cn(
-              'w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors',
+              'w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 transition-colors',
               isActive
-                ? 'bg-[#EEF3FB] border border-[#D4E0F2] text-[#0B1F4B] dark:bg-slate-800 dark:border-slate-700 dark:text-white'
+                ? 'bg-[#EEF4FF] border border-[#C9DDFB] text-[#155EEF] dark:bg-blue-950/60 dark:border-blue-800 dark:text-blue-400'
                 : isDone
-                  ? 'bg-[#F3F7FF] border border-[#DCE7F6] text-[#155EEF] dark:bg-blue-950/60 dark:border-blue-900 dark:text-blue-400'
+                  ? 'bg-[#EEF4FF] border border-[#DCE6F3] text-[#155EEF] dark:bg-blue-950/50 dark:border-blue-900 dark:text-blue-400'
                   : isUnlocked
-                    ? 'bg-[#F6F8FC] border border-[#E2E8F0] text-[#475E82] dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300'
-                    : 'bg-[#F8FAFC] border border-[#EDF1F7] text-slate-400 dark:bg-slate-800/40 dark:border-slate-800 dark:text-slate-500'
+                    ? 'bg-[#F7FAFE] border border-[#E6EDF6] text-[#475569] dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300'
+                    : 'bg-[#F7FAFE] border border-[#EDF1F7] text-[#94A3B8] dark:bg-slate-800/40 dark:border-slate-800 dark:text-slate-500'
             )}
           >
-            <IconComponent className="w-3.5 h-3.5 stroke-[1.75]" />
+            <IconComponent className="w-4 h-4 stroke-[1.85]" />
           </span>
           <span
             className={cn(
-              'text-[12px] sm:text-[12.5px] font-bold uppercase tracking-[0.05em] truncate transition-colors',
+              'text-[12.5px] sm:text-[13px] font-bold uppercase tracking-[0.045em] truncate transition-colors',
               isActive || isDone
-                ? 'text-[#0B1F4B] dark:text-white'
+                ? 'text-[#071B44] dark:text-white'
                 : isUnlocked
                   ? 'text-[#334155] dark:text-slate-200'
-                  : 'text-slate-400 dark:text-slate-500'
+                  : 'text-[#94A3B8] dark:text-slate-500'
             )}
           >
             {title}
@@ -927,16 +927,16 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
 
         <div className="shrink-0 flex items-center gap-2">
           {!isUnlocked ? (
-            <Lock className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+            <Lock className="w-3.5 h-3.5 text-[#94A3B8]" aria-hidden="true" />
           ) : isActive ? (
-            <ChevronUp className="w-4 h-4 text-[#475E82] dark:text-slate-300 stroke-[1.75]" aria-hidden="true" />
+            <ChevronUp className="w-4 h-4 text-[#155EEF] dark:text-blue-400 stroke-[2]" aria-hidden="true" />
           ) : isDone ? (
             <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[#155EEF]">
               <CheckCircle2 className="w-3.5 h-3.5 text-[#155EEF]" />
               <span>Edit</span>
             </span>
           ) : (
-            <ChevronDown className="w-4 h-4 text-slate-400" aria-hidden="true" />
+            <ChevronDown className="w-4 h-4 text-[#94A3B8]" aria-hidden="true" />
           )}
         </div>
       </button>
@@ -944,12 +944,12 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#F6F8FC] dark:bg-slate-950 text-[#0B1F4B] dark:text-slate-100 py-5 sm:py-8">
-      <div className="max-w-[1180px] mx-auto px-4 sm:px-6">
+    <div className="min-h-screen bg-[#F7FAFE] dark:bg-slate-950 text-[#071B44] dark:text-slate-100 py-5 sm:py-8 lg:py-10">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Main 2-Column Checkout Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 xl:gap-10 items-start">
           {/* LEFT COLUMN: Stepped Student Profile + Review and Pay */}
-          <div className="lg:col-span-7 xl:col-span-8 space-y-3">
+          <div className="lg:col-span-7 xl:col-span-8 space-y-3.5 min-w-0">
             {/* STEP 1: STUDENT DETAILS */}
             <div className={CHECKOUT_CARD_CLASS}>
               {renderAccordionHeader(
@@ -960,23 +960,23 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
               )}
 
               {activeStepId === 'student' && (
-                <div className="p-4 sm:p-5 space-y-3.5">
+                <div className="p-4 sm:p-6 space-y-4">
                   {/* Inline Auth Link / OTP Quick Verify */}
                   {!user ? (
-                    <div className="rounded-lg bg-[#F8FAFD] dark:bg-slate-800/50 border border-[#E7EEF7] dark:border-slate-700/80 px-3 py-2.5 space-y-2.5">
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <span className="font-medium text-[#334155] dark:text-slate-200">
+                    <div className="rounded-[10px] bg-[#F3F7FD] dark:bg-slate-800/50 border border-[#DCE6F3] dark:border-slate-700/80 px-3.5 py-2.5 space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                        <span className="font-medium text-[#334155] dark:text-slate-200 leading-relaxed">
                           Link or verify your Student Mobile via OTP, or{' '}
                           <Link
                             href={`/login?redirect=${encodeURIComponent(`/courses/${normalizedSlug}/enroll?${searchParams.toString()}`)}`}
-                            className="text-[#155EEF] font-semibold underline underline-offset-2"
+                            className="text-[#155EEF] font-semibold underline underline-offset-2 hover:text-[#071B44] transition-colors"
                           >
                             Sign in to existing account
                           </Link>
                         </span>
                       </div>
                       {otpRequested && (
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                           <input
                             type="text"
                             inputMode="numeric"
@@ -984,14 +984,14 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                             value={otpCode}
                             onChange={(e) => handleFormattedChange(e, formatDigitsOnly, setOtpCode)}
                             placeholder="Enter 6-digit OTP (123456)"
-                            className="h-9 flex-1 px-3 rounded-lg border border-[#DAE3F0] dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold outline-none focus:border-[#155EEF]"
+                            className="h-10 flex-1 px-3 rounded-[10px] border border-[#DCE6F3] dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-[#071B44] dark:text-white outline-none focus:border-[#155EEF] focus:ring-2 focus:ring-[#155EEF]/12"
                           />
                           <Button
                             type="button"
                             size="sm"
                             disabled={otpBusy}
                             onClick={handleVerifyQuickOtp}
-                            className="h-9 bg-[#0B1F4B] hover:bg-[#143272] text-white text-xs font-semibold rounded-lg cursor-pointer"
+                            className="h-10 px-4 bg-[#0B1F4B] hover:bg-[#12306E] text-white text-xs font-semibold rounded-[10px] cursor-pointer"
                           >
                             {otpBusy ? 'Verifying...' : 'Verify OTP'}
                           </Button>
@@ -999,8 +999,8 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                       )}
                     </div>
                   ) : (
-                    <div className="rounded-lg bg-[#F8FAFD] dark:bg-slate-800/50 border border-[#E7EEF7] dark:border-slate-700/80 px-3 py-2 flex items-center gap-2 text-[12px] text-[#334155] dark:text-slate-200 font-medium">
-                      <UserCheck className="w-3.5 h-3.5 text-[#155EEF] shrink-0" />
+                    <div className="rounded-[10px] bg-[#F3F7FD] dark:bg-slate-800/50 border border-[#DCE6F3] dark:border-slate-700/80 px-3.5 py-2.5 flex items-center gap-2 text-[12px] text-[#334155] dark:text-slate-200 font-medium">
+                      <UserCheck className="w-4 h-4 text-[#155EEF] shrink-0" />
                       <span className="truncate">
                         Signed in as{' '}
                         {user.name
@@ -1013,7 +1013,7 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                   )}
 
                   {isOnlineMode ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-4">
                       <div>
                         <CheckoutFieldLabel required>Student Full Name</CheckoutFieldLabel>
                         <input
@@ -1028,7 +1028,7 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
 
                       <div>
                         <CheckoutFieldLabel required>Student Mobile Number</CheckoutFieldLabel>
-                        <div className="flex gap-1.5">
+                        <div className="flex gap-2">
                           <input
                             type="tel"
                             inputMode="numeric"
@@ -1043,7 +1043,7 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                               type="button"
                               disabled={otpBusy}
                               onClick={handleSendQuickOtp}
-                              className="shrink-0 h-10 px-3 rounded-lg border border-[#155EEF] text-[#155EEF] text-xs font-semibold hover:bg-[#F3F7FF] cursor-pointer transition-colors"
+                              className="shrink-0 h-[42px] px-3.5 rounded-[10px] border border-[#155EEF] bg-[#EEF4FF]/60 text-[#155EEF] text-xs font-semibold hover:bg-[#EEF4FF] cursor-pointer transition-colors"
                             >
                               {otpRequested ? 'Resend' : 'OTP'}
                             </button>
@@ -1053,17 +1053,17 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
 
                       <div>
                         <CheckoutFieldLabel required>Gender</CheckoutFieldLabel>
-                        <div className="grid grid-cols-3 h-10 p-[3px] rounded-lg border border-[#DAE3F0] dark:border-slate-700 bg-[#F7F9FC] dark:bg-slate-950 gap-1">
+                        <div className="grid grid-cols-3 h-[42px] p-1 rounded-[10px] border border-[#DCE6F3] dark:border-slate-700 bg-[#F5F8FD] dark:bg-slate-950 gap-1">
                           {(['Male', 'Female', 'Other'] as const).map((g) => (
                             <button
                               key={g}
                               type="button"
                               onClick={() => setGender(g)}
                               className={cn(
-                                'h-full rounded-[6px] text-[13px] transition-all cursor-pointer',
+                                'h-full rounded-[7px] text-[13px] transition-all cursor-pointer',
                                 gender === g
-                                  ? 'bg-white dark:bg-slate-800 text-[#0B1F4B] dark:text-white font-semibold ring-1 ring-[#155EEF]/35 shadow-2xs'
-                                  : 'bg-transparent text-slate-500 hover:text-[#0B1F4B] dark:text-slate-400 dark:hover:text-white font-medium'
+                                  ? 'bg-[#EEF4FF] dark:bg-slate-800 text-[#155EEF] dark:text-blue-300 font-semibold border border-[#155EEF]/55'
+                                  : 'bg-transparent border border-transparent text-[#475569] hover:text-[#071B44] dark:text-slate-400 dark:hover:text-white font-medium'
                               )}
                             >
                               {g}
@@ -1097,7 +1097,7 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                       </div>
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-4">
                       <div>
                         <CheckoutFieldLabel required>Student Full Name</CheckoutFieldLabel>
                         <input
@@ -1112,7 +1112,7 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
 
                       <div>
                         <CheckoutFieldLabel required>Student Mobile Number</CheckoutFieldLabel>
-                        <div className="flex gap-1.5">
+                        <div className="flex gap-2">
                           <input
                             type="tel"
                             inputMode="numeric"
@@ -1127,7 +1127,7 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                               type="button"
                               disabled={otpBusy}
                               onClick={handleSendQuickOtp}
-                              className="shrink-0 h-10 px-3 rounded-lg border border-[#155EEF] text-[#155EEF] text-xs font-semibold hover:bg-[#F3F7FF] cursor-pointer transition-colors"
+                              className="shrink-0 h-[42px] px-3.5 rounded-[10px] border border-[#155EEF] bg-[#EEF4FF]/60 text-[#155EEF] text-xs font-semibold hover:bg-[#EEF4FF] cursor-pointer transition-colors"
                             >
                               {otpRequested ? 'Resend' : 'OTP'}
                             </button>
@@ -1154,7 +1154,7 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                         <select
                           value={category}
                           onChange={(e) => setCategory(e.target.value as CategoryValue | '')}
-                          className={cn(CHECKOUT_INPUT_CLASS, !category && 'text-slate-400 dark:text-slate-500')}
+                          className={cn(CHECKOUT_INPUT_CLASS, !category && 'text-[#94A3B8] dark:text-slate-500')}
                         >
                           <option value="">Select Category</option>
                           {(['General', 'OBC', 'SC', 'ST', 'EWS'] as const).map((cat) => (
@@ -1170,7 +1170,7 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                         <select
                           value={board}
                           onChange={(e) => setBoard(e.target.value)}
-                          className={cn(CHECKOUT_INPUT_CLASS, !board && 'text-slate-400 dark:text-slate-500')}
+                          className={cn(CHECKOUT_INPUT_CLASS, !board && 'text-[#94A3B8] dark:text-slate-500')}
                         >
                           <option value="">Select Board</option>
                           {EDUCATION_BOARDS.map((b) => (
@@ -1189,30 +1189,30 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                           aria-checked={nationality === 'India'}
                           onClick={() => setNationality((prev) => (prev === 'India' ? '' : 'India'))}
                           className={cn(
-                            'group w-full h-10 px-3 rounded-lg border bg-white dark:bg-slate-950 flex items-center gap-2.5 text-left transition-all cursor-pointer outline-none focus-visible:border-[#155EEF] focus-visible:ring-2 focus-visible:ring-[#155EEF]/10',
+                            'group w-full h-[42px] px-3.5 rounded-[10px] border bg-white dark:bg-slate-950 flex items-center gap-2.5 text-left transition-all cursor-pointer outline-none focus-visible:border-[#155EEF] focus-visible:ring-2 focus-visible:ring-[#155EEF]/12',
                             nationality === 'India'
-                              ? 'border-[#155EEF]/55 dark:border-blue-500/60'
-                              : 'border-[#DAE3F0] dark:border-slate-700 hover:border-[#C5D2E6]'
+                              ? 'border-[#155EEF]/60 bg-[#EEF4FF]/45 dark:border-blue-500/60'
+                              : 'border-[#DCE6F3] dark:border-slate-700 hover:border-[#BFD2EE]'
                           )}
                         >
                           <span
                             className={cn(
                               'w-[16px] h-[16px] rounded-full flex items-center justify-center transition-all duration-150 shrink-0',
                               nationality === 'India'
-                                ? 'border-[2px] border-[#2864E8] bg-white dark:bg-slate-900 shadow-[0_0_0_2px_rgba(40,100,232,0.12)]'
+                                ? 'border-[2px] border-[#155EEF] bg-white dark:bg-slate-900 shadow-[0_0_0_2px_rgba(21,94,239,0.12)]'
                                 : 'border-[1.5px] border-slate-300 dark:border-slate-600 bg-transparent group-hover:border-slate-400'
                             )}
                           >
                             {nationality === 'India' && (
-                              <span className="w-[6px] h-[6px] rounded-full bg-[#2864E8]" />
+                              <span className="w-[6px] h-[6px] rounded-full bg-[#155EEF]" />
                             )}
                           </span>
                           <span
                             className={cn(
                               'text-[13.5px] leading-none transition-colors',
                               nationality === 'India'
-                                ? 'font-semibold text-[#0B1F4B] dark:text-white'
-                                : 'font-medium text-[#475569] dark:text-slate-300 group-hover:text-[#0B1F4B]'
+                                ? 'font-semibold text-[#071B44] dark:text-white'
+                                : 'font-medium text-[#475569] dark:text-slate-300 group-hover:text-[#071B44]'
                             )}
                           >
                             India
@@ -1238,7 +1238,7 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                           <select
                             value={medium}
                             onChange={(e) => setMedium(e.target.value)}
-                            className={cn(CHECKOUT_INPUT_CLASS, 'px-2.5', !medium && 'text-slate-400 dark:text-slate-500')}
+                            className={cn(CHECKOUT_INPUT_CLASS, 'px-2.5', !medium && 'text-[#94A3B8] dark:text-slate-500')}
                           >
                             <option value="">Medium</option>
                             <option value="English">English</option>
@@ -1260,10 +1260,12 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                   )}
 
                   {stepError && activeStepId === 'student' && (
-                    <p className="text-xs font-semibold text-rose-600">{stepError}</p>
+                    <p className="rounded-[8px] bg-rose-50/80 dark:bg-rose-950/40 border border-rose-200/70 dark:border-rose-900/50 px-3 py-2 text-[12px] font-medium text-rose-700 dark:text-rose-300">
+                      {stepError}
+                    </p>
                   )}
 
-                  <div className="pt-0.5">
+                  <div className="pt-1">
                     <Button
                       type="button"
                       onClick={() => validateAndAdvance('student')}
@@ -1287,9 +1289,9 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
               )}
 
               {activeStepId === 'idcard' && (
-                <div className="p-4 sm:p-5 space-y-4">
-                  <div className="flex flex-col sm:flex-row items-center gap-4 p-3.5 rounded-xl bg-[#FAFBFD] dark:bg-slate-800/60 border border-[#DCE4F0] dark:border-slate-700">
-                    <div className="w-[82px] h-[104px] rounded-xl bg-white dark:bg-slate-900 border border-dashed border-[#CBD5E1] dark:border-slate-600 flex items-center justify-center overflow-hidden shrink-0">
+                <div className="p-4 sm:p-6 space-y-4">
+                  <div className="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-[12px] bg-[#F7FAFE] dark:bg-slate-800/60 border border-[#E6EDF6] dark:border-slate-700">
+                    <div className="w-[82px] h-[104px] rounded-[10px] bg-white dark:bg-slate-900 border border-dashed border-[#BFD2EE] dark:border-slate-600 flex items-center justify-center overflow-hidden shrink-0">
                       {photoDataUrl ? (
                         <img
                           src={photoDataUrl}
@@ -1297,16 +1299,16 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <span className="text-[10px] font-semibold text-slate-400 text-center px-2">
+                        <span className="text-[10px] font-semibold text-[#94A3B8] text-center px-2">
                           Passport Photo
                         </span>
                       )}
                     </div>
                     <div className="flex-1 text-center sm:text-left space-y-1.5">
-                      <p className="text-xs font-bold text-[#0B1F4B] dark:text-white">
-                        Student Passport Photograph {!isOnlineMode && <span className="text-rose-500">*</span>}
+                      <p className="text-[12.5px] font-bold text-[#071B44] dark:text-white">
+                        Student Passport Photograph {!isOnlineMode && <span className="text-rose-500/90">*</span>}
                       </p>
-                      <p className="text-[11.5px] text-slate-500 dark:text-slate-400">
+                      <p className="text-[12px] text-[#64748B] dark:text-slate-400">
                         {isOnlineMode
                           ? 'Optional for Online students.'
                           : 'Used directly on your Physical ID Card & ERP Admission profile once approved.'}
@@ -1323,7 +1325,7 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                         variant="outline"
                         size="sm"
                         onClick={() => photoInputRef.current?.click()}
-                        className="h-8 text-xs font-semibold gap-1.5 border-[#DCE4F0] text-[#0B1F4B] hover:bg-white cursor-pointer"
+                        className="h-9 rounded-[10px] text-xs font-semibold gap-1.5 border-[#DCE6F3] bg-white text-[#071B44] hover:bg-[#EEF4FF] hover:border-[#BFD2EE] cursor-pointer"
                       >
                         <Upload className="w-3.5 h-3.5 text-[#155EEF]" />
                         <span>{photoDataUrl ? 'Change Photo' : 'Upload Photo'}</span>
@@ -1331,7 +1333,7 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-4">
                     <div>
                       <CheckoutFieldLabel required>Date of Birth</CheckoutFieldLabel>
                       <input
@@ -1347,7 +1349,7 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                       <select
                         value={gender}
                         onChange={(e) => setGender(e.target.value as any)}
-                        className={cn(CHECKOUT_INPUT_CLASS, !gender && 'text-slate-400 dark:text-slate-500')}
+                        className={cn(CHECKOUT_INPUT_CLASS, !gender && 'text-[#94A3B8] dark:text-slate-500')}
                       >
                         <option value="">Select Gender</option>
                         <option value="Male">Male</option>
@@ -1361,7 +1363,7 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                       <select
                         value={bloodGroup}
                         onChange={(e) => setBloodGroup(e.target.value)}
-                        className={cn(CHECKOUT_INPUT_CLASS, !bloodGroup && 'text-slate-400 dark:text-slate-500')}
+                        className={cn(CHECKOUT_INPUT_CLASS, !bloodGroup && 'text-[#94A3B8] dark:text-slate-500')}
                       >
                         <option value="">Select Blood Group</option>
                         {BLOOD_GROUPS.map((bg) => (
@@ -1412,7 +1414,9 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                   </div>
 
                   {stepError && activeStepId === 'idcard' && (
-                    <p className="text-xs font-semibold text-rose-600">{stepError}</p>
+                    <p className="rounded-[8px] bg-rose-50/80 dark:bg-rose-950/40 border border-rose-200/70 dark:border-rose-900/50 px-3 py-2 text-[12px] font-medium text-rose-700 dark:text-rose-300">
+                      {stepError}
+                    </p>
                   )}
 
                   <Button
@@ -1437,8 +1441,8 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
               )}
 
               {activeStepId === 'parent' && (
-                <div className="p-4 sm:p-5 space-y-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="p-4 sm:p-6 space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-4">
                     <div>
                       <CheckoutFieldLabel required>Father&apos;s Full Name</CheckoutFieldLabel>
                       <input
@@ -1521,7 +1525,9 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                   </div>
 
                   {stepError && activeStepId === 'parent' && (
-                    <p className="text-xs font-semibold text-rose-600">{stepError}</p>
+                    <p className="rounded-[8px] bg-rose-50/80 dark:bg-rose-950/40 border border-rose-200/70 dark:border-rose-900/50 px-3 py-2 text-[12px] font-medium text-rose-700 dark:text-rose-300">
+                      {stepError}
+                    </p>
                   )}
 
                   <Button
@@ -1545,7 +1551,7 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
               )}
 
               {activeStepId === 'address' && (
-                <div className="p-4 sm:p-5 space-y-4">
+                <div className="p-4 sm:p-6 space-y-4">
                   <div>
                     <CheckoutFieldLabel required>Full Residential Address</CheckoutFieldLabel>
                     <input
@@ -1558,13 +1564,13 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                     />
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-4 gap-y-4">
                     <div>
                       <CheckoutFieldLabel required>State</CheckoutFieldLabel>
                       <select
                         value={stateName}
                         onChange={(e) => setStateName(e.target.value)}
-                        className={cn(CHECKOUT_INPUT_CLASS, !stateName && 'text-slate-400 dark:text-slate-500')}
+                        className={cn(CHECKOUT_INPUT_CLASS, !stateName && 'text-[#94A3B8] dark:text-slate-500')}
                       >
                         <option value="">Select State</option>
                         {STATE_OPTIONS.map((st) => (
@@ -1602,7 +1608,9 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                   </div>
 
                   {stepError && activeStepId === 'address' && (
-                    <p className="text-xs font-semibold text-rose-600">{stepError}</p>
+                    <p className="rounded-[8px] bg-rose-50/80 dark:bg-rose-950/40 border border-rose-200/70 dark:border-rose-900/50 px-3 py-2 text-[12px] font-medium text-rose-700 dark:text-rose-300">
+                      {stepError}
+                    </p>
                   )}
 
                   <Button
@@ -1627,23 +1635,23 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
               )}
 
               {activeStepId === 'terms' && (
-                <div className="p-4 sm:p-5 space-y-4">
-                  <div className="rounded-xl bg-[#FAFBFD] dark:bg-slate-800/60 border border-[#DCE4F0] dark:border-slate-700 p-3.5 text-xs text-slate-600 dark:text-slate-300 space-y-1.5">
-                    <p className="font-bold text-[#0B1F4B] dark:text-white flex items-center gap-1.5">
-                      <ShieldCheck className="w-4 h-4 text-[#155EEF]" />
+                <div className="p-4 sm:p-6 space-y-4">
+                  <div className="rounded-[12px] bg-[#F3F7FD] dark:bg-slate-800/60 border border-[#DCE6F3] dark:border-slate-700 p-4 text-[12.5px] text-[#475569] dark:text-slate-300 space-y-1.5">
+                    <p className="font-bold text-[#071B44] dark:text-white flex items-center gap-2">
+                      <ShieldCheck className="w-4 h-4 text-[#155EEF] shrink-0" />
                       <span>Classroom ERP Approval &amp; Seat Allocation Policy</span>
                     </p>
-                    <p>
+                    <p className="leading-relaxed">
                       Your submitted profile &amp; payment will first go to IDL Branch Admin for verification, Student ID assignment, and Classroom batch allocation before activating in our ERP.
                     </p>
                   </div>
 
-                  <label className="flex items-start gap-2.5 text-xs sm:text-[13px] text-slate-700 dark:text-slate-300 cursor-pointer select-none">
+                  <label className="flex items-start gap-2.5 text-[12.5px] sm:text-[13px] text-[#334155] dark:text-slate-300 cursor-pointer select-none leading-relaxed">
                     <input
                       type="checkbox"
                       checked={acceptedTerms}
                       onChange={(e) => setAcceptedTerms(e.target.checked)}
-                      className="mt-0.5 w-4 h-4 rounded border-[#DCE4F0] accent-[#0B1F4B]"
+                      className="mt-0.5 w-4 h-4 rounded border-[#DCE6F3] accent-[#0B1F4B] shrink-0"
                     />
                     <span>
                       I confirm that all student, ID card, parent, and address details entered above are accurate and agree to IDL Education&apos;s enrollment &amp; fee terms.
@@ -1651,7 +1659,9 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                   </label>
 
                   {stepError && activeStepId === 'terms' && (
-                    <p className="text-xs font-semibold text-rose-600">{stepError}</p>
+                    <p className="rounded-[8px] bg-rose-50/80 dark:bg-rose-950/40 border border-rose-200/70 dark:border-rose-900/50 px-3 py-2 text-[12px] font-medium text-rose-700 dark:text-rose-300">
+                      {stepError}
+                    </p>
                   )}
 
                   <Button
@@ -1667,10 +1677,16 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
             )}
 
             {/* REVIEW AND PAY HEADING */}
-            <div className="pt-2 space-y-3">
-              <h2 className="text-[17px] sm:text-[18px] leading-[1.3] font-bold text-[#0B1F4B] dark:text-white tracking-tight">
-                Review &amp; Pay
-              </h2>
+            <div className="pt-3 space-y-3.5">
+              <div className="flex items-center gap-2.5">
+                <span
+                  aria-hidden="true"
+                  className="w-[3px] h-[18px] rounded-full bg-[#155EEF] shrink-0"
+                />
+                <h2 className="text-[18px] sm:text-[19px] leading-snug font-bold text-[#071B44] dark:text-white tracking-[-0.02em]">
+                  Review &amp; Pay
+                </h2>
+              </div>
 
               {/* STEP: PAYMENT METHOD */}
               <div className={CHECKOUT_CARD_CLASS}>
@@ -1682,35 +1698,35 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                 )}
 
                 {activeStepId === 'payment' && (
-                  <div className="p-4 sm:p-5 space-y-4">
+                  <div className="p-4 sm:p-6 space-y-4">
                     {canUseDeposit && (
-                      <div className="space-y-2">
-                        <p className="text-[11.5px] font-bold uppercase tracking-[0.06em] text-[#5B6B86]">
+                      <div className="space-y-2.5">
+                        <p className="text-[11px] font-bold uppercase tracking-[0.07em] text-[#64748B]">
                           Choose Payment Option
                         </p>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <button
                             type="button"
                             onClick={() => setPaymentPlan('full')}
                             className={cn(
-                              'p-3.5 rounded-xl border text-left transition-all cursor-pointer',
+                              'p-4 rounded-[12px] border text-left transition-all cursor-pointer',
                               paymentPlan === 'full'
-                                ? 'bg-[#F3F7FF] border-[#155EEF] ring-1 ring-[#155EEF]/15'
-                                : 'bg-white dark:bg-slate-900 border-[#DCE4F0] dark:border-slate-700 hover:border-[#0B1F4B]/30'
+                                ? 'bg-[#EEF4FF] border-[#155EEF] ring-1 ring-[#155EEF]/15 dark:bg-blue-950/50 dark:border-blue-600'
+                                : 'bg-white dark:bg-slate-900 border-[#DCE6F3] dark:border-slate-700 hover:border-[#BFD2EE]'
                             )}
                           >
                             <div className="flex items-center justify-between">
-                              <span className="text-xs font-bold text-[#0B1F4B] dark:text-white">
+                              <span className="text-xs font-bold text-[#071B44] dark:text-white">
                                 Full Course Fee
                               </span>
                               {paymentPlan === 'full' && (
                                 <Check className="w-4 h-4 text-[#155EEF]" />
                               )}
                             </div>
-                            <p className="text-[15px] font-extrabold text-[#0B1F4B] dark:text-white mt-1 tabular-nums">
+                            <p className="text-[16px] font-extrabold text-[#071B44] dark:text-white mt-1.5 tabular-nums">
                               ₹{netPayable.toLocaleString('en-IN')}
                             </p>
-                            <p className="text-[11px] text-slate-500 mt-0.5">
+                            <p className="text-[11.5px] text-[#64748B] mt-0.5">
                               Zero remaining balance in ERP
                             </p>
                           </button>
@@ -1719,24 +1735,24 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                             type="button"
                             onClick={() => setPaymentPlan('booking_deposit')}
                             className={cn(
-                              'p-3.5 rounded-xl border text-left transition-all cursor-pointer',
+                              'p-4 rounded-[12px] border text-left transition-all cursor-pointer',
                               paymentPlan === 'booking_deposit'
-                                ? 'bg-[#F3F7FF] border-[#155EEF] ring-1 ring-[#155EEF]/15'
-                                : 'bg-white dark:bg-slate-900 border-[#DCE4F0] dark:border-slate-700 hover:border-[#0B1F4B]/30'
+                                ? 'bg-[#EEF4FF] border-[#155EEF] ring-1 ring-[#155EEF]/15 dark:bg-blue-950/50 dark:border-blue-600'
+                                : 'bg-white dark:bg-slate-900 border-[#DCE6F3] dark:border-slate-700 hover:border-[#BFD2EE]'
                             )}
                           >
                             <div className="flex items-center justify-between">
-                              <span className="text-xs font-bold text-[#0B1F4B] dark:text-white">
+                              <span className="text-xs font-bold text-[#071B44] dark:text-white">
                                 Seat Booking Deposit
                               </span>
                               {paymentPlan === 'booking_deposit' && (
                                 <Check className="w-4 h-4 text-[#155EEF]" />
                               )}
                             </div>
-                            <p className="text-[15px] font-extrabold text-[#0B1F4B] dark:text-white mt-1 tabular-nums">
+                            <p className="text-[16px] font-extrabold text-[#071B44] dark:text-white mt-1.5 tabular-nums">
                               ₹{bookingDepositAmount.toLocaleString('en-IN')}
                             </p>
-                            <p className="text-[11px] text-slate-500 mt-0.5">
+                            <p className="text-[11.5px] text-[#64748B] mt-0.5">
                               Balance ₹{(netPayable - bookingDepositAmount).toLocaleString('en-IN')} in ERP after approval
                             </p>
                           </button>
@@ -1744,18 +1760,18 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                       </div>
                     )}
 
-                    <div className="rounded-xl bg-[#FAFBFD] dark:bg-slate-800/60 border border-[#E7EDF6] dark:border-slate-700 p-3.5 text-xs space-y-2">
-                      <div className="flex justify-between gap-3">
-                        <span className="text-slate-500">Student Name</span>
-                        <span className="font-semibold text-[#0B1F4B] dark:text-white text-right">{studentName}</span>
+                    <div className="rounded-[12px] bg-[#F7FAFE] dark:bg-slate-800/60 border border-[#E6EDF6] dark:border-slate-700 px-4 py-3 text-[12.5px] divide-y divide-[#E6EDF6] dark:divide-slate-700/80">
+                      <div className="py-2 first:pt-0 flex justify-between gap-3">
+                        <span className="text-[#64748B]">Student Name</span>
+                        <span className="font-semibold text-[#071B44] dark:text-white text-right">{studentName}</span>
                       </div>
-                      <div className="flex justify-between gap-3 pt-1.5 border-t border-[#EDF1F7] dark:border-slate-700/80">
-                        <span className="text-slate-500">Father&apos;s Name</span>
-                        <span className="font-semibold text-[#0B1F4B] dark:text-white text-right">{fatherName}</span>
+                      <div className="py-2 flex justify-between gap-3">
+                        <span className="text-[#64748B]">Father&apos;s Name</span>
+                        <span className="font-semibold text-[#071B44] dark:text-white text-right">{fatherName}</span>
                       </div>
-                      <div className="flex justify-between gap-3 pt-1.5 border-t border-[#EDF1F7] dark:border-slate-700/80">
-                        <span className="text-slate-500">Mode &amp; Campus</span>
-                        <span className="font-semibold text-[#0B1F4B] dark:text-white text-right">
+                      <div className="py-2 last:pb-0 flex justify-between gap-3">
+                        <span className="text-[#64748B]">Mode &amp; Campus</span>
+                        <span className="font-semibold text-[#071B44] dark:text-white text-right">
                           {selectedMode === 'Offline' ? 'Classroom' : selectedMode} •{' '}
                           {isOnlineMode ? 'Live Online' : selectedBranch}
                         </span>
@@ -1766,7 +1782,7 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                       type="button"
                       disabled={isPaying}
                       onClick={handlePayAndSubmit}
-                      className="w-full h-12 rounded-xl bg-[#0B1F4B] hover:bg-[#143272] text-white text-[14.5px] font-semibold cursor-pointer shadow-[0_4px_14px_rgba(11,31,75,0.18)]"
+                      className="w-full h-[50px] rounded-[10px] bg-[#0B1F4B] hover:bg-[#12306E] text-white text-[14.5px] font-bold tracking-[0.005em] cursor-pointer shadow-[0_6px_16px_-8px_rgba(11,31,75,0.45)] hover:-translate-y-[1px] active:translate-y-0 transition-all duration-150"
                     >
                       {isPaying
                         ? amountDueNow <= 0
@@ -1782,21 +1798,21 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
             </div>
           </div>
 
-          {/* RIGHT COLUMN: Sticky Unified Course Summary */}
-          <div className="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-20">
+          {/* RIGHT COLUMN: Sticky Unified Course & Payment Summary */}
+          <aside className="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-[84px] lg:self-start lg:max-h-[calc(100vh-100px)] lg:overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             <div className={CHECKOUT_CARD_CLASS}>
-              {/* 1. Course Overview & Preference Rows */}
-              <div className="px-4 sm:px-5 py-4 space-y-3">
-                <div>
-                  <h3 className="text-[13.5px] sm:text-[14px] font-bold text-[#0B1F4B] dark:text-white uppercase leading-[1.35] tracking-[-0.01em] text-balance">
-                    {courseTitle}
-                  </h3>
-                  <p className="text-[12px] font-medium text-[#5B6B86] dark:text-slate-400 mt-1">
-                    {classApplied} • {course.durationLabel}
-                  </p>
-                </div>
+              {/* 1. Course Header Block */}
+              <div className="px-5 py-4 bg-[#F7FAFE] dark:bg-slate-800/50 border-b border-[#E6EDF6] dark:border-slate-800">
+                <h3 className="text-[14px] sm:text-[14.5px] font-extrabold text-[#071B44] dark:text-white uppercase leading-[1.35] tracking-[-0.015em] text-balance">
+                  {courseTitle}
+                </h3>
+                <p className="text-[12px] font-medium text-[#64748B] dark:text-slate-400 mt-1">
+                  {classApplied} • {course.durationLabel}
+                </p>
+              </div>
 
-                <div className="border-t border-[#EBF0F7] dark:border-slate-800 pt-3 space-y-2 text-[12.5px]">
+              {/* 2. Selected Course Preferences */}
+              <div className="px-5 py-3.5 space-y-2.5 text-[12.5px]">
                   {/* Language */}
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-[#64748B] dark:text-slate-400">Language</span>
@@ -1805,10 +1821,10 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                       onClick={() =>
                         setEditingSummaryField((p) => (p === 'language' ? null : 'language'))
                       }
-                      className="group inline-flex items-center gap-1.5 font-semibold text-[#0B1F4B] dark:text-white hover:text-[#155EEF] cursor-pointer transition-colors"
+                      className="group inline-flex items-center gap-1.5 font-semibold text-[#071B44] dark:text-white hover:text-[#155EEF] cursor-pointer transition-colors"
                     >
                       <span>{selectedLanguage}</span>
-                      <Pencil className="w-2.5 h-2.5 text-slate-400/80 group-hover:text-[#155EEF] transition-colors" />
+                      <Pencil className="w-3 h-3 text-[#94A3B8] group-hover:text-[#155EEF] transition-colors" />
                     </button>
                   </div>
                   {editingSummaryField === 'language' && (
@@ -1830,10 +1846,10 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                       onClick={() =>
                         setEditingSummaryField((p) => (p === 'date' ? null : 'date'))
                       }
-                      className="group inline-flex items-center gap-1.5 font-semibold text-[#0B1F4B] dark:text-white hover:text-[#155EEF] cursor-pointer transition-colors"
+                      className="group inline-flex items-center gap-1.5 font-semibold text-[#071B44] dark:text-white hover:text-[#155EEF] cursor-pointer transition-colors tabular-nums"
                     >
                       <span>{selectedDate}</span>
-                      <Pencil className="w-2.5 h-2.5 text-slate-400/80 group-hover:text-[#155EEF] transition-colors" />
+                      <Pencil className="w-3 h-3 text-[#94A3B8] group-hover:text-[#155EEF] transition-colors" />
                     </button>
                   </div>
                   {editingSummaryField === 'date' && (
@@ -1857,10 +1873,10 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                       onClick={() =>
                         setEditingSummaryField((p) => (p === 'campus' ? null : 'campus'))
                       }
-                      className="group inline-flex items-center gap-1.5 font-semibold text-[#0B1F4B] dark:text-white hover:text-[#155EEF] uppercase cursor-pointer transition-colors"
+                      className="group inline-flex items-center gap-1.5 font-semibold text-[#071B44] dark:text-white hover:text-[#155EEF] uppercase cursor-pointer transition-colors"
                     >
                       <span>{selectedBranch}</span>
-                      <Pencil className="w-2.5 h-2.5 text-slate-400/80 group-hover:text-[#155EEF] transition-colors" />
+                      <Pencil className="w-3 h-3 text-[#94A3B8] group-hover:text-[#155EEF] transition-colors" />
                     </button>
                   </div>
                   {editingSummaryField === 'campus' && (
@@ -1875,25 +1891,24 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                   )}
                   </>
                   )}
-                </div>
               </div>
 
-              {/* 2. Scholarships Section */}
-              <div className="px-4 sm:px-5 py-3.5 border-t border-[#EBF0F7] dark:border-slate-800 space-y-2.5">
+              {/* 3. Scholarships Section */}
+              <div className="px-5 py-3.5 border-t border-[#E6EDF6] dark:border-slate-800 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-[13px] font-semibold text-[#0B1F4B] dark:text-white tracking-tight">
+                  <h3 className="text-[12.5px] font-bold text-[#071B44] dark:text-white tracking-[-0.01em]">
                     Scholarships
                   </h3>
                   <button
                     type="button"
                     onClick={() => setScholarshipsModalOpen(true)}
-                    className="text-[12px] font-semibold text-[#155EEF] hover:text-[#0F49C7] hover:underline underline-offset-2 cursor-pointer transition-colors"
+                    className="text-[12px] font-semibold text-[#155EEF] hover:text-[#071B44] hover:underline underline-offset-2 cursor-pointer transition-colors"
                   >
                     View all
                   </button>
                 </div>
 
-                <div className="h-10 rounded-lg border border-[#DAE3F0] dark:border-slate-700 bg-[#FAFBFD] dark:bg-slate-950 px-3 flex items-center justify-between gap-2 focus-within:bg-white focus-within:border-[#155EEF] focus-within:ring-2 focus-within:ring-[#155EEF]/10 transition-all">
+                <div className="h-[42px] rounded-[10px] border border-[#DCE6F3] dark:border-slate-700 bg-[#F7FAFE] dark:bg-slate-950 px-3 flex items-center justify-between gap-2 focus-within:bg-white focus-within:border-[#155EEF] focus-within:ring-2 focus-within:ring-[#155EEF]/12 transition-all">
                   <input
                     type="text"
                     autoCapitalize="characters"
@@ -1907,7 +1922,7 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                       )
                     }
                     placeholder="Enter scholarship code"
-                    className="flex-1 min-w-0 bg-transparent text-[13px] font-medium text-[#0B1F4B] dark:text-white placeholder:text-slate-400 outline-none disabled:opacity-75"
+                    className="flex-1 min-w-0 bg-transparent text-[13px] font-medium text-[#071B44] dark:text-white placeholder:text-[#94A3B8] outline-none disabled:opacity-75"
                   />
                   {appliedScholarship ? (
                     <button
@@ -1925,14 +1940,14 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                       type="button"
                       disabled={applyingCode || !scholarshipInput.trim()}
                       onClick={() => handleApplyScholarshipCode()}
-                      className="text-xs font-semibold text-[#155EEF] hover:underline shrink-0 cursor-pointer disabled:opacity-45"
+                      className="text-xs font-semibold text-[#155EEF] hover:text-[#071B44] hover:underline shrink-0 cursor-pointer disabled:opacity-45 transition-colors"
                     >
                       {applyingCode ? '...' : 'Apply'}
                     </button>
                   )}
                 </div>
                 {appliedScholarship && (
-                  <p className="text-[11.5px] font-semibold text-[#0B1F4B] dark:text-slate-200 inline-flex items-center gap-1.5">
+                  <p className="text-[11.5px] font-semibold text-[#071B44] dark:text-slate-200 inline-flex items-center gap-1.5">
                     <Check className="w-3.5 h-3.5 text-[#155EEF]" />
                     <span>
                       {appliedScholarship.label} (-₹
@@ -1942,10 +1957,10 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                 )}
               </div>
 
-              {/* 3. Price Breakdown Section */}
-              <div className="px-4 sm:px-5 py-3.5 border-t border-[#EBF0F7] dark:border-slate-800 space-y-2.5">
+              {/* 4. Price Breakdown Section */}
+              <div className="px-5 py-3.5 border-t border-[#E6EDF6] dark:border-slate-800 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-[13px] font-semibold text-[#0B1F4B] dark:text-white tracking-tight">
+                  <h3 className="text-[12.5px] font-bold text-[#071B44] dark:text-white tracking-[-0.01em]">
                     Price Breakdown
                   </h3>
                   {!isOnlineMode && (
@@ -1954,7 +1969,7 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                       type="button"
                       aria-expanded={feeBreakupOpen}
                       onClick={() => setFeeBreakupOpen((prev) => !prev)}
-                      className="text-[12px] font-semibold text-[#155EEF] hover:text-[#0F49C7] inline-flex items-center gap-1 cursor-pointer transition-colors"
+                      className="text-[12px] font-semibold text-[#155EEF] hover:text-[#071B44] inline-flex items-center gap-1 cursor-pointer transition-colors"
                     >
                       <span className="underline underline-offset-2">View fee breakup</span>
                       <ChevronDown
@@ -1969,7 +1984,7 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                 </div>
 
                 <div className="text-[13px]">
-                  <div className="flex items-start justify-between gap-2 text-slate-700 dark:text-slate-300">
+                  <div className="flex items-start justify-between gap-2 text-[#334155] dark:text-slate-300">
                     <div>
                       <span className="font-medium text-[#334155] dark:text-slate-200">Course fee</span>
                       {scholarshipDiscount > 0 && (
@@ -1979,11 +1994,11 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                       )}
                     </div>
                     <div className="text-right shrink-0">
-                      <span className="font-semibold text-[#0B1F4B] dark:text-white tabular-nums block">
+                      <span className="font-semibold text-[#071B44] dark:text-white tabular-nums block">
                         ₹{netPayable.toLocaleString('en-IN')}
                       </span>
                       {scholarshipDiscount > 0 && (
-                        <span className="text-[11px] text-slate-400 line-through tabular-nums">
+                        <span className="text-[11px] text-[#94A3B8] line-through tabular-nums">
                           ₹{baseCourseFee.toLocaleString('en-IN')}
                         </span>
                       )}
@@ -2005,22 +2020,22 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                   )}
 
                   {isOnlineMode && (
-                    <div className="mt-2 pl-3 border-l border-[#E6ECF5] dark:border-slate-800 space-y-1.5 text-[12px] text-[#64748B] dark:text-slate-400 pt-0.5">
+                    <div className="mt-2 pl-3 border-l border-[#E6EDF6] dark:border-slate-800 space-y-1.5 text-[12px] text-[#64748B] dark:text-slate-400 pt-0.5">
                       <div className="flex items-center justify-between gap-3">
                         <span>Administrative fee</span>
-                        <span className="tabular-nums font-medium text-[#0B1F4B] dark:text-slate-200">
+                        <span className="tabular-nums font-medium text-[#071B44] dark:text-slate-200">
                           ₹{feeBreakup.administrativeFee.toLocaleString('en-IN')}
                         </span>
                       </div>
                       <div className="flex items-center justify-between gap-3">
                         <span>Infrastructure and technology fee</span>
-                        <span className="tabular-nums font-medium text-[#0B1F4B] dark:text-slate-200">
+                        <span className="tabular-nums font-medium text-[#071B44] dark:text-slate-200">
                           ₹{feeBreakup.infraTechFee.toLocaleString('en-IN')}
                         </span>
                       </div>
                       <div className="flex items-center justify-between gap-3">
                         <span>Tuition fees</span>
-                        <span className="tabular-nums font-medium text-[#0B1F4B] dark:text-slate-200">
+                        <span className="tabular-nums font-medium text-[#071B44] dark:text-slate-200">
                           ₹{feeBreakup.tuitionFee.toLocaleString('en-IN')}
                         </span>
                       </div>
@@ -2028,9 +2043,9 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                   )}
 
                   {balanceDue > 0 && (
-                    <div className="mt-2 flex items-center justify-between text-[#64748B] text-[12px] pt-2 border-t border-[#F0F4F9] dark:border-slate-800">
+                    <div className="mt-2 flex items-center justify-between text-[#64748B] text-[12px] pt-2 border-t border-[#E6EDF6] dark:border-slate-800">
                       <span>Balance due (after approval)</span>
-                      <span className="font-semibold text-[#0B1F4B] dark:text-slate-300 tabular-nums">
+                      <span className="font-semibold text-[#071B44] dark:text-slate-300 tabular-nums">
                         ₹{balanceDue.toLocaleString('en-IN')}
                       </span>
                     </div>
@@ -2038,27 +2053,27 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                 </div>
               </div>
 
-              {/* 4. Restrained Total Payable Footer */}
-              <div className="px-4 sm:px-5 py-3.5 bg-[#FAFBFD] dark:bg-slate-800/60 border-t border-[#EBF0F7] dark:border-slate-800 flex items-center justify-between">
-                <span className="text-[13.5px] sm:text-[14px] font-bold text-[#0B1F4B] dark:text-white">
+              {/* 5. Emphasized Total Payable Footer */}
+              <div className="px-5 py-4 bg-[#F7FAFE] dark:bg-slate-800/60 border-t border-[#E6EDF6] dark:border-slate-800 flex items-center justify-between">
+                <span className="text-[14px] font-bold text-[#071B44] dark:text-white">
                   Total Payable
                 </span>
-                <span className="text-[16px] sm:text-[17px] font-bold tabular-nums text-[#0B1F4B] dark:text-white tracking-tight">
+                <span className="text-[18px] sm:text-[19px] font-extrabold tabular-nums text-[#071B44] dark:text-white tracking-[-0.02em]">
                   ₹{amountDueNow.toLocaleString('en-IN')}
                 </span>
               </div>
             </div>
-          </div>
+          </aside>
         </div>
       </div>
 
       {/* Scholarships List Dialog */}
       <Dialog open={scholarshipsModalOpen} onOpenChange={setScholarshipsModalOpen}>
-        <DialogContent className="w-[92vw] max-w-[440px] rounded-2xl bg-white dark:bg-slate-900 border border-[#DCE4F0] dark:border-slate-800 p-5">
+        <DialogContent className="w-[92vw] max-w-[440px] rounded-[16px] bg-white dark:bg-slate-900 border border-[#DCE6F3] dark:border-slate-800 p-5">
           <DialogDescription className="sr-only">
             Available IDL scholarships and merit fee waiver codes.
           </DialogDescription>
-          <DialogTitle className="text-base font-bold text-[#0B1F4B] dark:text-white flex items-center gap-2">
+          <DialogTitle className="text-base font-bold text-[#071B44] dark:text-white flex items-center gap-2">
             <BadgePercent className="w-5 h-5 text-[#155EEF]" />
             <span>Available Scholarships</span>
           </DialogTitle>
@@ -2066,24 +2081,24 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
             {SCHOLARSHIP_PRESETS.map((item) => (
               <div
                 key={item.code}
-                className="p-3 rounded-xl border border-[#DCE4F0] dark:border-slate-700 bg-[#FAFBFD] dark:bg-slate-900 flex items-center justify-between gap-3"
+                className="p-3.5 rounded-[12px] border border-[#DCE6F3] dark:border-slate-700 bg-[#F7FAFE] dark:bg-slate-900 flex items-center justify-between gap-3"
               >
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded bg-[#F3F7FF] text-[#155EEF] font-mono text-xs font-bold">
+                    <span className="px-2 py-0.5 rounded-md bg-[#EEF4FF] text-[#155EEF] font-mono text-xs font-bold">
                       {item.code}
                     </span>
-                    <span className="text-xs font-bold text-[#0B1F4B] dark:text-white">
+                    <span className="text-xs font-bold text-[#071B44] dark:text-white">
                       {item.title}
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-500 mt-1">{item.description}</p>
+                  <p className="text-[11px] text-[#64748B] mt-1">{item.description}</p>
                 </div>
                 <Button
                   type="button"
                   size="sm"
                   onClick={() => handleApplyScholarshipCode(item.code)}
-                  className="bg-[#0B1F4B] hover:bg-[#143272] text-white text-xs font-semibold shrink-0 cursor-pointer"
+                  className="bg-[#0B1F4B] hover:bg-[#12306E] text-white text-xs font-semibold rounded-[8px] shrink-0 cursor-pointer"
                 >
                   Apply
                 </Button>
@@ -2095,49 +2110,49 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
 
       {/* Final Confirmation Modal */}
       {completedReceipt && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1F4B]/45 backdrop-blur-sm">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 text-center shadow-2xl border border-[#DCE4F0] dark:border-slate-800">
-            <div className="w-14 h-14 rounded-full bg-[#F3F7FF] border border-[#DCE7F6] text-[#155EEF] flex items-center justify-center mx-auto mb-3.5">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#071B44]/45 backdrop-blur-sm">
+          <div className="bg-white dark:bg-slate-900 rounded-[16px] max-w-md w-full p-6 text-center shadow-2xl border border-[#DCE6F3] dark:border-slate-800">
+            <div className="w-14 h-14 rounded-full bg-[#EEF4FF] border border-[#C9DDFB] text-[#155EEF] flex items-center justify-center mx-auto mb-3.5">
               <CheckCircle2 className="w-7 h-7" />
             </div>
-            <h3 className="text-xl font-bold text-[#0B1F4B] dark:text-white mb-1">
+            <h3 className="text-xl font-bold text-[#071B44] dark:text-white mb-1">
               {completedReceipt.deliveryType === 'online'
                 ? 'Online Enrollment Confirmed!'
                 : 'Admission Submitted for Approval!'}
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
+            <p className="text-xs text-[#64748B] dark:text-slate-400 mb-4">
               {completedReceipt.deliveryType === 'online'
                 ? 'Your Online batch seat & payment receipt are confirmed.'
                 : `Your Classroom admission at ${selectedBranch} is queued for Branch Admin review & batch allocation before ERP sync.`}
             </p>
 
-            <div className="bg-[#FAFBFD] dark:bg-slate-800/60 border border-[#E7EDF6] dark:border-slate-700 rounded-xl p-3.5 text-xs text-left space-y-2 mb-4">
+            <div className="bg-[#F7FAFE] dark:bg-slate-800/60 border border-[#E6EDF6] dark:border-slate-700 rounded-[12px] p-3.5 text-xs text-left space-y-2 mb-4">
               <div className="flex justify-between">
-                <span className="text-slate-500">Course:</span>
-                <strong className="text-[#0B1F4B] dark:text-white font-bold">{courseTitle}</strong>
+                <span className="text-[#64748B]">Course:</span>
+                <strong className="text-[#071B44] dark:text-white font-bold">{courseTitle}</strong>
               </div>
               {completedReceipt.webRefId && (
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Reference No:</span>
+                  <span className="text-[#64748B]">Reference No:</span>
                   <strong className="font-mono text-[#155EEF]">{completedReceipt.webRefId}</strong>
                 </div>
               )}
               <div className="flex justify-between">
-                <span className="text-slate-500">Amount Paid:</span>
-                <strong className="text-[#0B1F4B] dark:text-white font-bold">
+                <span className="text-[#64748B]">Amount Paid:</span>
+                <strong className="text-[#071B44] dark:text-white font-bold tabular-nums">
                   ₹{completedReceipt.amountPaid.toLocaleString('en-IN')}
                 </strong>
               </div>
               {completedReceipt.balanceDue > 0 && (
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Balance Due:</span>
-                  <strong className="text-amber-600 font-bold">
+                  <span className="text-[#64748B]">Balance Due:</span>
+                  <strong className="text-amber-600 font-bold tabular-nums">
                     ₹{completedReceipt.balanceDue.toLocaleString('en-IN')}
                   </strong>
                 </div>
               )}
-              <div className="flex justify-between pt-1 border-t border-[#EBF0F7] dark:border-slate-700">
-                <span className="text-slate-500">Payment ID:</span>
+              <div className="flex justify-between pt-1.5 border-t border-[#E6EDF6] dark:border-slate-700">
+                <span className="text-[#64748B]">Payment ID:</span>
                 <span className="font-mono text-[11px]">{completedReceipt.paymentId}</span>
               </div>
             </div>
@@ -2147,14 +2162,14 @@ export function CourseCheckoutClient({ slug }: { slug: string }) {
                 type="button"
                 variant="outline"
                 onClick={() => router.push(`/courses/${normalizedSlug}`)}
-                className="flex-1 rounded-xl border-[#DCE4F0] text-[#0B1F4B] text-xs font-semibold cursor-pointer"
+                className="flex-1 rounded-[10px] border-[#DCE6F3] text-[#071B44] hover:bg-[#F7FAFE] text-xs font-semibold cursor-pointer"
               >
                 Course Page
               </Button>
               <Button
                 type="button"
                 onClick={() => router.push('/student/dashboard')}
-                className="flex-1 bg-[#0B1F4B] hover:bg-[#143272] text-white rounded-xl text-xs font-semibold cursor-pointer"
+                className="flex-1 bg-[#0B1F4B] hover:bg-[#12306E] text-white rounded-[10px] text-xs font-semibold cursor-pointer"
               >
                 Student Dashboard
               </Button>

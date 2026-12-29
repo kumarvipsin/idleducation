@@ -104,46 +104,46 @@ export function CourseOfferingSection({ embedded = false }: { embedded?: boolean
       className={cn(!embedded && 'w-full')}
     >
       {!embedded && (
-        <div className="flex items-center gap-2.5 mb-4 sm:mb-5">
+        <div className="flex items-center gap-2.5 mb-4">
           <span
             aria-hidden="true"
             className="w-[3px] h-[18px] rounded-full bg-[#155EEF] shrink-0"
           />
-          <h2 className="text-[19px] sm:text-[21px] font-bold text-[#071B44] dark:text-white tracking-[-0.02em] leading-snug">
-            Course Offering
+          <h2 className="text-[18px] sm:text-[20px] font-bold text-[#071B44] dark:text-white tracking-[-0.02em] leading-snug">
+            Program Highlights
           </h2>
         </div>
       )}
 
-      {/* Active Feature Showcase Panel — Subtle Cool-Blue to White Surface */}
-      <div className="rounded-[20px] bg-[linear-gradient(135deg,#FFFFFF_0%,#F6FAFF_100%)] dark:bg-slate-900 border border-[#DCE6F3] dark:border-slate-800 shadow-[0_10px_28px_-18px_rgba(11,31,75,0.14),0_2px_6px_-2px_rgba(11,31,75,0.03)] overflow-hidden">
+      {/* Active Feature Showcase Card — Unified Clean White Surface */}
+      <div className="rounded-[16px] bg-white dark:bg-slate-900 border border-[#DCE6F3] dark:border-slate-800 shadow-[0_1px_2px_rgba(7,27,68,0.04),0_10px_28px_-18px_rgba(7,27,68,0.12)] overflow-hidden">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={activeItem.id}
-            initial={{ opacity: 0.78 }}
+            initial={{ opacity: 0.82 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0.78 }}
+            exit={{ opacity: 0.82 }}
             transition={{ duration: 0.16, ease: 'easeOut' }}
             className="grid grid-cols-1 sm:grid-cols-12 items-stretch"
           >
             {/* Left Copy & Features */}
-            <div className="sm:col-span-7 p-5 sm:p-6 lg:p-8 flex flex-col justify-between gap-5 sm:gap-6">
+            <div className="sm:col-span-7 p-5 sm:p-6 lg:p-7 flex flex-col justify-between gap-5">
               <div>
-                <h3 className="text-[19px] sm:text-[22px] font-extrabold text-[#071B44] dark:text-white tracking-[-0.025em] leading-[1.25]">
+                <h3 className="text-[19px] sm:text-[21px] font-extrabold text-[#071B44] dark:text-white tracking-[-0.025em] leading-[1.25]">
                   {activeItem.title}
                 </h3>
-                <p className="mt-2.5 text-[13.5px] sm:text-[14.5px] text-[#475569] dark:text-slate-300 leading-[1.62] max-w-[430px]">
+                <p className="mt-2 text-[13.5px] sm:text-[14px] text-[#475569] dark:text-slate-300 leading-[1.6] max-w-[420px]">
                   {activeItem.description}
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 pt-4 border-t border-[#E8EFF8] dark:border-slate-800">
+              <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:flex sm:flex-wrap items-center gap-x-5 gap-y-2.5">
                 {activeItem.features.map(({ label, Icon }) => (
                   <div
                     key={label}
-                    className="inline-flex items-center gap-2 text-[12.5px] sm:text-[13px] font-semibold text-[#1E293B] dark:text-slate-200 leading-snug"
+                    className="inline-flex items-center gap-2 text-[12.5px] sm:text-[13px] font-medium text-[#1E293B] dark:text-slate-200 leading-snug"
                   >
-                    <Icon className="w-[16px] h-[16px] text-[#155EEF] dark:text-blue-400 stroke-[2] shrink-0" />
+                    <Icon className="w-[16px] h-[16px] text-[#155EEF] dark:text-blue-400 stroke-[1.9] shrink-0" />
                     <span className="whitespace-nowrap">{label}</span>
                   </div>
                 ))}
@@ -153,7 +153,7 @@ export function CourseOfferingSection({ embedded = false }: { embedded?: boolean
             {/* Right Visual Panel */}
             <div
               className={cn(
-                'sm:col-span-5 relative h-[220px] sm:h-auto sm:min-h-[264px] overflow-hidden order-first sm:order-last',
+                'sm:col-span-5 relative h-[210px] sm:h-auto sm:min-h-[252px] overflow-hidden order-first sm:order-last border-b sm:border-b-0 sm:border-l border-[#E6EDF6] dark:border-slate-800',
                 activeItem.panelBg
               )}
             >
@@ -174,7 +174,7 @@ export function CourseOfferingSection({ embedded = false }: { embedded?: boolean
       <div
         role="tablist"
         aria-label="Course Offering categories"
-        className="mt-3.5 sm:mt-4 grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3"
+        className="mt-3 grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3"
       >
         {COURSE_OFFERINGS.map((item) => {
           const isActive = item.id === activeItem.id;
@@ -187,15 +187,15 @@ export function CourseOfferingSection({ embedded = false }: { embedded?: boolean
               data-offering-tab={item.id}
               onClick={() => setActiveId(item.id)}
               className={cn(
-                'group flex items-center gap-2.5 h-[64px] sm:h-[68px] pr-2.5 rounded-[14px] overflow-hidden text-left transition-all duration-150 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#155EEF]/30',
+                'group flex items-center gap-2.5 h-[62px] sm:h-[66px] pr-2.5 rounded-[12px] overflow-hidden text-left border transition-all duration-150 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#155EEF]/30',
                 isActive
-                  ? 'bg-[#F1F6FF] dark:bg-blue-950/50 border-[1.5px] border-[#155EEF] shadow-[0_6px_16px_-8px_rgba(21,94,239,0.28)]'
-                  : 'bg-[#F8FAFD] dark:bg-slate-900/60 border border-[#E3EAF4] dark:border-slate-800 hover:bg-white dark:hover:bg-slate-900 hover:border-[#BFD2EE]'
+                  ? 'bg-[#EEF4FF] dark:bg-blue-950/50 border-[#155EEF] ring-1 ring-[#155EEF]/15 shadow-[0_4px_12px_-6px_rgba(21,94,239,0.22)]'
+                  : 'bg-[#F7FAFE] dark:bg-slate-900/60 border-[#E6EDF6] dark:border-slate-800 hover:bg-white dark:hover:bg-slate-900 hover:border-[#BFD2EE]'
               )}
             >
               <span
                 className={cn(
-                  'relative w-[56px] sm:w-[60px] h-full shrink-0 overflow-hidden',
+                  'relative w-[54px] sm:w-[58px] h-full shrink-0 overflow-hidden',
                   item.panelBg
                 )}
               >
@@ -203,12 +203,12 @@ export function CourseOfferingSection({ embedded = false }: { embedded?: boolean
                   src={item.image}
                   alt=""
                   fill
-                  sizes="60px"
+                  sizes="58px"
                   className={cn(
                     'object-cover object-top transition-all duration-200',
                     isActive
                       ? 'grayscale-0 opacity-100'
-                      : 'grayscale opacity-70 group-hover:grayscale-0 group-hover:opacity-95'
+                      : 'grayscale opacity-75 group-hover:grayscale-0 group-hover:opacity-95'
                   )}
                 />
               </span>

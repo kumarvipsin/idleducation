@@ -6,6 +6,8 @@ import { ExploreFeeStructureSection } from './explore-fee-structure-section';
 import type { ManagedCourseBranch } from '@/lib/course-offerings-config';
 
 export function CourseOverviewTabs({
+  courseSlug,
+  courseFee,
   languages,
   selectedLanguage,
   onSelectLanguage,
@@ -16,6 +18,8 @@ export function CourseOverviewTabs({
   selectedBranch,
   onSelectBranch,
 }: {
+  courseSlug?: string;
+  courseFee?: number;
   languages?: string[];
   selectedLanguage: 'English' | 'Hindi';
   onSelectLanguage: (lang: 'English' | 'Hindi') => void;
@@ -29,16 +33,18 @@ export function CourseOverviewTabs({
   return (
     <div
       data-unified-course-overview="true"
-      className="divide-y divide-[#E8EEF6] dark:divide-slate-800"
+      className="divide-y divide-[#E6EDF6] dark:divide-slate-800"
     >
-      {/* 1. Course Offering — Direct on Seamless Background */}
+      {/* 1. Program Highlights */}
       <div className="pb-7 sm:pb-8">
         <CourseOfferingSection />
       </div>
 
-      {/* 2. Explore Fee Structure — Stacked Directly Below, Balanced Separation */}
+      {/* 2. Explore Fee Structure */}
       <div className="pt-7 sm:pt-8">
         <ExploreFeeStructureSection
+          courseSlug={courseSlug}
+          courseFee={courseFee}
           languages={languages}
           selectedLanguage={selectedLanguage}
           onSelectLanguage={onSelectLanguage}

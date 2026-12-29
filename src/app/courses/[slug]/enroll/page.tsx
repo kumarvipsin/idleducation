@@ -26,7 +26,7 @@ export default async function CourseEnrollCheckoutPage({
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#F4F6FA] dark:bg-slate-950 flex items-center justify-center">
+        <div className="min-h-screen bg-[#F7FAFE] dark:bg-slate-950 flex items-center justify-center">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#155EEF]" />
         </div>
       }

@@ -791,7 +791,7 @@ export function ProgramDetailPage({
                       {config.key === 'neet'
                         ? 'NEET UG Medical Entrance'
                         : config.key === 'cbse'
-                          ? 'CBSE Board & Foundation'
+                          ? 'CBSE School & Foundation'
                           : 'JEE Main & Advanced'}
                     </h1>
                     <p className="mt-2.5 text-[12.5px] min-[390px]:text-[13px] sm:text-[14.5px] lg:text-[15px] text-slate-200/85 leading-[1.54] sm:leading-[1.58] max-w-[650px]">
@@ -835,7 +835,7 @@ export function ProgramDetailPage({
                           config.key === 'neet'
                             ? '3D sapphire glass and gold stethoscope emblem'
                             : config.key === 'cbse'
-                              ? '3D sapphire glass and gold graduation cap emblem'
+                              ? '3D sapphire glass and gold CBSE emblem'
                               : '3D sapphire glass and gold science emblem'
                         }
                         fill
